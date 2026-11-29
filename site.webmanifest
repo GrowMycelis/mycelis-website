@@ -1,0 +1,12 @@
+{
+  "name": "Mycelis",
+  "short_name": "Mycelis",
+  "start_url": "./",
+  "scope": "./",
+  "display": "browser",
+  "background_color": "#f7efdf",
+  "icons": [
+    { "src": "assets/branding/mycelis-home-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "assets/branding/mycelis-home-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
