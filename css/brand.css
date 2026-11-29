@@ -28,9 +28,9 @@
   --content-max: 1360px;
 }
 .site-header { background: var(--warm); border-color: var(--warm-grey); backdrop-filter: none; }
-.wordmark, .footer-mark { display: inline-flex; gap: 0; align-items: center; min-height: 44px; }
-.wordmark img { width: clamp(118px, 10vw, 150px); height: auto; }
-.footer-mark img { width: 154px; height: auto; }
+.wordmark, .footer-mark { display: inline-flex; gap: .55rem; align-items: center; min-height: 44px; color: var(--forest); }
+.wordmark img, .footer-mark img { width: clamp(24px, 2.5vw, 28px); height: auto; flex: none; }
+.wordmark-text { font-family: var(--display-font); font-size: clamp(1.3rem, 2.2vw, 1.65rem); font-weight: 650; line-height: 1.08; letter-spacing: -.045em; }
 .primary-nav a { min-height: 44px; }
 .primary-nav a.nav-shop { color: var(--forest); }
 .shop-status, .hero-stage { border-radius: 4px; font-size: .75rem; }
