@@ -1,0 +1,62 @@
+:root {
+  --forest: #30432d;
+  --forest-deep: #22341f;
+  --olive: #75865a;
+  --warm: #f5f1e8;
+  --warm-grey: #dad8cf;
+  --charcoal: #252925;
+  --white: #fff;
+  --soft-olive: #e7ebde;
+  --linen: #eeeae0;
+  --muted-ink: #54594f;
+  --panel-radius: 12px;
+  --bg-main: var(--warm);
+  --bg-paper: var(--white);
+  --bg-soft: var(--linen);
+  --text-primary: var(--charcoal);
+  --text-secondary: var(--muted-ink);
+  --border-subtle: var(--warm-grey);
+  --mycelis-accent: var(--olive);
+  --mycelis-accent-ink: var(--forest);
+  --mycelis-ink: var(--charcoal);
+  --mycelis-dark: var(--forest);
+  --mycelis-soft: var(--linen);
+  --virelis-accent: #405338;
+  --virelis-dark: var(--forest-deep);
+  --virelis-soft: var(--soft-olive);
+  --food-ink: var(--forest-deep);
+  --content-max: 1360px;
+}
+.site-header { background: var(--warm); border-color: var(--warm-grey); backdrop-filter: none; }
+.wordmark, .footer-mark { display: inline-flex; gap: 0; align-items: center; min-height: 44px; }
+.wordmark img { width: clamp(118px, 10vw, 150px); height: auto; }
+.footer-mark img { width: 154px; height: auto; }
+.primary-nav a { min-height: 44px; }
+.primary-nav a.nav-shop { color: var(--forest); }
+.shop-status, .hero-stage { border-radius: 4px; font-size: .75rem; }
+.solid-link { border-radius: 6px; transition: background-color .18s; }
+.solid-link--green, .solid-link--purple { background: var(--forest); color: var(--white); }
+.solid-link--green:hover, .solid-link--purple:hover { background: var(--forest-deep); color: var(--white); box-shadow: none; transform: none; }
+.solid-link--outline { border-color: var(--forest); color: var(--forest); background: transparent; }
+.solid-link--outline:hover { background: var(--soft-olive); }
+.arrow-link > [aria-hidden="true"] { display: none; }
+.mycelis-hero, .virelis-hero, .about-hero--with-image, .content-tint, .waitlist, .product-end,
+.refill-card, .model-visuals img, .story-image, .prototype-story figure, .virelis-development-media,
+.food-card, .prototype-card, .preorder-product, .waitlist-embed iframe {
+  border-radius: var(--panel-radius); box-shadow: none;
+}
+.mycelis-hero, .virelis-hero, .about-hero--with-image, .content-tint, .product-end,
+.food-overview, .food-section, .refill-plans, .waitlist { background: var(--bg-paper); }
+.mycelis-hero h1, .virelis-hero h1, .home-intro h1 { color: var(--charcoal); background: none; }
+.product-name, .section-index { font-size: .875rem; }
+.waitlist-copy, .waitlist-heading, .waitlist .section-index, .waitlist .signup-note { color: var(--charcoal); }
+.waitlist .inline-link { color: var(--forest); }
+.waitlist { border: 1px solid var(--warm-grey); }
+.product-end--mycelis, .product-end--virelis { color: var(--charcoal); }
+.product-end p { color: var(--muted-ink); }
+.primary-nav.is-open { background: var(--warm); }
+.site-footer { border-top: 1px solid var(--warm-grey); }
+.brand-footer-note { margin-top: .4rem; color: var(--muted-ink); font-size: .875rem; }
+
+.duel-panel--mycelis { --panel-glow: 162,181,144; }
+.duel-mark { box-shadow: -10px 0 32px rgba(162,181,144,.22), 10px 0 32px rgba(182,213,163,.18); }

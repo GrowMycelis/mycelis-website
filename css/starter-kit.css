@@ -14,7 +14,7 @@
   padding: clamp(1.1rem, 4vw, 3rem);
   border: 1px solid var(--kit-rule);
   background: var(--kit-paper);
-  border-radius: 18px;
+  border-radius: var(--panel-radius, 18px);
 }
 .kit-feature { margin-top: clamp(1.5rem, 5vw, 3.75rem); }
 .kit-feature--compact { grid-template-columns: minmax(0, 1.25fr) minmax(0, .75fr); padding-block: clamp(1.1rem, 2.8vw, 2rem); }
