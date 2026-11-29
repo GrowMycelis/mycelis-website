@@ -1,4 +1,4 @@
-/* Local Starter Kit draft. Reuses the Virelis palette and site components. */
+/* Starter Kit styles using the Virelis palette and site components. */
 :root {
   --kit-ink: var(--virelis-dark, #183b28);
   --kit-tint: var(--virelis-soft, #e4ebe1);
@@ -26,14 +26,9 @@
 .kit-text { margin-top: .85rem; color: var(--text-secondary); max-width: 48ch; }
 .kit-price { margin-top: 1.15rem; color: var(--kit-ink); font-size: 1.4rem; font-weight: 700; }
 .kit-status, .kit-fine { color: var(--text-secondary); font-size: .875rem; }
-.kit-stage {
-  display: grid; place-content: center; justify-items: center; gap: .65rem; min-height: 268px;
-  aspect-ratio: 4 / 3; text-align: center; padding: 1.15rem;
-  border-radius: 12px; background: var(--kit-tint); color: var(--kit-ink);
-}
-.kit-stage::before { content: ''; display: block; width: 2rem; height: 1px; background: currentColor; }
-.kit-stage strong { font-size: clamp(1.15rem, 3vw, 1.65rem); font-weight: 650; }
-.kit-stage span { font-size: .875rem; }
+.kit-stage { width: 100%; max-width: 31rem; margin: 0 auto; }
+.kit-stage img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: 12px; }
+.kit-stage figcaption { margin-top: .65rem; color: var(--text-secondary); font-size: .875rem; }
 .kit-section { margin: clamp(2.25rem, 6vw, 4.5rem) var(--page-gutter); }
 .kit-section h2 { margin-top: .45rem; }
 .kit-items { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
@@ -51,7 +46,6 @@
 @media (max-width: 720px) {
   .kit-hero, .kit-feature { grid-template-columns: minmax(0, 1fr); }
   .kit-hero > *, .kit-feature > * { min-width: 0; }
-  .kit-stage { width: 100%; aspect-ratio: auto; min-height: 145px; }
   .kit-items { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kit-compare { font-size: .875rem; line-height: 1.42; }
   .kit-compare th, .kit-compare td { padding: .65rem .3rem; }
