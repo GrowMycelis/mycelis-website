@@ -42,7 +42,6 @@
 .kit-compare th[scope="row"] { font-weight: 600; }
 .kit-compare thead { background: var(--kit-tint); color: var(--kit-ink); }
 .kit-compare td a { color: var(--kit-ink); text-decoration: underline; text-underline-offset: .15em; }
-.kit-compare td:nth-child(2) { background: var(--kit-paper); }
 @media (max-width: 720px) {
   .kit-hero, .kit-feature { grid-template-columns: minmax(0, 1fr); }
   .kit-hero > *, .kit-feature > * { min-width: 0; }
