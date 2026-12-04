@@ -67,3 +67,8 @@
 
 .duel-panel--mycelis { --panel-glow: 162,181,144; }
 .duel-mark { box-shadow: -10px 0 32px rgba(162,181,144,.22), 10px 0 32px rgba(182,213,163,.18); }
+
+@media (max-width: 620px) {
+  .duel-copy { padding-top: .45rem; }
+  .duel-render-label { top: 1.4rem; padding-block: .12rem; }
+}
