@@ -20,7 +20,7 @@ The protected shop is separately hosted. Its authentication, catalogue and sourc
 ## Content boundaries
 
 - Customer FAQs focus on practical product choices. About focuses on the brand and design approach. Keep internal troubleshooting, incomplete test lists and production planning out of these sections; retain clear availability and consumer-rights information.
-- Planned Virelis pricing appears in the public comparison. Public refill prices are indicative and exclude shipping. The Starter Kit is one NZ$39 bundle; its included mats and bottle are not separate purchases.
+- Indicative appliance prices appear in both public comparisons: NZ$299 Classic and NZ$399 Pro. Public refill prices are indicative and exclude shipping. The Starter Kit is one NZ$39 bundle; its included mats and bottle are not separate purchases.
 - Classic is the tactile-control model; Pro adds a screen, scheduling and estimates. Both retain the same intended growing purpose. Do not infer better Pro harvests or completed Classic automation from renders.
 - Keep development observations, intended functions and unvalidated claims distinct. No formal product-safety approval is claimed; customer trials await electrical safety assessment.
 - Official refills are optional. Keep DIY support separate from an open-source commitment and preserve consumer rights.
