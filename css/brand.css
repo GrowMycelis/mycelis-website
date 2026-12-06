@@ -72,3 +72,50 @@
   .duel-copy { padding-top: .45rem; }
   .duel-render-label { top: 1.4rem; padding-block: .12rem; }
 }
+
+/* Give each primary page section the same quiet, rounded-paper surface. */
+main > section:not(.duel-hero) {
+  margin: 1.25rem clamp(.75rem, 2.5vw, 2rem);
+  border-radius: 28px;
+  background: var(--bg-paper);
+}
+
+/* The comparison hero is already an image-led card; frame it in the same paper surface. */
+main > .duel-hero {
+  gap: clamp(.35rem, .75vw, .65rem);
+  padding: clamp(.35rem, .75vw, .65rem);
+  border-radius: 28px;
+  background: var(--bg-paper);
+  box-shadow: none;
+}
+
+main > .duel-hero .duel-panel { border-radius: 20px; }
+
+/* The kit details and private information page have their own content wrappers. */
+main > .kit-section { padding: clamp(1.5rem, 3vw, 3rem); }
+main > .preorder-intro {
+  margin-block: 1.25rem;
+  border-radius: 28px;
+  background: var(--bg-paper);
+}
+.privacy-main {
+  margin-block: 1.25rem;
+  border-radius: 28px;
+  background: var(--bg-paper);
+}
+
+@media (max-width: 720px) {
+  main > section:not(.duel-hero) {
+    margin: .75rem .75rem;
+    border-radius: 20px;
+  }
+
+  main > .duel-hero {
+    padding: .35rem;
+    border-radius: 20px;
+  }
+
+  main > .duel-hero .duel-panel { border-radius: 14px; }
+  main > .kit-section { padding: 1.25rem; }
+  main > .preorder-intro, .privacy-main { border-radius: 20px; }
+}
