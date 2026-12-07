@@ -30,13 +30,12 @@
 .launch-band { text-align: center; }
 .launch-band h2 { margin-bottom: 1.25rem; }
 .bundle-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(14rem, .8fr); align-items: start; gap: clamp(1.5rem, 4vw, 3rem); margin-top: 2rem; }
-.bundle-size, .swatches { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .45rem; }
-.bundle-size legend, .swatches legend { font-weight: 600; margin-bottom: .65rem; }
-.bundle-size label, .swatches label { position: relative; cursor: pointer; }
-.bundle-size span, .swatches label { border: 1px solid var(--warm-grey); border-radius: 6px; padding: .55rem .75rem; display: inline-flex; align-items: center; gap: .4rem; }
-.bundle-size input, .swatches input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.bundle-size input:checked + span { background: var(--forest); color: white; }
-.bundle-size input:focus-visible + span, .swatches label:has(input:focus-visible) { outline: 3px solid var(--forest); outline-offset: 2px; }
+.swatches { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .45rem; }
+.swatches legend { font-weight: 600; margin-bottom: .65rem; }
+.swatches label { position: relative; cursor: pointer; }
+.swatches label { border: 1px solid var(--warm-grey); border-radius: 6px; padding: .55rem .75rem; display: inline-flex; align-items: center; gap: .4rem; }
+.swatches input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.swatches label:has(input:focus-visible) { outline: 3px solid var(--forest); outline-offset: 2px; }
 .filter { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 1.5rem 0 .5rem; }
 .filter select { padding: .55rem; font: inherit; color: inherit; border: 1px solid var(--warm-grey); border-radius: 6px; background: white; }
 .variety-rows { list-style: none; margin: 0; padding: 0; }
@@ -56,7 +55,6 @@
 .mix-ticket { position: sticky; top: calc(var(--nav-height) + 1rem); }
 .mix-ticket > * + * { margin-top: .7rem; }
 .mix-ticket ul { padding-left: 1.4rem; }
-.mix-ticket meter { width: 100%; }
 .mix-ticket button { padding: .6rem .8rem; }
 .oyster-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; }
 .oyster-row article { padding: 1.25rem; border: 1px solid var(--warm-grey); border-radius: var(--panel-radius); }
@@ -224,4 +222,24 @@
 .bundle-layout .counter button { min-width: 44px; min-height: 44px; }
 @media (min-width: 641px) {
   .variety-rows li { grid-template-columns: clamp(3.5rem, 7vw, 5.5rem) minmax(0, 1fr) auto; }
+}
+.seed-mat-reward { padding: 1rem 1.1rem; border: 1px solid #acb58d; border-radius: var(--panel-radius); background: #eef1dc; transition: background .2s ease; }
+.seed-mat-reward.is-earned { background: #e1edc7; }
+.seed-mat-reward-intro { display: flex; align-items: center; gap: .75rem; }
+.seed-mat-reward-mark { flex: 0 0 2.15rem; height: 2.15rem; display: grid; place-items: center; color: #563965; font-size: 1.2rem; border-radius: 50%; background: #eadcf1; }
+.seed-mat-reward.is-earned .seed-mat-reward-mark { color: #4c4928; background: #f6dd80; }
+.seed-mat-reward-intro p { margin: 0; font-size: .88rem; }
+.seed-mat-reward progress { display: block; width: 100%; height: .55rem; margin-block: .75rem .35rem; border: 0; border-radius: 1rem; overflow: hidden; background: #d0dbb4; color: #4d6d3d; }
+.seed-mat-reward progress::-webkit-progress-bar { background: #d0dbb4; }
+.seed-mat-reward progress::-webkit-progress-value { background: #4d6d3d; transition: width .25s ease; }
+.seed-mat-reward progress::-moz-progress-bar { background: #4d6d3d; }
+.seed-mat-milestones { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem .75rem; font-size: .78rem; font-weight: 650; }
+.seed-mat-milestones .is-earned { text-decoration: underline; text-underline-offset: .18rem; }
+.seed-mat-modes { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .8rem; }
+.seed-mat-modes button { min-height: 44px; padding: .35rem .8rem; border: 1px solid #838670; border-radius: 1.5rem; background: white; color: var(--forest); font: inherit; font-weight: 650; cursor: pointer; }
+.seed-mat-modes button[aria-pressed="true"] { color: white; background: var(--forest); }
+.seed-mat-modes [data-free-mode][aria-pressed="true"] { background: #5b4169; }
+.seed-mat-modes button:disabled { background: #eeeeea; color: #515349; cursor: default; }
+@media (prefers-reduced-motion: reduce) {
+  .seed-mat-reward, .seed-mat-reward progress::-webkit-progress-value { transition: none; }
 }
