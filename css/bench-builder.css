@@ -38,3 +38,16 @@
 .light-check small {display:block;margin-top:.35rem}
 .light-check button {margin-top:.5rem}
 .play-top .shade-link {margin-left:auto;padding:.25rem .45rem;border:1px solid #c2a462;border-radius:5px;font-size:.78rem;text-decoration:underline}
+.play-stage {background:radial-gradient(ellipse at 26% 15%,#faf9f4 4%,#e8e4db 73%,#d9d5cb)}
+.play-top {justify-content:flex-start;flex-wrap:wrap}
+.play-label {margin-right:auto}
+.play-top button {background:#f9f8f2;border-color:#c7c5ba}
+.play-top [aria-pressed="true"] {background:#354f3a;color:#fff}
+.playground .play-point {background:transparent;border-color:transparent;box-shadow:none;color:#53634d;font-weight:500}
+.playground .play-point:is(:hover,:focus-visible) {background:#38563c;color:white}
+.play-bar {border-color:#c9c6ba}
+@media(max-width:740px){.play-top button{font-size:.78rem;padding:.36rem .5rem}.play-top .shade-link{order:4}.play-top{gap:.25rem}}
+.crop-choice,.garden-planting>div {display:flex;align-items:center;gap:.6rem}
+.crop-choice img,.garden-planting img {width:3.6rem;height:3rem;object-fit:cover;border-radius:4px}
+.crop-choice select {flex:1;min-width:0}
+.garden-planting>div {padding:.55rem 0;border-bottom:1px solid #d3d7cb;font-size:.87rem}

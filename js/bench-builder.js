@@ -1,5 +1,5 @@
 import { solve, unsupported, size as side, height as levels } from './tray-structure.js?v=1';
-import { drawTray, finishes } from './bench-scene.js?v=4';
+import { drawTray, finishes, photoClusters } from './bench-scene.js?v=5';
 
 const builder = document.querySelector('#builder');
 const find = selector => builder.querySelector(selector);
@@ -43,6 +43,7 @@ function readGarden() {
 }
 const setup = new URLSearchParams(location.search).get('setup');
 let garden = setup && Object.hasOwn(presets,setup) ? new Map(presets[setup]) : readGarden();
+let overview=false;
 let level=0, rotation=0, tool='build', colour='sage', hover=null;
 const previous=[], next=[];
 const canvas=find('canvas'), ctx=canvas.getContext('2d'), world=find('.play-world');
@@ -74,6 +75,7 @@ function remember(){
 function save(){try{sessionStorage.setItem(storage,JSON.stringify([...garden]));}catch{}}
 let motion=null,frame;
 function apply(x,y){
+  if(overview)return;
   const pos=key(x,y,level), old=garden.get(pos);
   if(tool==='build' ? old : !old) return;
   if((tool==='build'||tool==='remove') && !canChange(pos,tool==='remove')) return;
@@ -89,21 +91,36 @@ function travel(from,to){if(!from.length)return; to.push(garden); garden=from.po
 find('[data-undo]').onclick=()=>travel(previous,next);
 find('[data-redo]').onclick=()=>travel(next,previous);
 find('[data-turn]').onclick=()=>{rotation=(rotation+1)%4; refresh();};
-find('[data-up]').onclick=()=>{level=Math.min(level+1,levels-1);refresh();};
-find('[data-down]').onclick=()=>{level=Math.max(level-1,0);refresh();};
-for(const b of builder.querySelectorAll('[data-tool]')) b.onclick=()=>{tool=b.dataset.tool;refresh();};
-select.onchange=()=>draw();
+find('[data-up]').onclick=()=>{overview=false;level=Math.min(level+1,levels-1);refresh();};
+find('[data-down]').onclick=()=>{overview=false;level=Math.max(level-1,0);refresh();};
+for(const b of builder.querySelectorAll('[data-tool]')) b.onclick=()=>{overview=false;tool=b.dataset.tool;refresh();};
+select.onchange=()=>{updateCropPhoto();draw();};
 document.querySelectorAll('[data-preset]').forEach(a=>a.onclick=e=>{
   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
-  e.preventDefault(); remember();garden=new Map(presets[a.dataset.preset]);level=0;motion=null;save();refresh();builder.scrollIntoView();find('[data-turn]').focus({preventScroll:true});
+  e.preventDefault(); remember();garden=new Map(presets[a.dataset.preset]);overview=false;level=0;motion=null;save();refresh();builder.scrollIntoView();find('[data-turn]').focus({preventScroll:true});
 });
-const sprites=new Map();
+find('[data-overview]').onclick=()=>{overview=!overview;hover=null;refresh();};
+const sprites=new Map(), photographs=new Map();
+function foliage(slug){
+  if(!slug)return null;
+  if(!photographs.has(slug)){
+    photographs.set(slug,null);
+    const image=new Image();
+    image.onload=()=>{
+      photographs.set(slug,photoClusters(image,slug));
+      for(const id of sprites.keys()) if(id.startsWith(slug+'/')) sprites.delete(id);
+      draw();
+    };
+    image.src='assets/virelis/varieties/greens/'+slug+'.webp';
+  }
+  return photographs.get(slug);
+}
 function sprite(t,i){
   const id=[t.crop,t.finish,i%2].join('/');
   if(!sprites.has(id)){
     const c=document.createElement('canvas');c.width=c.height=400;
     const brush=c.getContext('2d');brush.setTransform(2.5,0,0,2.5,200,212);
-    drawTray(brush,false,Boolean(t.crop),cropById.get(t.crop),i%2,finishes[t.finish]);
+    drawTray(brush,false,Boolean(t.crop),cropById.get(t.crop),i%2,finishes[t.finish],foliage(t.crop));
     if(sprites.size>40)sprites.delete(sprites.keys().next().value);
     sprites.set(id,c);
   }
@@ -162,7 +179,7 @@ find('[data-light-move]').onclick=()=>{
   remember();
   garden.delete(tray.pos);
   garden.set(key(x,y,tray.z),tray.t);
-  level=tray.z;
+  overview=false;level=tray.z;
   motion=null;
   save();
   refresh();
@@ -191,23 +208,54 @@ function draw(){
   const ratio=Math.min(devicePixelRatio,2);
   if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);}
   ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
-  const max=Math.max(level,...assembly.pieces.map(p=>p.z),0);
-  const scale=Math.min((w-20)/620,(h-15)/(375+max*82));
-  const ox=w/2,oy=h/2+(18+max*41)*scale;
+  let scale=Math.min((w-20)/620,(h-15)/375);
+  const plane=overview?0:level;
+  let ox=w/2,oy=h/2+(18+plane*82)*scale;
+  if(overview && assembly.pieces.length){
+    const points=assembly.pieces.map(p=>projection(p.x,p.y,p.z));
+    const left=Math.min(...points.map(p=>p[0]))-78, right=Math.max(...points.map(p=>p[0]))+78;
+    const top=Math.min(...points.map(p=>p[1]))-83;
+    const bottom=Math.max(...assembly.pieces.map(p=>projection(p.x,p.y,0)[1]))+56;
+    scale=Math.min(w*.91/(right-left),h*.88/(bottom-top),3.3);
+    ox=(w-(right+left)*scale)/2; oy=(h-(top+bottom)*scale)/2;
+  }
   ctx.translate(ox,oy);ctx.scale(scale,scale);
   function line(a,b,ink,width){
     ctx.beginPath();ctx.moveTo(...projection(...a));ctx.lineTo(...projection(...b));ctx.strokeStyle=ink;ctx.lineWidth=width;ctx.lineCap='round';ctx.stroke();
   }
+  function boxMember(a,b,post,halfWidth=post?.027:.044){
+    const x0=Math.min(a[0],b[0])-(a[0]===b[0]?halfWidth:0),x1=Math.max(a[0],b[0])+(a[0]===b[0]?halfWidth:0);
+    const y0=Math.min(a[1],b[1])-(a[1]===b[1]?halfWidth:0),y1=Math.max(a[1],b[1])+(a[1]===b[1]?halfWidth:0);
+    const z0=Math.min(a[2],b[2])-(post?0:.075), z1=Math.max(a[2],b[2]);
+    const corners=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
+    function face(points,ink){
+      ctx.beginPath(); points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=ink;ctx.fill();
+    }
+    const base=corners.map(([x,y])=>projection(x,y,z0)), cap=corners.map(([x,y])=>projection(x,y,z1));
+    const faces=corners.map((_,i)=>[i,(i+1)%4]).sort(([a,b],[c,d])=>base[a][1]+base[b][1]-base[c][1]-base[d][1]);
+    for(const [i,j] of faces)face([base[i],base[j],cap[j],cap[i]],post?(i%2?'#b79c7c':'#927658'):(i%2?'#666f62':'#424a42'));
+    face(cap,post?'#ccba9e':'#929a8b');
+  }
   function grid(z,ink){
     for(let i=-.5;i<=side-.5;i++){line([i,-.5,z],[i,side-.5,z],ink,1.4);line([-.5,i,z],[side-.5,i,z],ink,1.4);}
   }
+  if(!overview){
   ctx.beginPath();
   for(const [i,corner] of [[-.5,-.5],[side-.5,-.5],[side-.5,side-.5],[-.5,side-.5]].entries()){
-    const point=projection(...corner,0);
+    const point=projection(...corner,plane);
     if(i===0)ctx.moveTo(...point); else ctx.lineTo(...point);
   }
-  ctx.closePath();ctx.fillStyle='#eaf0df';ctx.shadowColor='#65815955';ctx.shadowBlur=9;ctx.shadowOffsetY=4;ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;
-  grid(0,'#b5c3ac');
+  ctx.closePath();ctx.fillStyle=overview?'#dfd9cd':'#f0ede4';ctx.shadowColor='#695d4d55';ctx.shadowBlur=9;ctx.shadowOffsetY=4;ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+  grid(plane,'#ccc8bc');
+  }else{
+    for(const p of assembly.pieces){
+      const [x,y]=projection(p.x,p.y,0);
+      ctx.save();ctx.translate(x+4,y+4);ctx.scale(1,.48);
+      const shade=ctx.createRadialGradient(0,0,5,0,0,83);
+      shade.addColorStop(0,'rgba(51,45,34,.18)');shade.addColorStop(1,'rgba(51,45,34,0)');
+      ctx.fillStyle=shade;ctx.fillRect(-83,-83,166,166);ctx.restore();
+    }
+  }
   const pieces=assembly.pieces.slice();
   if(motion?.tool==='remove') {
     const [x,y,z]=motion.pos.split(',').map(Number);
@@ -215,7 +263,6 @@ function draw(){
   }
   const progress=motion?Math.min(1,(performance.now()-motion.start)/210):1;
   for(let floor=0;floor<levels;floor++){
-    if(floor===level && floor>0)grid(floor,'rgba(88,116,84,.42)');
     const members=[...assembly.parts.values(),...[...transitions.values()].filter(t=>!t.enter).map(t=>t.part)];
     for(const part of members){
       if(part.b[2]!==floor) continue;
@@ -226,16 +273,23 @@ function draw(){
         fraction=tween.enter?time:1-time;
         if(time>=1) transitions.delete(part.key);
       }
+      if(!overview && (floor!==level || part.type==='post')) continue;
       const end=part.a.map((v,i)=>v+(part.b[i]-v)*fraction);
       ctx.save();
-      ctx.globalAlpha=fraction*(floor>level?.76:1);
-      line(part.a,end,part.type==='post'?'#987653':'#576555',part.type==='post'?5:7);
+      ctx.globalAlpha=fraction;
+      const post=part.type==='post';
+      boxMember(part.a,end,post);
+      if(post && fraction>.95){
+        const [x,y,z]=end;
+        boxMember([x,y,z-.085],[x,y,z],true,.055);
+      }
       ctx.restore();
     }
+    if(!overview && floor!==level) continue;
     for(const p of pieces.filter(p=>p.z===floor).sort((a,b)=>projection(a.x,a.y,0)[1]-projection(b.x,b.y,0)[1])){
       const {x,y,z}=p;
       ctx.save();
-      if(z>level)ctx.globalAlpha=.76;
+
       const [cx,cy]=projection(x,y,z);
       let lift=0;
       if(p.pos===motion?.pos){lift=motion.tool==='remove'?progress*12:(1-progress)**2*18; if(motion.tool==='remove')ctx.globalAlpha*=1-progress;}
@@ -245,6 +299,7 @@ function draw(){
   }
   // Draw markers after all tiers so a tray above cannot hide the feedback.
   for(const {x,y,z} of assembly.covered){
+    if(!overview && z!==level)continue;
     const [cx,cy]=projection(x,y,z);
     const r=Math.min(13,6/scale+3);
     ctx.fillStyle='#ffe2a1';ctx.strokeStyle='#775119';ctx.lineWidth=1.6;
@@ -256,12 +311,43 @@ function draw(){
     const [cx,cy]=projection(x,y,level);
     button.style.left=(ox+cx*scale)+'px'; button.style.top=(oy+cy*scale)+'px';
   }
-  if(hover && tool==='build'&&!garden.has(key(...hover,level)) && canChange(key(...hover,level),false)){
+  if(!overview && hover && tool==='build'&&!garden.has(key(...hover,level)) && canChange(key(...hover,level),false)){
     const [cx,cy]=projection(...hover,level);ctx.globalAlpha=.30;ctx.drawImage(sprite({crop:select.value,finish:colour},0),cx-80,cy-84.8,160,160);ctx.globalAlpha=1;
   }
   if(progress===1) motion=null;
   cancelAnimationFrame(frame);
   if(motion || transitions.size) frame=requestAnimationFrame(draw);
+}
+function updateCropPhoto(){
+  const img=find('[data-crop-image]');
+  img.hidden=!select.value;
+  if(select.value) img.src='assets/virelis/varieties/greens/'+select.value+'.webp';
+}
+function updatePlanting(){
+  const list=find('[data-planting]');
+  list.hidden=!overview;
+  find('[data-tools-title]').textContent=overview?'Your planting':'Toolbox';
+  find('.tool-list').hidden=overview;
+  find('.play-bar').hidden=overview;
+  find('[data-hint]').hidden=overview;
+  find('.play-tools details').hidden=overview;
+  if(!overview)return;
+  const counts=new Map();
+  for(const {t} of assembly.pieces) counts.set(t.crop,(counts.get(t.crop)||0)+1);
+  list.replaceChildren();
+  for(const [slug,count] of counts){
+    const item=document.createElement('div');
+    if(slug){
+      const image=new Image(60,48);
+      image.alt='';
+      image.src='assets/virelis/varieties/greens/'+slug+'.webp';
+      item.append(image);
+    }
+    const label=document.createElement('span');
+    label.textContent=(cropById.get(slug)?.name || 'Empty tray')+' × '+count;
+    item.append(label);list.append(item);
+  }
+  if(!counts.size) list.textContent='Your garden is empty.';
 }
 function refresh(){
   const oldParts=assembly?.parts;
@@ -277,25 +363,31 @@ function refresh(){
   find('[data-level]').textContent='Level '+(level+1);
   find('[data-up]').disabled=level===levels-1;find('[data-down]').disabled=!level;
   find('[data-undo]').disabled=!previous.length;find('[data-redo]').disabled=!next.length;
-  find('[data-crop-label]').hidden=!['build','plant'].includes(tool);
-  find('[data-finishes]').hidden=!['build','paint'].includes(tool);
+  find('[data-crop-label]').hidden=overview || !['build','plant'].includes(tool);
+  find('[data-finishes]').hidden=overview || !['build','paint'].includes(tool);
   for(const b of builder.querySelectorAll('[data-tool]')) b.setAttribute('aria-pressed',String(tool===b.dataset.tool));
   for(const b of builder.querySelectorAll('[data-colour]')) b.setAttribute('aria-pressed',String(colour===b.dataset.colour));
   for(const {x,y,button} of buttons){
     const t=garden.get(key(x,y,level));
-    button.hidden=tool==='build'?Boolean(t)||!canChange(key(x,y,level),false):!t;
+    button.hidden=overview || (tool==='build'?Boolean(t)||!canChange(key(x,y,level),false):!t);
     button.disabled=tool==='remove' && Boolean(t) && !canChange(key(x,y,level),true);
     button.title=button.disabled?'Remove the dependent upper trays first':'';
     button.textContent=tool==='build'?'+':tool==='remove'?'−':'●';
     button.setAttribute('aria-label',tool+' at column '+(x+1)+', row '+(y+1)+', level '+(level+1));
   }
   find('[data-inventory]').textContent=garden.size+' '+(garden.size===1?'tray':'trays');
+  find('[data-inventory]').parentElement.setAttribute('aria-label','Whole garden parts');
   const posts=[...assembly.parts.values()].filter(p=>p.type==='post').length;
   find('[data-structure]').textContent=posts+' post sections · '+(assembly.parts.size-posts)+' docking rails';
   const visible=buttons.filter(({button})=>!button.hidden).length;
   if(assembly.invalid.size) find('[data-hint]').textContent='This saved layout has unsupported upper trays. Add a supporting level below or remove those trays.';
   else if(tool==='build' && !visible && level>1) find('[data-hint]').textContent='Build on the level below to support all four corners here.';
   else if(tool==='remove') find('[data-hint]').textContent='Remove upper trays first where a lower tray supports them.';
+  updateCropPhoto();updatePlanting();
+  find('[data-view-label]').textContent=overview?'Assembled garden':'Editing level '+(level+1);
+  find('[data-overview]').textContent=overview?'Back to editing':'See whole garden';
+  find('[data-overview]').setAttribute('aria-pressed',String(overview));
+
   draw();
 }
 if(setup && Object.hasOwn(presets,setup)){
