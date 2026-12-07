@@ -1,5 +1,7 @@
 import { MAT_PRICE, MAX_PAID_MATS, nextRewardMessage, rewardProgress, trimRewardChoices } from './refill-rewards.js?v=20261208-repeat-rewards';
 
+import { createVarietyPhoto } from './variety-photo.js?v=20261208-greens';
+
 const planner = document.querySelector('.bundle-layout');
 const rows = [...planner.querySelectorAll('[data-name]')];
 const filter = planner.querySelector('#flavour');
@@ -99,6 +101,8 @@ reset.addEventListener('click', () => {
   filter.focus({ preventScroll: true });
 });
 for (const row of rows) {
+  const greens = row.querySelector('[data-serving-photo]');
+  createVarietyPhoto(greens, { name: row.dataset.name, meal: greens.dataset.servingPhoto });
   row.querySelector('.counter').addEventListener('click', event => {
     const button = event.target.closest('button[data-change]');
     if (!button) return;
