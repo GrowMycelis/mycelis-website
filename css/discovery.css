@@ -217,3 +217,11 @@
 @media (prefers-reduced-motion: reduce) {
   .lineup-model { transition: none; }
 }
+
+
+.variety-meal-photo { display: block; width: 100%; height: auto; aspect-ratio: 1.16; object-fit: cover; border-radius: .45rem; }
+.variety-photo-note { font-size: .82rem; }
+.bundle-layout .counter button { min-width: 44px; min-height: 44px; }
+@media (min-width: 641px) {
+  .variety-rows li { grid-template-columns: clamp(3.5rem, 7vw, 5.5rem) minmax(0, 1fr) auto; }
+}

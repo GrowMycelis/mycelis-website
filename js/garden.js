@@ -12,13 +12,19 @@ if (bundle) {
   const counts = new Map();
   let size = 6;
   const flavour = bundle.querySelector('#flavour');
+  const month = Number(new Intl.DateTimeFormat('en-NZ', { month: 'numeric', timeZone: 'Pacific/Auckland' }).format(new Date()));
+  const season = ['summer', 'autumn', 'winter', 'spring'][Math.floor((month % 12) / 3)];
+  const seasonal = flavour.querySelector('[value="seasonal"]');
+  seasonal.textContent = season[0].toUpperCase() + season.slice(1) + ' cooking picks';
+  seasonal.hidden = false;
   const startingFlavour = new URLSearchParams(location.search).get('flavour');
   if ([...flavour.options].some(option => option.value === startingFlavour)) {
     flavour.value = startingFlavour;
   }
   function filterVarieties() {
     for (const row of rows) {
-      row.hidden = flavour.value !== 'All flavours' && row.dataset.family !== flavour.value;
+      row.hidden = flavour.value === 'seasonal' ? row.dataset.season !== season
+        : flavour.value !== 'All flavours' && row.dataset.family !== flavour.value;
     }
   }
   filterVarieties();
