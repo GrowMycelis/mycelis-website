@@ -283,3 +283,5 @@
   .page-refills .variety-rows li { grid-template-columns: minmax(4.3rem, 20%) minmax(0, 1fr); align-items: start; }
   .page-refills .variety-rows .counter { grid-column: 2; }
 }
+
+@media (max-width: 650px) { .launch-lineup .lineup-model { display: block; } }
