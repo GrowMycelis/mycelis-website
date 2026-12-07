@@ -9,11 +9,7 @@
   --soft-olive: #e7ebde;
   --linen: #eeeae0;
   --muted-ink: #54594f;
-  --surface-radius: 28px;
-  --surface-radius-mobile: 20px;
-  --panel-radius: 20px;
-  --panel-radius-mobile: 16px;
-  --surface-gutter: clamp(.75rem, 2.5vw, 2rem);
+  --panel-radius: 12px;
   --bg-main: var(--warm);
   --bg-paper: var(--white);
   --bg-soft: var(--linen);
@@ -30,7 +26,6 @@
   --virelis-soft: var(--soft-olive);
   --food-ink: var(--forest-deep);
   --content-max: 1360px;
-  --section-space: clamp(2.75rem, 5vw, 4.25rem);
 }
 .site-header { background: var(--warm); border-color: var(--warm-grey); backdrop-filter: none; }
 .wordmark, .footer-mark { display: inline-flex; gap: .55rem; align-items: center; min-height: 44px; color: var(--forest); }
@@ -38,17 +33,18 @@
 .wordmark-text { font-family: var(--display-font); font-size: clamp(1.3rem, 2.2vw, 1.65rem); font-weight: 650; line-height: 1.08; letter-spacing: -.045em; }
 .primary-nav a { min-height: 44px; }
 .primary-nav a.nav-shop { color: var(--forest); }
-.shop-status, .hero-stage { border-radius: 8px; font-size: .75rem; }
-.solid-link { border-radius: 8px; transition: background-color .18s; }
+.shop-status, .hero-stage { border-radius: 4px; font-size: .75rem; }
+.solid-link { border-radius: 6px; transition: background-color .18s; }
 .solid-link--green, .solid-link--purple { background: var(--forest); color: var(--white); }
 .solid-link--green:hover, .solid-link--purple:hover { background: var(--forest-deep); color: var(--white); box-shadow: none; transform: none; }
 .solid-link--outline { border-color: var(--forest); color: var(--forest); background: transparent; }
 .solid-link--outline:hover { background: var(--soft-olive); }
 .arrow-link > [aria-hidden="true"] { display: none; }
 .mycelis-hero, .virelis-hero, .about-hero--with-image, .content-tint, .waitlist, .product-end,
-.prototype-card, .preorder-product { border-radius: var(--surface-radius); box-shadow: none; }
 .refill-card, .model-visuals img, .story-image, .prototype-story figure, .virelis-development-media,
-.food-card, .waitlist-embed iframe { border-radius: var(--panel-radius); box-shadow: none; }
+.food-card, .prototype-card, .preorder-product, .waitlist-embed iframe {
+  border-radius: var(--panel-radius); box-shadow: none;
+}
 .mycelis-hero, .virelis-hero, .about-hero--with-image, .content-tint, .product-end,
 .food-overview, .food-section, .refill-plans, .waitlist { background: var(--bg-paper); }
 .mycelis-hero h1, .virelis-hero h1, .home-intro h1 { color: var(--charcoal); background: none; }
@@ -63,7 +59,7 @@
 .brand-footer-note { margin-top: .4rem; color: var(--muted-ink); font-size: .875rem; }
 
 .section-index.ownership-kicker { color: var(--forest); font-weight: 650; }
-.ownership-feature { align-items: start; background: var(--soft-olive); border: 1px solid var(--border-subtle); border-radius: var(--surface-radius); }
+.ownership-feature { align-items: start; background: var(--soft-olive); border: 1px solid var(--border-subtle); border-radius: var(--panel-radius); }
 .ownership-feature h2 { color: var(--forest-deep); }
 .ownership-feature .ownership-links { gap: .35rem 1.5rem; }
 .ownership-feature .ownership-links a { display: inline-flex; align-items: center; min-height: 44px; color: var(--forest-deep); }
@@ -75,83 +71,4 @@
 @media (max-width: 620px) {
   .duel-copy { padding-top: .45rem; }
   .duel-render-label { top: 1.4rem; padding-block: .12rem; }
-}
-
-/* Give each primary page section the same quiet, rounded-paper surface. */
-main > section:not(.duel-hero) {
-  margin: 1.25rem clamp(.75rem, 2.5vw, 2rem);
-  border-radius: var(--surface-radius);
-  background: var(--bg-paper);
-}
-
-/* The comparison hero is already an image-led card; frame it in the same paper surface. */
-main > .duel-hero {
-  gap: clamp(.35rem, .75vw, .65rem);
-  padding: clamp(.35rem, .75vw, .65rem);
-  border-radius: var(--surface-radius);
-  background: var(--bg-paper);
-  box-shadow: none;
-}
-
-main > .duel-hero .duel-panel { border-radius: var(--panel-radius); }
-
-/* The kit details and private information page have their own content wrappers. */
-main > .kit-section { padding: clamp(1.5rem, 3vw, 3rem); }
-main > .preorder-intro {
-  width: calc(100% - var(--surface-gutter) - var(--surface-gutter));
-  max-width: calc(var(--content-max) - 4rem);
-  margin-block: 1.25rem;
-  border-radius: var(--surface-radius);
-  background: var(--bg-paper);
-}
-.privacy-main {
-  width: calc(100% - var(--surface-gutter) - var(--surface-gutter));
-  max-width: calc(var(--content-max) - 4rem);
-  margin-block: 1.25rem;
-  border-radius: var(--surface-radius);
-  background: var(--bg-paper);
-}
-.privacy-main > header { max-width: 50rem; }
-.privacy-main section .prose { max-width: 70ch; }
-
-@media (max-width: 720px) {
-  main > section:not(.duel-hero) {
-    margin: .75rem .75rem;
-    border-radius: var(--surface-radius-mobile);
-  }
-
-  main > .duel-hero {
-    padding: .35rem;
-    border-radius: var(--surface-radius-mobile);
-  }
-
-  main > .duel-hero .duel-panel { border-radius: var(--panel-radius-mobile); }
-  main > .kit-section { padding: 1.25rem; }
-  main > .preorder-intro, .privacy-main { border-radius: var(--surface-radius-mobile); }
-}
-
-/* Keep the image-led home card and footer aligned with the same surface grid. */
-main > .duel-hero { margin: 1.25rem clamp(.75rem, 2.5vw, 2rem) 0; }
-main > .kit-hero, main > .kit-feature { border: 0; }
-main > .kit-hero .kit-stage img, main > .kit-feature .kit-stage img { border-radius: var(--panel-radius); }
-.site-footer {
-  width: calc(100% - var(--surface-gutter) - var(--surface-gutter));
-  max-width: calc(var(--content-max) - 4rem);
-  margin: 1.25rem auto 1rem;
-  border: 0;
-  border-radius: var(--surface-radius);
-  background: var(--bg-paper);
-}
-
-@media (max-width: 720px) {
-  main > .duel-hero { margin: .75rem .75rem 0; }
-  main > .kit-hero .kit-stage img, main > .kit-feature .kit-stage img { border-radius: var(--panel-radius-mobile); }
-  .prototype-card, .preorder-product { border-radius: var(--surface-radius-mobile); }
-  .refill-card, .model-visuals img, .story-image, .prototype-story figure,
-  .virelis-development-media, .food-card, .waitlist-embed iframe,
-  .preorder-media, .prototype-card figure { border-radius: var(--panel-radius-mobile); }
-  .site-footer {
-    width: calc(100% - 1.5rem);
-    border-radius: var(--surface-radius-mobile);
-  }
 }
