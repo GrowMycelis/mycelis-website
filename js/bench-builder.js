@@ -128,9 +128,59 @@ function structure(){
     piece.joins=[[1,0],[0,1]].filter(([dx,dy])=>garden.has(key(x+dx,y+dy,z)));
     links+=piece.joins.length;
   }
-  return {pieces,posts,links};
+  const covered = pieces.filter(({x,y,z}) => {
+    for(let above=z+1; above<levels; above++) {
+      if(garden.has(key(x,y,above))) return true;
+    }
+    return false;
+  });
+  return {pieces,posts,links,covered};
 }
 let assembly;
+function suggestedMove() {
+  // Move a planted tray first. A wholly empty column also keeps lower trays clear.
+  const tray=assembly.covered.find(piece=>piece.t.crop) || assembly.covered[0];
+  if(!tray) return null;
+  const occupied=new Set(assembly.pieces.map(piece=>piece.x+','+piece.y));
+  let nearest=null, distance=Infinity;
+  for(let y=0;y<side;y++) for(let x=0;x<side;x++){
+    const steps=Math.abs(tray.x-x)+Math.abs(tray.y-y);
+    if(steps<distance && !occupied.has(x+','+y)){
+      nearest={tray,x,y};
+      distance=steps;
+    }
+  }
+  return nearest;
+}
+find('[data-light-move]').onclick=()=>{
+  const move=suggestedMove();
+  if(!move) return;
+  const {tray,x,y}=move;
+  remember();
+  garden.delete(tray.pos);
+  garden.set(key(x,y,tray.z),tray.t);
+  level=tray.z;
+  motion=null;
+  save();
+  refresh();
+  find('#light-check').focus({preventScroll:true});
+};
+function updateLightCheck(){
+  const count=assembly.covered.length;
+  const summary=count===0 ? (garden.size?'All trays are open overhead.':'Place a tray to check its overhead space.')
+    : count===1?'1 tray has another tray above it.':count+' trays have another tray above them.';
+  const label=find('[data-light-summary]');
+  if(label.textContent!==summary) label.textContent=summary;
+  const badge=find('[data-shade-link]');
+  badge.hidden=!count;
+  badge.textContent='☀ '+count+' covered';
+  const advice=find('[data-light-advice]');
+  advice.hidden=!count;
+  const move=suggestedMove();
+  advice.textContent=move?'The marked trays may get less light. Try moving one sideways into an open column.':'Stagger the levels or consider a light beneath the upper tray.';
+  find('[data-light-move]').hidden=!move;
+  find('#light-check').classList.toggle('has-cover',count>0);
+}
 function draw(){
   if(!assembly)return;
   const w=world.clientWidth,h=world.clientHeight;
@@ -178,6 +228,15 @@ function draw(){
       ctx.restore();
     }
   }
+  // Draw markers after all tiers so a tray above cannot hide the feedback.
+  for(const {x,y,z} of assembly.covered){
+    const [cx,cy]=projection(x,y,z);
+    const r=Math.min(13,6/scale+3);
+    ctx.fillStyle='#ffe2a1';ctx.strokeStyle='#775119';ctx.lineWidth=1.6;
+    ctx.beginPath();ctx.arc(cx,cy+20,r,0,Math.PI*2);ctx.fill();ctx.stroke();
+    ctx.fillStyle='#52360c';ctx.font='bold '+(r*1.55)+'px system-ui';ctx.textAlign='center';
+    ctx.fillText('☀',cx,cy+20+r*.52);
+  }
   for(const {x,y,button} of buttons){
     const [cx,cy]=projection(x,y,level);
     button.style.left=(ox+cx*scale)+'px'; button.style.top=(oy+cy*scale)+'px';
@@ -189,6 +248,7 @@ function draw(){
 }
 function refresh(){
   assembly=structure();
+  updateLightCheck();
   const hints={build:'Tap a + to place a tray. Raise the level to build upwards.',plant:'Pick a seed mat, then tap a tray on this level.',paint:'Pick a colour, then tap a tray on this level.',remove:'Tap a tray to remove it. Its neighbours keep their supports.'};
   find('[data-hint]').textContent=hints[tool];
   find('[data-level]').textContent='Level '+(level+1);
