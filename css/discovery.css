@@ -219,7 +219,6 @@
 
 .variety-greens-photo { display: block; width: 100%; height: auto; aspect-ratio: 13 / 8; object-fit: cover; border-radius: .45rem; }
 .variety-photo-note { font-size: .82rem; }
-.bundle-layout .counter button { min-width: 44px; min-height: 44px; }
 @media (min-width: 641px) {
   .variety-rows li { grid-template-columns: clamp(4.5rem, 8vw, 7.5rem) minmax(0, 1fr) auto; }
 }
@@ -260,9 +259,7 @@
   .seed-mat-modes { scroll-margin-top: 3.25rem; }
 }
 
-.page-refills .counter { justify-content: flex-end; }
-.page-refills .counter button { width: auto; min-width: 44px; padding-inline: .48rem; font-size: .9rem; font-weight: 700; }
-.page-refills .counter [hidden] { display: none; }
+.page-refills .counter { justify-self: end; }
 
 .page-refills .variety-photo-frame { border-radius: .45rem; }
 .page-refills .variety-photo-action {

@@ -57,7 +57,8 @@ function refresh() {
     const plus = row.querySelector('[data-change="2"]');
     minus.hidden = !count;
     minus.disabled = !count;
-    plus.textContent = count ? '+2' : 'Add 2';
+    plus.textContent = count ? '+' : 'Add 2';
+    plus.parentElement.classList.toggle('is-empty', !count);
     plus.disabled = choosingFree ? free >= earned : paid >= MAX_PAID_MATS;
     minus.setAttribute('aria-label', 'Remove two ' + mode + ' ' + name + ' mats');
     plus.setAttribute('aria-label', 'Add two ' + mode + ' ' + name + ' mats');
@@ -132,7 +133,9 @@ reset.addEventListener('click', () => {
 for (const row of rows) {
   const greens = row.querySelector('[data-serving-photo]');
   createVarietyPhoto(greens, { name: row.dataset.name, meal: greens.dataset.servingPhoto });
-  row.querySelector('.counter').addEventListener('click', event => {
+  const counter = row.querySelector('.counter');
+  counter.classList.add('mat-quantity');
+  counter.addEventListener('click', event => {
     const button = event.target.closest('button[data-change]');
     if (!button) return;
     const current = choosingFree ? freeCounts : counts;
@@ -142,7 +145,7 @@ for (const row of rows) {
     else delete current[name];
     refresh();
     if (button.hidden || button.disabled) {
-      const alternate = row.querySelector('.counter button:not([hidden]):not(:disabled)');
+      const alternate = counter.querySelector('button:not([hidden]):not(:disabled)');
       alternate?.focus({ preventScroll: true });
     }
   });
