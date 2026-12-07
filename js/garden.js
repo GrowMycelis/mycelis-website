@@ -11,8 +11,20 @@ if (bundle) {
   const rows = [...bundle.querySelectorAll('[data-name]')];
   const counts = new Map();
   let size = 6;
+  const flavour = bundle.querySelector('#flavour');
+  const startingFlavour = new URLSearchParams(location.search).get('flavour');
+  if ([...flavour.options].some(option => option.value === startingFlavour)) {
+    flavour.value = startingFlavour;
+  }
+  function filterVarieties() {
+    for (const row of rows) {
+      row.hidden = flavour.value !== 'All flavours' && row.dataset.family !== flavour.value;
+    }
+  }
+  filterVarieties();
   const refresh = () => {
     const total = [...counts.values()].reduce((a,b) => a+b, 0);
+    bundle.querySelector('[data-mobile-count]').textContent = total + ' of ' + size + ' mats';
     for (const row of rows) {
       const n = counts.get(row.dataset.name) || 0;
       row.querySelector('output').textContent = n;
@@ -39,9 +51,7 @@ if (bundle) {
     refresh();
   });
   bundle.addEventListener('change', event=>{
-    if(event.target.id==='flavour'){
-      for(const row of rows)row.hidden=event.target.value!=='All flavours'&&row.dataset.family!==event.target.value;
-    }
+    if (event.target === flavour) filterVarieties();
     if(event.target.name==='size'){
       size=Number(event.target.value);
       let remaining=size;
