@@ -30,6 +30,7 @@
   --virelis-soft: var(--soft-olive);
   --food-ink: var(--forest-deep);
   --content-max: 1360px;
+  --section-space: clamp(2.75rem, 5vw, 4.25rem);
 }
 .site-header { background: var(--warm); border-color: var(--warm-grey); backdrop-filter: none; }
 .wordmark, .footer-mark { display: inline-flex; gap: .55rem; align-items: center; min-height: 44px; color: var(--forest); }

@@ -277,23 +277,24 @@ h3 { font-size: clamp(1.3rem, 2vw, 1.75rem); font-weight: 600; letter-spacing: -
 .food-overview, .food-section { padding: var(--section-space) var(--page-gutter); }
 .food-overview .section-heading, .food-section .section-heading { max-width: 45rem; }
 .food-overview .section-heading > p:last-child, .food-section .section-heading > p:last-child { margin-top: 1.25rem; color: var(--text-secondary); }
-.food-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
-.food-card { display: flex; min-width: 0; flex-direction: column; padding: clamp(1.5rem, 3vw, 2.25rem); border: 1px solid var(--border-subtle); border-radius: var(--panel-radius); background: var(--bg-paper); }
-.food-card--mycelis { background: linear-gradient(145deg, #f3eef8, white 72%); }
-.food-card--virelis { background: linear-gradient(145deg, #edf3e8, white 72%); }
-.food-card h3 { margin-top: 1.25rem; }
-.food-card > p:not(.product-name) { margin-top: 1rem; margin-bottom: 1.5rem; color: var(--text-secondary); }
+.food-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(1.5rem, 4vw, 3.5rem); }
+.food-card { display: flex; min-width: 0; flex-direction: column; padding: 1.25rem 0 0; border: 0; border-top: 1px solid var(--border-subtle); background: transparent; }
+.food-card h3 { margin-top: .85rem; }
+.food-card > p:not(.product-name) { margin-top: .8rem; margin-bottom: 1.25rem; color: var(--text-secondary); }
 .food-card .arrow-link { align-self: flex-start; margin-top: auto; }
+.food-overview-note { max-width: 80ch; margin-top: 1.5rem; color: var(--text-secondary); font-size: .875rem; }
 .food-section { margin-block: 1.25rem; border-radius: 28px; background: var(--bg-paper); }
 .food-section--mycelis { --food-ink: var(--mycelis-ink); --food-line: #d8c8e4; }
 .food-section--virelis { --food-ink: var(--virelis-dark); --food-line: #c9d7c1; }
 .food-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 3vw, 2.5rem); }
-.food-facts article { min-width: 0; padding-top: 1.25rem; border-top: 2px solid var(--food-line); }
-.food-facts h3 { color: var(--food-ink); font-size: 1.5rem; }
+.food-facts article { min-width: 0; padding-top: 1.25rem; border-top: 1px solid var(--food-line); }
+.food-facts h3 { color: var(--food-ink); font-size: clamp(1.35rem, 2vw, 1.65rem); }
 .food-facts p { margin-top: 1rem; color: var(--text-secondary); }
 .nutrition-context { margin-bottom: 1.25rem; color: var(--text-secondary); font-size: .8125rem; }
 .nutrient-tags { display: flex; flex-wrap: wrap; gap: .4rem; margin: 1rem 0 0; padding: 0; list-style: none; }
-.nutrient-tags li { padding: .25rem .6rem; border: 1px solid #d1ddca; border-radius: 999px; background: #f0f5ed; color: var(--virelis-dark); font-size: .75rem; line-height: 1.5; }
+.nutrient-tags li { color: var(--virelis-dark); font-size: .875rem; font-weight: 600; line-height: 1.5; }
+.nutrient-tags li::after { margin-inline-start: .4rem; color: var(--text-secondary); content: "·"; }
+.nutrient-tags li:last-child::after { content: none; }
 .nutrition-range-note { margin-top: 1rem; }
 .source-ref { color: var(--food-ink, var(--text-primary)); font-size: .875rem; text-decoration: underline; text-underline-offset: .2em; white-space: nowrap; }
 .evidence-note { max-width: 85ch; margin-top: 2rem; color: var(--text-secondary); font-size: .875rem; line-height: 1.65; }
@@ -497,7 +498,7 @@ h3 { font-size: clamp(1.3rem, 2vw, 1.75rem); font-weight: 600; letter-spacing: -
   .prototype-card { padding: .75rem .75rem 1.25rem; border-radius: 20px; }
   .prototype-card figure, .prototype-story figure, .virelis-development-media, .story-image { border-radius: 16px; }
   .prototype-card > p, .prototype-card > h3, .prototype-card > .arrow-link { margin-inline: .35rem; }
-  .food-card { padding: 1.25rem; border-radius: 18px; }
+  .food-card { padding: 1rem 0 0; border-radius: 0; }
   .faq-section, .build-notes, .food-section, .refill-plans, .model-comparison, .cartridge-guide, .content-tint, .grow-your-way, .product-end { border-radius: 20px; }
   .food-facts, .build-notes-grid, .refill-notes { gap: 1.5rem; }
   .food-facts article, .refill-notes article { padding-top: 1rem; }
