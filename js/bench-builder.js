@@ -1,4 +1,5 @@
-import { drawTray, finishes } from './bench-scene.js?v=3';
+import { solve, unsupported, size as side, height as levels } from './tray-structure.js?v=1';
+import { drawTray, finishes } from './bench-scene.js?v=4';
 
 const builder = document.querySelector('#builder');
 const find = selector => builder.querySelector(selector);
@@ -16,8 +17,8 @@ const crops = [
   ['Spinach Santana F1','santana-spinach',97,43,1.08,1.45],
   ['Amaranth Garnet Red','garnet-red-amaranth',332,56,1.17,1.3,'#ae536e']
 ].map(([name,slug,hue,saturation,height,length,stem='#c4c8a4'])=>({name,slug,hue,saturation,height,length,stem}));
-const side = 4;
-const levels = 4;
+
+
 const key = (x,y,z) => [x,y,z].join(',');
 
 const tile = (x,y,z,crop='broccoli',finish='chalk') => [key(x,y,z),{crop,finish}];
@@ -75,6 +76,7 @@ let motion=null,frame;
 function apply(x,y){
   const pos=key(x,y,level), old=garden.get(pos);
   if(tool==='build' ? old : !old) return;
+  if((tool==='build'||tool==='remove') && !canChange(pos,tool==='remove')) return;
   const value=tool==='build'?{crop:select.value,finish:colour}:tool==='plant'?{...old,crop:select.value}:{...old,finish:colour};
   if(tool!=='remove' && old?.crop===value.crop && old?.finish===value.finish) return;
   remember();
@@ -116,27 +118,24 @@ function projection(x,y,z){
   const [a,b]=rotated(x,y);
   return [(ca*(a-1.5)-sa*(b-1.5))*113,(sa*(a-1.5)+ca*(b-1.5))*63-z*82];
 }
-function structure(){
-  const pieces=[...garden].map(([pos,t])=>{const [x,y,z]=pos.split(',').map(Number); return {x,y,z,t,pos};});
-  let posts=0,links=0;
-  for(const piece of pieces){
-    const {x,y,z}=piece;
-    let base=z-1;
-    while(base>=0&&!garden.has(key(x,y,base)))base--;
-    piece.base=base<0?0:base+.16;
-    if(z>0)posts+=4;
-    piece.joins=[[1,0],[0,1]].filter(([dx,dy])=>garden.has(key(x+dx,y+dy,z)));
-    links+=piece.joins.length;
+let assembly, transitions=new Map();
+const frameMode=find('[data-frame-mode]');
+try { if(sessionStorage.getItem('mycelis-frame-mode')==='perimeter') frameMode.value='perimeter'; } catch {}
+frameMode.onchange=()=>{
+  try { sessionStorage.setItem('mycelis-frame-mode',frameMode.value); } catch {}
+  refresh();
+};
+function allowed(candidate){
+  for(const pos of unsupported(candidate)){
+    if(!assembly.invalid.has(pos)) return false;
   }
-  const covered = pieces.filter(({x,y,z}) => {
-    for(let above=z+1; above<levels; above++) {
-      if(garden.has(key(x,y,above))) return true;
-    }
-    return false;
-  });
-  return {pieces,posts,links,covered};
+  return true;
 }
-let assembly;
+function canChange(pos,remove){
+  const candidate=new Map(garden);
+  if(remove) candidate.delete(pos); else candidate.set(pos,{crop:'',finish:'chalk'});
+  return allowed(candidate);
+}
 function suggestedMove() {
   // Move a planted tray first. A wholly empty column also keeps lower trays clear.
   const tray=assembly.covered.find(piece=>piece.t.crop) || assembly.covered[0];
@@ -146,6 +145,10 @@ function suggestedMove() {
   for(let y=0;y<side;y++) for(let x=0;x<side;x++){
     const steps=Math.abs(tray.x-x)+Math.abs(tray.y-y);
     if(steps<distance && !occupied.has(x+','+y)){
+      const candidate=new Map(garden);
+      candidate.delete(tray.pos);
+      candidate.set(key(x,y,tray.z),tray.t);
+      if(!allowed(candidate)) continue;
       nearest={tray,x,y};
       distance=steps;
     }
@@ -163,21 +166,21 @@ find('[data-light-move]').onclick=()=>{
   motion=null;
   save();
   refresh();
-  find('#light-check').focus({preventScroll:true});
+  (assembly.covered.length ? find('#light-check') : find('[data-undo]')).focus({preventScroll:true});
 };
 function updateLightCheck(){
   const count=assembly.covered.length;
-  const summary=count===0 ? (garden.size?'All trays are open overhead.':'Place a tray to check its overhead space.')
-    : count===1?'1 tray has another tray above it.':count+' trays have another tray above them.';
+  find('#light-check').hidden=!count;
+  const summary=count===1?'One planted tray is tightly enclosed.':count+' planted trays are tightly enclosed.';
   const label=find('[data-light-summary]');
   if(label.textContent!==summary) label.textContent=summary;
   const badge=find('[data-shade-link]');
   badge.hidden=!count;
-  badge.textContent='☀ '+count+' covered';
+  badge.textContent='☀ '+count+' deep shade';
   const advice=find('[data-light-advice]');
   advice.hidden=!count;
   const move=suggestedMove();
-  advice.textContent=move?'The marked trays may get less light. Try moving one sideways into an open column.':'Stagger the levels or consider a light beneath the upper tray.';
+  advice.textContent=move?'A tray directly overhead and neighbours on three or more sides may leave little daylight. Try an open column.':'Stagger the levels or consider a light beneath the upper tray.';
   find('[data-light-move]').hidden=!move;
   find('#light-check').classList.toggle('has-cover',count>0);
 }
@@ -211,16 +214,28 @@ function draw(){
     pieces.push({x,y,z,pos:motion.pos,t:motion.old,joins:[],base:z});
   }
   const progress=motion?Math.min(1,(performance.now()-motion.start)/210):1;
-  for(let floor=0;floor<=max;floor++){
+  for(let floor=0;floor<levels;floor++){
     if(floor===level && floor>0)grid(floor,'rgba(88,116,84,.42)');
+    const members=[...assembly.parts.values(),...[...transitions.values()].filter(t=>!t.enter).map(t=>t.part)];
+    for(const part of members){
+      if(part.b[2]!==floor) continue;
+      const tween=transitions.get(part.key);
+      let fraction=1;
+      if(tween){
+        const time=Math.min(1,(performance.now()-tween.start)/200);
+        fraction=tween.enter?time:1-time;
+        if(time>=1) transitions.delete(part.key);
+      }
+      const end=part.a.map((v,i)=>v+(part.b[i]-v)*fraction);
+      ctx.save();
+      ctx.globalAlpha=fraction*(floor>level?.76:1);
+      line(part.a,end,part.type==='post'?'#987653':'#576555',part.type==='post'?5:7);
+      ctx.restore();
+    }
     for(const p of pieces.filter(p=>p.z===floor).sort((a,b)=>projection(a.x,a.y,0)[1]-projection(b.x,b.y,0)[1])){
       const {x,y,z}=p;
       ctx.save();
       if(z>level)ctx.globalAlpha=.76;
-      for(const dx of [-.38,.38])for(const dy of [-.38,.38]){
-        if(z>0){line([x+dx,y+dy,p.base],[x+dx,y+dy,z],'#886d51',5.6);line([x+dx-.01,y+dy,p.base],[x+dx-.01,y+dy,z],'#c8aa82',2);}
-      }
-      for(const [dx,dy] of p.joins)line([x+dx*.43,y+dy*.43,z+.06],[x+dx*.57,y+dy*.57,z+.06],'#746958',7);
       const [cx,cy]=projection(x,y,z);
       let lift=0;
       if(p.pos===motion?.pos){lift=motion.tool==='remove'?progress*12:(1-progress)**2*18; if(motion.tool==='remove')ctx.globalAlpha*=1-progress;}
@@ -241,13 +256,21 @@ function draw(){
     const [cx,cy]=projection(x,y,level);
     button.style.left=(ox+cx*scale)+'px'; button.style.top=(oy+cy*scale)+'px';
   }
-  if(hover && tool==='build'&&!garden.has(key(...hover,level))){
+  if(hover && tool==='build'&&!garden.has(key(...hover,level)) && canChange(key(...hover,level),false)){
     const [cx,cy]=projection(...hover,level);ctx.globalAlpha=.30;ctx.drawImage(sprite({crop:select.value,finish:colour},0),cx-80,cy-84.8,160,160);ctx.globalAlpha=1;
   }
-  if(motion){cancelAnimationFrame(frame);if(progress<1)frame=requestAnimationFrame(draw);else motion=null;}
+  if(progress===1) motion=null;
+  cancelAnimationFrame(frame);
+  if(motion || transitions.size) frame=requestAnimationFrame(draw);
 }
 function refresh(){
-  assembly=structure();
+  const oldParts=assembly?.parts;
+  assembly=solve(garden,frameMode.value==='perimeter');
+  if(oldParts && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    const start=performance.now();
+    for(const [key,part] of oldParts) if(!assembly.parts.has(key)) transitions.set(key,{part,start,enter:false});
+    for(const [key,part] of assembly.parts) if(!oldParts.has(key)) transitions.set(key,{part,start,enter:true});
+  }
   updateLightCheck();
   const hints={build:'Tap a + to place a tray. Raise the level to build upwards.',plant:'Pick a seed mat, then tap a tray on this level.',paint:'Pick a colour, then tap a tray on this level.',remove:'Tap a tray to remove it. Its neighbours keep their supports.'};
   find('[data-hint]').textContent=hints[tool];
@@ -260,12 +283,19 @@ function refresh(){
   for(const b of builder.querySelectorAll('[data-colour]')) b.setAttribute('aria-pressed',String(colour===b.dataset.colour));
   for(const {x,y,button} of buttons){
     const t=garden.get(key(x,y,level));
-    button.hidden=tool==='build'?Boolean(t):!t;
+    button.hidden=tool==='build'?Boolean(t)||!canChange(key(x,y,level),false):!t;
+    button.disabled=tool==='remove' && Boolean(t) && !canChange(key(x,y,level),true);
+    button.title=button.disabled?'Remove the dependent upper trays first':'';
     button.textContent=tool==='build'?'+':tool==='remove'?'−':'●';
     button.setAttribute('aria-label',tool+' at column '+(x+1)+', row '+(y+1)+', level '+(level+1));
   }
   find('[data-inventory]').textContent=garden.size+' '+(garden.size===1?'tray':'trays');
-  find('[data-structure]').textContent=assembly.posts+' support posts · '+assembly.links+' side connectors';
+  const posts=[...assembly.parts.values()].filter(p=>p.type==='post').length;
+  find('[data-structure]').textContent=posts+' post sections · '+(assembly.parts.size-posts)+' docking rails';
+  const visible=buttons.filter(({button})=>!button.hidden).length;
+  if(assembly.invalid.size) find('[data-hint]').textContent='This saved layout has unsupported upper trays. Add a supporting level below or remove those trays.';
+  else if(tool==='build' && !visible && level>1) find('[data-hint]').textContent='Build on the level below to support all four corners here.';
+  else if(tool==='remove') find('[data-hint]').textContent='Remove upper trays first where a lower tray supports them.';
   draw();
 }
 if(setup && Object.hasOwn(presets,setup)){

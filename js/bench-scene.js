@@ -41,6 +41,15 @@ export function drawTray(context, top, crop, palette, index, finish) {
   context.shadowOffsetY = 5;
   surface(.95, 0, '#5d685a');
   context.restore();
+  // Dry docking lips project from the outside edge into the inter-tray gap.
+  context.save();
+  context.transform(ax,ay,bx,by,...project(0,0,.06,top));
+  context.fillStyle=finish.rim;
+  for(let turn=0;turn<4;turn++){
+    context.fillRect(-.19,-.57,.38,.11);
+    context.rotate(Math.PI/2);
+  }
+  context.restore();
   for (let layer = 0; layer <= 12; layer++) {
     const tone = finish.base + layer * 2;
     surface(.96 + layer * .0033, layer * .011, 'rgb(' + tone + ',' + (tone + finish.green) + ',' + (tone + finish.blue) + ')');

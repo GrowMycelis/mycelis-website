@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="css/discovery.css?v=20261207-range">
 <link rel="stylesheet" href="css/studio.css?v=20261208">
 <link rel="stylesheet" href="css/bench-builder.css?v=4">
-<script type="module" src="js/bench-builder.js?v=4"></script>
+<script type="module" src="js/bench-builder.js?v=5"></script>
 </head>
   <body class="page-home">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -62,15 +62,16 @@
             <p data-hint></p>
             <label class="play-option" data-crop-label>Seed mat <select data-crop></select></label>
             <fieldset class="play-option" data-finishes><legend>Tray colour</legend><div class="swatch-row"></div></fieldset>
-            <section class="light-check" id="light-check" tabindex="-1" aria-labelledby="light-title">
-              <h3 id="light-title">Overhead light</h3>
+            <details><summary>Frame options</summary><label class="play-option">Structure <select data-frame-mode><option value="minimal">Fewest rails</option><option value="perimeter">Full perimeter</option></select></label></details>
+            <section hidden class="light-check" id="light-check" tabindex="-1" aria-labelledby="light-title">
+              <h3 id="light-title">Deep shade risk</h3>
               <p role="status" data-light-summary></p>
               <p data-light-advice hidden></p>
               <button type="button" data-light-move hidden>Try a staggered layout</button>
               <small>Actual light also depends on your window or grow light.</small>
             </section>
             <div class="play-inventory"><strong data-inventory></strong><small data-structure></small></div>
-            <small>Concept playground · Stacked layouts and connectors are experimental.</small>
+            <small>Concept playground · Shared frames are design concepts pending load and fit tests.</small>
           </aside>
         </div>
         <p class="visually-hidden" role="status" data-bench-status></p>
