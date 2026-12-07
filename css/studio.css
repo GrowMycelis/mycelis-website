@@ -1,0 +1,57 @@
+/* Chalk surfaces, charcoal framing and a narrow oak-toned slat detail. */
+:root {
+  --warm: #f7f8f4;
+  --warm-grey: #d4d8d0;
+  --linen: #eef0eb;
+  --charcoal: #222824;
+  --soft-olive: #e7ece2;
+  --forest: #354d3d;
+  --muted-ink: #515b53;
+  --panel-radius: 5px;
+  --studio-dark: #232a27;
+}
+.site-header, .primary-nav.is-open { background: var(--studio-dark); }
+.site-header { border-color: #404943; }
+.site-header .wordmark, .site-header .menu-button,
+.site-header .primary-nav a:is(:hover, [aria-current="page"], .nav-shop) { color: #fff; }
+.site-header .wordmark img { filter: brightness(0) invert(1); }
+.site-header .primary-nav a { color: #e0e5de; border-color: #48524b; }
+.site-header .shop-status { color: #e1e9ce; border-color: #677361; }
+.site-header :focus-visible { outline-color: #dce9ac; outline-offset: 2px; }
+.site-footer { background: #e9ede6; }
+.section-index, .eyebrow, .kit-kicker { letter-spacing: .055em; }
+.range-intro { margin-block: clamp(2.2rem, 5vw, 4.8rem) clamp(1.4rem, 3vw, 2.7rem); }
+.range-intro h1 { font-size: clamp(3.1rem, 5.9vw, 5.9rem); font-weight: 500; letter-spacing: -.063em; }
+.range-intro h1 em { color: #526b50; }
+.paired-range { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(.55rem, 1.2vw, 1rem); }
+.paired-range .duel-panel { border-radius: 4px; background: var(--studio-dark); color: #fafbf6; }
+.paired-range .duel-panel--mycelis { background: #dce5d5; color: #203126; }
+.paired-range .duel-visual { height: clamp(17rem, 29vw, 25rem); aspect-ratio: auto; }
+.paired-range .duel-device { object-position: 50% 51%; }
+.paired-range .family-caption { order: 0; padding: 1.1rem clamp(1rem, 2.4vw, 2.2rem) 1.35rem; }
+.family-caption strong { font-weight: 500; font-size: clamp(1.85rem, 3vw, 3rem); }
+.family-caption span { margin-bottom: .2rem; font-weight: 500; }
+.family-caption i { display: grid; place-items: center; width: 2.5rem; height: 2.5rem; border: 1px solid currentColor; border-radius: 50%; }
+.paired-range .duel-panel:focus-visible { outline: 3px solid #c3d597; outline-offset: -4px; }
+.paired-range figcaption { border-radius: 2px; background: #f6f7f2; }
+.range-compare { border-top: 1px solid var(--warm-grey); padding-top: 1.4rem; }
+.flavour-feature { border-radius: var(--panel-radius); background: #dce5d5; }
+.page-refills .garden-hero, .page-starter-kit .kit-section:has(.kit-items) { background: #e4eae0; }
+.page-guides .garden-hero, .page-virelis .finish-studio { background: #e3e9ea; }
+.kit-hero, .garden-hero { position: relative; }
+.kit-hero::before, .garden-hero::before {
+  position: absolute; inset: 0 auto 0 0; width: 8px; border-radius: 4px 0 0 4px;
+  background: repeating-linear-gradient(90deg, #9d7954 0 2px, #d4b99a 2px 4px); content: "";
+}
+.kit-stage img, .garden-photo img { border-radius: 3px; }
+.mix-ticket { background: #edf0e9; border: 1px solid var(--warm-grey); }
+@media (max-width: 650px) {
+  .range-intro { margin-block: 1.65rem 1.15rem; gap: .85rem; }
+  .range-intro h1 { font-size: clamp(2.7rem, 10vw, 3.8rem); }
+  .paired-range { grid-template-columns: 1fr 1fr; margin-inline: var(--page-gutter); }
+  .paired-range .duel-visual { height: clamp(9rem, 42vw, 15rem); }
+  .paired-range .family-caption { padding: .75rem .65rem .9rem; }
+  .family-caption strong { font-size: clamp(1.4rem, 5.3vw, 2rem); }
+  .family-caption span { font-size: .7rem; }
+  .family-caption i { display: none; }
+}
