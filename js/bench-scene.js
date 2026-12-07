@@ -2,7 +2,9 @@
 const angle = -.48;
 const cos = Math.cos(angle), sin = Math.sin(angle);
 const unit = 100;
-const finishes = {
+export const finishes = {
+  clay: {base:143, green:-43, blue:-57, rim:'#dfa390'},
+  ochre: {base:159, green:-30, blue:-77, rim:'#e0c07e'},
   chalk: {base:90, green:5, blue:-4, rim:'#d8dbca'},
   graphite: {base:48, green:3, blue:2, rim:'#777d76'},
   sage: {base:89, green:23, blue:1, rim:'#b9cba7'}
@@ -20,7 +22,7 @@ function randomSource(seed) {
   };
 }
 
-function drawTray(context, top, crop, palette, index, finish) {
+export function drawTray(context, top, crop, palette, index, finish) {
   const random = randomSource(401 + index * 79);
   const [ax, ay] = project(1, 0, 0, top), [bx, by] = project(0, 1, 0, top);
   function surface(size, z, colour) {
@@ -89,61 +91,4 @@ function drawTray(context, top, crop, palette, index, finish) {
       context.beginPath(); context.moveTo(tx,ty); context.lineTo(lx,ly); context.stroke();
     }
   }
-}
-
-export function createBenchScene(container) {
-  const canvas = document.createElement('canvas');
-  canvas.setAttribute('aria-hidden','true');
-  container.append(canvas);
-  const context = canvas.getContext('2d');
-  const sprites = new Map();
-  let current, frame, animation;
-  function draw() {
-    if (!context || !current) return;
-    const { pairs, kit, top, crop } = current;
-    const width = container.clientWidth, height = container.clientHeight;
-    if (!width || !height) return;
-    const ratio = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = Math.round(width * ratio); canvas.height = Math.round(height * ratio);
-    context.setTransform(ratio,0,0,ratio,0,0);
-    const columns = pairs === 1 ? 2 : Math.ceil(Math.sqrt(pairs*2));
-    const trays = Array.from({length:pairs*2}, (_,i) => {
-      const x = (i % columns) * 1.13, y = Math.floor(i/columns) * 1.13;
-      const [cx,cy] = project(x,y,0,top);
-      return {cx,cy,i,filled:kit === 'starter' && i < 2};
-    }).sort((a,b)=>a.cy-b.cy);
-    const halfWidth = top ? 51 : 70, halfDepth = top ? 50 : 40;
-    const minX = Math.min(...trays.map(t=>t.cx))-halfWidth;
-    const maxX = Math.max(...trays.map(t=>t.cx))+halfWidth;
-    const minY = Math.min(...trays.map(t=>t.cy))-halfDepth-(top ? 5 : 37);
-    const maxY = Math.max(...trays.map(t=>t.cy))+halfDepth+12;
-    const scale = Math.min(width*.9/(maxX-minX),height*.96/(maxY-minY),3);
-    context.translate((width-(maxX+minX)*scale)/2,(height-(maxY+minY)*scale)/2);
-    context.scale(scale,scale);
-    for (const tray of trays) {
-      const finish = current.finishes[tray.i] || 'chalk';
-      const key = [top, tray.filled ? crop.slug : 'empty', tray.filled ? tray.i : 0, finish].join(':');
-      let sprite = sprites.get(key);
-      if (!sprite) {
-        sprite = document.createElement('canvas');
-        sprite.width = 480; sprite.height = 480;
-        const brush = sprite.getContext('2d');
-        brush.setTransform(3,0,0,3,240,254);
-        drawTray(brush,top,tray.filled,crop,tray.i,finishes[finish]);
-        if (sprites.size >= 12) sprites.delete(sprites.keys().next().value);
-        sprites.set(key,sprite);
-      }
-      context.drawImage(sprite,tray.cx-80,tray.cy-254/3,160,160);
-    }
-  }
-  new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(draw); }).observe(container);
-  return state => {
-    const changed = current && (current.pairs !== state.pairs || current.kit !== state.kit || current.top !== state.top || current.crop !== state.crop || current.finishes !== state.finishes);
-    current = state;
-    draw();
-    if (changed && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      animation?.cancel();
-      animation = canvas.animate([{opacity:.8,transform:'translateY(-3px)'},{opacity:1,transform:'none'}],{duration:190,easing:'ease-out'});
-    }
-  };
 }

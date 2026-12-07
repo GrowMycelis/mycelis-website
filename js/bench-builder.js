@@ -1,4 +1,4 @@
-import { createBenchScene } from './bench-scene.js?v=2';
+import { drawTray, finishes } from './bench-scene.js?v=3';
 
 const builder = document.querySelector('#builder');
 const find = selector => builder.querySelector(selector);
@@ -16,107 +16,203 @@ const crops = [
   ['Spinach Santana F1','santana-spinach',97,43,1.08,1.45],
   ['Amaranth Garnet Red','garnet-red-amaranth',332,56,1.17,1.3,'#ae536e']
 ].map(([name,slug,hue,saturation,height,length,stem='#c4c8a4'])=>({name,slug,hue,saturation,height,length,stem}));
-const range = { starter:29, trays:15, maxPreviewPairs:4 };
-const initial = {kit:'starter', pairs:1, variety:'broccoli', finishes:[]};
+const side = 4;
+const levels = 4;
+const key = (x,y,z) => [x,y,z].join(',');
+
+const tile = (x,y,z,crop='broccoli',finish='chalk') => [key(x,y,z),{crop,finish}];
 const presets = {
-  starter: initial,
-  expanded: {...initial, pairs:2},
-  trays: {...initial, kit:'trays'}
+  starter:[tile(1,1,0),tile(2,1,0)],
+  expanded:[tile(1,1,0),tile(2,1,0),tile(1,2,0,''),tile(2,2,0,'')],
+  trays:[tile(1,1,0,''),tile(2,1,0,'')],
+  playground:[tile(1,1,0,'broccoli'),tile(1,2,0,'radish-rambo','clay'),tile(2,1,1,'tasty-tendrils-pea','sage')]
 };
-const finishes = ['chalk','graphite','sage'];
-const storageKey = 'mycelis-bench-preview-v1';
-function restore() {
-  const setup = new URLSearchParams(location.search).get('setup');
-  if (setup && Object.hasOwn(presets,setup)) return presets[setup];
+const storage = 'mycelis-playground-1';
+const cropById = new Map(crops.map(c=>[c.slug,c]));
+function readGarden() {
   try {
-    const value = JSON.parse(sessionStorage.getItem(storageKey));
-    if (value && ['starter','trays'].includes(value.kit) && Number.isInteger(value.pairs) &&
-      value.pairs >= 1 && value.pairs <= range.maxPreviewPairs && crops.some(c=>c.slug===value.variety)) {
-      const colours = Array.isArray(value.finishes) ? value.finishes.slice(0,8).map(colour=>finishes.includes(colour) ? colour : 'chalk') : [];
-      return {kit:value.kit, pairs:value.pairs, variety:value.variety, finishes:colours};
-    }
-  } catch { /* The preview also works when browser storage is unavailable. */ }
-  return initial;
+    const saved = JSON.parse(sessionStorage.getItem(storage));
+    if (Array.isArray(saved) && saved.length <= side*side*levels && saved.every(([pos,t])=>
+      /^[0-3],[0-3],[0-3]$/.test(pos) && Object.hasOwn(finishes,t.finish) && (!t.crop || cropById.has(t.crop)))) return new Map(saved);
+    const old = JSON.parse(sessionStorage.getItem('mycelis-bench-preview-v1'));
+    if (old && Number.isInteger(old.pairs) && old.pairs>=1 && old.pairs<=4)
+      return new Map(Array.from({length:old.pairs*2},(_,i)=>tile(i%side,Math.floor(i/side),0,old.kit==='starter' && i<2 && cropById.has(old.variety)?old.variety:'',Object.hasOwn(finishes,old.finishes?.[i])?old.finishes[i]:'chalk')));
+  } catch { /* Storage is optional. */ }
+  return new Map(presets.playground);
 }
-let state = restore(), top = false;
-const undo = [], redo = [];
-const select = find('#bench-variety');
-const finishTray = find('[data-finish-tray]');
-const finishColour = find('[data-finish-colour]');
-for (const crop of crops) select.add(new Option(crop.name,crop.slug));
-const renderScene = createBenchScene(find('.bench-model'));
-find('.bench-workspace').hidden = false;
-
-function render(announce = true) {
-  const crop = crops.find(item=>item.slug === state.variety);
-  const starter = state.kit === 'starter';
-  const trays = state.pairs * 2;
-  const price = 'NZ$' + (range[state.kit] + (state.pairs-1) * range.trays);
-  const parts = trays + ' trays · ' + (starter ? '2 included mats' : 'No mats');
-  const description = trays + ' manual trays on one level. ' + (starter ? 'Two trays planted with ' + crop.name + '.' : 'All trays empty.');
-  find('.bench-model').setAttribute('aria-label',description);
-  find('[data-tray-count]').textContent = trays + ' trays · ' + price;
-  find('[data-parts]').textContent = parts;
-  find('[data-price]').textContent = price;
-  find('[data-add]').disabled = state.pairs === range.maxPreviewPairs;
-  find('[data-add] span').textContent = state.pairs === range.maxPreviewPairs ? 'Preview fits eight trays' : 'Add two trays · $15';
-  find('[data-add]').title = state.pairs === range.maxPreviewPairs ? 'The preview fits eight trays' : 'Add two empty trays for NZ$15';
-  find('[data-remove]').disabled = state.pairs <= 1;
-  find('[data-undo]').disabled = !undo.length;
-  find('[data-redo]').disabled = !redo.length;
-  find('.bench-edit').hidden = state.pairs === 1 && !undo.length && !redo.length;
-  find('.bench-crop').hidden = !starter;
-  select.value = crop.slug;
-  find('.bench-crop img').src = 'assets/virelis/varieties/greens/' + crop.slug + '.webp';
-  find('input[value="' + state.kit + '"]').checked = true;
-  find('.bench-details').href = starter ? 'starter-kit.html' : 'starter-kit.html#trays';
-  find('.bench-details').textContent = starter ? 'See kit details ↗' : 'See tray details ↗';
-  find('[data-view]').setAttribute('aria-pressed',String(top));
-  const trayIndex = Math.min(Number(finishTray.value), trays-1);
-  if (finishTray.options.length !== trays) {
-    finishTray.replaceChildren(...Array.from({length:trays},(_,index)=>new Option('Tray ' + (index+1),index)));
-  }
-  finishTray.value = trayIndex;
-  finishColour.value = state.finishes[trayIndex] || 'chalk';
-  renderScene({...state,top,crop});
-  if (announce) find('[data-bench-status]').textContent = description + ' Estimated total ' + price + '.';
+const setup = new URLSearchParams(location.search).get('setup');
+let garden = setup && Object.hasOwn(presets,setup) ? new Map(presets[setup]) : readGarden();
+let level=0, rotation=0, tool='build', colour='sage', hover=null;
+const previous=[], next=[];
+const canvas=find('canvas'), ctx=canvas.getContext('2d'), world=find('.play-world');
+const targets=find('.play-targets'), select=find('[data-crop]');
+select.add(new Option('Empty tray',''));
+for(const crop of crops) select.add(new Option(crop.name,crop.slug));
+select.value='broccoli';
+const buttons=[];
+for(let y=0;y<side;y++) for(let x=0;x<side;x++){
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='play-point';
+  button.onclick=()=>apply(x,y);
+  button.onpointerenter=()=>{hover=[x,y]; draw();};
+  button.onpointerleave=()=>{hover=null; draw();};
+  button.onfocus=button.onpointerenter;
+  button.onblur=button.onpointerleave;
+  targets.append(button); buttons.push({x,y,button});
 }
-
-function save() {
-  try { sessionStorage.setItem(storageKey, JSON.stringify(state)); } catch { /* Storage is optional. */ }
-  render();
+for(const [name,finish] of Object.entries(finishes)){
+  const b=document.createElement('button'); b.type='button'; b.dataset.colour=name;
+  b.setAttribute('aria-label',name); b.title=name; b.style.setProperty('--sample',finish.rim);
+  b.onclick=()=>{colour=name; refresh();}; find('.swatch-row').append(b);
 }
-function change(updates) {
-  undo.push(state);
-  if (undo.length > 40) undo.shift();
-  redo.length = 0;
-  state = {...state,...updates};
-  save();
+function remember(){
+  previous.push(new Map(garden)); if(previous.length>60) previous.shift();
+  next.length=0;
 }
-builder.querySelectorAll('[name="bench-kit"]').forEach(input=>input.addEventListener('change',()=>change({kit:input.value})));
-select.addEventListener('change',()=>change({variety:select.value}));
-find('[data-add]').addEventListener('click',()=>change({pairs:state.pairs+1}));
-find('[data-remove]').addEventListener('click',()=>change({pairs:state.pairs-1,finishes:state.finishes.slice(0,(state.pairs-1)*2)}));
-finishTray.addEventListener('change',()=>{ finishColour.value = state.finishes[finishTray.value] || 'chalk'; });
-finishColour.addEventListener('change',()=>{
-  const colours = [...state.finishes];
-  colours[finishTray.value] = finishColour.value;
-  change({finishes:colours});
+function save(){try{sessionStorage.setItem(storage,JSON.stringify([...garden]));}catch{}}
+let motion=null,frame;
+function apply(x,y){
+  const pos=key(x,y,level), old=garden.get(pos);
+  if(tool==='build' ? old : !old) return;
+  const value=tool==='build'?{crop:select.value,finish:colour}:tool==='plant'?{...old,crop:select.value}:{...old,finish:colour};
+  if(tool!=='remove' && old?.crop===value.crop && old?.finish===value.finish) return;
+  remember();
+  if(tool==='remove') garden.delete(pos); else garden.set(pos,value);
+  motion=matchMedia('(prefers-reduced-motion: reduce)').matches?null:{pos,old,tool,start:performance.now()};
+  save(); refresh();
+  find('[data-bench-status]').textContent=find('[data-inventory]').textContent+'. '+find('[data-structure]').textContent;
+}
+function travel(from,to){if(!from.length)return; to.push(garden); garden=from.pop(); motion=null; save(); refresh();}
+find('[data-undo]').onclick=()=>travel(previous,next);
+find('[data-redo]').onclick=()=>travel(next,previous);
+find('[data-turn]').onclick=()=>{rotation=(rotation+1)%4; refresh();};
+find('[data-up]').onclick=()=>{level=Math.min(level+1,levels-1);refresh();};
+find('[data-down]').onclick=()=>{level=Math.max(level-1,0);refresh();};
+for(const b of builder.querySelectorAll('[data-tool]')) b.onclick=()=>{tool=b.dataset.tool;refresh();};
+select.onchange=()=>draw();
+document.querySelectorAll('[data-preset]').forEach(a=>a.onclick=e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  e.preventDefault(); remember();garden=new Map(presets[a.dataset.preset]);level=0;motion=null;save();refresh();builder.scrollIntoView();find('[data-turn]').focus({preventScroll:true});
 });
-document.querySelectorAll('[data-preset]').forEach(link=>link.addEventListener('click',event=>{
-  if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-  event.preventDefault();
-  change(presets[link.dataset.preset]);
-  builder.scrollIntoView();
-  find('[data-view]').focus({preventScroll:true});
-}));
-function goBack(from,to) {
-  if (!from.length) return;
-  to.push(state);
-  state = from.pop();
-  save();
+const sprites=new Map();
+function sprite(t,i){
+  const id=[t.crop,t.finish,i%2].join('/');
+  if(!sprites.has(id)){
+    const c=document.createElement('canvas');c.width=c.height=400;
+    const brush=c.getContext('2d');brush.setTransform(2.5,0,0,2.5,200,212);
+    drawTray(brush,false,Boolean(t.crop),cropById.get(t.crop),i%2,finishes[t.finish]);
+    if(sprites.size>40)sprites.delete(sprites.keys().next().value);
+    sprites.set(id,c);
+  }
+  return sprites.get(id);
 }
-find('[data-undo]').addEventListener('click',()=>goBack(undo,redo));
-find('[data-redo]').addEventListener('click',()=>goBack(redo,undo));
-find('[data-view]').addEventListener('click',()=>{ top = !top; render(false); });
-render(false);
+function rotated(x,y){
+  for(let i=0;i<rotation;i++) [x,y]=[side-1-y,x];
+  return [x,y];
+}
+const ca=Math.cos(-.48), sa=Math.sin(-.48);
+function projection(x,y,z){
+  const [a,b]=rotated(x,y);
+  return [(ca*(a-1.5)-sa*(b-1.5))*113,(sa*(a-1.5)+ca*(b-1.5))*63-z*82];
+}
+function structure(){
+  const pieces=[...garden].map(([pos,t])=>{const [x,y,z]=pos.split(',').map(Number); return {x,y,z,t,pos};});
+  let posts=0,links=0;
+  for(const piece of pieces){
+    const {x,y,z}=piece;
+    let base=z-1;
+    while(base>=0&&!garden.has(key(x,y,base)))base--;
+    piece.base=base<0?0:base+.16;
+    if(z>0)posts+=4;
+    piece.joins=[[1,0],[0,1]].filter(([dx,dy])=>garden.has(key(x+dx,y+dy,z)));
+    links+=piece.joins.length;
+  }
+  return {pieces,posts,links};
+}
+let assembly;
+function draw(){
+  if(!assembly)return;
+  const w=world.clientWidth,h=world.clientHeight;
+  if(!w||!h)return;
+  const ratio=Math.min(devicePixelRatio,2);
+  if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);}
+  ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
+  const max=Math.max(level,...assembly.pieces.map(p=>p.z),0);
+  const scale=Math.min((w-20)/620,(h-15)/(375+max*82));
+  const ox=w/2,oy=h/2+(18+max*41)*scale;
+  ctx.translate(ox,oy);ctx.scale(scale,scale);
+  function line(a,b,ink,width){
+    ctx.beginPath();ctx.moveTo(...projection(...a));ctx.lineTo(...projection(...b));ctx.strokeStyle=ink;ctx.lineWidth=width;ctx.lineCap='round';ctx.stroke();
+  }
+  function grid(z,ink){
+    for(let i=-.5;i<=side-.5;i++){line([i,-.5,z],[i,side-.5,z],ink,1.4);line([-.5,i,z],[side-.5,i,z],ink,1.4);}
+  }
+  ctx.beginPath();
+  for(const [i,corner] of [[-.5,-.5],[side-.5,-.5],[side-.5,side-.5],[-.5,side-.5]].entries()){
+    const point=projection(...corner,0);
+    if(i===0)ctx.moveTo(...point); else ctx.lineTo(...point);
+  }
+  ctx.closePath();ctx.fillStyle='#eaf0df';ctx.shadowColor='#65815955';ctx.shadowBlur=9;ctx.shadowOffsetY=4;ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+  grid(0,'#b5c3ac');
+  const pieces=assembly.pieces.slice();
+  if(motion?.tool==='remove') {
+    const [x,y,z]=motion.pos.split(',').map(Number);
+    pieces.push({x,y,z,pos:motion.pos,t:motion.old,joins:[],base:z});
+  }
+  const progress=motion?Math.min(1,(performance.now()-motion.start)/210):1;
+  for(let floor=0;floor<=max;floor++){
+    if(floor===level && floor>0)grid(floor,'rgba(88,116,84,.42)');
+    for(const p of pieces.filter(p=>p.z===floor).sort((a,b)=>projection(a.x,a.y,0)[1]-projection(b.x,b.y,0)[1])){
+      const {x,y,z}=p;
+      ctx.save();
+      if(z>level)ctx.globalAlpha=.76;
+      for(const dx of [-.38,.38])for(const dy of [-.38,.38]){
+        if(z>0){line([x+dx,y+dy,p.base],[x+dx,y+dy,z],'#886d51',5.6);line([x+dx-.01,y+dy,p.base],[x+dx-.01,y+dy,z],'#c8aa82',2);}
+      }
+      for(const [dx,dy] of p.joins)line([x+dx*.43,y+dy*.43,z+.06],[x+dx*.57,y+dy*.57,z+.06],'#746958',7);
+      const [cx,cy]=projection(x,y,z);
+      let lift=0;
+      if(p.pos===motion?.pos){lift=motion.tool==='remove'?progress*12:(1-progress)**2*18; if(motion.tool==='remove')ctx.globalAlpha*=1-progress;}
+      ctx.drawImage(sprite(p.t,x+y),cx-80,cy-84.8-lift,160,160);
+      ctx.restore();
+    }
+  }
+  for(const {x,y,button} of buttons){
+    const [cx,cy]=projection(x,y,level);
+    button.style.left=(ox+cx*scale)+'px'; button.style.top=(oy+cy*scale)+'px';
+  }
+  if(hover && tool==='build'&&!garden.has(key(...hover,level))){
+    const [cx,cy]=projection(...hover,level);ctx.globalAlpha=.30;ctx.drawImage(sprite({crop:select.value,finish:colour},0),cx-80,cy-84.8,160,160);ctx.globalAlpha=1;
+  }
+  if(motion){cancelAnimationFrame(frame);if(progress<1)frame=requestAnimationFrame(draw);else motion=null;}
+}
+function refresh(){
+  assembly=structure();
+  const hints={build:'Tap a + to place a tray. Raise the level to build upwards.',plant:'Pick a seed mat, then tap a tray on this level.',paint:'Pick a colour, then tap a tray on this level.',remove:'Tap a tray to remove it. Its neighbours keep their supports.'};
+  find('[data-hint]').textContent=hints[tool];
+  find('[data-level]').textContent='Level '+(level+1);
+  find('[data-up]').disabled=level===levels-1;find('[data-down]').disabled=!level;
+  find('[data-undo]').disabled=!previous.length;find('[data-redo]').disabled=!next.length;
+  find('[data-crop-label]').hidden=!['build','plant'].includes(tool);
+  find('[data-finishes]').hidden=!['build','paint'].includes(tool);
+  for(const b of builder.querySelectorAll('[data-tool]')) b.setAttribute('aria-pressed',String(tool===b.dataset.tool));
+  for(const b of builder.querySelectorAll('[data-colour]')) b.setAttribute('aria-pressed',String(colour===b.dataset.colour));
+  for(const {x,y,button} of buttons){
+    const t=garden.get(key(x,y,level));
+    button.hidden=tool==='build'?Boolean(t):!t;
+    button.textContent=tool==='build'?'+':tool==='remove'?'−':'●';
+    button.setAttribute('aria-label',tool+' at column '+(x+1)+', row '+(y+1)+', level '+(level+1));
+  }
+  find('[data-inventory]').textContent=garden.size+' '+(garden.size===1?'tray':'trays');
+  find('[data-structure]').textContent=assembly.posts+' support posts · '+assembly.links+' side connectors';
+  draw();
+}
+if(setup && Object.hasOwn(presets,setup)){
+  save();
+  const url=new URL(location.href);
+  url.searchParams.delete('setup');
+  history.replaceState(history.state,'',url);
+}
+find('.playground').hidden=false;
+refresh(); new ResizeObserver(draw).observe(world);
