@@ -20,7 +20,7 @@ The protected shop is separately hosted. Its authentication, catalogue and sourc
 ## Content boundaries
 
 - Customer FAQs focus on practical product choices. About focuses on the brand and design approach. Keep internal troubleshooting, incomplete test lists and production planning out of these sections; retain clear availability and consumer-rights information.
-- Indicative prices are Mycelis Classic NZ$299 and Pro NZ$399, and Virelis Starter NZ$29, Classic NZ$179 and Pro NZ$299. The public refill planner shows NZ$4 per two-mat pack and the NZ$12 / $21 / $30 bundle prices for 6 / 12 / 18 mats. Prices exclude shipping. Twelve variety cards show flavour, growing difficulty, and suggested dishes, with seasonal cooking collections and credited serving photography.
+- Indicative prices are Mycelis Classic NZ$299 and Pro NZ$399, and Virelis Starter NZ$29, Classic NZ$179 and Pro NZ$299. The public refill planner shows NZ$2 per mat, selected two at a time, and the NZ$12 / $21 / $30 bundle prices for 6 / 12 / 18 mats. Prices exclude shipping. Twelve variety cards show flavour, growing difficulty, and suggested dishes, with seasonal cooking collections and credited serving photography.
 - Classic is the tactile-control model; Pro adds a screen, scheduling and estimates. Both retain the same intended growing purpose. Do not infer better Pro harvests or completed Classic automation from renders.
 - Keep development observations, intended functions and unvalidated claims distinct. No formal product-safety approval is claimed; customer trials await electrical safety assessment.
 - Official refills are optional. Keep DIY support separate from an open-source commitment and preserve consumer rights.
