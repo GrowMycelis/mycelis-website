@@ -2,6 +2,11 @@
 const angle = -.48;
 const cos = Math.cos(angle), sin = Math.sin(angle);
 const unit = 100;
+const finishes = {
+  chalk: {base:90, green:5, blue:-4, rim:'#d8dbca'},
+  graphite: {base:48, green:3, blue:2, rim:'#777d76'},
+  sage: {base:89, green:23, blue:1, rim:'#b9cba7'}
+};
 
 function project(x, y, z, top) {
   if (top) return [x * unit, y * unit - z * 3];
@@ -15,7 +20,7 @@ function randomSource(seed) {
   };
 }
 
-function drawTray(context, top, crop, palette, index) {
+function drawTray(context, top, crop, palette, index, finish) {
   const random = randomSource(401 + index * 79);
   const [ax, ay] = project(1, 0, 0, top), [bx, by] = project(0, 1, 0, top);
   function surface(size, z, colour) {
@@ -35,10 +40,10 @@ function drawTray(context, top, crop, palette, index) {
   surface(.95, 0, '#5d685a');
   context.restore();
   for (let layer = 0; layer <= 12; layer++) {
-    const tone = 90 + layer * 2;
-    surface(.96 + layer * .0033, layer * .011, 'rgb(' + tone + ',' + (tone + 5) + ',' + (tone - 4) + ')');
+    const tone = finish.base + layer * 2;
+    surface(.96 + layer * .0033, layer * .011, 'rgb(' + tone + ',' + (tone + finish.green) + ',' + (tone + finish.blue) + ')');
   }
-  surface(1, .144, '#d8dbca');
+  surface(1, .144, finish.rim);
   surface(.926, .145, '#5a6253');
   surface(.875, .146, crop ? '#68543a' : '#a5ae98');
   if (!crop) {
@@ -116,14 +121,15 @@ export function createBenchScene(container) {
     context.translate((width-(maxX+minX)*scale)/2,(height-(maxY+minY)*scale)/2);
     context.scale(scale,scale);
     for (const tray of trays) {
-      const key = [top, tray.filled ? crop.slug : 'empty', tray.filled ? tray.i : 0].join(':');
+      const finish = current.finishes[tray.i] || 'chalk';
+      const key = [top, tray.filled ? crop.slug : 'empty', tray.filled ? tray.i : 0, finish].join(':');
       let sprite = sprites.get(key);
       if (!sprite) {
         sprite = document.createElement('canvas');
         sprite.width = 480; sprite.height = 480;
         const brush = sprite.getContext('2d');
         brush.setTransform(3,0,0,3,240,254);
-        drawTray(brush,top,tray.filled,crop,tray.i);
+        drawTray(brush,top,tray.filled,crop,tray.i,finishes[finish]);
         if (sprites.size >= 12) sprites.delete(sprites.keys().next().value);
         sprites.set(key,sprite);
       }
@@ -132,7 +138,7 @@ export function createBenchScene(container) {
   }
   new ResizeObserver(() => { cancelAnimationFrame(frame); frame = requestAnimationFrame(draw); }).observe(container);
   return state => {
-    const changed = current && (current.pairs !== state.pairs || current.kit !== state.kit || current.top !== state.top || current.crop !== state.crop);
+    const changed = current && (current.pairs !== state.pairs || current.kit !== state.kit || current.top !== state.top || current.crop !== state.crop || current.finishes !== state.finishes);
     current = state;
     draw();
     if (changed && !matchMedia('(prefers-reduced-motion: reduce)').matches) {

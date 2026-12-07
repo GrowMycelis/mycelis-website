@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Mycelis | Grow microgreens at home</title>
-    <meta name="description" content="Explore the Christchurch-designed Virelis Starter Kit, microgreen seed mats and reusable growing trays.">
+    <title>Mycelis | The Microgreen Company</title>
+    <meta name="description" content="Build a microgreen garden with Mycelis. Start with two trays, explore seed mat varieties and expand at your own pace.">
     <link rel="canonical" href="https://mycelis.co.nz/">
     <link rel="icon" href="assets/branding/mycelis-home-192.png" type="image/png" sizes="192x192">
     <link rel="icon" href="assets/branding/mycelis-home-icon.svg" type="image/svg+xml" sizes="any">
@@ -13,21 +13,21 @@
     <meta name="theme-color" content="#232a27">
     <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mycelis">
-    <meta property="og:title" content="Mycelis | Grow microgreens at home">
-    <meta property="og:description" content="Explore the Christchurch-designed Virelis Starter Kit, microgreen seed mats and reusable growing trays.">
+    <meta property="og:title" content="Mycelis | The Microgreen Company">
+    <meta property="og:description" content="Build a microgreen garden with Mycelis. Start with two trays, explore seed mat varieties and expand at your own pace.">
     <meta property="og:url" content="https://mycelis.co.nz/">
-    <meta property="og:image" content="https://mycelis.co.nz/assets/branding/dome-social.jpg">
+    <meta property="og:image" content="https://mycelis.co.nz/assets/virelis/trays-wide.webp">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Mycelis | Grow microgreens at home">
-    <meta name="twitter:description" content="Explore the Christchurch-designed Virelis Starter Kit, microgreen seed mats and reusable growing trays.">
-    <meta name="twitter:image" content="https://mycelis.co.nz/assets/branding/dome-social.jpg">
+    <meta name="twitter:title" content="Mycelis | The Microgreen Company">
+    <meta name="twitter:description" content="Build a microgreen garden with Mycelis. Start with two trays, explore seed mat varieties and expand at your own pace.">
+    <meta name="twitter:image" content="https://mycelis.co.nz/assets/virelis/trays-wide.webp">
     <script src="js/main.js" defer></script><script src="js/product-availability.js" defer></script><script src="js/garden.js?v=20261207-range" defer></script><link rel="stylesheet" href="css/styles.css?v=20261207-sunday">
 <link rel="stylesheet" href="css/brand.css?v=20261207-sunday">
 <link rel="stylesheet" href="css/starter-kit.css?v=20261207-sunday">
 <link rel="stylesheet" href="css/discovery.css?v=20261207-range">
 <link rel="stylesheet" href="css/studio.css?v=20261208">
-<link rel="stylesheet" href="css/bench-builder.css?v=1">
-<script type="module" src="js/bench-builder.js?v=1"></script>
+<link rel="stylesheet" href="css/bench-builder.css?v=2">
+<script type="module" src="js/bench-builder.js?v=2"></script>
 </head>
   <body class="page-home">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -40,19 +40,14 @@
         <button class="menu-button" type="button" aria-expanded="false" aria-controls="primary-nav" data-menu-button>
           <span class="menu-label">Menu</span><span class="menu-lines" aria-hidden="true"></span>
         </button>
-        <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation" data-menu>
-          <a href="mycelis.html">Mycelis</a>
-          <a href="virelis.html">Virelis</a><a href="starter-kit.html">Starter Kit</a>
-          <a href="refills.html">Refills</a><a href="guides.html">Growing guides</a><a href="about.html">About</a>
-          <a href="contact.html">Contact</a><a class="nav-shop" href="preorder.html">Shop <span class="shop-status">Coming soon</span></a>
-        </nav>
+        <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation" data-menu><a href="index.html#builder">Build your own</a><a href="starter-kit.html">Starter kits</a><a href="refills.html">Seed mats</a><a href="starter-kit.html#trays">Components</a><a href="guides.html">Growing guides</a></nav>
       </div>
     </header>
 
     <main id="main">
       <section class="bench-builder" id="builder" aria-labelledby="builder-title">
         <header class="bench-heading">
-          <p class="bench-label">Microgreen garden builder</p>
+          <p class="bench-label">Mycelis · The Microgreen Company</p>
           <h1 id="builder-title">Grow <em>your way.</em></h1>
           <p>Choose what to grow and make room for it on your bench.</p>
         </header>
@@ -65,13 +60,17 @@
           <div class="bench-controls">
             <h2>Your setup</h2>
             <fieldset class="bench-kit"><legend>Start with</legend>
-              <label><input type="radio" name="bench-kit" value="starter" checked><span>Starter Kit</span></label>
+              <label><input type="radio" name="bench-kit" value="starter" checked><span>Mycelis Starter</span></label>
               <label><input type="radio" name="bench-kit" value="trays"><span>Trays only</span></label>
             </fieldset>
             <div class="bench-crop"><label for="bench-variety">Included seed mats</label>
               <div><img src="assets/virelis/varieties/greens/broccoli.webp" width="58" height="48" alt=""><select id="bench-variety"></select></div>
             </div>
             <div class="bench-edit"><button type="button" data-remove>Remove two trays</button><button type="button" data-undo>Undo</button><button type="button" data-redo>Redo</button></div>
+            <details class="bench-finishes"><summary>Try different tray colours</summary>
+              <p>Colour concepts for the preview.</p>
+              <div><label>Tray <select data-finish-tray></select></label><label>Colour <select data-finish-colour><option value="chalk">Chalk</option><option value="graphite">Graphite</option><option value="sage">Sage</option></select></label></div>
+            </details>
             <div class="bench-total"><div><span>Estimated total</span><strong data-price>NZ$29</strong></div>
               <p data-parts>2 trays · 2 included mats</p><small>Preview only · Shipping separate</small>
             </div>
@@ -81,28 +80,18 @@
         <p class="visually-hidden" role="status" data-bench-status></p>
         <noscript><p>The Starter Kit includes two trays and two seed mats for NZ$29. <a class="inline-link" href="starter-kit.html">Explore the kit</a>.</p></noscript>
       </section>
-      <section class="duel-hero paired-range" id="growers" aria-label="Explore manual microgreen growing">
-        <a class="duel-panel duel-panel--virelis" href="starter-kit.html" aria-label="Explore the Virelis Starter Kit">
-          <figure class="duel-visual"><img class="duel-device" src="assets/virelis/starter-kit-window.webp" alt="Virelis manual microgreen growing kit concept on a bench" width="960" height="1200" loading="lazy"><figcaption>Starter Kit · Concept render</figcaption></figure>
-          <div class="family-caption"><div><span>Two trays + mats · NZ$29</span><strong>Starter Kit</strong></div><i aria-hidden="true">↗</i></div>
-        </a>
-        <a class="duel-panel duel-panel--mycelis" href="refills.html#bundle" aria-label="Explore microgreen seed mats">
-          <figure class="duel-visual"><img class="duel-device" src="assets/virelis/varieties/greens/broccoli.webp" alt="A tray of broccoli microgreens" width="520" height="320" loading="lazy"><figcaption>Broccoli microgreens · Representative photo</figcaption></figure>
-          <div class="family-caption"><div><span>Two mats · NZ$4</span><strong>Seed mats</strong></div><i aria-hidden="true">↗</i></div>
-        </a>
-      </section>
       <section class="range-compare" id="compare" aria-labelledby="range-title">
-        <header><div><p class="section-index">Coming to the shop</p><h2 id="range-title">The Virelis launch range.</h2></div>
+        <header><div><p class="section-index">Coming to the shop</p><h2 id="range-title">Start with a setup.</h2></div>
         <a class="arrow-link" href="#waitlist">Get launch updates <span aria-hidden="true">↗</span></a></header>
         <div class="range-lineup launch-lineup">
-          <a class="lineup-model" href="starter-kit.html"><div class="model-price"><h3>Starter Kit</h3><strong>NZ$29</strong></div><p>Two reusable growing trays and two seed mats.</p></a>
-          <a class="lineup-model" href="refills.html#bundle"><div class="model-price"><h3>Seed mats</h3><strong>NZ$4 for two</strong></div><p>Mix flavours in twos. Standalone mat orders start at six.</p></a>
-          <a class="lineup-model" href="starter-kit.html#trays"><div class="model-price"><h3>Growing trays</h3><strong>NZ$15 for two</strong></div><p>Two reusable manual trays, sold separately from seed mats.</p></a>
+          <a class="lineup-model" href="index.html?setup=starter#builder" data-preset="starter"><div class="model-price"><h3>Starter Kit</h3><strong>NZ$29</strong></div><p>Two reusable growing trays and two seed mats.</p><span class="arrow-link">Load Starter setup ↗</span></a>
+          <a class="lineup-model" href="index.html?setup=expanded#builder" data-preset="expanded"><div class="model-price"><h3>Four-tray setup</h3><strong>NZ$44</strong></div><p>One Starter Kit and one extra tray pair. Two mats included.</p><span class="arrow-link">Load four trays ↗</span></a>
+          <a class="lineup-model" href="index.html?setup=trays#builder" data-preset="trays"><div class="model-price"><h3>Growing trays</h3><strong>NZ$15 for two</strong></div><p>Two reusable manual trays, sold separately from seed mats.</p><span class="arrow-link">Load tray pair ↗</span></a>
         </div><p class="range-note">Orders open at launch. Shipping is separate.</p>
       </section>
       <section class="flavour-feature" aria-labelledby="flavour-title">
-        <figure><img loading="lazy" src="assets/virelis/trays-wide.webp" alt="Close-up of young microgreens growing across a Virelis tray"><figcaption>Tray detail · Design render</figcaption></figure>
-        <div class="flavour-copy"><p class="section-index">Virelis seed mats</p>
+        <figure><img loading="lazy" src="assets/virelis/trays-wide.webp" alt="Close-up of young microgreens growing across a Mycelis tray"><figcaption>Tray detail · Design render</figcaption></figure>
+        <div class="flavour-copy"><p class="section-index">Mycelis seed mats</p>
           <h2 id="flavour-title">Start with <em>a flavour.</em></h2>
           <p>Pick something peppery for eggs or a handful of sweet shoots for a sandwich. Mix and match at NZ$4 for 2 mats. Get 2 free at 10 mats, 4 free at 14, and 2 more for every 8 after that.</p>
           <div class="flavour-list">
@@ -112,75 +101,24 @@
           </div><a class="arrow-link" href="refills.html">Browse all refills</a>
         </div>
       </section>
-      <section class="content-split grow-your-way ownership-feature" id="philosophy" aria-labelledby="home-diy-title">
-        <div>
-<p class="section-index ownership-kicker">Our philosophy</p>
-<h2 id="home-diy-title">Convenience without dependence.</h2>
-</div>
-        <div class="prose">
-          <p>Mycelis and Virelis are designed to take care of the routine jobs. The controls are on the appliance, so you don’t need an app or cloud service to grow. There’s no subscription required.</p>
-          <p>We’re developing ready-to-grow refills for when you want to skip the prep. You can also make compatible cartridges or mats yourself.</p>
-          <div class="text-links ownership-links">
-<a class="arrow-link" href="mycelis.html#mycelis-compatibility">Mycelis cartridge compatibility</a><a class="arrow-link" href="virelis.html#virelis-compatibility">Virelis mat dimensions and fit</a>
-</div>
-          <a class="arrow-link" href="guides.html">Read the growing guides</a>
-        </div>
+      <section class="content-split grow-your-way ownership-feature" id="philosophy">
+        <div><p class="section-index">Open compatibility</p><h2>Make it yours. Keep it yours.</h2></div>
+        <div class="prose"><p>Start with two trays. Add another pair when you want to grow more or stagger your harvests. Replace trays without replacing your whole setup.</p>
+          <p>Use Mycelis seed mats or your own compatible growing materials. There’s no subscription. Keeping new components compatible with existing setups is a design priority.</p>
+          <a class="arrow-link" href="starter-kit.html#trays">Explore components</a> · <a class="arrow-link" href="guides.html#compatibility">Check mat fit</a></div>
       </section>
-      <section class="development-overview" aria-labelledby="prototype-title">
-        <div class="development-overview-heading">
-          <p class="section-index">Prototype notebook · November 2026</p>
-          <h2 id="prototype-title">From drawings to first grows.</h2>
-          <p>See the early grows that helped shape the two appliances.</p>
-        </div>
-        <div class="prototype-grid">
-          <article class="prototype-card">
-            <figure>
-              <img src="assets/mycelis/prototype-portrait.webp" alt="October 2026 Mycelis prototype growing pink oyster mushrooms, with its screen and chamber light on" width="1000" height="1250" loading="lazy">
-              <figcaption>Prototype photo · October 2026</figcaption>
-            </figure>
-            <h3>Mycelis</h3>
-            <p>The prototype has grown oyster mushrooms using its automated systems.</p>
-            <a class="arrow-link" href="mycelis.html#mycelis-prototype-title">Mycelis development status</a>
-          </article>
-          <article class="prototype-card">
-            <figure>
-              <img src="assets/virelis/prototype-growing-nov-2026.webp" alt="November 2026 Virelis prototype growing microgreens on three illuminated shelves, with a touchscreen" width="1000" height="1250" loading="lazy">
-              <figcaption>Prototype photo · November 2026</figcaption>
-            </figure>
-            <h3>Virelis</h3>
-            <p>The prototype has grown Mixed Greens, with some functions still controlled by hand.</p>
-            <a class="arrow-link" href="virelis.html#virelis-development-title">Virelis development status</a>
-          </article>
-        </div>
+      <section class="editorial" id="innovation" aria-labelledby="innovation-title">
+        <figure class="garden-photo"><img src="assets/virelis/prototype-growing-nov-2026.webp" alt="Automated microgreen research prototype with lit shelves" width="1000" height="1250" loading="lazy"></figure>
+        <div><p class="eyebrow">In development</p><h2 id="innovation-title">The future of effortless growing.</h2>
+          <p class="dek">We’re developing microgreen systems that can handle watering and lighting. We’re exploring how they could work with today’s trays.</p>
+          <div class="actions"><a class="arrow-link" href="#waitlist">Register interest in development updates</a></div></div>
       </section>
-
-      <section class="food-overview" aria-labelledby="home-food-title">
-        <div class="section-heading">
-          <p class="section-index">From the bench to your plate</p>
-          <h2 id="home-food-title">Ideas for the first harvest.</h2>
-          </div>
-        <div class="food-grid">
-          <article class="food-card food-card--mycelis">
-            <p class="product-name product-name--mycelis">Mycelis · Oyster mushrooms</p>
-            <h3>Garlic oysters from the pan.</h3>
-            <p>Tear them into a pan with garlic, or stir them through a risotto.</p>
-            <a class="arrow-link" href="mycelis.html#mycelis-food">Oyster mushrooms, on the plate <span aria-hidden="true">↗</span></a>
-          </article>
-          <article class="food-card food-card--virelis">
-            <p class="product-name product-name--virelis">Virelis · Microgreens</p>
-            <h3>Fresh greens on eggs.</h3>
-            <p>Snip a handful for a sandwich, or scatter them over eggs.</p>
-            <a class="arrow-link" href="virelis.html#virelis-food">Microgreens, variety by variety <span aria-hidden="true">↗</span></a>
-          </article>
-        </div>
-      </section>
-
       <section class="faq-section" aria-labelledby="home-questions-title">
         <div class="section-heading"><h2 id="home-questions-title">Good to know</h2></div>
         <div class="faq-list">
-          <details><summary>When can I order?</summary><div class="prose"><p>We’re preparing seed mats, manual Starter Kits and standalone trays for sale. Orders are still closed. The Mycelis and Virelis appliances remain in development.</p></div></details>
-          <details><summary>What changes from Classic to Pro?</summary><div class="prose"><p>Both are designed to handle routine growing tasks. Classic uses tactile controls. Pro adds a touchscreen, light scheduling and harvest estimates. Compare <a href="mycelis.html#mycelis-models">Mycelis models</a> and <a href="virelis.html#virelis-models">Virelis models</a>.</p></div></details>
-          <details><summary>Can I see a prototype in person?</summary><div class="prose"><p>We plan to show them at Sunday markets, but no event is confirmed. <a href="#waitlist">Join the waitlist</a> for announcements or see <a href="about.html#availability">what's planned</a>.</p></div></details>
+          <details><summary>When can I order?</summary><div class="prose"><p>We’re preparing seed mats, manual Starter Kits and standalone trays for sale. Orders are still closed.</p></div></details>
+          <details><summary>How do I get started?</summary><div class="prose"><p>Start with two trays and two mats in the Mycelis Starter. <a href="guides.html#mats">Read the growing guide</a> for the first steps.</p></div></details>
+          <details><summary>Can I add more trays later?</summary><div class="prose"><p>Yes. Extra trays come in pairs and work side by side. <a href="starter-kit.html#trays">See the tray pair</a> or <a href="contact.html">ask us a question</a>.</p></div></details>
         </div>
       </section>
 
@@ -193,11 +131,11 @@
           </div>
           <div class="waitlist-notes">
           <p class="signup-note" id="signup-preference-note">Optional: choose <strong>Development updates</strong> for news from the bench or <strong>Purchase interest</strong> to hear when orders open.</p>
-          <p class="signup-note">Signing up doesn't reserve a machine. Unsubscribe anytime. <a class="inline-link" href="privacy.html">Privacy information</a>.</p>
+          <p class="signup-note">Signing up is for updates. Unsubscribe anytime. <a class="inline-link" href="privacy.html">Privacy information</a>.</p>
           </div>
         </div>
         <div class="waitlist-form-slot">
-          <div class="waitlist-embed" aria-label="Join the Mycelis and Virelis mailing list" aria-describedby="signup-preference-note">
+          <div class="waitlist-embed" aria-label="Join the Mycelis mailing list" aria-describedby="signup-preference-note">
             <script async src="https://eocampaign1.com/form/ec371e40-a904-11f1-9cf6-f92ba149cddb.js" data-form="ec371e40-a904-11f1-9cf6-f92ba149cddb"></script>
             <noscript><p>JavaScript is required to load the signup form. You can also email <a href="mailto:hello@mycelis.co.nz">hello@mycelis.co.nz</a>.</p></noscript>
 <p class="signup-fallback">Prefer email? <a href="mailto:hello@mycelis.co.nz">Get in touch</a>.</p>
@@ -208,12 +146,12 @@
     <footer class="site-footer">
       <div class="footer-primary">
         <div>
-<a class="footer-mark" href="index.html" aria-label="Mycelis home"><img src="assets/branding/dome-symbol.svg" alt="" width="28" height="28"><span class="wordmark-text">Mycelis</span></a><p class="brand-footer-note">Indoor Growing Systems</p>
+<a class="footer-mark" href="index.html" aria-label="Mycelis home"><img src="assets/branding/dome-symbol.svg" alt="" width="28" height="28"><span class="wordmark-text">Mycelis</span></a><p class="brand-footer-note">The Microgreen Company</p>
 </div>
-        <nav aria-label="Footer navigation"><a href="mycelis.html">Mycelis</a><a href="virelis.html">Virelis</a><a href="starter-kit.html">Starter Kit</a><a href="refills.html">Refills</a><a href="guides.html">Growing guides</a><a href="about.html">About</a><a href="contact.html">Contact</a><a class="nav-shop" href="preorder.html">Shop <span class="shop-status">Coming soon</span></a><a href="privacy.html">Privacy</a></nav>
+        <nav aria-label="Footer navigation"><a href="index.html#builder">Build your own</a><a href="starter-kit.html">Starter kits</a><a href="refills.html">Seed mats</a><a href="starter-kit.html#trays">Components</a><a href="guides.html">Growing guides</a><a href="about.html">About</a><a href="contact.html">Support</a><a href="index.html#innovation">In development</a><a href="privacy.html">Privacy</a></nav>
       </div>
       <div class="footer-meta">
-<span>Designed in Christchurch, New Zealand</span><span>Appliances in development</span><span>© 2026</span>
+<span>Designed in Christchurch, New Zealand</span><span>© 2026</span>
 </div>
     </footer>
   </body>

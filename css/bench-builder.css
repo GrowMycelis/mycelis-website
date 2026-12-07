@@ -29,7 +29,11 @@
 .bench-kit input:focus-visible + span { outline: 3px solid var(--forest); outline-offset: 2px; }
 .bench-crop > div { display: flex; align-items: center; gap: .65rem; }
 .bench-crop img { width: 3.3rem; height: 2.8rem; border-radius: 3px; object-fit: cover; }
-.bench-crop select { min-width: 0; flex: 1; min-height: 44px; border: 1px solid #b7c1b2; border-radius: 4px; background: white; padding: .45rem; color: inherit; font: inherit; font-size: .91rem; }
+.bench-builder select { min-width: 0; flex: 1; min-height: 44px; border: 1px solid #b7c1b2; border-radius: 4px; background: white; padding: .45rem; color: inherit; font: inherit; font-size: .91rem; }
+.bench-finishes summary { cursor: pointer; font-size: .88rem; text-decoration: underline; text-underline-offset: .2em; }
+.bench-finishes p { margin: .4rem 0; color: var(--muted-ink); font-size: .82rem; }
+.bench-finishes > div { display: flex; flex-wrap: wrap; gap: .5rem; }
+.bench-finishes label { display: flex; align-items: center; font-size: .84rem; gap: .35rem; }
 .bench-edit { display: flex; flex-wrap: wrap; gap: .35rem; }
 .bench-edit button { border-color: transparent; padding-inline: .2rem; text-decoration: underline; text-underline-offset: .24em; }
 .bench-edit button + button { margin-left: .65rem; }

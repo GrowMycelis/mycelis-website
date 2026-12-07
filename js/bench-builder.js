@@ -1,4 +1,4 @@
-import { createBenchScene } from './bench-scene.js?v=1';
+import { createBenchScene } from './bench-scene.js?v=2';
 
 const builder = document.querySelector('#builder');
 const find = selector => builder.querySelector(selector);
@@ -17,14 +17,23 @@ const crops = [
   ['Amaranth Garnet Red','garnet-red-amaranth',332,56,1.17,1.3,'#ae536e']
 ].map(([name,slug,hue,saturation,height,length,stem='#c4c8a4'])=>({name,slug,hue,saturation,height,length,stem}));
 const range = { starter:29, trays:15, maxPreviewPairs:4 };
-const initial = {kit:'starter', pairs:1, variety:'broccoli'};
+const initial = {kit:'starter', pairs:1, variety:'broccoli', finishes:[]};
+const presets = {
+  starter: initial,
+  expanded: {...initial, pairs:2},
+  trays: {...initial, kit:'trays'}
+};
+const finishes = ['chalk','graphite','sage'];
 const storageKey = 'mycelis-bench-preview-v1';
 function restore() {
+  const setup = new URLSearchParams(location.search).get('setup');
+  if (setup && Object.hasOwn(presets,setup)) return presets[setup];
   try {
     const value = JSON.parse(sessionStorage.getItem(storageKey));
     if (value && ['starter','trays'].includes(value.kit) && Number.isInteger(value.pairs) &&
       value.pairs >= 1 && value.pairs <= range.maxPreviewPairs && crops.some(c=>c.slug===value.variety)) {
-      return {kit:value.kit, pairs:value.pairs, variety:value.variety};
+      const colours = Array.isArray(value.finishes) ? value.finishes.slice(0,8).map(colour=>finishes.includes(colour) ? colour : 'chalk') : [];
+      return {kit:value.kit, pairs:value.pairs, variety:value.variety, finishes:colours};
     }
   } catch { /* The preview also works when browser storage is unavailable. */ }
   return initial;
@@ -32,6 +41,8 @@ function restore() {
 let state = restore(), top = false;
 const undo = [], redo = [];
 const select = find('#bench-variety');
+const finishTray = find('[data-finish-tray]');
+const finishColour = find('[data-finish-colour]');
 for (const crop of crops) select.add(new Option(crop.name,crop.slug));
 const renderScene = createBenchScene(find('.bench-model'));
 find('.bench-workspace').hidden = false;
@@ -61,6 +72,12 @@ function render(announce = true) {
   find('.bench-details').href = starter ? 'starter-kit.html' : 'starter-kit.html#trays';
   find('.bench-details').textContent = starter ? 'See kit details ↗' : 'See tray details ↗';
   find('[data-view]').setAttribute('aria-pressed',String(top));
+  const trayIndex = Math.min(Number(finishTray.value), trays-1);
+  if (finishTray.options.length !== trays) {
+    finishTray.replaceChildren(...Array.from({length:trays},(_,index)=>new Option('Tray ' + (index+1),index)));
+  }
+  finishTray.value = trayIndex;
+  finishColour.value = state.finishes[trayIndex] || 'chalk';
   renderScene({...state,top,crop});
   if (announce) find('[data-bench-status]').textContent = description + ' Estimated total ' + price + '.';
 }
@@ -79,7 +96,20 @@ function change(updates) {
 builder.querySelectorAll('[name="bench-kit"]').forEach(input=>input.addEventListener('change',()=>change({kit:input.value})));
 select.addEventListener('change',()=>change({variety:select.value}));
 find('[data-add]').addEventListener('click',()=>change({pairs:state.pairs+1}));
-find('[data-remove]').addEventListener('click',()=>change({pairs:state.pairs-1}));
+find('[data-remove]').addEventListener('click',()=>change({pairs:state.pairs-1,finishes:state.finishes.slice(0,(state.pairs-1)*2)}));
+finishTray.addEventListener('change',()=>{ finishColour.value = state.finishes[finishTray.value] || 'chalk'; });
+finishColour.addEventListener('change',()=>{
+  const colours = [...state.finishes];
+  colours[finishTray.value] = finishColour.value;
+  change({finishes:colours});
+});
+document.querySelectorAll('[data-preset]').forEach(link=>link.addEventListener('click',event=>{
+  if (event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+  event.preventDefault();
+  change(presets[link.dataset.preset]);
+  builder.scrollIntoView();
+  find('[data-view]').focus({preventScroll:true});
+}));
 function goBack(from,to) {
   if (!from.length) return;
   to.push(state);
