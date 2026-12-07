@@ -233,13 +233,11 @@
 .seed-mat-reward progress::-webkit-progress-bar { background: #d0dbb4; }
 .seed-mat-reward progress::-webkit-progress-value { background: #4d6d3d; transition: width .25s ease; }
 .seed-mat-reward progress::-moz-progress-bar { background: #4d6d3d; }
-.seed-mat-milestones { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .2rem .75rem; font-size: .78rem; font-weight: 650; }
-.seed-mat-milestones .is-earned { text-decoration: underline; text-underline-offset: .18rem; }
-.seed-mat-modes { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .8rem; }
-.seed-mat-modes button { min-height: 44px; padding: .35rem .8rem; border: 1px solid #838670; border-radius: 1.5rem; background: white; color: var(--forest); font: inherit; font-weight: 650; cursor: pointer; }
-.seed-mat-modes button[aria-pressed="true"] { color: white; background: var(--forest); }
-.seed-mat-modes [data-free-mode][aria-pressed="true"] { background: #5b4169; }
-.seed-mat-modes button:disabled { background: #eeeeea; color: #515349; cursor: default; }
 @media (prefers-reduced-motion: reduce) {
   .seed-mat-reward, .seed-mat-reward progress::-webkit-progress-value { transition: none; }
 }
+
+.seed-mat-reward [hidden] { display: none; }
+.seed-mat-reward-action { display: inline-flex; align-items: center; min-height: 44px; padding: .35rem .85rem; border: 1px solid #a5b18e; border-radius: .65rem; color: var(--forest); background: white; font: inherit; font-weight: 650; cursor: pointer; }
+.seed-mat-reward.choosing-free { background: #f0e6f4; border-color: #c6add3; }
+.seed-mat-reward.choosing-free .seed-mat-reward-action { margin-top: .6rem; }
