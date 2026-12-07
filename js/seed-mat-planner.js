@@ -6,6 +6,12 @@ const planner = document.querySelector('.bundle-layout');
 const rows = [...planner.querySelectorAll('[data-name]')];
 const filter = planner.querySelector('#flavour');
 const freeMode = planner.querySelector('[data-free-mode]');
+const paidMode = planner.querySelector('[data-paid-mode]');
+const modes = planner.querySelector('.seed-mat-modes');
+const paidTab = modes.querySelector('[data-paid-tab]');
+const freeTab = modes.querySelector('[data-free-tab]');
+const paidCount = paidTab.querySelector('span');
+const freeCount = freeTab.querySelector('span');
 const reward = planner.querySelector('.seed-mat-reward');
 const progress = planner.querySelector('[data-reward-progress]');
 const announcement = planner.querySelector('[data-reward-message]');
@@ -56,7 +62,11 @@ function refresh() {
     minus.setAttribute('aria-label', 'Remove two ' + mode + ' ' + name + ' mats');
     plus.setAttribute('aria-label', 'Add two ' + mode + ' ' + name + ' mats');
   }
-  freeMode.hidden = !earned;
+  modes.hidden = !earned;
+  paidTab.setAttribute('aria-pressed', String(!choosingFree));
+  freeTab.setAttribute('aria-pressed', String(choosingFree));
+  paidCount.textContent = paid;
+  freeCount.textContent = free + ' of ' + earned;
 
   const nextMessage = nextRewardMessage(paid, rewardState);
   progress.hidden = choosingFree || !nextMessage;
@@ -65,11 +75,14 @@ function refresh() {
   reward.classList.toggle('is-earned', earned > 0);
   reward.classList.toggle('choosing-free', choosingFree);
   const freeLeft = earned - free;
+  freeMode.hidden = choosingFree || !freeLeft;
+  paidMode.hidden = !choosingFree || freeLeft > 0;
+  paidMode.textContent = paid >= MAX_PAID_MATS ? 'Edit paid mats' : 'Pick more paid mats';
   const pickLabel = freeLeft ? 'Pick ' + freeLeft + (free ? ' more' : '') + ' free mats' : '';
-  freeMode.textContent = choosingFree ? 'Back to your mix' : pickLabel || 'Edit free mats';
+  freeMode.textContent = pickLabel;
   const label = choosingFree ? (pickLabel || 'Your free mats are picked')
     : freeLeft > 0 ? freeLeft + ' free mats available' : earned ? free + ' free mats picked' : nextMessage;
-  const message = choosingFree ? (freeLeft ? 'Choose any variety.' : '') : earned ? nextMessage : '';
+  const message = choosingFree ? (freeLeft ? 'Choose any variety.' : nextMessage) : earned ? nextMessage : '';
   if (title.textContent !== label) title.textContent = label;
   if (announcement.textContent !== message) announcement.textContent = message;
   announcement.hidden = !message;
@@ -93,8 +106,24 @@ function refresh() {
   reset.disabled = !paid;
 }
 
+function chooseMode(free) {
+  if (free === choosingFree) return;
+  choosingFree = free;
+  refresh();
+  (free ? freeTab : paidTab).focus({ preventScroll: true });
+}
+
 filter.addEventListener('change', filterRows);
-freeMode.addEventListener('click', () => { choosingFree = !choosingFree; refresh(); });
+paidTab.addEventListener('click', () => chooseMode(false));
+freeTab.addEventListener('click', () => chooseMode(true));
+freeMode.addEventListener('click', () => {
+  chooseMode(true);
+  modes.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+});
+paidMode.addEventListener('click', () => {
+  chooseMode(false);
+  modes.scrollIntoView({ block: 'start', behavior: 'instant' });
+});
 reset.addEventListener('click', () => {
   for (const name of Object.keys(counts)) delete counts[name];
   refresh();
@@ -113,7 +142,7 @@ for (const row of rows) {
     else delete current[name];
     refresh();
     if (button.hidden || button.disabled) {
-      const alternate = row.querySelector('button:not([hidden]):not(:disabled)');
+      const alternate = row.querySelector('.counter button:not([hidden]):not(:disabled)');
       alternate?.focus({ preventScroll: true });
     }
   });

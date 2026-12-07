@@ -41,10 +41,10 @@
 
     <meta name="twitter:image" content="https://mycelis.co.nz/assets/branding/dome-social.jpg">
 
-    <script src="js/main.js" defer></script><script src="js/product-availability.js" defer></script><script src="js/seed-mat-planner.js?v=20261208-greens" type="module"></script><link rel="stylesheet" href="css/styles.css?v=20261207-sunday">
+    <script src="js/main.js" defer></script><script src="js/product-availability.js" defer></script><script src="js/seed-mat-planner.js?v=20261208-mat-switch" type="module"></script><link rel="stylesheet" href="css/styles.css?v=20261207-sunday">
 <link rel="stylesheet" href="css/brand.css?v=20261207-sunday">
 <link rel="stylesheet" href="css/starter-kit.css?v=20261207-sunday">
-<link rel="stylesheet" href="css/discovery.css?v=20261208-greens">
+<link rel="stylesheet" href="css/discovery.css?v=20261208-mat-switch">
 <link rel="stylesheet" href="css/variety-photo.css?v=20261208-greens">
 </head>
 
@@ -73,13 +73,17 @@
   <progress data-reward-progress value="0" max="10" aria-label="Progress toward the next free mats"></progress>
   <button type="button" class="seed-mat-reward-action" data-free-mode hidden>Pick your free mats</button>
 </section>
+<div class="seed-mat-modes" role="group" aria-label="Which mats to choose" hidden>
+  <button type="button" data-paid-tab aria-pressed="true" aria-controls="seed-mat-varieties">Paid mats <span aria-hidden="true"></span></button>
+  <button type="button" data-free-tab aria-pressed="false" aria-controls="seed-mat-varieties">Free mats <span aria-hidden="true"></span></button>
+</div>
 <label class="filter">Browse by flavour <select id="flavour"><option>All flavours</option><option value="seasonal" hidden>Seasonal cooking picks</option>
 <option>Mild &amp; fresh</option>
 <option>Peppery &amp; bold</option>
 <option>Sweet &amp; crisp</option>
 <option>Herbal &amp; bright</option>
 <option>Earthy &amp; rich</option>
-<option>Colourful</option></select></label><ul class="variety-rows">
+<option>Colourful</option></select></label><ul class="variety-rows" id="seed-mat-varieties">
 <li data-family="Mild &amp; fresh" data-name="Dark Dragon Pak Choi" data-season="winter">
 <img class="variety-greens-photo" src="assets/virelis/varieties/greens/micro-pak-choy.webp" data-serving-photo="assets/virelis/varieties/micro-pak-choy.webp" alt="" width="520" height="320" decoding="async" loading="lazy"><div>
 <strong>Dark Dragon Pak Choi</strong><small>Mild &amp; fresh · Easy to grow</small><small class="tasting-note">Soft mustard flavour with a crisp, fresh bite. Try it with tofu miso soup.</small>
@@ -182,6 +186,7 @@
 <p data-mix-total aria-live="polite">0 paid mats</p>
 <ul data-mix-lines></ul>
 <p><strong data-mix-price>NZ$0</strong> + shipping</p>
+<button class="seed-mat-reward-action" data-paid-mode type="button" hidden>Pick more paid mats</button>
 <button data-reset type="button">Clear selection</button><p>Plan your mix here while orders are closed.</p>
 <a class="garden-btn" href="index.html#waitlist">Join the launch list<span aria-hidden="true">↗</span></a></aside>
 </div></section><section class="garden-section oysters" id="oysters"><header class="chapter"><p class="eyebrow">Mycelis cartridges</p>
