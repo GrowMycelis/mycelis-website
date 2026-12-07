@@ -1,18 +1,32 @@
 export const MAT_PRICE = 200;
 export const MAX_PAID_MATS = 360;
-export const REWARD_LEVELS = Object.freeze([
-  Object.freeze({ paid: 10, free: 2 }),
-  Object.freeze({ paid: 14, free: 4 })
-]);
-export const REWARD_GOAL = REWARD_LEVELS.at(-1).paid;
+const FIRST_REWARD = 10;
+const SECOND_REWARD = 14;
+const REPEAT_EVERY = 8;
+const FREE_PER_REWARD = 2;
 
 export function rewardProgress(paid) {
-  const next = REWARD_LEVELS.find(level => paid < level.paid);
-  const earned = REWARD_LEVELS.findLast(level => paid >= level.paid)?.free || 0;
-  return { earned, next, remaining: next ? next.paid - paid : 0 };
+  let earned = 0;
+  let previous = 0;
+  let nextPaid = FIRST_REWARD;
+  if (paid >= SECOND_REWARD) {
+    const repeats = Math.floor((paid - SECOND_REWARD) / REPEAT_EVERY);
+    earned = (2 + repeats) * FREE_PER_REWARD;
+    previous = SECOND_REWARD + repeats * REPEAT_EVERY;
+    nextPaid = previous + REPEAT_EVERY;
+  } else if (paid >= FIRST_REWARD) {
+    earned = FREE_PER_REWARD;
+    previous = FIRST_REWARD;
+    nextPaid = SECOND_REWARD;
+  }
+  return { earned, nextPaid, remaining: nextPaid - paid, stagePaid: nextPaid - previous };
 }
 
-// Keep earlier selections if a paid reduction shrinks the reward.
+export function nextRewardMessage(paid, { earned, nextPaid, remaining }) {
+  if (nextPaid > MAX_PAID_MATS) return '';
+  return remaining + (paid ? ' more' : '') + ' mats to get ' + FREE_PER_REWARD + (earned ? ' more' : '') + ' free';
+}
+
 export function trimRewardChoices(counts, allowance) {
   let extra = Object.values(counts).reduce((sum, quantity) => sum + quantity, 0) - allowance;
   for (const id of Object.keys(counts).reverse()) {

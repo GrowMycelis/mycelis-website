@@ -1,4 +1,4 @@
-import { MAT_PRICE, MAX_PAID_MATS, REWARD_GOAL, rewardProgress, trimRewardChoices } from './refill-rewards.js';
+import { MAT_PRICE, MAX_PAID_MATS, nextRewardMessage, rewardProgress, trimRewardChoices } from './refill-rewards.js?v=20261208-repeat-rewards';
 
 const planner = document.querySelector('.bundle-layout');
 const rows = [...planner.querySelectorAll('[data-name]')];
@@ -14,7 +14,6 @@ let choosingFree = false;
 let previousEarned = 0;
 const totalOf = choices => Object.values(choices).reduce((sum, value) => sum + value, 0);
 const money = cents => 'NZ$' + (cents / 100).toLocaleString('en-NZ');
-progress.max = REWARD_GOAL;
 
 const month = Number(new Intl.DateTimeFormat('en-NZ', { month: 'numeric', timeZone: 'Pacific/Auckland' }).format(new Date()));
 const season = ['summer', 'autumn', 'winter', 'spring'][Math.floor((month % 12) / 3)];
@@ -33,7 +32,8 @@ function filterRows() {
 
 function refresh() {
   const paid = totalOf(counts);
-  const { earned, next, remaining } = rewardProgress(paid);
+  const rewardState = rewardProgress(paid);
+  const { earned, remaining, stagePaid } = rewardState;
   trimRewardChoices(freeCounts, earned);
   const free = totalOf(freeCounts);
   if (!earned) choosingFree = false;
@@ -42,26 +42,31 @@ function refresh() {
   for (const row of rows) {
     const name = row.dataset.name;
     const count = current[name] || 0;
-    row.querySelector('output').textContent = count;
+    const output = row.querySelector('output');
+    output.textContent = count;
+    output.hidden = !count;
     const minus = row.querySelector('[data-change="-2"]');
     const plus = row.querySelector('[data-change="2"]');
+    minus.hidden = !count;
     minus.disabled = !count;
+    plus.textContent = count ? '+2' : 'Add 2';
     plus.disabled = choosingFree ? free >= earned : paid >= MAX_PAID_MATS;
     minus.setAttribute('aria-label', 'Remove two ' + mode + ' ' + name + ' mats');
     plus.setAttribute('aria-label', 'Add two ' + mode + ' ' + name + ' mats');
   }
   freeMode.hidden = !earned;
 
-  progress.hidden = choosingFree;
-  progress.value = Math.min(REWARD_GOAL, paid);
+  const nextMessage = nextRewardMessage(paid, rewardState);
+  progress.hidden = choosingFree || !nextMessage;
+  progress.max = stagePaid;
+  progress.value = stagePaid - remaining;
   reward.classList.toggle('is-earned', earned > 0);
   reward.classList.toggle('choosing-free', choosingFree);
   const freeLeft = earned - free;
   const pickLabel = freeLeft ? 'Pick ' + freeLeft + (free ? ' more' : '') + ' free mats' : '';
   freeMode.textContent = choosingFree ? 'Back to your mix' : pickLabel || 'Edit free mats';
-  const nextMessage = next ? remaining + (paid ? ' more' : '') + ' mats to get ' + next.free + ' free' + (earned ? ' in total' : '') : '';
   const label = choosingFree ? (pickLabel || 'Your free mats are picked')
-    : earned ? earned + ' free mats unlocked' : nextMessage;
+    : freeLeft > 0 ? freeLeft + ' free mats available' : earned ? free + ' free mats picked' : nextMessage;
   const message = choosingFree ? (freeLeft ? 'Choose any variety.' : '') : earned ? nextMessage : '';
   if (title.textContent !== label) title.textContent = label;
   if (announcement.textContent !== message) announcement.textContent = message;
@@ -103,6 +108,10 @@ for (const row of rows) {
     if (next) current[name] = next;
     else delete current[name];
     refresh();
+    if (button.hidden || button.disabled) {
+      const alternate = row.querySelector('button:not([hidden]):not(:disabled)');
+      alternate?.focus({ preventScroll: true });
+    }
   });
 }
 

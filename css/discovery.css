@@ -241,3 +241,7 @@
 .seed-mat-reward-action { display: inline-flex; align-items: center; min-height: 44px; padding: .35rem .85rem; border: 1px solid #a5b18e; border-radius: .65rem; color: var(--forest); background: white; font: inherit; font-weight: 650; cursor: pointer; }
 .seed-mat-reward.choosing-free { background: #f0e6f4; border-color: #c6add3; }
 .seed-mat-reward.choosing-free .seed-mat-reward-action { margin-top: .6rem; }
+
+.page-refills .counter { justify-content: flex-end; }
+.page-refills .counter button { width: auto; min-width: 44px; padding-inline: .48rem; font-size: .9rem; font-weight: 700; }
+.page-refills .counter [hidden] { display: none; }
