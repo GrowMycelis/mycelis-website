@@ -41,12 +41,12 @@
 
     <meta name="twitter:image" content="https://mycelis.co.nz/assets/branding/dome-social.jpg">
 
-    <script src="js/main.js" defer></script><script src="js/product-availability.js" defer></script><script src="js/seed-mat-planner.js?v=20261208-mat-quantity" type="module"></script><link rel="stylesheet" href="css/styles.css?v=20261207-sunday">
+    <script src="js/main.js" defer></script><script src="js/product-availability.js" defer></script><script src="js/seed-mat-planner.js?v=20261208-reward-value" type="module"></script><link rel="stylesheet" href="css/styles.css?v=20261207-sunday">
 <link rel="stylesheet" href="css/brand.css?v=20261207-sunday">
 <link rel="stylesheet" href="css/starter-kit.css?v=20261207-sunday">
-<link rel="stylesheet" href="css/discovery.css?v=20261208-mat-quantity">
+<link rel="stylesheet" href="css/discovery.css?v=20261208-reward-value">
 <link rel="stylesheet" href="css/variety-photo.css?v=20261208-greens">
-<link rel="stylesheet" href="css/mat-quantity.css?v=20261208-mat-quantity">
+<link rel="stylesheet" href="css/mat-quantity.css?v=20261208-reward-value">
 </head>
 
   <body class="page-refills">
@@ -70,8 +70,9 @@
 <p>Refill orders start at 6 mats. With a Starter or Classic, start at 2. Shipping is separate.</p></header><div class="bundle-layout"><a class="mix-progress" href="#mix-review"><span data-mobile-count>0 paid · NZ$0</span><strong>Review mix ↓</strong></a>
 <div>
 <section class="seed-mat-reward" aria-label="Free mat rewards">
-  <div class="seed-mat-reward-intro"><span class="seed-mat-reward-mark" aria-hidden="true">✦</span><div role="status" aria-atomic="true"><strong data-reward-title>10 mats to get 2 free</strong><p data-reward-message hidden></p></div></div>
-  <progress data-reward-progress value="0" max="10" aria-label="Progress toward the next free mats"></progress>
+  <div class="seed-mat-reward-intro"><span class="seed-mat-reward-mark" aria-hidden="true">✦</span><div role="status" aria-atomic="true"><strong data-reward-title>Earn free seed mats</strong><p data-reward-value hidden></p></div></div>
+  <progress data-reward-progress value="0" max="10" aria-label="Progress toward the next free mats" aria-describedby="seed-mat-next-reward"></progress>
+  <p data-reward-message id="seed-mat-next-reward">Add 10 paid mats to unlock 2 free.</p>
   <button type="button" class="seed-mat-reward-action" data-free-mode hidden>Pick your free mats</button>
 </section>
 <div class="seed-mat-modes" role="group" aria-label="Which mats to choose" hidden>
@@ -184,9 +185,14 @@
 </ul>
 </div>
 <aside class="mix-ticket" id="mix-review"><h3>Your seed mat mix</h3>
-<p data-mix-total aria-live="polite">0 paid mats</p>
+<p data-mix-total aria-live="polite">0 seed mats</p>
 <ul data-mix-lines></ul>
-<p><strong data-mix-price>NZ$0</strong> + shipping</p>
+<dl class="seed-mat-price">
+  <div><dt data-paid-quantity>0 paid mats</dt><dd data-paid-price>NZ$0</dd></div>
+  <div data-free-price hidden><dt data-free-quantity></dt><dd>NZ$0</dd></div>
+  <div class="seed-mat-subtotal"><dt>Mats subtotal</dt><dd data-mix-price>NZ$0</dd></div>
+</dl>
+<p class="seed-mat-shipping"><span data-unit-price hidden></span>Shipping separate</p>
 <button class="seed-mat-reward-action" data-paid-mode type="button" hidden>Pick more paid mats</button>
 <button data-reset type="button">Clear selection</button><p>Plan your mix here while orders are closed.</p>
 <a class="garden-btn" href="index.html#waitlist">Join the launch list<span aria-hidden="true">↗</span></a></aside>

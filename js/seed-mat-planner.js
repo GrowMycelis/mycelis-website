@@ -1,4 +1,4 @@
-import { MAT_PRICE, MAX_PAID_MATS, nextRewardMessage, rewardProgress, trimRewardChoices } from './refill-rewards.js?v=20261208-repeat-rewards';
+import { MAT_PRICE, MAX_PAID_MATS, effectiveMatPrice, nextRewardMessage, rewardProgress, trimRewardChoices } from './refill-rewards.js?v=20261208-reward-value';
 
 import { createVarietyPhoto } from './variety-photo.js?v=20261208-greens';
 
@@ -16,6 +16,8 @@ const reward = planner.querySelector('.seed-mat-reward');
 const progress = planner.querySelector('[data-reward-progress]');
 const announcement = planner.querySelector('[data-reward-message]');
 const title = planner.querySelector('[data-reward-title]');
+const rewardValue = planner.querySelector('[data-reward-value]');
+const unitPrice = planner.querySelector('[data-unit-price]');
 const reset = planner.querySelector('[data-reset]');
 const counts = {}, freeCounts = {};
 let choosingFree = false;
@@ -57,7 +59,8 @@ function refresh() {
     const plus = row.querySelector('[data-change="2"]');
     minus.hidden = !count;
     minus.disabled = !count;
-    plus.textContent = count ? '+' : 'Add 2';
+    minus.textContent = '−2';
+    plus.textContent = count ? '+2' : 'Add 2';
     plus.parentElement.classList.toggle('is-empty', !count);
     plus.disabled = choosingFree ? free >= earned : paid >= MAX_PAID_MATS;
     minus.setAttribute('aria-label', 'Remove two ' + mode + ' ' + name + ' mats');
@@ -70,7 +73,7 @@ function refresh() {
   freeCount.textContent = free + ' of ' + earned;
 
   const nextMessage = nextRewardMessage(paid, rewardState);
-  progress.hidden = choosingFree || !nextMessage;
+  progress.hidden = !nextMessage;
   progress.max = stagePaid;
   progress.value = stagePaid - remaining;
   reward.classList.toggle('is-earned', earned > 0);
@@ -81,12 +84,13 @@ function refresh() {
   paidMode.textContent = paid >= MAX_PAID_MATS ? 'Edit paid mats' : 'Pick more paid mats';
   const pickLabel = freeLeft ? 'Pick ' + freeLeft + (free ? ' more' : '') + ' free mats' : '';
   freeMode.textContent = pickLabel;
-  const label = choosingFree ? (pickLabel || 'Your free mats are picked')
-    : freeLeft > 0 ? freeLeft + ' free mats available' : earned ? free + ' free mats picked' : nextMessage;
-  const message = choosingFree ? (freeLeft ? 'Choose any variety.' : nextMessage) : earned ? nextMessage : '';
+  const label = earned ? 'You’ve unlocked ' + earned + ' free mats!' : 'Earn free seed mats';
+  const value = earned ? money(earned * MAT_PRICE) + ' worth of free seed mats' : '';
   if (title.textContent !== label) title.textContent = label;
-  if (announcement.textContent !== message) announcement.textContent = message;
-  announcement.hidden = !message;
+  if (rewardValue.textContent !== value) rewardValue.textContent = value;
+  rewardValue.hidden = !value;
+  announcement.textContent = nextMessage;
+  announcement.hidden = !nextMessage;
   if (earned > previousEarned && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     reward.querySelector('.seed-mat-reward-mark').animate(
       [{ transform: 'scale(.8) rotate(-20deg)' }, { transform: 'scale(1.14) rotate(10deg)', offset: .58 }, { transform: 'none' }],
@@ -94,9 +98,16 @@ function refresh() {
     );
   }
   previousEarned = earned;
-  planner.querySelector('[data-mobile-count]').textContent = paid + ' paid' + (free ? ' · ' + free + ' free' : '') + ' · ' + money(paid * MAT_PRICE);
-  planner.querySelector('[data-mix-total]').textContent = paid + ' paid mats' + (free ? ' · ' + free + ' free mats' : '');
-  planner.querySelector('[data-mix-price]').textContent = money(paid * MAT_PRICE);
+  const price = money(paid * MAT_PRICE);
+  planner.querySelector('[data-mobile-count]').textContent = paid + ' paid' + (free ? ' · ' + free + ' free' : '') + ' · ' + price;
+  planner.querySelector('[data-mix-total]').textContent = (paid + free) + ' seed mats';
+  planner.querySelector('[data-paid-quantity]').textContent = paid + ' paid mats';
+  planner.querySelector('[data-paid-price]').textContent = price;
+  planner.querySelector('[data-free-quantity]').textContent = free + ' free mats';
+  planner.querySelector('[data-free-price]').hidden = !free;
+  planner.querySelector('[data-mix-price]').textContent = price;
+  unitPrice.hidden = !free;
+  unitPrice.textContent = free ? effectiveMatPrice(paid, free) + ' per mat · ' : '';
   const selections = Object.entries(counts).map(([name, n]) => n + ' paid · ' + name)
     .concat(Object.entries(freeCounts).map(([name, n]) => n + ' free · ' + name));
   planner.querySelector('[data-mix-lines]').replaceChildren(...selections.map(description => {

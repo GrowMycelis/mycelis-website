@@ -223,11 +223,14 @@
   .variety-rows li { grid-template-columns: clamp(4.5rem, 8vw, 7.5rem) minmax(0, 1fr) auto; }
 }
 .seed-mat-reward { padding: 1rem 1.1rem; border: 1px solid #acb58d; border-radius: var(--panel-radius); background: #eef1dc; transition: background .2s ease; }
-.seed-mat-reward.is-earned { background: #e1edc7; }
+.seed-mat-reward.is-earned { background: #e5efda; border-color: #8ca580; }
 .seed-mat-reward-intro { display: flex; align-items: center; gap: .75rem; }
-.seed-mat-reward-mark { flex: 0 0 2.15rem; height: 2.15rem; display: grid; place-items: center; color: #563965; font-size: 1.2rem; border-radius: 50%; background: #eadcf1; }
-.seed-mat-reward.is-earned .seed-mat-reward-mark { color: #4c4928; background: #f6dd80; }
-.seed-mat-reward-intro p { margin: 0; font-size: .88rem; }
+.seed-mat-reward-mark { flex: 0 0 2.6rem; height: 2.6rem; display: grid; place-items: center; color: #345b32; font-size: 1.2rem; border-radius: .7rem; background: #dce9ce; }
+.seed-mat-reward.is-earned .seed-mat-reward-mark { color: #fff; background: #476b3a; }
+.seed-mat-reward-intro strong { display: block; font-size: clamp(1rem, 2.6vw, 1.28rem); line-height: 1.22; }
+.seed-mat-reward-intro p { margin: .2rem 0 0; color: #345b32; font-size: .9rem; font-weight: 690; }
+.seed-mat-reward [data-reward-message] { margin: .4rem 0 0; font-size: .86rem; font-weight: 640; }
+.seed-mat-reward [data-free-mode] { margin-top: .7rem; }
 .seed-mat-reward progress { display: block; width: 100%; height: .55rem; margin-block: .75rem .35rem; border: 0; border-radius: 1rem; overflow: hidden; background: #d0dbb4; color: #4d6d3d; }
 .seed-mat-reward progress::-webkit-progress-bar { background: #d0dbb4; }
 .seed-mat-reward progress::-webkit-progress-value { background: #4d6d3d; transition: width .25s ease; }
@@ -239,6 +242,15 @@
 .bundle-layout :is(.seed-mat-reward, .mix-ticket) [hidden], .seed-mat-modes[hidden] { display: none; }
 .seed-mat-reward-action { display: inline-flex; align-items: center; min-height: 44px; padding: .35rem .85rem; border: 1px solid #a5b18e; border-radius: .65rem; color: var(--forest); background: white; font: inherit; font-weight: 650; cursor: pointer; }
 .seed-mat-reward.choosing-free { background: #f0e6f4; border-color: #c6add3; }
+.seed-mat-reward.choosing-free .seed-mat-reward-mark { background: #e1d3eb; color: #523363; }
+.seed-mat-reward.choosing-free .seed-mat-reward-intro p { color: #5a396a; }
+.seed-mat-price { margin-bottom: 0; border-top: 1px solid var(--line); padding-top: .7rem; }
+.seed-mat-price > div { display: flex; justify-content: space-between; align-items: baseline; gap: .4rem 1rem; }
+.seed-mat-price dd { margin: 0; font-variant-numeric: tabular-nums; }
+.seed-mat-price [data-free-price] { color: #345b32; font-weight: 680; }
+.seed-mat-price .seed-mat-subtotal { margin-top: .6rem; padding-top: .55rem; border-top: 1px solid var(--line); font-weight: 700; }
+.seed-mat-subtotal dd { font-size: 1.2rem; }
+.mix-ticket .seed-mat-shipping { margin-top: .22rem; font-size: .82rem; }
 .mix-ticket .seed-mat-reward-action { margin: .25rem 0; border-color: #a489b2; color: #51375d; background: #fffaff; }
 .seed-mat-modes {
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px;

@@ -24,7 +24,11 @@ export function rewardProgress(paid) {
 
 export function nextRewardMessage(paid, { earned, nextPaid, remaining }) {
   if (nextPaid > MAX_PAID_MATS) return '';
-  return remaining + (paid ? ' more' : '') + ' mats to get ' + FREE_PER_REWARD + (earned ? ' more' : '') + ' free';
+  return 'Add ' + remaining + (paid ? ' more' : '') + ' paid mats to unlock ' + FREE_PER_REWARD + (earned ? ' more' : '') + ' free.';
+}
+
+export function effectiveMatPrice(paid, free) {
+  return 'NZ$' + ((paid * MAT_PRICE) / (paid + free) / 100).toFixed(2);
 }
 
 export function trimRewardChoices(counts, allowance) {
