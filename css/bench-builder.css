@@ -22,6 +22,8 @@
 .play-bar {flex-wrap:wrap;justify-content:flex-end}
 .playground button {touch-action:manipulation}
 .play-bar [data-cancel] {margin-right:auto}
+.play-bar [data-place] {background:#354f3a;color:white;border-color:#354f3a}
+.play-world.has-preview .mount:not(:focus-visible) {opacity:.15}
 .tool-list [data-tool="build"] {grid-column:1/-1}
 .playground .mount {border-color:#92a68a;background:#f7faf2eb;color:#384c36;width:22px;height:22px;font-size:.9rem}
 .playground .mount[data-clip] {border-color:#9e774a;background:#faf1e4;color:#674a2c}

@@ -54,6 +54,7 @@ function readGarden() {
 const setup = new URLSearchParams(location.search).get('setup');
 let garden = setup && Object.hasOwn(presets,setup) ? new Map(presets[setup]) : readGarden();
 let rotation=0, tool='build', colour='sage', choosing=false, preview=null;
+let nearby=[];
 const previous=[], next=[];
 let moveFrom=null, drag=null, camera=null;
 const mountNames=['Baseplate','Lower post clip','Raised frame','Middle post clip','Frame extension','Upper post clip','Top frame'];
@@ -77,7 +78,7 @@ function remember(){
 function save(){try{sessionStorage.setItem(storage,JSON.stringify({columns,rows,trays:[...garden]}));}catch{}}
 let motion=null,frame;
 function resetPlacement(){
-  choosing=false;moveFrom=null;preview=null;
+  choosing=false;moveFrom=null;preview=null;nearby=[];
 }
 function apply(x,y,z,keyboard){
   const pos=key(x,y,z), old=garden.get(pos);
@@ -280,6 +281,10 @@ function trackDrag(e){
   if(!drag || drag.id!==e.pointerId || !camera)return;
   if(!drag.active){
     if(Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<6)return;
+    if(nearby.length){
+      nearby=[];world.classList.remove('has-preview');
+      find('[data-place]').hidden=true;find('[data-next-spot]').hidden=true;
+    }
     drag.active=true;
     drag.mounts=dragMounts(drag.source);
     const remaining=new Map(garden);
@@ -296,6 +301,24 @@ function trackDrag(e){
   if(note.textContent!==message)note.textContent=message;
   note.hidden=false;draw();
 }
+function closeAlternatives(mounts,snap){
+  const distance=m=>Math.hypot(m.u-snap.u,m.v-snap.v)*camera.scale;
+  return mounts.filter(m=>m!==snap && distance(m)<22).sort((a,b)=>distance(a)-distance(b));
+}
+function holdPreview(snap,alternatives){
+  nearby=[snap,...alternatives];preview=snap;
+  world.classList.add('has-preview');
+  find('[data-place]').hidden=false;
+  find('[data-next-spot]').hidden=!alternatives.length;
+  find('.play-label').textContent='Check placement';
+  note.textContent=mountName(snap.z)+' · Column '+(snap.x+1)+', row '+(snap.y+1);
+  note.hidden=false;draw();
+}
+find('[data-place]').onclick=()=>{if(preview)dropAt(preview.x,preview.y,preview.z,moveFrom);};
+find('[data-next-spot]').onclick=()=>{
+  const [current,...rest]=nearby;
+  if(rest.length)holdPreview(rest[0],[...rest.slice(1),current]);
+};
 function drawPlacement(brush,placement){
   const {snap,mounts,inside,u,v,tray}=placement;
   const scale=camera.scale;
@@ -313,6 +336,9 @@ function drawPlacement(brush,placement){
   if(snap){
     // A vertical guide ties the preview to its base even behind a front tray.
     if(snap.z){
+      const [gx,gy]=projection(snap.x,snap.y,0);
+      brush.beginPath();brush.ellipse(gx,gy,20,10,0,0,2*Math.PI);
+      brush.fillStyle='rgba(48,85,54,.32)';brush.fill();
       brush.beginPath();brush.moveTo(cx,cy);brush.lineTo(...projection(snap.x,snap.y,0));
       brush.strokeStyle='#4f664d';brush.lineWidth=1.5/scale;brush.setLineDash([3/scale,4/scale]);brush.stroke();brush.setLineDash([]);
     }
@@ -344,22 +370,25 @@ function drawPlacement(brush,placement){
 let swallowedClick=null;
 function finishDrag(commit){
   if(!drag)return;
-  const {owner,active,source,snap}=drag;
+  const {owner,active,source,snap,mounts}=drag;
   drag=null;
   if(!active)return;
   swallowedClick=owner;
   world.classList.remove('is-dragging');note.hidden=true;
   if(commit && snap){
     if(!source)tool='build';
-    dropAt(snap.x,snap.y,snap.z,source);
+    const alternatives=closeAlternatives(mounts,snap);
+    if(alternatives.length){
+      choosing=true;moveFrom=source;refresh();holdPreview(snap,alternatives);
+    }else dropAt(snap.x,snap.y,snap.z,source);
   }else draw();
 }
 builder.addEventListener('pointerdown',startDrag);
 builder.addEventListener('pointermove',trackDrag);
 builder.addEventListener('pointerup',e=>{
   if(e.pointerId!==drag?.id)return;
-  if(drag.active)trackDrag(e);
-  finishDrag(true);
+  const aim=aimAt(e);
+  finishDrag(aim.inside && Math.hypot(aim.u-drag.u,aim.v-drag.v)*camera.scale<20);
 });
 builder.addEventListener('pointercancel',e=>{if(e.pointerId===drag?.id)finishDrag(false);});
 builder.addEventListener('lostpointercapture',e=>{if(e.pointerId===drag?.id)finishDrag(false);});
@@ -583,17 +612,17 @@ function focusDestination(){
   (targets.querySelector('button') || find('[data-cancel]')).focus({preventScroll:true});
 }
 world.addEventListener('pointermove',e=>{
-  if(!choosing || drag || e.pointerType!=='mouse')return;
+  if(!choosing || drag || nearby.length || e.pointerType!=='mouse')return;
   preview=inferMount(aimAt(e),available,preview);
   draw();
 });
 world.addEventListener('pointerleave',()=>{
-  if(choosing && !drag){preview=null;draw();}
+  if(choosing && !drag && !nearby.length){preview=null;draw();}
 });
 world.addEventListener('click',e=>{
   if(!choosing || !e.detail)return;
-  const mount=inferMount(aimAt(e),available,preview);
-  if(mount)dropAt(mount.x,mount.y,mount.z,moveFrom);
+  const mount=inferMount(aimAt(e),available,nearby.length?null:preview);
+  if(mount)holdPreview(mount,closeAlternatives(available,mount));
 });
 function trayPaintOrder(a,b){
   return a.z-b.z || projection(a.x,a.y,0)[1]-projection(b.x,b.y,0)[1];
@@ -610,7 +639,7 @@ function renderTargets(){
       b.classList.add('mount');b.dataset.mount=key(x,y,z);b.textContent='+';
       if(!Number.isInteger(z))b.dataset.clip='';
       b.setAttribute('aria-label','Place tray · '+mountName(z)+', column '+(x+1)+', row '+(y+1));
-      b.onfocus=e=>{if(e.target.matches(':focus-visible')){preview=m;draw();}};
+      b.onfocus=e=>{if(!nearby.length && e.target.matches(':focus-visible')){preview=m;draw();}};
       b.onclick=e=>{if(!e.detail)dropAt(x,y,z,moveFrom);};
     }
   }else{
@@ -645,8 +674,12 @@ function refresh(){
     const remaining=new Map(garden);remaining.delete(moveFrom);previewShafts=solve(remaining).shafts;
   }else previewShafts=assembly.shafts;
   preview=null;
+  nearby=[];note.hidden=true;
+  world.classList.remove('has-preview');
+  find('[data-place]').hidden=true;find('[data-next-spot]').hidden=true;
+  find('[data-undo]').hidden=choosing;find('[data-redo]').hidden=choosing;
   const hints={build:'Drag Add tray into the garden, or tap it and pick a spot.',move:'Drag a tray, or tap it and pick a new spot.',plant:'Pick a seed mat, then tap a tray.',paint:'Pick a colour, then tap a tray.',remove:'Tap a tray to remove it. Remove dependent trays first.'};
-  find('[data-hint]').textContent=choosing?(available.length?'Tap where you want the tray to go.':'There’s no open spot for this tray.'):hints[tool];
+  find('[data-hint]').textContent=choosing?(available.length?'Tap to preview. Tap another spot to adjust, then choose Place here.':'There’s no open spot for this tray.'):hints[tool];
   find('[data-cancel]').hidden=!choosing;
   find('.play-label').textContent=choosing?(available.length?'Pick a spot':'No open mounts'):'Your garden';
   find('[data-undo]').disabled=!previous.length;find('[data-redo]').disabled=!next.length;
