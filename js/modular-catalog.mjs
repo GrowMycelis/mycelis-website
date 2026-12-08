@@ -84,26 +84,45 @@ for(const v of varieties){
 }
 const seed=(x,y,z,crop='broccoli',finish='sage')=>[[x,y,z].join(','),{crop,finish}];
 const design=(columns,rows,trays)=>({version:1,revision,columns,rows,trays,frame:'minimal'});
+// Each preset uses the same removable trays and grid as a custom garden.
+const green=(x,y,z)=>seed(x,y,z,'broccoli','chalk');
+const red=(x,y,z)=>seed(x,y,z,'radish-rambo','sage');
+const pea=(x,y,z)=>seed(x,y,z,'tasty-tendrils-pea','chalk');
 export const kits=[
-  ['starter-layout','Starter layout',design(2,1,[seed(0,0,0),seed(1,0,0,'radish-rambo')])],
-  ['window','Window',design(3,1,[seed(0,0,0),seed(1,0,0,'radish-rambo'),seed(2,0,0,'tasty-tendrils-pea')])],
+  ['starter-layout','Starter',design(2,1,[green(0,0,0),red(1,0,0)])],
+  ['window','Window',design(3,1,[green(0,0,0),red(1,0,0),pea(2,0,0)])],
+  ['long-window','Long Window',design(4,1,[green(0,0,0),red(1,0,0),pea(2,0,0),seed(3,0,0,'radish-rambo','clay')])],
+  ['steps','Steps',design(3,1,[green(0,0,0),red(1,0,.5),pea(2,0,1)])],
+  ['terrace','Terrace',design(2,2,[
+    green(0,1,0),red(1,1,0),
+    green(0,0,1),pea(1,0,1)
+  ])],
+  ['tower','Tower',design(1,1,[green(0,0,0),red(0,0,1),pea(0,0,2)])],
+  ['ladder','Ladder',design(3,2,[
+    green(0,1,0),red(1,1,0),green(2,1,0),
+    green(0,0,1),red(1,0,1),pea(2,0,1)
+  ])],
+  ['canopy','Canopy',design(4,2,[
+    green(0,1,0),red(1,1,0),green(2,1,0),red(3,1,0),
+    green(0,0,.5),red(1,0,1),pea(2,0,1)
+  ])],
+  ['treehouse','Treehouse',design(4,2,[
+    green(0,1,0),red(1,1,0),green(2,1,0),red(3,1,0),
+    green(0,0,1),red(1,0,1),green(2,0,1),
+    pea(0,0,2),red(2,0,2)
+  ])]
+].map(([id,name,layout])=>({id,name,layout,price:null,view:0,image:'assets/virelis/kits/'+id+'-card-v10.webp'}));
+
+// Keep previously saved retired kits resolvable without offering them on the storefront.
+export const retiredKits=[
   ['patch','Patch',design(2,2,[seed(0,0,0),seed(1,0,0),seed(0,1,0,'radish-rambo','clay'),seed(1,1,0,'radish-rambo','clay')])],
-  ['terrace','Terrace',design(2,1,[seed(0,0,0),seed(1,0,0),seed(0,0,1,'tasty-tendrils-pea'),seed(1,0,1,'radish-rambo')])],
-  ['tower','Tower',design(1,1,[seed(0,0,0),seed(0,0,1,'radish-rambo'),seed(0,0,2,'tasty-tendrils-pea')])],
   ['courtyard','Courtyard',design(3,3,[
     seed(0,2,0,'broccoli','clay'),seed(0,1,0,'radish-rambo','clay'),
     seed(0,0,.5,'broccoli','chalk'),seed(1,0,1,'tasty-tendrils-pea','sage'),seed(2,0,.5,'radish-rambo','chalk'),
     seed(2,1,0,'broccoli','clay'),seed(2,2,0,'radish-rambo','clay')
   ])],
-  ['canopy','Canopy',design(3,2,[seed(0,1,0),seed(1,1,0,'radish-rambo'),seed(2,1,0),seed(0,0,.5,'radish-rambo','clay'),seed(1,0,1,'tasty-tendrils-pea'),seed(2,0,1)])],
   ['orchard','Orchard',{...design(3,3,[seed(0,1,0),seed(1,2,0,'radish-rambo','clay'),seed(2,2,0),seed(0,0,.5,'tasty-tendrils-pea'),seed(2,1,.5,'radish-rambo','clay'),seed(1,0,1,'radish-rambo'),seed(2,0,1,'tasty-tendrils-pea')]),frame:'perimeter'}],
-  ['treehouse','Treehouse',{...design(4,3,[
-    seed(0,1,0),seed(1,2,0,'radish-rambo','clay'),seed(2,2,0),seed(3,1,0,'tasty-tendrils-pea'),
-    seed(0,0,.5,'radish-rambo','clay'),seed(2,1,.5),seed(3,0,.5,'radish-rambo','clay'),
-    seed(1,0,1,'tasty-tendrils-pea'),seed(2,0,1),
-    seed(1,0,2,'radish-rambo'),seed(2,0,2,'tasty-tendrils-pea')
-  ]),frame:'perimeter'}]
-].map(([id,name,layout])=>({id,name,layout,price:null,view:0,image:'assets/virelis/kits/'+id+'-card-v9.webp'}));
+].map(([id,name,layout])=>({id,name,layout}));
 export const community=[]; // Curated records: name, creator, photo, permission, gifted, layout.
 export function validate(d){
   if(!d || d.version!==1 || d.revision!==revision || !['minimal','perimeter'].includes(d.frame) ||
@@ -164,7 +183,7 @@ export function quote({layout=null,kitQuantities={},extras={},owned={},free={}})
   const {counts,supported}=layout?bill(layout):{counts:{},supported:true};
   if(!kitQuantities || typeof kitQuantities!=='object'||Array.isArray(kitQuantities))throw Error('Invalid kit quantities.');
   for(const [id,n] of Object.entries(kitQuantities)){
-    const kit=kits.find(k=>k.id===id);
+    const kit=kits.find(k=>k.id===id) || retiredKits.find(k=>k.id===id);
     if(!kit||!Number.isInteger(n)||n<0||n>100)throw Error('Invalid kit selection.');
     for(const [sku,units] of Object.entries(bill(kit.layout).counts))counts[sku]=(counts[sku]||0)+units*n;
   }

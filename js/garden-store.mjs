@@ -1,5 +1,5 @@
 import {packPolicy} from './pack-pricing.mjs';
-import {catalogue,kits,community,validate,bill,quote,kitStock,manualOffers,crops} from './modular-catalog.mjs?v=10';
+import {catalogue,kits,retiredKits,community,validate,bill,quote,kitStock,manualOffers,crops} from './modular-catalog.mjs?v=11';
 const el=(tag,text)=>{const node=document.createElement(tag);if(text!=null)node.textContent=text;return node;};
 function button(label,action){const b=el('button',label);b.type='button';b.onclick=action;return b;}
 function shareURL(layout,review=false,view=0){
@@ -51,7 +51,7 @@ export function installStore(getLayout){
   function render(){
     const hadOwned=body.querySelector('[data-owned]')?.open;
     const q=quote({layout,kitQuantities,owned,extras});body.replaceChildren();
-    for(const k of kits.filter(k=>kitQuantities[k.id])){
+    for(const k of [...kits,...retiredKits].filter(k=>kitQuantities[k.id])){
       const label=el('label',k.name+' kits in this list ');
       label.append(qty(kitQuantities[k.id],100,n=>{kitQuantities[k.id]=n;sessionStorage.setItem('mycelis-kit-list-v1',JSON.stringify(kitQuantities));render();},k.name+' kit quantity'));body.append(label);
     }
@@ -100,7 +100,7 @@ export function installStore(getLayout){
     const card=el('article'),img=el('img');img.src=k.image;img.alt=k.name+' modular garden concept';img.loading='lazy';
     const stock=kitStock(k);
     card.append(img,el('h3',k.name),el('p',k.layout.trays.length+' growing positions · '+money(k.price)));
-    if(k.id==='treehouse')card.append(el('p','Our flagship garden. A three-storey canopy with half-height branches on three sides.'));
+    if(k.id==='treehouse')card.append(el('p','Nine growing positions across three heights, with two separate top branches.'));
     const details=el('details');details.append(el('summary','Kit contents and assembly'));
     for(const [sku,n] of Object.entries(bill(k.layout).counts)){const c=catalogue.get(sku);details.append(el('div',n+' × '+c.name+' · '+c.variant));}
     details.append(el('p','Assembly and growing instructions are planned. Concept assembly sequence: join the base sections, lock the posts to the base, attach the side guides and slide each carry tray onto its guides. To carry a tray, lift its rim over the guide stops and withdraw the reservoir and planted insert together, then add seed mats. Supply water and suitable natural light. Release instructions follow physical testing.'));
