@@ -88,7 +88,11 @@ export const kits=[
   ['patch','Patch',design(2,2,[seed(0,0,0),seed(1,0,0),seed(0,1,0,'radish-rambo','clay'),seed(1,1,0,'radish-rambo','clay')])],
   ['terrace','Terrace',design(2,1,[seed(0,0,0),seed(1,0,0),seed(0,0,1,'tasty-tendrils-pea'),seed(1,0,1,'radish-rambo')])],
   ['tower','Tower',design(1,1,[seed(0,0,0),seed(0,0,1,'radish-rambo'),seed(0,0,2,'tasty-tendrils-pea')])],
-  ['courtyard','Courtyard',design(3,2,[seed(0,0,0),seed(1,0,0,'radish-rambo'),seed(2,0,0),seed(0,1,0,'tasty-tendrils-pea'),seed(2,1,0,'radish-rambo','clay')])],
+  ['courtyard','Courtyard',design(3,3,[
+    seed(0,2,0,'broccoli','clay'),seed(0,1,0,'radish-rambo','clay'),
+    seed(0,0,.5,'broccoli','chalk'),seed(1,0,1,'tasty-tendrils-pea','sage'),seed(2,0,.5,'radish-rambo','chalk'),
+    seed(2,1,0,'broccoli','clay'),seed(2,2,0,'radish-rambo','clay')
+  ])],
   ['canopy','Canopy',design(3,2,[seed(0,1,0),seed(1,1,0,'radish-rambo'),seed(2,1,0),seed(0,0,.5,'radish-rambo','clay'),seed(1,0,1,'tasty-tendrils-pea'),seed(2,0,1)])],
   ['orchard','Orchard',{...design(3,3,[seed(0,1,0),seed(1,2,0,'radish-rambo','clay'),seed(2,2,0),seed(0,0,.5,'tasty-tendrils-pea'),seed(2,1,.5,'radish-rambo','clay'),seed(1,0,1,'radish-rambo'),seed(2,0,1,'tasty-tendrils-pea')]),frame:'perimeter'}],
   ['treehouse','Treehouse',{...design(4,3,[
@@ -97,7 +101,7 @@ export const kits=[
     seed(1,0,1,'tasty-tendrils-pea'),seed(2,0,1),
     seed(1,0,2,'radish-rambo'),seed(2,0,2,'tasty-tendrils-pea')
   ]),frame:'perimeter'}]
-].map(([id,name,layout])=>({id,name,layout,price:null,view:0,image:'assets/virelis/kits/'+id+'-card-v6.webp'}));
+].map(([id,name,layout])=>({id,name,layout,price:null,view:0,image:'assets/virelis/kits/'+id+(id==='courtyard'?'-card-v7.webp':'-card-v6.webp')}));
 export const community=[]; // Curated records: name, creator, photo, permission, gifted, layout.
 export function validate(d){
   if(!d || d.version!==1 || d.revision!==revision || !['minimal','perimeter'].includes(d.frame) ||
