@@ -45,7 +45,7 @@
 .light-check small {display:block;margin-top:.35rem}
 .light-check button {margin-top:.5rem}
 .play-top .shade-link {margin-left:auto;padding:.25rem .45rem;border:1px solid #c2a462;border-radius:5px;font-size:.78rem;text-decoration:underline}
-.play-stage {background:radial-gradient(ellipse at 26% 15%,#faf9f4 4%,#e8e4db 73%,#d9d5cb)}
+.play-stage {background:linear-gradient(120deg,#fff8ee60,#fffaf244),#f1e4d3 url("../assets/virelis/garden-tabletop.webp") center/cover no-repeat}
 .play-top {justify-content:flex-start;flex-wrap:wrap}
 .play-label {margin-right:auto}
 .play-top button {background:#f9f8f2;border-color:#c7c5ba}

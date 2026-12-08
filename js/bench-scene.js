@@ -3,11 +3,11 @@ const angle = -.48;
 const cos = Math.cos(angle), sin = Math.sin(angle);
 const unit = 100;
 export const finishes = {
-  clay: {base:143, green:-43, blue:-57, rim:'#dfa390'},
+  clay: {base:191, green:-55, blue:-75, rim:'#ecc0a6'},
   ochre: {base:159, green:-30, blue:-77, rim:'#e0c07e'},
-  chalk: {base:90, green:5, blue:-4, rim:'#d8dbca'},
+  chalk: {base:199, green:-8, blue:-27, rim:'#f8efda'},
   graphite: {base:48, green:3, blue:2, rim:'#777d76'},
-  sage: {base:89, green:23, blue:1, rim:'#b9cba7'}
+  sage: {base:139, green:8, blue:-21, rim:'#d0d8b7'}
 };
 
 function project(x, y, z, top) {
@@ -87,6 +87,20 @@ export function drawTray(context, top, crop, palette, index, finish, foliage) {
   }
 
   if (!foliage) return;
+  if(foliage.length===1){
+    const [tuft]=foliage, shoots=[];
+    for(let row=0;row<5;row++)for(let col=0;col<5;col++){
+      const px=(col-2+(random()-.5)*.55)*.17,py=(row-2+(random()-.5)*.55)*.17;
+      shoots.push(project(px,py,.148,top));
+    }
+    shoots.sort((a,b)=>a[1]-b[1]);
+    for(const [x,y] of shoots){
+      const w=22+random()*7,h=w*tuft.height/tuft.width*palette.height;
+      context.save();context.translate(x,y);context.scale(random()<.5?-1:1,1);
+      context.drawImage(tuft,-w/2,-h,w,h);context.restore();
+    }
+    return;
+  }
   // Plant photographed clusters back to front. Each clump keeps its upright
   // silhouette while the bed follows the same projection as the tray rim.
   const plants=[];

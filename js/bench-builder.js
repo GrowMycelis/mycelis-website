@@ -1,5 +1,5 @@
 import { solve, unsupported, size as side, height as levels } from './tray-structure.js?v=2';
-import { drawTray, finishes, photoClusters } from './bench-scene.js?v=5';
+import { drawTray, finishes, photoClusters } from './bench-scene.js?v=6';
 
 const builder = document.querySelector('#builder');
 const find = selector => builder.querySelector(selector);
@@ -136,17 +136,18 @@ document.querySelectorAll('[data-preset]').forEach(a=>a.onclick=e=>{
   e.preventDefault();resetPlacement();remember();columns=rows=defaultSize;garden=new Map(presets[a.dataset.preset]);motion=null;save();refresh();builder.scrollIntoView();find('[data-turn]').focus({preventScroll:true});
 });
 const sprites=new Map(), photographs=new Map();
+const seedlingCutouts=new Set(['broccoli','radish-rambo','tasty-tendrils-pea']);
 function foliage(slug){
   if(!slug)return null;
   if(!photographs.has(slug)){
     photographs.set(slug,null);
     const image=new Image();
     image.onload=()=>{
-      photographs.set(slug,photoClusters(image,slug));
+      photographs.set(slug,seedlingCutouts.has(slug)?[image]:photoClusters(image,slug));
       for(const id of sprites.keys()) if(id.startsWith(slug+'/')) sprites.delete(id);
       draw();
     };
-    image.src='assets/virelis/varieties/greens/'+slug+'.webp';
+    image.src=seedlingCutouts.has(slug)?'assets/virelis/tuft-'+slug+'.webp':'assets/virelis/varieties/greens/'+slug+'.webp';
   }
   return photographs.get(slug);
 }
@@ -486,19 +487,16 @@ function draw(){
   {
     ctx.save();
     function plateFace(offset,fill){
+      const [a,b,,d]=outline;
+      ctx.save();ctx.transform((b[0]-a[0])/(columns+.16),(b[1]-a[1])/(columns+.16),(d[0]-a[0])/(rows+.16),(d[1]-a[1])/(rows+.16),a[0],a[1]+offset);
       ctx.beginPath();
-      outline.forEach(([x,y],i)=>i?ctx.lineTo(x,y+offset):ctx.moveTo(x,y+offset));
-      ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+      ctx.roundRect(0,0,columns+.16,rows+.16,.09);ctx.restore();ctx.fillStyle=fill;ctx.fill();
     }
-    ctx.shadowColor='rgba(46,54,41,.24)';ctx.shadowBlur=8*scale;ctx.shadowOffsetY=4*scale;
-    plateFace(4,'#929d83');ctx.shadowColor='transparent';
-    for(let i=0;i<outline.length;i++){
-      const [ax,ay]=outline[i], [bx,by]=outline[(i+1)%outline.length];
-      ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.lineTo(bx,by+4);ctx.lineTo(ax,ay+4);
-      ctx.closePath();ctx.fillStyle=i%2?'#99a58e':'#a4af99';ctx.fill();
-    }
+    ctx.shadowColor='rgba(77,54,29,.38)';ctx.shadowBlur=8*scale;ctx.shadowOffsetX=-5*scale;ctx.shadowOffsetY=6*scale;
+    plateFace(4,'#8b906f');ctx.shadowColor='transparent';
+    for(let edge=3;edge>0;edge--)plateFace(edge,'#a5a985');
     const surface=ctx.createLinearGradient(-extentX,-extentY,extentX,extentY);
-    surface.addColorStop(0,'#e1e6d8');surface.addColorStop(1,'#c6cfba');
+    surface.addColorStop(0,'#bbc1a2');surface.addColorStop(.64,'#d9dec0');surface.addColorStop(1,'#e3e5cb');
     plateFace(0,surface);
     for(let y=0;y<=rows;y++)for(let x=0;x<=columns;x++){
       const [u,v]=projection(x-.5,y-.5,0);
@@ -516,14 +514,33 @@ function draw(){
     }
     const base=corners.map(([x,y])=>projection(x,y,z0)), cap=corners.map(([x,y])=>projection(x,y,z1));
     const faces=corners.map((_,i)=>[i,(i+1)%4]).sort(([a,b],[c,d])=>base[a][1]+base[b][1]-base[c][1]-base[d][1]);
-    for(const [i,j] of faces)face([base[i],base[j],cap[j],cap[i]],post?(i%2?'#b79c7c':'#927658'):(i%2?'#666f62':'#424a42'));
-    face(cap,post?'#ccba9e':'#929a8b');
+    for(const [i,j] of faces){
+      const wood=ctx.createLinearGradient(base[i][0],base[i][1],cap[j][0],cap[j][1]);
+      wood.addColorStop(0,i%2?'#aa8152':'#987349');wood.addColorStop(1,i%2?'#dfbc8b':'#c39a68');
+      face([base[i],base[j],cap[j],cap[i]],post?wood:(i%2?'#798069':'#424a42'));
+      if(post && b[2]-a[2]>.2){
+        ctx.beginPath();ctx.moveTo(base[i][0]*.68+base[j][0]*.32,base[i][1]*.68+base[j][1]*.32);
+        ctx.lineTo(cap[i][0]*.62+cap[j][0]*.38,cap[i][1]*.62+cap[j][1]*.38);
+        ctx.lineWidth=.45;ctx.strokeStyle='rgba(103,70,38,.27)';ctx.stroke();
+      }
+    }
+    face(cap,post?'#e4c69c':'#aeb299');
   }
   {
-
+    // The tabletop light comes from the upper right. Project each upright
+    // onto the plate before painting its frame and tray.
+    ctx.save();ctx.lineCap='round';ctx.lineWidth=4;
+    ctx.strokeStyle=placing?'rgba(96,74,46,.07)':'rgba(96,74,46,.16)';
+    for(const part of assembly.parts.values()){
+      if(part.type!=='post')continue;
+      const [u,v]=projection(part.a[0],part.a[1],0);
+      ctx.beginPath();ctx.moveTo(u-part.a[2]*14,v+part.a[2]*7);
+      ctx.lineTo(u-part.b[2]*14,v+part.b[2]*7);ctx.stroke();
+    }
+    ctx.restore();
     for(const p of assembly.pieces){
       const [x,y]=projection(p.x,p.y,0);
-      ctx.save();ctx.translate(x+4,y+4);ctx.scale(1,.48);
+      ctx.save();ctx.translate(x-5-p.z*14,y+5+p.z*7);ctx.scale(1,.48);
       const shade=ctx.createRadialGradient(0,0,5,0,0,83);
       shade.addColorStop(0,'rgba(51,45,34,.18)');shade.addColorStop(1,'rgba(51,45,34,0)');
       ctx.fillStyle=shade;ctx.fillRect(-83,-83,166,166);ctx.restore();
