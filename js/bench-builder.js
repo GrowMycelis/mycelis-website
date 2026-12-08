@@ -1,7 +1,7 @@
-import { solve, unsupported, size as side, height as levels } from './tray-structure.js?v=4';
-import { drawTray, finishes } from './bench-scene.js?v=8';
-import { installStore, sharedGarden } from './garden-store.mjs?v=9';
-import { revision,crops,reservoirGroups } from './modular-catalog.mjs?v=9';
+import { solve, unsupported, size as side, height as levels } from './tray-structure.js?v=5';
+import { drawTray, finishes } from './bench-scene.js?v=9';
+import { installStore, sharedGarden } from './garden-store.mjs?v=10';
+import { revision,crops } from './modular-catalog.mjs?v=10';
 
 const builder = document.querySelector('#builder');
 const find = selector => builder.querySelector(selector);
@@ -77,6 +77,7 @@ for(const b of builder.querySelectorAll('[data-mode]'))b.onclick=()=>{
 };
 heightInput.onchange=()=>refresh();
 const previous=[], next=[];
+let carried=null,carryMotion=null;
 let moveFrom=null, drag=null, camera=null;
 const mountNames=['Baseplate','Lower post clip','Raised frame','Middle post clip','Frame extension','Upper post clip','Top frame'];
 const mountName=z=>mountNames[z*2];
@@ -99,10 +100,27 @@ function remember(){
 function save(){try{sessionStorage.setItem(storage,JSON.stringify({columns,rows,trays:[...garden]}));}catch{}}
 let motion=null,frame;
 function resetPlacement(){
-  choosing=false;moveFrom=null;preview=null;
+  choosing=false;moveFrom=null;preview=null;carried=null;carryMotion=null;
 }
 function apply(x,y,z,keyboard){
   const pos=key(x,y,z), old=garden.get(pos);
+  if(tool==='carry'){
+    const piece=assembly.pieces.find(p=>p.pos===pos);
+    if(!piece?.exit){
+      find('[data-hint]').textContent='This tray is boxed in. Clear a side or the space above it first.';
+      return;
+    }
+    const returning=carried===pos;
+    targets.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed','false');
+    carried=returning?null:pos;
+    carryMotion=matchMedia('(prefers-reduced-motion: reduce)').matches?null:{pos,returning,start:performance.now()};
+    const target=targets.querySelector('[data-pos="'+pos+'"]');
+    if(target)target.setAttribute('aria-pressed',String(!returning));
+    find('[data-hint]').textContent=carried?'Whole tray lifted out. Tap its empty spot to put it back.':'Tray back in place.';
+    find('[data-bench-status]').textContent=find('[data-hint]').textContent;
+    draw();
+    return;
+  }
   if(tool==='move' || tool==='build'){
     resetPlacement();moveFrom=pos;choosing=true;refresh();
     if(keyboard)focusDestination();
@@ -181,13 +199,6 @@ function projection(x,y,z){
   return [(ca*a-sa*b)*113,(sa*a+ca*b)*63-z*82];
 }
 let assembly, transitions=new Map();
-const frameMode=find('[data-frame-mode]');
-try { if(sessionStorage.getItem('mycelis-frame-mode')==='perimeter') frameMode.value='perimeter'; } catch {}
-frameMode.onchange=()=>{
-  try { sessionStorage.setItem('mycelis-frame-mode',frameMode.value); } catch {}
-  refresh();
-};
-if(shared)frameMode.value=shared.frame;
 function allowed(candidate){
   for(const pos of unsupported(candidate)){
     if(!assembly.invalid.has(pos)) return false;
@@ -524,6 +535,7 @@ function draw(){
     }
     ctx.restore();
     for(const p of assembly.pieces){
+      if(p.pos===carried)continue;
       const [x,y]=projection(p.x,p.y,0);
       ctx.save();ctx.translate(x-5-p.z*14,y+5+p.z*7);ctx.scale(1,.48);
       const shade=ctx.createRadialGradient(0,0,5,0,0,83);
@@ -565,39 +577,36 @@ function draw(){
       const [x,y,z]=part.a.map((v,i)=>(v+end[i])/2);
       boxMember([x,y,z-.075],[x,y,z+.012],true,.072);
     }else if(part.type==='collar')boxMember(part.a,end,true,.07);
-    else boxMember(part.a,end,post);
+    else if(post)boxMember(part.a,end,true);
+    else{
+      boxMember(part.a,end,false,.092);
+      // Shallow end stops retain the rim and leave the channel open above.
+      if(fraction>.95)for(const tip of [part.a,end]){
+        const [x,y,z]=tip;
+        boxMember([x,y,z],[x,y,z+.028],true,.038);
+      }
+    }
     if(post && fraction>.95){
       const [x,y,z]=end;
       boxMember([x,y,z-.085],[x,y,z],true,.055);
     }
     ctx.restore();
   }
-  function drawReservoirCell(p,partner){
-    const {x,y,z}=p;
-    const left=x-(partner?.x < x ? .5 : .49),right=x+(partner?.x > x ? .5 : .49);
-    const back=y-(partner?.y < y ? .5 : .49),front=y+(partner?.y > y ? .5 : .49);
-    const rim=[[left,back],[right,back],[right,front],[left,front]].map(([u,v])=>projection(u,v,z));
-    ctx.save();ctx.globalAlpha=placing ? .24 : 1;
-    const exterior=[partner?.y!==y-1,partner?.x!==x+1,partner?.y!==y+1,partner?.x!==x-1];
-    for(let i=0;i<4;i++){
-      const [u,v]=rim[i],[w,h]=rim[(i+1)%4];
-      if(!exterior[i] || w>=u)continue;
-      ctx.beginPath();ctx.moveTo(u,v);ctx.lineTo(w,h);ctx.lineTo(w,h+5);ctx.lineTo(u,v+5);ctx.closePath();
-      ctx.fillStyle='#938d77';ctx.fill();
-    }
-    ctx.beginPath();rim.forEach(([u,v],i)=>i?ctx.lineTo(u,v):ctx.moveTo(u,v));ctx.closePath();
-    ctx.fillStyle=finishes[p.t.finish].rim;ctx.fill();ctx.restore();
+  const carryTime=carryMotion?Math.min(1,(performance.now()-carryMotion.start)/520):1;
+  for(const p of pieces){
+    if(carryMotion?.pos===p.pos){
+      const t=carryMotion.returning?1-carryTime:carryTime;
+      const slide=Math.max(0,(t-.2)/.8);
+      const [dx,dy,dz]=p.exit;
+      const moved={...p,x:p.x+dx*slide*.52,y:p.y+dy*slide*.52,z:p.z+Math.min(t/.2,1)*.08+dz*slide*.65};
+      enqueue(moved.x,moved.y,moved.z,()=>drawInsert(moved,1-Math.max(0,(t-.68)/.32),p.x+p.y));
+    }else if(p.pos!==carried)enqueue(p.x,p.y,p.z,()=>drawInsert(p));
   }
-  for(const group of reservoirGroups(assembly.pieces)){
-    for(const p of group){
-      const partner=group.find(other=>other!==p);
-      enqueue(p.x,p.y,p.z-.01,()=>drawReservoirCell(p,partner));
-    }
-  }
-  for(const p of pieces)enqueue(p.x,p.y,p.z,()=>drawInsert(p));
-  function drawInsert(p){
+  if(carryTime===1)carryMotion=null;
+  function drawInsert(p,alpha=1,seed=p.x+p.y){
     const {x,y,z}=p;
     ctx.save();
+    ctx.globalAlpha=alpha;
     if(placing)ctx.globalAlpha=p.pos===(drag?.source || moveFrom) ? .10 : .28;
     const [cx,cy]=projection(x,y,z);
     let lift=0;
@@ -605,7 +614,7 @@ function draw(){
       lift=motion.tool==='remove'?progress*12:(1-progress)**2*18;
       if(motion.tool==='remove')ctx.globalAlpha*=1-progress;
     }
-    ctx.drawImage(sprite(p.t,x+y),cx-80,cy-84.8-lift,160,160);
+    ctx.drawImage(sprite(p.t,seed),cx-80,cy-84.8-lift,160,160);
     ctx.restore();
   }
   queue.sort((a,b)=>a.depth-b.depth || a.z-b.z);
@@ -634,7 +643,7 @@ function draw(){
   }
   if(progress===1) motion=null;
   cancelAnimationFrame(frame);
-  if(motion || transitions.size) frame=requestAnimationFrame(draw);
+  if(motion || carryMotion || transitions.size) frame=requestAnimationFrame(draw);
 }
 function updateCropPhoto(){
   const img=find('[data-crop-image]');
@@ -706,17 +715,19 @@ function renderTargets(){
       const name=(cropById.get(t.crop)?.name || 'Empty tray')+', '+mountName(z)+', column '+(x+1)+', row '+(y+1);
       b.setAttribute('aria-label',(movable?'Move':tool)+' · '+name);
       b.disabled=tool==='remove' && !canRemove(pos);
+      if(tool==='carry')b.setAttribute('aria-pressed',String(carried===pos));
       b.title=b.disabled?'Remove the trays this frame supports first':name;
       b.onclick=e=>{e.stopPropagation();apply(x,y,z,!e.detail);};
     }
   }
 }
 function refresh(){
+  carried=null;carryMotion=null;
   if(drag)finishDrag(false);
   resizePlan=null;find('[data-resize-confirm]').hidden=true;
   widthInput.value=columns;depthInput.value=rows;
   const oldParts=assembly?.parts;
-  assembly=solve(garden,frameMode.value==='perimeter');
+  assembly=solve(garden);
   if(oldParts && !matchMedia('(prefers-reduced-motion: reduce)').matches){
     const start=performance.now();
     for(const [key,part] of oldParts) if(!assembly.parts.has(key)) transitions.set(key,{part,start,enter:false});
@@ -730,7 +741,7 @@ function refresh(){
   preview=null;
   note.hidden=true;
   if(choosing)hideQuickUndo();
-  const hints={build:'Drag Add tray into the garden, or tap it and pick a spot.',move:'Drag a tray, or tap it and pick a new spot.',plant:'Pick a seed mat, then tap a tray.',paint:'Pick a colour, then tap a tray.',remove:'Tap a tray to remove it. Remove dependent trays first.'};
+  const hints={carry:'Tap a tray to lift out its reservoir and greens together.',build:'Drag Add tray into the garden, or tap it and pick a spot.',move:'Drag a tray, or tap it and pick a new spot.',plant:'Pick a seed mat, then tap a tray.',paint:'Pick a colour, then tap a tray.',remove:'Tap a tray to remove it. Remove dependent trays first.'};
   find('[data-hint]').textContent=choosing?(available.length?'Tap a spot to place your tray.':'There’s no open spot for this tray.'):hints[tool];
   if(choosing && available.some(m=>m.z>0) && !precise)
     find('[data-hint]').textContent+=' Snap beside a raised tray to share its frame.';
@@ -750,10 +761,8 @@ function refresh(){
   find('[data-inventory]').parentElement.setAttribute('aria-label','Whole garden parts');
   const posts=[...assembly.parts.values()].filter(p=>p.type==='post').length;
   const collars=[...assembly.parts.values()].filter(p=>p.type==='collar').length;
-  const arms=[...assembly.parts.values()].filter(p=>p.type==='arm').length;
-  const sideClips=[...assembly.parts.values()].filter(p=>p.type==='side-clip').length;
-  find('[data-structure]').textContent=posts+' post sections · '+(assembly.parts.size-posts-collars-sideClips-arms)+' docking rails'+
-    (arms?' · '+arms+' shelf arms':'')+(collars?' · '+collars+' mid-post clips':'')+(sideClips?' · '+sideClips+' shared rail clips':'');
+  const guides=[...assembly.parts.values()].filter(p=>p.type==='rail' || p.type==='arm').length;
+  find('[data-structure]').textContent=posts+' post sections'+(guides?' · '+guides+' side guides':'')+(collars?' · '+collars+' mid-post clips':'');
   if(assembly.invalid.size)find('[data-hint]').textContent='This saved garden needs support. Add a frame beneath the unsupported trays or move them.';
   updateCropPhoto();updatePlanting();
 
@@ -767,7 +776,8 @@ if(setup && Object.hasOwn(presets,setup)){
 }
 find('.playground').hidden=false;
 refresh(); new ResizeObserver(draw).observe(world);
-installStore(()=>({version:1,revision,columns,rows,frame:frameMode.value,trays:[...garden]}));
+find('[data-review]').addEventListener('click',()=>{carried=null;carryMotion=null;draw();},true);
+installStore(()=>({version:1,revision,columns,rows,frame:shared?.frame || 'minimal',trays:[...garden]}));
 if(shared){
   save();
   try{sessionStorage.setItem('mycelis-frame-mode',shared.frame);}catch{}

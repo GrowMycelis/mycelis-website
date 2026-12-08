@@ -1,5 +1,5 @@
 import {packPolicy,packQuote} from './pack-pricing.mjs';
-import { solve } from './tray-structure.js?v=4';
+import { solve } from './tray-structure.js?v=5';
 export const revision='modular-study-1';
 export const interfaceLimits={printerEnvelopeMm:300,manufacturingClearanceMm:null,wetLoadKg:null,tipTest:null,clipLoadTest:null,accessTest:null};
 export const finishes=['chalk','sage','clay','ochre','graphite'];
@@ -64,16 +64,16 @@ function register(category,name,variant,connection,dimensions=null){
 }
 for(const f of finishes){
   register('insert','Growing insert',f,'Reservoir seat','Nominal 80 mm insert');
-  register('single','Single reservoir',f,'One insert');
+  register('single','Carry tray reservoir',f,'Individual watertight basin with integral grips and a removable growing insert');
   register('double','Shared reservoir',f,'Two adjacent inserts with matching finish and height');
 }
 register('plate','Baseplate section','sage','Corner sockets and adjoining plate sections');
 register('join','Baseplate join','standard','One joint per adjoining section edge');
-register('post','Support post','full','Between tied frame corners');
+register('post','Support post','full','Joins the baseplate or lower post independently of the carry tray');
 register('post','Support post','half','Foot to mid-post shelf');
-register('arm','Cantilever shelf arm','standard','Projects one tray width from a mid-post clip');
-register('rail','Docking rail','standard','Opposite tray edges');
-register('clip','Mid-post clip','standard','Side shelf to through-post');
+register('arm','Clip-on side guide','standard','Projects one tray width from a mid-post clip');
+register('rail','Side guide','standard','Stays on the posts when the whole tray slides out');
+register('clip','Mid-post clip','standard','Tray corner to through-post');
 register('side-clip','Shared rail clip','standard','Connects adjacent trays on a common docking rail');
 register('cover','Germination cover','standard','Nominal insert rim');
 for(const v of varieties){
@@ -103,7 +103,7 @@ export const kits=[
     seed(1,0,1,'tasty-tendrils-pea'),seed(2,0,1),
     seed(1,0,2,'radish-rambo'),seed(2,0,2,'tasty-tendrils-pea')
   ]),frame:'perimeter'}]
-].map(([id,name,layout])=>({id,name,layout,price:null,view:0,image:'assets/virelis/kits/'+id+(['courtyard','canopy','orchard','treehouse'].includes(id)?'-card-v8.webp':'-card-v6.webp')}));
+].map(([id,name,layout])=>({id,name,layout,price:null,view:0,image:'assets/virelis/kits/'+id+'-card-v9.webp'}));
 export const community=[]; // Curated records: name, creator, photo, permission, gifted, layout.
 export function validate(d){
   if(!d || d.version!==1 || d.revision!==revision || !['minimal','perimeter'].includes(d.frame) ||
@@ -124,24 +124,13 @@ export function bill(layout){
   add('plate','sage',layout.rows*layout.columns);
   add('join','standard',(layout.rows-1)*layout.columns+(layout.columns-1)*layout.rows);
   for(const {t} of assembly.pieces){
-    add('insert',t.finish);add('cover','standard');if(t.crop)add('mat',t.crop);
+    add('single',t.finish);add('insert',t.finish);add('cover','standard');if(t.crop)add('mat',t.crop);
   }
-  for(const group of reservoirGroups(assembly.pieces))add(group.length===2?'double':'single',group[0].t.finish);
   for(const part of assembly.parts.values()){
     const type=part.type==='collar'?'clip':part.type;
     add(type,type==='post'?(part.b[2]-part.a[2]===1?'full':'half'):'standard');
   }
   return {counts,supported:!assembly.invalid.size};
-}
-export function reservoirGroups(pieces){
-  const available=new Map(pieces.map(p=>[p.pos,p])),groups=[];
-  for(const p of pieces){
-    if(!available.delete(p.pos))continue;
-    const partner=[[p.x+1,p.y,p.z],[p.x,p.y+1,p.z]].map(v=>available.get(v.join(','))).find(q=>q && q.t.finish===p.t.finish);
-    if(partner)available.delete(partner.pos);
-    groups.push(partner?[p,partner]:[p]);
-  }
-  return groups;
 }
 function quantities(values){
   if(!values || typeof values!=='object' || Array.isArray(values))throw Error('Invalid component list.');

@@ -3,8 +3,6 @@ export const size=5, height=4;
 const id=(x,y,z)=>[x,y,z].join(',');
 const corners=[[0,0],[1,0],[0,1],[1,1]];
 const sides=[[1,0],[-1,0],[0,1],[0,-1]];
-const pointCount=mask=>mask.toString(2).replaceAll('0','').length;
-
 // Level 2 can bear on the bench. Higher levels need a laterally tied node
 // under every corner at each intervening level. Never use an invalid tray as a tie.
 function bearingsFor(garden){
@@ -42,48 +40,28 @@ function bearingsFor(garden){
 }
 export const unsupported=garden=>bearingsFor(garden).missing;
 
-// Each elevated tray seats on two opposite rails. Minimise distinct rails by
-// maximising shared edges. A row mask chooses east/west supports for its set
-// bits and north/south supports for the remaining occupied cells. Only adjacent
-// rows interact, so retaining the best path for each row mask is exact.
-function railDirections(rows, requireEW, requireNS){
-  let states=[{ns:0,score:0,path:[]}];
-  for(const [y,occupied] of rows.entries()){
-    const next=[];
-    for(let ew=0;ew<1<<size;ew++){
-      if((ew & occupied)!==ew) continue;
-      const ns=occupied ^ ew;
-      if((ew & requireEW[y])!==requireEW[y] || (ns & requireNS[y])!==requireNS[y])continue;
-      const within=pointCount(ew & (ew>>1));
-      let best=null;
-      for(const prior of states){
-        const score=prior.score+within+pointCount(prior.ns & ns);
-        if(!best || score>best.score) best={ns,score,path:[...prior.path,ew]};
-      }
-      next.push(best);
-    }
-    states=next;
+// Choose an open side for a level withdrawal. A branch must come off away
+// from its host. An unobstructed top tray can also be lifted vertically.
+function serviceRoute(garden,x,y,z,host){
+  const options=host?[host.map(n=>-n)]:sides;
+  for(const [dx,dy] of options){
+    let u=x+dx,v=y+dy;
+    while(u>=0 && u<size && v>=0 && v<size &&
+      ![-.5,0,.5].some(dz=>garden.has(id(u,v,z+dz)))){u+=dx;v+=dy;}
+    if(u<0 || u>=size || v<0 || v>=size)return [dx,dy,0];
   }
-  return states.reduce((best,s)=>s.score>best.score?s:best).path;
+  for(let h=z+.5;h<height;h+=.5)if(garden.has(id(x,y,h)))return null;
+  return [0,0,1];
 }
 
-export function solve(garden,perimeter=false){
+export function solve(garden){
   const {missing:invalid,shafts}=bearingsFor(garden);
   const pieces=[], covered=[], parts=new Map();
   function part(type,a,b){
     const key=type+':'+a.join(',')+'/'+b.join(',');
     if(!parts.has(key)) parts.set(key,{key,type,a,b});
   }
-  const railUses=new Set();
-  function rail(a,b){
-    const key=a.join(',')+'/'+b.join(',');
-    if(railUses.has(key))part('side-clip',a,b);
-    else{railUses.add(key);part('rail',a,b);}
-  }
   for(let z=0;z<=height-1;z+=.5){
-    const wings=new Map();
-    const layer=[],rows=Array(size).fill(0);
-    const requireEW=Array(size).fill(0),requireNS=Array(size).fill(0);
     for(let y=0;y<size;y++) for(let x=0;x<size;x++){
       const pos=id(x,y,z),t=garden.get(pos);
       if(!t)continue;
@@ -92,49 +70,30 @@ export function solve(garden,perimeter=false){
       // Close roof plus enclosure on at least three sides, and a planted tray.
       if(t.crop && (garden.has(id(x,y,z+1)) || garden.has(id(x,y,z+.5))) &&
         sides.filter(([dx,dy])=>garden.has(id(x+dx,y+dy,z))).length>=3) covered.push(piece);
-      if(!z || invalid.has(pos)) continue;
-      rows[y]|=1<<x;
-      layer.push(piece);
-      if(!Number.isInteger(z)){
-        const shaft=(u,v)=>shafts[z].has(u+','+v);
-        const ew=(shaft(x,y)&&shaft(x,y+1)) || (shaft(x+1,y)&&shaft(x+1,y+1));
-        const ns=(shaft(x,y)&&shaft(x+1,y)) || (shaft(x,y+1)&&shaft(x+1,y+1));
-        // Only a directly adjacent full frame can anchor a one-cell cantilever.
-        const host=sides.find(([dx,dy])=>{
-          const neighbour=id(x+dx,y+dy,z+.5);
-          return garden.has(neighbour) && !invalid.has(neighbour);
-        });
-        if(host){
-          wings.set(pos,host);
-          continue;
-        }
-        if(ew&&!ns)requireEW[y]|=1<<x;
-        if(ns&&!ew)requireNS[y]|=1<<x;
+      if(invalid.has(pos)) continue;
+      const half=!Number.isInteger(z);
+      const host=half && sides.find(([dx,dy])=>{
+        const neighbour=id(x+dx,y+dy,z+.5);
+        return garden.has(neighbour) && !invalid.has(neighbour);
+      });
+      piece.exit=serviceRoute(garden,x,y,z,host);
+      if(!z)continue;
+      // Two fixed side guides leave the withdrawal end open. Host-side guides
+      // are cantilevered and locked to the taller posts at their inner ends.
+      const axis=host || piece.exit || [1,0];
+      for(const offset of [-.5,.5]){
+        const dx=host?host[0]:axis[1]?0:1;
+        const dy=host?host[1]:axis[1]?1:0;
+        const u=x+Math.abs(dy)*offset,v=y+Math.abs(dx)*offset;
+        part(host?'arm':'rail',[u+dx*.5,v+dy*.5,z],[u-dx*.5,v-dy*.5,z]);
       }
-    }
-    const ew=railDirections(rows,requireEW,requireNS);
-    for(const {x,y,pos} of layer){
-      const host=wings.get(pos);
       for(const [dx,dy] of corners){
         const u=x+dx-.5,v=y+dy-.5;
         if(Number.isInteger(z)) part('post',[u,v,z-1],[u,v,z]);
         else if(shafts[z].has((x+dx)+','+(y+dy))) part('collar',[u,v,z-.085],[u,v,z]);
         else if(!host) part('post',[u,v,Math.floor(z)],[u,v,z]);
       }
-      const eastWest=Boolean(ew[y] & (1<<x));
-      for(const offset of [-.5,.5]){
-        if(host){
-          // Anchored end first. Adjacent shelves share their common arm.
-          const [dx,dy]=host;
-          if(dx)part('arm',[x+dx*.5,y+offset,z],[x-dx*.5,y+offset,z]);
-          else part('arm',[x+offset,y+dy*.5,z],[x+offset,y-dy*.5,z]);
-          if(perimeter && dx)rail([x+offset,y-.5,z],[x+offset,y+.5,z]);
-          if(perimeter && dy)rail([x-.5,y+offset,z],[x+.5,y+offset,z]);
-          continue;
-        }
-        if(perimeter || eastWest) rail([x+offset,y-.5,z],[x+offset,y+.5,z]);
-        if(perimeter || !eastWest) rail([x-.5,y+offset,z],[x+.5,y+offset,z]);
-      }
+
     }
   }
   return {pieces,covered,invalid,parts,shafts};

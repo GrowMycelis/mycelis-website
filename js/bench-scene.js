@@ -83,24 +83,6 @@ export function drawTray(context, top, crop, palette, index, finish, foliage, ro
   context.shadowOffsetY = 5;
   surface(.95, 0, '#5d685a');
   context.restore();
-  // The four saddles bear on the rail tops. Their underside is at z=0.
-  for(let side=0;side<4;side++){
-    const corners=[[-.16,-.48],[.16,-.48],[.16,-.568],[-.16,-.568]].map(([u,v])=>{
-      for(let q=0;q<side;q++)[u,v]=[-v,u];
-      return [u,v];
-    });
-    const topFace=corners.map(([x,y])=>project(x,y,.052,top));
-    const base=corners.map(([x,y])=>project(x,y,0,top));
-    function facet(points,ink){
-      context.beginPath();points.forEach(([x,y],i)=>i?context.lineTo(x,y):context.moveTo(x,y));
-      context.closePath();context.fillStyle=ink;context.fill();
-    }
-    for(let i=0;i<4;i++){
-      const j=(i+1)%4;
-      facet([base[i],base[j],topFace[j],topFace[i]],'rgb('+[finish.base,finish.base+finish.green,finish.base+finish.blue].join(',')+')');
-    }
-    facet(topFace,finish.rim);
-  }
   for (let layer = 0; layer <= 12; layer++) {
     const tone = finish.base + layer * 2;
     const material=context.createLinearGradient(-57,0,56,32);
@@ -109,7 +91,11 @@ export function drawTray(context, top, crop, palette, index, finish, foliage, ro
     }
     surface(.96+layer*.0033,layer*.011,material);
   }
-  surface(1, .144, finish.rim);
+  // The basin and its broad grip rim travel together. The growing insert
+  // nests inside this rim and keeps its own contrasting lip.
+  surface(1.045, .144, finish.rim);
+  surface(.957, .145, '#4e584b');
+  surface(.941, .154, finish.rim);
   surface(.926, .145, '#5a6253');
   surface(.875, .146, crop ? '#68543a' : '#a5ae98');
   if (!crop) {

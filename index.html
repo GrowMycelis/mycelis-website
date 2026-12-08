@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="css/studio.css?v=20261208">
 <link rel="stylesheet" href="css/bench-builder.css?v=12">
 <link rel="stylesheet" href="css/modular-store.css?v=2">
-<script type="module" src="js/bench-builder.js?v=26"></script>
+<script type="module" src="js/bench-builder.js?v=27"></script>
 </head>
   <body class="page-home">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -62,7 +62,7 @@
             <label class="play-option" hidden data-height-control>Placement level<select data-height></select></label>
             <div class="tool-list" aria-label="Tools">
             <button type="button" data-tool="build">＋ Add tray</button>
-            <button data-tool="plant" aria-pressed="false">✿ Plant</button><button data-tool="paint" aria-pressed="false">◐ Colour</button><button data-tool="move" aria-pressed="false">↔ Move</button><button data-tool="remove" aria-pressed="false">− Remove</button><button type="button" data-undo disabled>↶ Undo</button><button type="button" data-redo disabled>↷ Redo</button></div>
+            <button data-tool="plant" aria-pressed="false">✿ Plant</button><button data-tool="paint" aria-pressed="false">◐ Colour</button><button data-tool="move" aria-pressed="false">↔ Move</button><button data-tool="remove" aria-pressed="false">− Remove</button><button type="button" data-tool="carry" aria-pressed="false">Lift out tray</button><button type="button" data-undo disabled>↶ Undo</button><button type="button" data-redo disabled>↷ Redo</button></div>
             <p data-hint></p>
             <fieldset class="base-size play-option" data-base-size><legend>Baseplate</legend>
               <div class="base-axes"><label>Width<select data-columns></select></label><span aria-hidden="true">×</span><label>Depth<select data-rows></select></label></div>
@@ -70,7 +70,6 @@
             </fieldset>
             <label class="play-option" data-crop-label>Seed mat <span class="crop-choice"><img data-crop-image alt="" width="58" height="48"><select data-crop></select></span></label>
             <fieldset class="play-option" data-finishes><legend>Tray colour</legend><div class="swatch-row"></div></fieldset>
-            <details><summary>Frame options</summary><label class="play-option">Structure <select data-frame-mode><option value="minimal">Fewest rails</option><option value="perimeter">Full perimeter</option></select></label></details>
             <section hidden class="light-check" id="light-check" tabindex="-1" aria-labelledby="light-title">
               <h3 id="light-title">Deep shade risk</h3>
               <p role="status" data-light-summary></p>

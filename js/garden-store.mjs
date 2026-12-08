@@ -1,5 +1,5 @@
 import {packPolicy} from './pack-pricing.mjs';
-import {catalogue,kits,community,validate,bill,quote,kitStock,manualOffers,crops} from './modular-catalog.mjs?v=9';
+import {catalogue,kits,community,validate,bill,quote,kitStock,manualOffers,crops} from './modular-catalog.mjs?v=10';
 const el=(tag,text)=>{const node=document.createElement(tag);if(text!=null)node.textContent=text;return node;};
 function button(label,action){const b=el('button',label);b.type='button';b.onclick=action;return b;}
 function shareURL(layout,review=false,view=0){
@@ -27,7 +27,7 @@ function partImage(c){
     if(open)face(cap.map(([x,y])=>[x*.84,(y+h)*.84-h]),'#686f5e');
   }
   if(c.category==='post')box(18,18,c.variant==='full'?84:43,'#d7ba91');
-  else if(c.category==='rail')box(160,14,12,'#929d84');
+  else if(['rail','arm'].includes(c.category))box(160,14,12,'#929d84');
   else if(c.category==='clip'||c.category==='join')box(48,34,14,'#a7af9a',true);
   else if(c.category==='plate')box(130,130,6,'#bec5ac');
   else box(c.category==='double'?142:91,88,c.category==='cover'?10:22,palette[c.variant]||'#d2cdbd',c.category!=='cover');
@@ -103,7 +103,7 @@ export function installStore(getLayout){
     if(k.id==='treehouse')card.append(el('p','Our flagship garden. A three-storey canopy with half-height branches on three sides.'));
     const details=el('details');details.append(el('summary','Kit contents and assembly'));
     for(const [sku,n] of Object.entries(bill(k.layout).counts)){const c=catalogue.get(sku);details.append(el('div',n+' × '+c.name+' · '+c.variant));}
-    details.append(el('p','Assembly and growing instructions are planned. Concept assembly sequence: join the base sections, fit the frame and clips, seat the reservoirs and inserts, then add seed mats. Supply water and suitable natural light. Release instructions follow physical testing.'));
+    details.append(el('p','Assembly and growing instructions are planned. Concept assembly sequence: join the base sections, lock the posts to the base, attach the side guides and slide each carry tray onto its guides. To carry a tray, lift its rim over the guide stops and withdraw the reservoir and planted insert together, then add seed mats. Supply water and suitable natural light. Release instructions follow physical testing.'));
     const link=el('a','Customise this design ↗');link.href=shareURL(k.layout,false,k.view);
     if(stock!=null)details.append(el('p',stock+' kits available from shared stock.'));
     const review=button('Add kit to list',()=>{
@@ -113,7 +113,7 @@ export function installStore(getLayout){
     const buy=button('Buy this kit · coming soon',()=>{});buy.disabled=true;card.append(details,link,review,buy);grid.append(card);
   }
   const parts=document.querySelector('[data-parts]'),category=el('select'),variant=el('select'),info=el('p'),photo=el('div');photo.className='part-image';
-  const groups=[...new Set([...catalogue.values()].map(c=>c.category).filter(id=>id!=='mat'))];
+  const groups=[...new Set([...catalogue.values()].map(c=>c.category).filter(id=>!['mat','double','side-clip'].includes(id)))];
   for(const id of groups)category.add(new Option([...catalogue.values()].find(c=>c.category===id).name,id));
   category.setAttribute('aria-label','Component');variant.setAttribute('aria-label','Colour, length or variety');
   const quantity=qty(1,1000,()=>{},'Quantity to add'),status=el('p');status.setAttribute('role','status');
