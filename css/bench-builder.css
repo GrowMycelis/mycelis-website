@@ -51,3 +51,13 @@
 .crop-choice img,.garden-planting img {width:3.6rem;height:3rem;object-fit:cover;border-radius:4px}
 .crop-choice select {flex:1;min-width:0}
 .garden-planting>div {padding:.55rem 0;border-bottom:1px solid #d3d7cb;font-size:.87rem}
+.playground .tray-handle,.playground [data-tool="build"] {touch-action:none;cursor:grab;user-select:none}
+.playground .tray-handle {width:var(--tray-width);height:var(--tray-height);min-width:32px;min-height:28px;background:transparent;color:transparent;border-radius:40%}
+.playground .tray-handle:is(:hover,:focus-visible,.picked) {color:white;background:#223d2a55;text-shadow:0 1px 3px #162a1a}
+.play-world.is-dragging .play-targets {opacity:0}
+.snap-note {position:absolute;bottom:.5rem;left:50%;transform:translateX(-50%);padding:.4rem .8rem;max-width:95%;width:max-content;border-radius:2rem;color:#fff;background:#304b38;font-size:.8rem;pointer-events:none}
+.base-size {min-width:0}
+.base-axes {display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:.55rem}
+.base-axes label {font-weight:400;font-size:.78rem}
+.base-axes span {align-self:end;line-height:42px;color:#65735d}
+.base-confirm {margin-top:.5rem}.base-confirm p {margin:0 0 .4rem}
