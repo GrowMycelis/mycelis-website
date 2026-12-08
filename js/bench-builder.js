@@ -1,6 +1,7 @@
 import { solve, unsupported, size as side, height as levels } from './tray-structure.js?v=5';
 import { drawTray, finishes } from './bench-scene.js?v=9';
-import { installStore, sharedGarden } from './garden-store.mjs?v=15';
+import {addGarden} from './store-cart.mjs';
+import { sharedGarden } from './garden-store.mjs?v=15';
 import { revision,crops } from './modular-catalog.mjs?v=15';
 
 const builder = document.querySelector('#builder');
@@ -777,7 +778,7 @@ if(setup && Object.hasOwn(presets,setup)){
 find('.playground').hidden=false;
 refresh(); new ResizeObserver(draw).observe(world);
 find('[data-review]').addEventListener('click',()=>{carried=null;carryMotion=null;draw();},true);
-installStore(()=>({version:1,revision,columns,rows,frame:shared?.frame || 'minimal',trays:[...garden]}));
+find('[data-review]').onclick=()=>{if(!garden.size){find('[data-hint]').textContent='Place a tray to take your garden to the storefront.';return;}try{addGarden({version:1,revision,columns,rows,frame:shared?.frame || 'minimal',trays:[...garden]});}catch{find('[data-hint]').textContent='Could not save this garden. Check browser storage or remove a saved garden.';}};
 if(shared){
   save();
   try{sessionStorage.setItem('mycelis-frame-mode',shared.frame);}catch{}

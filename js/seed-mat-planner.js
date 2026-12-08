@@ -1,5 +1,7 @@
 import {packPolicy,packQuote,dollars} from './pack-pricing.mjs?v=2';
 import {createVarietyPhoto} from './variety-photo.js?v=20261208-greens';
+import {change} from './store-cart.mjs';
+import {products} from './store-products.mjs';
 const planner=document.querySelector('.bundle-layout'), rows=[...planner.querySelectorAll('[data-name]')];
 const filter=document.querySelector('#flavour'),counts=new Map();
 const find=s=>document.querySelector(s);
@@ -51,7 +53,7 @@ function refresh(){
     find('[data-mix-price]').animate([{opacity:.45},{opacity:1}],200);
     if(stage.packs>lastStage)find('[data-stage]').animate([{opacity:.35},{opacity:1}],460);
   }
-  lastStage=stage?.packs||0;find('[data-reset]').disabled=!q.packs;
+  lastStage=stage?.packs||0;find('[data-reset]').disabled=!q.packs;find('[data-store-mix]').disabled=!q.packs;
 }
 filter.onchange=filterRows;find('[data-reset]').onclick=()=>{counts.clear();refresh();filter.focus();};
 for(const row of rows){
@@ -59,4 +61,15 @@ for(const row of rows){
   const counter=row.querySelector('.counter');counter.classList.add('mat-quantity');
   counter.onclick=e=>{const button=e.target.closest('[data-change]');if(!button||button.disabled)return;const name=row.dataset.name,n=(counts.get(name)||0)+Number(button.dataset.change);if(n)counts.set(name,n);else counts.delete(name);refresh();if(button.hidden)counter.querySelector('[data-change="1"]').focus();};
 }
+find('[data-store-mix]').onclick=()=>{
+  try{
+    change(cart=>{
+      for(const [name,n] of counts){
+        const p=products.find(p=>p.group==='Seed mats'&&p.variant===name);
+        cart.items[p.id]=(cart.items[p.id]||0)+n;
+      }
+    });
+    location.assign('storefront.html#cart');
+  }catch{find('[data-mix-message]').textContent='Could not add this mix. Check the cart quantity or browser storage.';}
+};
 filterRows();refresh();

@@ -27,8 +27,9 @@
 <link rel="stylesheet" href="css/discovery.css?v=20261207-range">
 <link rel="stylesheet" href="css/studio.css?v=20261208">
 <link rel="stylesheet" href="css/bench-builder.css?v=14">
-<link rel="stylesheet" href="css/modular-store.css?v=4">
-<script type="module" src="js/bench-builder.js?v=32"></script>
+<link rel="stylesheet" href="css/modular-store.css?v=5">
+<script src="js/shared-builder-link.js"></script>
+<script type="module" src="js/storefront.mjs"></script>
 </head>
   <body class="page-home">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -41,55 +42,18 @@
         <button class="menu-button" type="button" aria-expanded="false" aria-controls="primary-nav" data-menu-button>
           <span class="menu-label">Menu</span><span class="menu-lines" aria-hidden="true"></span>
         </button>
-        <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation" data-menu><a href="index.html#builder">Build your own</a><a href="index.html#growing-kits">Growing kits</a><a href="refills.html">Seed mats</a><a href="index.html#parts">Parts &amp; expansions</a><a href="index.html#community">Community gardens</a><a href="guides.html">Growing guides</a></nav>
+        <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation" data-menu><a href="builder.html">Build your own</a><a href="index.html#growing-kits">Growing kits</a><a href="refills.html">Seed mats</a><a href="storefront.html">Storefront</a><a href="storefront.html#cart">Cart</a><a href="index.html#community">Community gardens</a><a href="guides.html">Growing guides</a></nav>
       </div>
     </header>
 
     <main id="main">
       <section class="bench-builder" id="builder" aria-labelledby="builder-title">
-        <header class="bench-heading">
-          <p class="bench-label">Mycelis · The Microgreen Company</p>
-          <h1 id="builder-title">Grow <em>your way.</em></h1>
-          <p>Build a garden, one tray at a time. Drag a tray to try a new position.</p>
-        </header>
-        <div class="playground" hidden>
-          <div class="play-stage">
-            <div class="play-top"><span class="play-label">Your garden</span><a class="shade-link" href="#light-check" hidden data-shade-link></a><button type="button" data-turn aria-label="Rotate view by 90 degrees">↻ Rotate</button></div>
-            <div class="play-world" role="group" aria-label="Garden and available tray mounts"><canvas aria-hidden="true"></canvas><div class="play-targets"></div><output class="snap-note" hidden data-snap></output><button type="button" class="quick-undo" data-quick-undo hidden>↶ Undo</button></div>
-          </div>
-          <aside class="play-tools"><h2>Toolbox</h2>
-            <div class="tool-list" aria-label="Tools">
-            <button type="button" class="add-tray-action" data-tool="build"><span aria-hidden="true">+</span> Add tray</button>
-            <button data-tool="plant" aria-pressed="false">✿ Plant</button><button data-tool="paint" aria-pressed="false">◐ Colour</button><button data-tool="move" aria-pressed="false">↔ Move</button><button data-tool="remove" aria-pressed="false">− Remove</button><button type="button" data-tool="carry" aria-pressed="false">Lift out tray</button><button type="button" data-undo disabled>↶ Undo</button><button type="button" data-redo disabled>↷ Redo</button></div>
-            <div class="tool-list" role="group" aria-label="Placement mode"><button type="button" data-mode="free" aria-pressed="true">Free flow</button><button type="button" data-mode="precise" aria-pressed="false">Precise</button></div>
-            <label class="play-option" hidden data-height-control>Placement level<select data-height></select></label>
-            <p data-hint></p>
-            <fieldset class="base-size play-option" data-base-size><legend>Baseplate</legend>
-              <div class="base-axes"><label>Width<select data-columns></select></label><span aria-hidden="true">×</span><label>Depth<select data-rows></select></label></div>
-              <div class="base-confirm" hidden data-resize-confirm><p role="status" data-resize-warning></p><button type="button" data-resize-apply>Resize plate</button> <button type="button" data-resize-cancel>Cancel</button></div>
-            </fieldset>
-            <label class="play-option" data-crop-label>Seed mat <span class="crop-choice"><img data-crop-image alt="" width="58" height="48"><select data-crop></select></span></label>
-            <fieldset class="play-option" data-finishes><legend>Tray colour</legend><div class="swatch-row"></div></fieldset>
-            <section hidden class="light-check" id="light-check" tabindex="-1" aria-labelledby="light-title">
-              <h3 id="light-title">Deep shade risk</h3>
-              <p role="status" data-light-summary></p>
-              <p data-light-advice hidden></p>
-              <button type="button" data-light-move hidden>Try a staggered layout</button>
-              <small>Actual light also depends on your window or grow light.</small>
-            </section>
-            <div class="play-inventory"><strong data-inventory></strong><small data-structure></small></div>
-            <button type="button" data-review>Review my garden</button>
-            <details><summary>Your planting</summary><div class="garden-planting" data-planting></div></details>
-            <small>Baseplates, mid-post clips and frames are concepts pending load and fit tests. <a class="inline-link" href="assets/virelis/varieties/credits.html">Plant photo credits</a></small>
-          </aside>
-        </div>
-        <p class="visually-hidden" role="status" data-bench-status></p>
-        <noscript><a class="inline-link" href="starter-kit.html">Explore the Mycelis starter growing kits</a></noscript>
+        <header class="bench-heading"><p class="bench-label">Mycelis · The Microgreen Company</p><h1 id="builder-title">Grow <em>your way.</em></h1></header>
+        <div class="builder-preview"><img src="assets/virelis/kits/treehouse-concept.webp" alt="A branching garden with removable trays of green and purple microgreens" fetchpriority="high"><div><h2>Design your garden</h2><p>Place trays, try new heights and plant your favourite varieties in the garden builder.</p><a class="garden-btn" href="builder.html">Open the garden builder ↗</a><a class="inline-link" href="#growing-kits">Explore the nine kits ↓</a></div></div>
       </section>
-      <dialog id="garden-review" aria-labelledby="review-title"><header><h2 id="review-title">Garden review</h2><button type="button" data-close>Close</button></header><div data-review-body></div></dialog>
-      <section class="modular-store" id="growing-kits"><h2>Starter growing kits</h2><p>Choose from nine layouts, each with the parts and seed mats to start growing. Add a NZ$3 watering bottle or explore extra seed mat varieties when you review your kit. <a href="#waitlist">Get launch updates</a>. Prices are provisional. Ordering opens after validation.</p><div class="kit-grid" data-kits></div></section>
-      <section class="modular-store" id="parts"><h2>Parts &amp; expansions</h2><p>Plan replacements and additions for the nominal 80 mm system. For the manual range, see the <a href="starter-kit.html#trays"><span data-manual-offer="virelis-tray-pair">NZ$15</span> tray pair</a>.</p><div class="part-picker" data-parts></div></section>
-      <section class="modular-store" id="community"><h2>Community gardens</h2><div data-community></div><a href="contact.html">Share your garden with Mycelis ↗</a></section>
+      <section class="modular-store" id="growing-kits"><h2>Find your growing kit</h2><p>From a first windowsill grow to a garden on four storeys. Explore the designs ahead of launch.</p><noscript><a href="starter-kit.html">Explore growing kits</a></noscript><div class="kit-grid" data-kit-previews></div><a href="storefront.html">Browse the storefront →</a></section>
+      <section class="modular-store" id="parts"><h2>Make room to grow</h2><p>Explore removable trays, shelf rails and individual replacement parts.</p><a href="storefront.html#parts">Explore parts &amp; expansions →</a></section>
+      <section class="modular-store" id="community"><h2>Community gardens</h2><a href="contact.html">Share your garden with Mycelis ↗</a></section>
       <section class="flavour-feature" aria-labelledby="flavour-title">
         <figure><img loading="lazy" src="assets/virelis/trays-wide.webp" alt="Close-up of young microgreens growing across a Mycelis tray"><figcaption>Tray detail · Design render</figcaption></figure>
         <div class="flavour-copy"><p class="section-index">Mycelis seed mats</p>
@@ -104,9 +68,9 @@
       </section>
       <section class="content-split grow-your-way ownership-feature" id="philosophy">
         <div><p class="section-index">Open compatibility</p><h2>Make it yours. Keep it yours.</h2></div>
-        <div class="prose"><p>Start with two trays. Add another pair when you want to grow more or stagger your harvests. Replace trays without replacing your whole setup.</p>
+        <div class="prose"><p>Start with two trays. Add growing positions when you want more space or staggered harvests. Replace trays without replacing your whole setup.</p>
           <p>Use Mycelis seed mats or your own compatible growing materials. There’s no subscription. Keeping new components compatible with existing setups is a design priority.</p>
-          <a class="arrow-link" href="starter-kit.html#trays">Explore components</a> · <a class="arrow-link" href="guides.html#compatibility">Check mat fit</a></div>
+          <a class="arrow-link" href="storefront.html#parts">Explore components</a> · <a class="arrow-link" href="guides.html#compatibility">Check mat fit</a></div>
       </section>
       <section class="editorial" id="innovation" aria-labelledby="innovation-title">
         <figure class="garden-photo"><img src="assets/virelis/prototype-growing-nov-2026.webp" alt="Automated microgreen research prototype with lit shelves" width="1000" height="1250" loading="lazy"></figure>
@@ -119,7 +83,7 @@
         <div class="faq-list">
           <details><summary>When can I order?</summary><div class="prose"><p>We’re preparing seed mats, manual Starter Kits and standalone trays for sale. Orders are still closed.</p></div></details>
           <details><summary>How do I get started?</summary><div class="prose"><p>Choose a <a href="#growing-kits">starter growing kit</a> that fits your space. <a href="guides.html#mats">Read the growing guide</a> for the first steps.</p></div></details>
-          <details><summary>Can I add more trays later?</summary><div class="prose"><p>Yes. Extra trays come in pairs and work side by side. <a href="starter-kit.html#trays">See the tray pair</a> or <a href="contact.html">ask us a question</a>.</p></div></details>
+          <details><summary>Can I add more trays later?</summary><div class="prose"><p>Explore <a href="storefront.html#parts">individual trays, holders and expansion parts</a> or <a href="contact.html">ask us a question</a>.</p></div></details>
         </div>
       </section>
 
@@ -149,7 +113,7 @@
         <div>
 <a class="footer-mark" href="index.html" aria-label="Mycelis home"><img src="assets/branding/dome-symbol.svg" alt="" width="28" height="28"><span class="wordmark-text">Mycelis</span></a><p class="brand-footer-note">The Microgreen Company</p>
 </div>
-        <nav aria-label="Footer navigation"><a href="index.html#builder">Build your own</a><a href="index.html#growing-kits">Growing kits</a><a href="refills.html">Seed mats</a><a href="index.html#parts">Parts &amp; expansions</a><a href="index.html#community">Community gardens</a><a href="guides.html">Growing guides</a><a href="about.html">About</a><a href="contact.html">Support</a><a href="index.html#innovation">In development</a><a href="privacy.html">Privacy</a></nav>
+        <nav aria-label="Footer navigation"><a href="builder.html">Build your own</a><a href="index.html#growing-kits">Growing kits</a><a href="refills.html">Seed mats</a><a href="storefront.html">Storefront</a><a href="storefront.html#cart">Cart</a><a href="index.html#community">Community gardens</a><a href="guides.html">Growing guides</a><a href="about.html">About</a><a href="contact.html">Support</a><a href="index.html#innovation">In development</a><a href="privacy.html">Privacy</a></nav>
       </div>
       <div class="footer-meta">
 <span>Designed in Christchurch, New Zealand</span><span>© 2026</span>
