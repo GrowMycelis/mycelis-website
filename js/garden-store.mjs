@@ -1,4 +1,4 @@
-import {catalogue,kits,community,validate,bill,quote,kitStock,manualOffers,crops} from './modular-catalog.mjs';
+import {catalogue,kits,community,validate,bill,quote,kitStock,manualOffers,crops} from './modular-catalog.mjs?v=2';
 const el=(tag,text)=>{const node=document.createElement(tag);if(text!=null)node.textContent=text;return node;};
 function button(label,action){const b=el('button',label);b.type='button';b.onclick=action;return b;}
 function shareURL(layout,review=false){
