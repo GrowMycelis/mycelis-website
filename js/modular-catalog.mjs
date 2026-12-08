@@ -1,5 +1,5 @@
 import {packPolicy,packQuote} from './pack-pricing.mjs';
-import { solve } from './tray-structure.js?v=3';
+import { solve } from './tray-structure.js?v=4';
 export const revision='modular-study-1';
 export const interfaceLimits={printerEnvelopeMm:300,manufacturingClearanceMm:null,wetLoadKg:null,tipTest:null,clipLoadTest:null,accessTest:null};
 export const finishes=['chalk','sage','clay','ochre','graphite'];
@@ -71,6 +71,7 @@ register('plate','Baseplate section','sage','Corner sockets and adjoining plate 
 register('join','Baseplate join','standard','One joint per adjoining section edge');
 register('post','Support post','full','Between tied frame corners');
 register('post','Support post','half','Foot to mid-post shelf');
+register('arm','Cantilever shelf arm','standard','Projects one tray width from a mid-post clip');
 register('rail','Docking rail','standard','Opposite tray edges');
 register('clip','Mid-post clip','standard','Side shelf to through-post');
 register('side-clip','Shared rail clip','standard','Connects adjacent trays on a common docking rail');
@@ -102,7 +103,7 @@ export const kits=[
     seed(1,0,1,'tasty-tendrils-pea'),seed(2,0,1),
     seed(1,0,2,'radish-rambo'),seed(2,0,2,'tasty-tendrils-pea')
   ]),frame:'perimeter'}]
-].map(([id,name,layout])=>({id,name,layout,price:null,view:0,image:'assets/virelis/kits/'+id+(id==='courtyard'?'-card-v7.webp':'-card-v6.webp')}));
+].map(([id,name,layout])=>({id,name,layout,price:null,view:0,image:'assets/virelis/kits/'+id+(['courtyard','canopy','orchard','treehouse'].includes(id)?'-card-v8.webp':'-card-v6.webp')}));
 export const community=[]; // Curated records: name, creator, photo, permission, gifted, layout.
 export function validate(d){
   if(!d || d.version!==1 || d.revision!==revision || !['minimal','perimeter'].includes(d.frame) ||

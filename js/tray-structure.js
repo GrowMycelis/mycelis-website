@@ -81,6 +81,7 @@ export function solve(garden,perimeter=false){
     else{railUses.add(key);part('rail',a,b);}
   }
   for(let z=0;z<=height-1;z+=.5){
+    const wings=new Map();
     const layer=[],rows=Array(size).fill(0);
     const requireEW=Array(size).fill(0),requireNS=Array(size).fill(0);
     for(let y=0;y<size;y++) for(let x=0;x<size;x++){
@@ -98,20 +99,39 @@ export function solve(garden,perimeter=false){
         const shaft=(u,v)=>shafts[z].has(u+','+v);
         const ew=(shaft(x,y)&&shaft(x,y+1)) || (shaft(x+1,y)&&shaft(x+1,y+1));
         const ns=(shaft(x,y)&&shaft(x+1,y)) || (shaft(x,y+1)&&shaft(x+1,y+1));
+        // Only a directly adjacent full frame can anchor a one-cell cantilever.
+        const host=sides.find(([dx,dy])=>{
+          const neighbour=id(x+dx,y+dy,z+.5);
+          return garden.has(neighbour) && !invalid.has(neighbour);
+        });
+        if(host){
+          wings.set(pos,host);
+          continue;
+        }
         if(ew&&!ns)requireEW[y]|=1<<x;
         if(ns&&!ew)requireNS[y]|=1<<x;
       }
     }
     const ew=railDirections(rows,requireEW,requireNS);
-    for(const {x,y} of layer){
+    for(const {x,y,pos} of layer){
+      const host=wings.get(pos);
       for(const [dx,dy] of corners){
         const u=x+dx-.5,v=y+dy-.5;
         if(Number.isInteger(z)) part('post',[u,v,z-1],[u,v,z]);
         else if(shafts[z].has((x+dx)+','+(y+dy))) part('collar',[u,v,z-.085],[u,v,z]);
-        else part('post',[u,v,Math.floor(z)],[u,v,z]);
+        else if(!host) part('post',[u,v,Math.floor(z)],[u,v,z]);
       }
       const eastWest=Boolean(ew[y] & (1<<x));
       for(const offset of [-.5,.5]){
+        if(host){
+          // Anchored end first. Adjacent shelves share their common arm.
+          const [dx,dy]=host;
+          if(dx)part('arm',[x+dx*.5,y+offset,z],[x-dx*.5,y+offset,z]);
+          else part('arm',[x+offset,y+dy*.5,z],[x+offset,y-dy*.5,z]);
+          if(perimeter && dx)rail([x+offset,y-.5,z],[x+offset,y+.5,z]);
+          if(perimeter && dy)rail([x-.5,y+offset,z],[x+.5,y+offset,z]);
+          continue;
+        }
         if(perimeter || eastWest) rail([x+offset,y-.5,z],[x+offset,y+.5,z]);
         if(perimeter || !eastWest) rail([x-.5,y+offset,z],[x+.5,y+offset,z]);
       }

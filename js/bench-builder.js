@@ -1,7 +1,7 @@
-import { solve, unsupported, size as side, height as levels } from './tray-structure.js?v=3';
+import { solve, unsupported, size as side, height as levels } from './tray-structure.js?v=4';
 import { drawTray, finishes } from './bench-scene.js?v=8';
-import { installStore, sharedGarden } from './garden-store.mjs?v=8';
-import { revision,crops,reservoirGroups } from './modular-catalog.mjs?v=8';
+import { installStore, sharedGarden } from './garden-store.mjs?v=9';
+import { revision,crops,reservoirGroups } from './modular-catalog.mjs?v=9';
 
 const builder = document.querySelector('#builder');
 const find = selector => builder.querySelector(selector);
@@ -750,9 +750,10 @@ function refresh(){
   find('[data-inventory]').parentElement.setAttribute('aria-label','Whole garden parts');
   const posts=[...assembly.parts.values()].filter(p=>p.type==='post').length;
   const collars=[...assembly.parts.values()].filter(p=>p.type==='collar').length;
+  const arms=[...assembly.parts.values()].filter(p=>p.type==='arm').length;
   const sideClips=[...assembly.parts.values()].filter(p=>p.type==='side-clip').length;
-  find('[data-structure]').textContent=posts+' post sections · '+(assembly.parts.size-posts-collars-sideClips)+' docking rails'+
-    (collars?' · '+collars+' mid-post clips':'')+(sideClips?' · '+sideClips+' shared rail clips':'');
+  find('[data-structure]').textContent=posts+' post sections · '+(assembly.parts.size-posts-collars-sideClips-arms)+' docking rails'+
+    (arms?' · '+arms+' shelf arms':'')+(collars?' · '+collars+' mid-post clips':'')+(sideClips?' · '+sideClips+' shared rail clips':'');
   if(assembly.invalid.size)find('[data-hint]').textContent='This saved garden needs support. Add a frame beneath the unsupported trays or move them.';
   updateCropPhoto();updatePlanting();
 
