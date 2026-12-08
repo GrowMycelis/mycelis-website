@@ -19,8 +19,13 @@
 .playground .play-point[hidden]{display:none}
 .playground .play-point:is(:hover,:focus-visible){background:#38563c;color:white}
 .play-bar {border-top:1px solid #a7b69c66}
-.level {display:flex;align-items:center;background:#fbfcf6;border:1px solid #b9c5b4;border-radius:6px;margin-right:auto}
-.level button {border:0;background:transparent}.level output {font-size:.85rem;font-weight:650}
+.play-bar {flex-wrap:wrap}
+.playground button {touch-action:manipulation}
+.play-bar [data-tool="build"] {margin-right:auto;background:#354f3a;color:white;border-color:#354f3a}
+.playground .bay {border:1px solid #99ad92;background:#f7faf2e6;color:#384c36}
+.mount-options {padding:.6rem 1rem;background:#f5f6ef;border-top:1px solid #c9c6ba}
+.mount-options strong {display:block;font-size:.82rem;margin-bottom:.3rem}
+.mount-options div {display:flex;flex-wrap:wrap;gap:.35rem}
 .play-tools {padding:clamp(1rem,2vw,1.6rem);display:flex;flex-direction:column;gap:.8rem}
 .play-tools h2 {font-weight:550;font-size:1.65rem}.tool-list {display:grid;grid-template-columns:1fr 1fr;gap:.35rem}
 .tool-list button {text-align:left}.tool-list button[aria-pressed=true]{background:#354f3a;color:white;border-color:#354f3a}

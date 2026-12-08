@@ -53,28 +53,17 @@ function readGarden() {
 }
 const setup = new URLSearchParams(location.search).get('setup');
 let garden = setup && Object.hasOwn(presets,setup) ? new Map(presets[setup]) : readGarden();
-let overview=false;
-let level=0, rotation=0, tool='build', colour='sage', hover=null;
+let rotation=0, tool='build', colour='sage', choosing=false, bay=null, preview=null;
 const previous=[], next=[];
 let moveFrom=null, drag=null, camera=null;
-const heightName=z=>Number.isInteger(z)?String(z+1):(Math.floor(z)+1)+'½';
+const mountNames=['Baseplate','Lower post clip','Raised frame','Middle post clip','Frame extension','Upper post clip','Top frame'];
+const mountName=z=>mountNames[z*2];
 const canvas=find('canvas'), ctx=canvas.getContext('2d'), world=find('.play-world');
 const targets=find('.play-targets'), select=find('[data-crop]');
 select.add(new Option('Empty tray',''));
 for(const crop of crops) select.add(new Option(crop.name,crop.slug));
 select.value='broccoli';
-const buttons=[];
-for(let y=0;y<side;y++) for(let x=0;x<side;x++){
-  const button=document.createElement('button');
-  button.type='button';
-  button.className='play-point';
-  button.onclick=()=>apply(x,y);
-  button.onpointerenter=()=>{hover=[x,y]; draw();};
-  button.onpointerleave=()=>{hover=null; draw();};
-  button.onfocus=button.onpointerenter;
-  button.onblur=button.onpointerleave;
-  targets.append(button); buttons.push({x,y,button});
-}
+let buttons=[], available=[];
 for(const [name,finish] of Object.entries(finishes)){
   const b=document.createElement('button'); b.type='button'; b.dataset.colour=name;
   b.setAttribute('aria-label',name); b.title=name; b.style.setProperty('--sample',finish.rim);
@@ -87,15 +76,15 @@ function remember(){
 }
 function save(){try{sessionStorage.setItem(storage,JSON.stringify({columns,rows,trays:[...garden]}));}catch{}}
 let motion=null,frame;
-function apply(x,y){
-  if(overview)return;
-  const pos=key(x,y,level), old=garden.get(pos);
-  if(tool==='move' || (tool==='build' && old)){
-    if(old){moveFrom=moveFrom===pos?null:pos;tool='move';refresh();return;}
-    if(moveFrom) dropAt(x,y,level,moveFrom);
-    return;
+function resetPlacement(){
+  choosing=false;moveFrom=null;bay=null;preview=null;
+}
+function apply(x,y,z){
+  const pos=key(x,y,z), old=garden.get(pos);
+  if(tool==='move' || tool==='build'){
+    resetPlacement();moveFrom=pos;choosing=true;refresh();
+    focusDestination();return;
   }
-  if(tool==='build'){dropAt(x,y,level,null);return;}
   if(!old || (tool==='remove' && !canRemove(pos)))return;
   const value=tool==='plant'?{...old,crop:select.value}:{...old,finish:colour};
   if(tool!=='remove' && old?.crop===value.crop && old?.finish===value.finish) return;
@@ -107,21 +96,27 @@ function apply(x,y){
 }
 function travel(from,to){
   if(!from.length)return;
-  moveFrom=null;to.push(snapshot());({columns,rows,garden}=from.pop());
+  resetPlacement();to.push(snapshot());({columns,rows,garden}=from.pop());
   motion=null;save();refresh();
 }
 find('[data-undo]').onclick=()=>travel(previous,next);
 find('[data-redo]').onclick=()=>travel(next,previous);
 find('[data-turn]').onclick=()=>{rotation=(rotation+1)%4; refresh();};
-find('[data-up]').onclick=()=>{overview=false;level=Math.min(level+.5,levels-1);refresh();};
-find('[data-down]').onclick=()=>{overview=false;level=Math.max(level-.5,0);refresh();};
-for(const b of builder.querySelectorAll('[data-tool]')) b.onclick=()=>{moveFrom=null;overview=false;tool=b.dataset.tool;refresh();};
+for(const b of builder.querySelectorAll('[data-tool]')) b.onclick=()=>{
+  resetPlacement();tool=b.dataset.tool;choosing=tool==='build';refresh();
+  if(choosing)focusDestination();
+};
+function cancelPlacement(){
+  const source=moveFrom;
+  resetPlacement();refresh();
+  (targets.querySelector('[data-pos="'+source+'"]') || find('[data-tool="build"]')).focus({preventScroll:true});
+}
+find('[data-cancel]').onclick=cancelPlacement;
 select.onchange=()=>{updateCropPhoto();draw();};
 document.querySelectorAll('[data-preset]').forEach(a=>a.onclick=e=>{
   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
-  e.preventDefault();moveFrom=null;remember();columns=rows=defaultSize;garden=new Map(presets[a.dataset.preset]);overview=false;level=0;motion=null;save();refresh();builder.scrollIntoView();find('[data-turn]').focus({preventScroll:true});
+  e.preventDefault();resetPlacement();remember();columns=rows=defaultSize;garden=new Map(presets[a.dataset.preset]);motion=null;save();refresh();builder.scrollIntoView();find('[data-turn]').focus({preventScroll:true});
 });
-find('[data-overview]').onclick=()=>{overview=!overview;moveFrom=null;hover=null;refresh();};
 const sprites=new Map(), photographs=new Map();
 function foliage(slug){
   if(!slug)return null;
@@ -209,7 +204,7 @@ function chooseFootprint(){
 function applyFootprint(){
   if(!resizePlan)return;
   const turned=resizePlan.turn;
-  remember();({columns,rows,garden}=resizePlan);moveFrom=null;hover=null;motion=null;
+  remember();({columns,rows,garden}=resizePlan);resetPlacement();motion=null;
   save();refresh();
   find('[data-bench-status]').textContent='Baseplate resized to '+columns+' by '+rows+'.'+(turned?' Trays turned to fit.':'');
 }
@@ -235,14 +230,15 @@ function dropAt(x,y,z,source){
   remember();
   if(source)garden.delete(source);
   garden.set(pos,tray);
-  level=z;moveFrom=null;hover=null;
+  resetPlacement();
   motion=matchMedia('(prefers-reduced-motion: reduce)').matches?null:{pos,tool:'build',start:performance.now()};
   save();refresh();
-  find('[data-bench-status]').textContent='Tray '+(source?'moved':'placed')+' at level '+heightName(z)+', column '+(x+1)+', row '+(y+1)+'.';
+  find('[data-bench-status]').textContent='Tray '+(source?'moved':'placed')+' · '+mountName(z)+', column '+(x+1)+', row '+(y+1)+'.';
+  targets.querySelector('[data-pos="'+pos+'"]')?.focus({preventScroll:true});
 }
 const note=find('[data-snap]');
 function startDrag(e){
-  if(drag || overview || !e.isPrimary || e.button!==0)return;
+  if(drag || !e.isPrimary || e.button!==0)return;
   swallowedClick=null;
   const owner=e.target.closest('.tray-handle,[data-tool="build"]');
   if(!owner || owner.hidden)return;
@@ -251,13 +247,7 @@ function startDrag(e){
 }
 function dragMounts(source){
   const mounts=[];
-  // Show the editing plane and nearby clip points on existing frames.
-  const heights=[level];
-  if(Number.isInteger(level)){
-    if(level>0)heights.push(level-.5);
-    if(level<levels-1)heights.push(level+.5);
-  }
-  for(const z of heights)for(let y=0;y<rows;y++)for(let x=0;x<columns;x++){
+  for(let z=0;z<=levels-1;z+=.5)for(let y=0;y<rows;y++)for(let x=0;x<columns;x++){
     if(!validDrop(x,y,z,source))continue;
     const [u,v]=projection(x,y,z);
     mounts.push({x,y,z,u,v});
@@ -274,7 +264,7 @@ function trackDrag(e){
     remaining.delete(drag.source);
     drag.shafts=drag.source?solve(remaining).shafts:assembly.shafts;
     drag.tray=drag.source?garden.get(drag.source):{crop:select.value,finish:colour};
-    world.classList.add('is-dragging');hover=null;
+    world.classList.add('is-dragging');preview=null;
   }
   const rect=world.getBoundingClientRect(), {ox,oy,scale}=camera;
   const left=e.clientX-rect.left, top=e.clientY-rect.top;
@@ -286,16 +276,18 @@ function trackDrag(e){
     if(distance<best){drag.snap=m;best=distance;}
   }
   const snap=drag.snap;
-  const message=snap?'Release to '+(Number.isInteger(snap.z)?'place':'clip')+' · Level '+heightName(snap.z):
-    drag.mounts.length?'Drag to a highlighted mount':'No available mounts at this height';
+  const message=snap?'Release · '+mountName(snap.z):
+    drag.mounts.length?'Move towards a mount':'No supported move for this tray';
   if(note.textContent!==message)note.textContent=message;
   note.hidden=false;draw();
 }
-function drawDrag(brush){
-  const {snap,mounts,inside,u,v,tray}=drag;
+function drawPlacement(brush,placement){
+  const {snap,mounts,inside,u,v,tray}=placement;
   const scale=camera.scale;
   for(const m of mounts){
     const selected=m===snap;
+    if(!inside && m.z>0)continue;
+    if(!selected && inside && Math.hypot(m.u-u,m.v-v)*scale>76)continue;
     brush.beginPath();brush.arc(m.u,m.v,(selected?10:4)/scale,0,2*Math.PI);
     brush.fillStyle=selected?'#314e37':Number.isInteger(m.z)?'#f7f6ec':'#bf8d51';
     brush.fill();brush.lineWidth=(selected?2:1.4)/scale;brush.strokeStyle=selected?'#fff':'#53654c';brush.stroke();
@@ -304,10 +296,15 @@ function drawDrag(brush){
   const cx=snap?snap.u:u, cy=snap?snap.v:v;
   brush.save();
   if(snap){
+    // A vertical guide ties the preview to its base even behind a front tray.
+    if(snap.z){
+      brush.beginPath();brush.moveTo(cx,cy);brush.lineTo(...projection(snap.x,snap.y,0));
+      brush.strokeStyle='#4f664d';brush.lineWidth=1.5/scale;brush.setLineDash([3/scale,4/scale]);brush.stroke();brush.setLineDash([]);
+    }
     if(!Number.isInteger(snap.z)){
       // Show exactly which existing shafts receive the mid-height clips.
       for(const dx of [0,1])for(const dy of [0,1]){
-        if(!drag.shafts[snap.z].has([snap.x+dx,snap.y+dy].join(',')))continue;
+        if(!placement.shafts[snap.z].has([snap.x+dx,snap.y+dy].join(',')))continue;
         const x=snap.x+dx-.5,y=snap.y+dy-.5;
         const a=projection(x,y,snap.z-.3), b=projection(x,y,snap.z+.3);
         brush.beginPath();brush.moveTo(...a);brush.lineTo(...b);
@@ -325,7 +322,7 @@ function drawDrag(brush){
     });
     brush.closePath();brush.strokeStyle='#486b45';brush.lineWidth=2/scale;brush.stroke();
   }
-  brush.globalAlpha=snap ? .84 : .48;
+  brush.globalAlpha=snap ? 1 : .82;
   brush.drawImage(sprite(tray,snap?snap.x+snap.y:0),cx-80,cy-84.8,160,160);
   brush.restore();
 }
@@ -358,7 +355,7 @@ builder.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{
   if(e.key!=='Escape')return;
   if(drag)finishDrag(false);
-  if(moveFrom){moveFrom=null;refresh();}
+  if(choosing)cancelPlacement();
 });
 function suggestedMove() {
   // Move a planted tray first. A wholly empty column also keeps lower trays clear.
@@ -386,7 +383,7 @@ find('[data-light-move]').onclick=()=>{
   remember();
   garden.delete(tray.pos);
   garden.set(key(x,y,tray.z),tray.t);
-  overview=false;moveFrom=null;level=tray.z;
+  resetPlacement();
   motion=null;
   save();
   refresh();
@@ -404,7 +401,7 @@ function updateLightCheck(){
   const advice=find('[data-light-advice]');
   advice.hidden=!count;
   const move=suggestedMove();
-  advice.textContent=move?'A tray directly overhead and neighbours on three or more sides may leave little daylight. Try an open column.':'Stagger the levels or consider a light beneath the upper tray.';
+  advice.textContent=move?'A tray directly overhead and neighbours on three or more sides may leave little daylight. Try an open column.':'Offset the trays or consider a light beneath the upper tray.';
   find('[data-light-move]').hidden=!move;
   find('#light-check').classList.toggle('has-cover',count>0);
 }
@@ -418,20 +415,16 @@ function draw(){
   const outline=[[-.58,-.58],[columns-.42,-.58],[columns-.42,rows-.42],[-.58,rows-.42]].map(([x,y])=>projection(x,y,0));
   const extentX=Math.max(...outline.map(([x])=>Math.abs(x)));
   const extentY=Math.max(...outline.map(([,y])=>Math.abs(y)));
-  let scale=Math.min((w-20)/(extentX*2+25),(h-15)/(extentY*2+76),2.6);
-  const plane=overview?0:level;
-  let ox=w/2,oy=h/2+(18+plane*82)*scale;
-  if(overview && assembly.pieces.length){
-    const points=assembly.pieces.map(p=>projection(p.x,p.y,p.z));
-    const left=Math.min(-extentX,...points.map(p=>p[0]-78)), right=Math.max(extentX,...points.map(p=>p[0]+78));
-    const top=Math.min(-extentY,...points.map(p=>p[1]-83));
-    const bottom=extentY+8;
-    scale=Math.min(w*.91/(right-left),h*.88/(bottom-top),3.3);
-    ox=(w-(right+left)*scale)/2; oy=(h-(top+bottom)*scale)/2;
-  }
+  const points=assembly.pieces.map(p=>projection(p.x,p.y,p.z));
+  const left=Math.min(-extentX,...points.map(p=>p[0]-76)),right=Math.max(extentX,...points.map(p=>p[0]+76));
+  const top=Math.min(-extentY,...points.map(p=>p[1]-64),...available.map(m=>m.v-52));
+  const bottom=extentY+14;
+  const scale=Math.min(w*.94/(right-left),h*.93/(bottom-top),2.6);
+  const ox=(w-(right+left)*scale)/2, oy=(h-(top+bottom)*scale)/2;
+  const placing=drag?.active || choosing;
   camera={ox,oy,scale};
   ctx.translate(ox,oy);ctx.scale(scale,scale);
-  if(overview || !level){
+  {
     ctx.save();
     function plateFace(offset,fill){
       ctx.beginPath();
@@ -470,8 +463,7 @@ function draw(){
   {
 
     for(const p of assembly.pieces){
-      if(!overview && p.z!==level)continue;
-      const [x,y]=projection(p.x,p.y,plane);
+      const [x,y]=projection(p.x,p.y,0);
       ctx.save();ctx.translate(x+4,y+4);ctx.scale(1,.48);
       const shade=ctx.createRadialGradient(0,0,5,0,0,83);
       shade.addColorStop(0,'rgba(51,45,34,.18)');shade.addColorStop(1,'rgba(51,45,34,0)');
@@ -495,10 +487,9 @@ function draw(){
         fraction=tween.enter?time:1-time;
         if(time>=1) transitions.delete(part.key);
       }
-      if(!overview && (floor!==level || part.type==='post')) continue;
       const end=part.a.map((v,i)=>v+(part.b[i]-v)*fraction);
       ctx.save();
-      ctx.globalAlpha=fraction;
+      ctx.globalAlpha=fraction*(placing ? .24 : 1);
       const post=part.type==='post';
       if(part.type==='collar')boxMember(part.a,end,true,.07);
       else boxMember(part.a,end,post);
@@ -508,11 +499,10 @@ function draw(){
       }
       ctx.restore();
     }
-    if(!overview && floor!==level) continue;
     for(const p of pieces.filter(p=>p.z===floor).sort((a,b)=>projection(a.x,a.y,0)[1]-projection(b.x,b.y,0)[1])){
       const {x,y,z}=p;
       ctx.save();
-      if(drag?.active && p.pos===drag.source)ctx.globalAlpha=.24;
+      if(placing)ctx.globalAlpha=p.pos===(drag?.source || moveFrom) ? .10 : .28;
 
       const [cx,cy]=projection(x,y,z);
       let lift=0;
@@ -523,7 +513,7 @@ function draw(){
   }
   // Draw markers after all tiers so a tray above cannot hide the feedback.
   for(const {x,y,z} of assembly.covered){
-    if(!overview && z!==level)continue;
+    if(placing)continue;
     const [cx,cy]=projection(x,y,z);
     const r=Math.min(13,6/scale+3);
     ctx.fillStyle='#ffe2a1';ctx.strokeStyle='#775119';ctx.lineWidth=1.6;
@@ -531,26 +521,18 @@ function draw(){
     ctx.fillStyle='#52360c';ctx.font='bold '+(r*1.55)+'px system-ui';ctx.textAlign='center';
     ctx.fillText('☀',cx,cy+20+r*.52);
   }
-  for(const {x,y,button} of buttons){
-    const [cx,cy]=projection(x,y,level);
+  for(const {x,y,z,button} of buttons){
+    const [cx,cy]=projection(x,y,z);
     if(button.classList.contains('tray-handle')){
       button.style.setProperty('--tray-width',110*scale+'px');
       button.style.setProperty('--tray-height',75*scale+'px');
     }
     button.style.left=(ox+cx*scale)+'px'; button.style.top=(oy+cy*scale)+'px';
   }
-  if(!drag?.active && !overview && hover && tool==='build' && validDrop(...hover,level,null)){
-    const [cx,cy]=projection(...hover,level);ctx.globalAlpha=.30;ctx.drawImage(sprite({crop:select.value,finish:colour},0),cx-80,cy-84.8,160,160);ctx.globalAlpha=1;
+  if(drag?.active)drawPlacement(ctx,drag);
+  else if(choosing && preview){
+    drawPlacement(ctx,{snap:preview,mounts:[],inside:true,tray:garden.get(moveFrom) || {crop:select.value,finish:colour},shafts:previewShafts});
   }
-  if(!overview && !Number.isInteger(level)){
-    for(const node of assembly.shafts[level]){
-      const [x,y]=node.split(',').map(Number).map(v=>v-.5);
-      ctx.save();ctx.globalAlpha=.55;
-      boxMember([x,y,level-.18],[x,y,level+.18],true);
-      ctx.restore();
-    }
-  }
-  if(drag?.active) drawDrag(ctx);
   if(progress===1) motion=null;
   cancelAnimationFrame(frame);
   if(motion || transitions.size) frame=requestAnimationFrame(draw);
@@ -562,14 +544,6 @@ function updateCropPhoto(){
 }
 function updatePlanting(){
   const list=find('[data-planting]');
-  list.hidden=!overview;
-  find('[data-tools-title]').textContent=overview?'Your planting':'Toolbox';
-  find('.tool-list').hidden=overview;
-  find('.play-bar').hidden=overview;
-  find('[data-hint]').hidden=overview;
-  find('[data-base-size]').hidden=overview;
-  find('.play-tools details').hidden=overview;
-  if(!overview)return;
   const counts=new Map();
   for(const {t} of assembly.pieces) counts.set(t.crop,(counts.get(t.crop)||0)+1);
   list.replaceChildren();
@@ -587,6 +561,59 @@ function updatePlanting(){
   }
   if(!counts.size) list.textContent='Your garden is empty.';
 }
+let previewShafts;
+function focusDestination(){
+  (targets.querySelector('button') || find('[data-cancel]')).focus({preventScroll:true});
+}
+function showMounts(mounts){
+  if(mounts.length===1){
+    const {x,y,z}=mounts[0];dropAt(x,y,z,moveFrom);return;
+  }
+  bay=mounts[0];renderMountOptions();
+  find('[data-mount-options] button').focus({preventScroll:true});
+}
+function renderMountOptions(){
+  const panel=find('[data-mount-options]'), list=panel.querySelector('div');
+  list.replaceChildren();panel.hidden=!bay;
+  if(!bay)return;
+  for(const m of available.filter(m=>m.x===bay.x && m.y===bay.y)){
+    const button=document.createElement('button');button.type='button';
+    button.textContent=mountName(m.z);
+    button.onfocus=button.onpointerenter=()=>{preview=m;draw();};
+    button.onclick=()=>dropAt(m.x,m.y,m.z,moveFrom);
+    list.append(button);
+  }
+}
+function renderTargets(){
+  targets.replaceChildren();buttons=[];
+  const add=(x,y,z)=>{
+    const button=document.createElement('button');button.type='button';button.className='play-point';
+    buttons.push({x,y,z,button});targets.append(button);return button;
+  };
+  if(choosing){
+    for(let y=0;y<rows;y++)for(let x=0;x<columns;x++){
+      const mounts=available.filter(m=>m.x===x && m.y===y);
+      if(!mounts.length)continue;
+      const b=add(x,y,0);b.classList.add('bay');b.dataset.bay=[x,y].join(',');b.textContent='+';
+      b.setAttribute('aria-label','Choose mount at column '+(x+1)+', row '+(y+1));
+      b.onclick=()=>showMounts(mounts);
+    }
+  }else{
+    // DOM hit areas follow the same paint order as their tray sprites.
+    const ordered=assembly.pieces.slice().sort((a,b)=>a.z-b.z || projection(a.x,a.y,0)[1]-projection(b.x,b.y,0)[1]);
+    for(const {x,y,z,pos,t} of ordered){
+      const b=add(x,y,z), movable=tool==='build'||tool==='move';
+      b.dataset.pos=pos;b.classList.toggle('tray-handle',movable);
+      b.textContent=movable?'↔':tool==='remove'?'−':'●';
+      const name=(cropById.get(t.crop)?.name || 'Empty tray')+', '+mountName(z)+', column '+(x+1)+', row '+(y+1);
+      b.setAttribute('aria-label',(movable?'Move':tool)+' · '+name);
+      b.disabled=tool==='remove' && !canRemove(pos);
+      b.title=b.disabled?'Remove the trays this frame supports first':name;
+      b.onclick=()=>apply(x,y,z);
+    }
+  }
+  renderMountOptions();
+}
 function refresh(){
   if(drag)finishDrag(false);
   resizePlan=null;find('[data-resize-confirm]').hidden=true;
@@ -599,45 +626,28 @@ function refresh(){
     for(const [key,part] of assembly.parts) if(!oldParts.has(key)) transitions.set(key,{part,start,enter:true});
   }
   updateLightCheck();
-  const hints={build:'Drag Place tray into the garden, or drag an existing tray to move it. You can also tap +.',move:moveFrom?'Choose a height and tap a mount for this tray.':'Drag a tray, or tap one to pick it up.',plant:'Pick a seed mat, then tap a tray on this level.',paint:'Pick a colour, then tap a tray on this level.',remove:'Tap a tray to remove it. Its neighbours keep their supports.'};
-  find('[data-hint]').textContent=hints[tool];
-  find('[data-level]').textContent='Level '+heightName(level);
-  find('[data-up]').disabled=level===levels-1;find('[data-down]').disabled=!level;
+  available=dragMounts(moveFrom);
+  if(moveFrom){
+    const remaining=new Map(garden);remaining.delete(moveFrom);previewShafts=solve(remaining).shafts;
+  }else previewShafts=assembly.shafts;
+  preview=null;
+  const hints={build:'Drag Add tray into your garden, or pick up a tray to move it.',move:'Drag a tray, or tap one to choose its new mount.',plant:'Pick a seed mat, then tap a tray.',paint:'Pick a colour, then tap a tray.',remove:'Tap a tray to remove it. Remove dependent trays first.'};
+  find('[data-hint]').textContent=choosing?(available.length?'Tap a spot on the baseplate to choose a mount.':'This tray has no supported destination.'):hints[tool];
+  find('[data-cancel]').hidden=!choosing;
+  find('.play-label').textContent=choosing?(available.length?'Pick a spot':'No open mounts'):'Your garden';
   find('[data-undo]').disabled=!previous.length;find('[data-redo]').disabled=!next.length;
-  find('[data-crop-label]').hidden=overview || !['build','plant'].includes(tool);
-  find('[data-finishes]').hidden=overview || !['build','paint'].includes(tool);
+  find('[data-crop-label]').hidden=!['build','plant'].includes(tool);
+  find('[data-finishes]').hidden=!['build','paint'].includes(tool);
   for(const b of builder.querySelectorAll('[data-tool]')) b.setAttribute('aria-pressed',String(tool===b.dataset.tool));
   for(const b of builder.querySelectorAll('[data-colour]')) b.setAttribute('aria-pressed',String(colour===b.dataset.colour));
-  for(const {x,y,button} of buttons){
-    const t=garden.get(key(x,y,level));
-    const pos=key(x,y,level);
-    const placing=tool==='build' || tool==='move';
-    const landing=!t && (tool==='build' || moveFrom) && validDrop(x,y,level,tool==='move'?moveFrom:null);
-    button.hidden=overview || (!t && (!placing || !landing));
-    button.classList.toggle('tray-handle',Boolean(t) && placing);
-    button.classList.toggle('picked',moveFrom===pos);
-    button.dataset.pos=pos;
-    button.dataset.occupied=String(Boolean(t));
-    button.disabled=tool==='remove' && Boolean(t) && !canRemove(pos);
-    button.title=button.disabled?'Remove the dependent upper trays first':'';
-    button.textContent=placing?(t?'↔':'+'):tool==='remove'?'−':'●';
-    const action=placing?(t?'Move tray':moveFrom?'Move tray here':'Place tray'):tool;
-    button.setAttribute('aria-label',action+' at column '+(x+1)+', row '+(y+1)+', level '+(level+1));
-  }
+  renderTargets();
   find('[data-inventory]').textContent=garden.size+' '+(garden.size===1?'tray':'trays');
   find('[data-inventory]').parentElement.setAttribute('aria-label','Whole garden parts');
   const posts=[...assembly.parts.values()].filter(p=>p.type==='post').length;
   const collars=[...assembly.parts.values()].filter(p=>p.type==='collar').length;
   find('[data-structure]').textContent=posts+' post sections · '+(assembly.parts.size-posts-collars)+' docking rails'+(collars?' · '+collars+' mid-post clips':'');
-  const visible=buttons.filter(({button})=>!button.hidden && button.dataset.occupied==='false').length;
-  if(assembly.invalid.size) find('[data-hint]').textContent='This saved layout has unsupported upper trays. Add a supporting level below or remove those trays.';
-  else if((tool==='build'||tool==='move') && !Number.isInteger(level)) find('[data-hint]').textContent=visible?'Clip a tray midway along a pair of posts. Outer feet are added as needed.':'A half-height shelf needs a raised tray beside it and room for its outer feet.';
-  else if(tool==='build' && !visible && level>1) find('[data-hint]').textContent='Build on the level below to support all four corners here.';
-  else if(tool==='remove') find('[data-hint]').textContent='Remove upper trays first where a lower tray supports them.';
+  if(assembly.invalid.size)find('[data-hint]').textContent='This saved garden needs support. Add a frame beneath the unsupported trays or move them.';
   updateCropPhoto();updatePlanting();
-  find('[data-view-label]').textContent=overview?'Assembled garden':'Editing level '+heightName(level);
-  find('[data-overview]').textContent=overview?'Back to editing':'See whole garden';
-  find('[data-overview]').setAttribute('aria-pressed',String(overview));
 
   draw();
 }
