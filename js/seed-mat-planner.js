@@ -1,30 +1,8 @@
-import { MAT_PRICE, MAX_PAID_MATS, effectiveMatPrice, nextRewardMessage, rewardProgress, trimRewardChoices } from './refill-rewards.js?v=20261208-reward-value';
-
-import { createVarietyPhoto } from './variety-photo.js?v=20261208-greens';
-
-const planner = document.querySelector('.bundle-layout');
-const rows = [...planner.querySelectorAll('[data-name]')];
-const filter = planner.querySelector('#flavour');
-const freeMode = planner.querySelector('[data-free-mode]');
-const paidMode = planner.querySelector('[data-paid-mode]');
-const modes = planner.querySelector('.seed-mat-modes');
-const paidTab = modes.querySelector('[data-paid-tab]');
-const freeTab = modes.querySelector('[data-free-tab]');
-const paidCount = paidTab.querySelector('span');
-const freeCount = freeTab.querySelector('span');
-const reward = planner.querySelector('.seed-mat-reward');
-const progress = planner.querySelector('[data-reward-progress]');
-const announcement = planner.querySelector('[data-reward-message]');
-const title = planner.querySelector('[data-reward-title]');
-const rewardValue = planner.querySelector('[data-reward-value]');
-const unitPrice = planner.querySelector('[data-unit-price]');
-const reset = planner.querySelector('[data-reset]');
-const counts = {}, freeCounts = {};
-let choosingFree = false;
-let previousEarned = 0;
-const totalOf = choices => Object.values(choices).reduce((sum, value) => sum + value, 0);
-const money = cents => 'NZ$' + (cents / 100).toLocaleString('en-NZ');
-
+import {packPolicy,packQuote,dollars} from './pack-pricing.mjs';
+import {createVarietyPhoto} from './variety-photo.js?v=20261208-greens';
+const planner=document.querySelector('.bundle-layout'), rows=[...planner.querySelectorAll('[data-name]')];
+const filter=document.querySelector('#flavour'),counts=new Map();
+const find=s=>document.querySelector(s);
 const month = Number(new Intl.DateTimeFormat('en-NZ', { month: 'numeric', timeZone: 'Pacific/Auckland' }).format(new Date()));
 const season = ['summer', 'autumn', 'winter', 'spring'][Math.floor((month % 12) / 3)];
 const seasonal = filter.querySelector('[value="seasonal"]');
@@ -40,127 +18,45 @@ function filterRows() {
   }
 }
 
-function refresh() {
-  const paid = totalOf(counts);
-  const rewardState = rewardProgress(paid);
-  const { earned, remaining, stagePaid } = rewardState;
-  trimRewardChoices(freeCounts, earned);
-  const free = totalOf(freeCounts);
-  if (!earned) choosingFree = false;
-  const current = choosingFree ? freeCounts : counts;
-  const mode = choosingFree ? 'free' : 'paid';
-  for (const row of rows) {
-    const name = row.dataset.name;
-    const count = current[name] || 0;
-    const output = row.querySelector('output');
-    output.textContent = count;
-    output.hidden = !count;
-    const minus = row.querySelector('[data-change="-2"]');
-    const plus = row.querySelector('[data-change="2"]');
-    minus.hidden = !count;
-    minus.disabled = !count;
-    minus.textContent = '−2';
-    plus.textContent = count ? '+2' : 'Add 2';
-    plus.parentElement.classList.toggle('is-empty', !count);
-    plus.disabled = choosingFree ? free >= earned : paid >= MAX_PAID_MATS;
-    minus.setAttribute('aria-label', 'Remove two ' + mode + ' ' + name + ' mats');
-    plus.setAttribute('aria-label', 'Add two ' + mode + ' ' + name + ' mats');
+
+for(const tier of packPolicy.tiers){
+  const item=document.createElement('div'),amount=document.createElement('strong');
+  amount.textContent=dollars(tier.cents);item.append(amount,document.createElement('br'),tier.packs+' pack'+(tier.packs===1?'':'s')+' · '+tier.packs*packPolicy.mats+' mats');
+  find('[data-pack-tiers]').append(item);
+}
+const top=packPolicy.tiers.at(-1);
+find('[data-pack-hook]').textContent='Grow from just $'+Number((top.cents/100/(top.packs*packPolicy.mats)).toFixed(2))+' per mat.';
+find('[data-pack-disclosure]').textContent='At '+top.packs+' packs containing '+top.packs*packPolicy.mats+' mats.';
+find('[data-pack-minimum]').textContent='Online refill orders start at '+packPolicy.minimum+' packs ('+packPolicy.minimum*packPolicy.mats+' mats for '+dollars(packQuote(packPolicy.minimum).cents)+'). Add any number of packs with hardware.';
+let lastStage=0;
+function refresh(){
+  const q=packQuote([...counts.values()].reduce((a,b)=>a+b,0));
+  for(const row of rows){
+    const n=counts.get(row.dataset.name)||0,minus=row.querySelector('[data-change="-1"]'),plus=row.querySelector('[data-change="1"]');
+    minus.hidden=minus.disabled=!n;minus.textContent='−';plus.textContent=n?'+':'Add pack';
+    plus.disabled=q.packs>=packPolicy.maxPacks;plus.parentElement.classList.toggle('is-empty',!n);
+    const output=row.querySelector('output');output.textContent=n;output.hidden=!n;
   }
-  modes.hidden = !earned;
-  paidTab.setAttribute('aria-pressed', String(!choosingFree));
-  freeTab.setAttribute('aria-pressed', String(choosingFree));
-  paidCount.textContent = paid;
-  freeCount.textContent = free + ' of ' + earned;
-
-  const nextMessage = nextRewardMessage(paid, rewardState);
-  progress.hidden = !nextMessage;
-  progress.max = stagePaid;
-  progress.value = stagePaid - remaining;
-  reward.classList.toggle('is-earned', earned > 0);
-  reward.classList.toggle('choosing-free', choosingFree);
-  const freeLeft = earned - free;
-  freeMode.hidden = choosingFree || !freeLeft;
-  paidMode.hidden = !choosingFree || freeLeft > 0;
-  paidMode.textContent = paid >= MAX_PAID_MATS ? 'Edit paid mats' : 'Pick more paid mats';
-  const pickLabel = freeLeft ? 'Pick ' + freeLeft + (free ? ' more' : '') + ' free mats' : '';
-  freeMode.textContent = pickLabel;
-  const label = earned ? 'You’ve unlocked ' + earned + ' free mats!' : 'Earn free seed mats';
-  const value = earned ? money(earned * MAT_PRICE) + ' worth of free seed mats' : '';
-  if (title.textContent !== label) title.textContent = label;
-  if (rewardValue.textContent !== value) rewardValue.textContent = value;
-  rewardValue.hidden = !value;
-  announcement.textContent = nextMessage;
-  announcement.hidden = !nextMessage;
-  if (earned > previousEarned && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    reward.querySelector('.seed-mat-reward-mark').animate(
-      [{ transform: 'scale(.8) rotate(-20deg)' }, { transform: 'scale(1.14) rotate(10deg)', offset: .58 }, { transform: 'none' }],
-      { duration: 460, easing: 'ease-out' }
-    );
+  const stage=packPolicy.tiers.filter(t=>t.packs<=q.packs).at(-1);
+  const set=(s,t)=>{find(s).textContent=t;};
+  set('[data-stage]',stage&&stage.packs===q.packs?'Your mix is '+dollars(q.unit)+' per mat':'Your pack pricing');
+  set('[data-next]',q.protected?'Your price is capped at the next bundle. Add one more pack for the same total.':q.next?'Add '+(q.next.packs-q.packs)+' more pack'+(q.next.packs-q.packs===1?'':'s')+' to reach '+q.next.packs+' for '+dollars(q.next.cents)+'.':'Your mix uses the best combination of pack prices.');
+  const target=q.next?.packs||top.packs,meter=find('.pack-meter');
+  meter.setAttribute('aria-valuemax',target);meter.setAttribute('aria-valuenow',Math.min(target,q.packs));meter.firstElementChild.style.transform='scaleX('+Math.min(1,q.packs/target)+')';
+  const summary=q.packs+' pack'+(q.packs===1?'':'s')+' · '+q.mats+' mats';
+  set('[data-mix-total]',summary);set('[data-mobile-count]',summary+' · '+dollars(q.cents));set('[data-mix-price]',dollars(q.cents));set('[data-savings]',dollars(q.savings));
+  set('[data-unit-price]',q.packs?dollars(q.unit)+' per mat · ':'');set('[data-shortfall]',q.shortfall?'Add '+q.shortfall+' more for a standalone online order.':'');
+  find('[data-mix-lines]').replaceChildren(...[...counts].map(([name,n])=>{const li=document.createElement('li');li.textContent=n+' × '+name+' pack';return li;}));
+  if(q.packs&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+    find('[data-mix-price]').animate([{opacity:.45},{opacity:1}],200);
+    if(stage.packs>lastStage)find('[data-stage]').animate([{opacity:.35},{opacity:1}],460);
   }
-  previousEarned = earned;
-  const price = money(paid * MAT_PRICE);
-  planner.querySelector('[data-mobile-count]').textContent = paid + ' paid' + (free ? ' · ' + free + ' free' : '') + ' · ' + price;
-  planner.querySelector('[data-mix-total]').textContent = (paid + free) + ' seed mats';
-  planner.querySelector('[data-paid-quantity]').textContent = paid + ' paid mats';
-  planner.querySelector('[data-paid-price]').textContent = price;
-  planner.querySelector('[data-free-quantity]').textContent = free + ' free mats';
-  planner.querySelector('[data-free-price]').hidden = !free;
-  planner.querySelector('[data-mix-price]').textContent = price;
-  unitPrice.hidden = !free;
-  unitPrice.textContent = free ? effectiveMatPrice(paid, free) + ' per mat · ' : '';
-  const selections = Object.entries(counts).map(([name, n]) => n + ' paid · ' + name)
-    .concat(Object.entries(freeCounts).map(([name, n]) => n + ' free · ' + name));
-  planner.querySelector('[data-mix-lines]').replaceChildren(...selections.map(description => {
-    const item = document.createElement('li');
-    item.textContent = description;
-    return item;
-  }));
-  reset.disabled = !paid;
+  lastStage=stage?.packs||0;find('[data-reset]').disabled=!q.packs;
 }
-
-function chooseMode(free) {
-  if (free === choosingFree) return;
-  choosingFree = free;
-  refresh();
-  (free ? freeTab : paidTab).focus({ preventScroll: true });
+filter.onchange=filterRows;find('[data-reset]').onclick=()=>{counts.clear();refresh();filter.focus();};
+for(const row of rows){
+  const photo=row.querySelector('[data-serving-photo]');createVarietyPhoto(photo,{name:row.dataset.name,meal:photo.dataset.servingPhoto});
+  const counter=row.querySelector('.counter');counter.classList.add('mat-quantity');
+  counter.onclick=e=>{const button=e.target.closest('[data-change]');if(!button||button.disabled)return;const name=row.dataset.name,n=(counts.get(name)||0)+Number(button.dataset.change);if(n)counts.set(name,n);else counts.delete(name);refresh();if(button.hidden)counter.querySelector('[data-change="1"]').focus();};
 }
-
-filter.addEventListener('change', filterRows);
-paidTab.addEventListener('click', () => chooseMode(false));
-freeTab.addEventListener('click', () => chooseMode(true));
-freeMode.addEventListener('click', () => {
-  chooseMode(true);
-  modes.scrollIntoView({ block: 'nearest', behavior: 'instant' });
-});
-paidMode.addEventListener('click', () => {
-  chooseMode(false);
-  modes.scrollIntoView({ block: 'start', behavior: 'instant' });
-});
-reset.addEventListener('click', () => {
-  for (const name of Object.keys(counts)) delete counts[name];
-  refresh();
-  filter.focus({ preventScroll: true });
-});
-for (const row of rows) {
-  const greens = row.querySelector('[data-serving-photo]');
-  createVarietyPhoto(greens, { name: row.dataset.name, meal: greens.dataset.servingPhoto });
-  const counter = row.querySelector('.counter');
-  counter.classList.add('mat-quantity');
-  counter.addEventListener('click', event => {
-    const button = event.target.closest('button[data-change]');
-    if (!button) return;
-    const current = choosingFree ? freeCounts : counts;
-    const name = row.dataset.name;
-    const next = (current[name] || 0) + Number(button.dataset.change);
-    if (next) current[name] = next;
-    else delete current[name];
-    refresh();
-    if (button.hidden || button.disabled) {
-      const alternate = counter.querySelector('button:not([hidden]):not(:disabled)');
-      alternate?.focus({ preventScroll: true });
-    }
-  });
-}
-
-filterRows();
-refresh();
+filterRows();refresh();

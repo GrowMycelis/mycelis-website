@@ -1,11 +1,7 @@
+import {packPolicy,packQuote} from './pack-pricing.mjs';
 import { solve } from './tray-structure.js?v=2';
 export const revision='modular-study-1';
 export const interfaceLimits={printerEnvelopeMm:300,manufacturingClearanceMm:null,wetLoadKg:null,tipTest:null,clipLoadTest:null,accessTest:null};
-export const refillPolicy={step:2,standaloneMinimum:6,first:10,second:14,repeat:8,bonus:2};
-export function earnedMats(paid){
-  const p=refillPolicy;
-  return paid<p.first?0:paid<p.second?p.bonus:(2+Math.floor((paid-p.second)/p.repeat))*p.bonus;
-}
 export const finishes=['chalk','sage','clay','ochre','graphite'];
 export const crops = [
   ['Broccoli for Micros','broccoli',88,40,1,1],
@@ -48,6 +44,18 @@ export function manualPacking(lines){
   }
   return [...rows.values()].sort((a,b)=>a.sku.localeCompare(b.sku));
 }
+// Keep manualPacking for old orders without a stored packing snapshot.
+export function currentPacking(lines){
+  const hardware=manualPacking(lines.filter(l=>l.sku!=='mat-packs-v1')).map(l=>({...l,
+    revision:'manual-80-study',sku:l.sku.replace('MANUAL-','MANUAL80-'),
+    dimensions:l.category==='tray'?'Tray fit pending':'Nominal 80 × 80 mm'}));
+  for(const line of lines.filter(l=>l.sku==='mat-packs-v1')){
+    for(const [id,n] of Object.entries(line.counts)){
+      if(n)hardware.push({...catalogue.get('M1-pack-'+id),quantity:n*line.quantity/packPolicy.mats});
+    }
+  }
+  return hardware;
+}
 function register(category,name,variant,connection,dimensions=null){
   const sku='M1-'+category+'-'+variant;
   catalogue.set(sku,{sku,name,category,variant,revision,dimensions,connection,material:null,price:null,stock:null,status:'Concept',geometry:category,image:null,
@@ -68,7 +76,9 @@ register('clip','Mid-post clip','standard','Side shelf to through-post');
 register('cover','Germination cover','standard','Nominal insert rim');
 for(const v of varieties){
   const sku=register('mat','Seed mat',v,'Modular insert fit pending');
-  catalogue.get(sku).image='assets/virelis/varieties/greens/'+v+'.webp';
+  const pack=register('pack','Seed mat pack',v,'Three same-variety mats in a labelled brown kraft paper slip','Nominal 80 × 80 mm per mat');
+  catalogue.get(pack).price=packPolicy.tiers[0].cents;
+  catalogue.get(pack).image=catalogue.get(sku).image='assets/virelis/varieties/greens/'+v+'.webp';
 }
 const seed=(x,y,z,crop='broccoli',finish='sage')=>[[x,y,z].join(','),{crop,finish}];
 const design=(columns,rows,trays)=>({version:1,revision,columns,rows,trays,frame:'minimal'});
@@ -78,12 +88,16 @@ export const kits=[
   ['patch','Patch',design(2,2,[seed(0,0,0),seed(1,0,0),seed(0,1,0,'radish-rambo','clay'),seed(1,1,0,'radish-rambo','clay')])],
   ['terrace','Terrace',design(2,1,[seed(0,0,0),seed(1,0,0),seed(0,0,1,'tasty-tendrils-pea'),seed(1,0,1,'radish-rambo')])],
   ['tower','Tower',design(1,1,[seed(0,0,0),seed(0,0,1,'radish-rambo'),seed(0,0,2,'tasty-tendrils-pea')])],
-  ['treehouse','Treehouse',{...design(3,3,[
-    seed(0,1,0),seed(1,2,0,'radish-rambo','clay'),seed(2,2,0),
-    seed(0,0,.5,'tasty-tendrils-pea'),seed(2,1,.5,'radish-rambo','clay'),
-    seed(1,0,1,'radish-rambo'),seed(2,0,1,'tasty-tendrils-pea')
+  ['courtyard','Courtyard',design(3,2,[seed(0,0,0),seed(1,0,0,'radish-rambo'),seed(2,0,0),seed(0,1,0,'tasty-tendrils-pea'),seed(2,1,0,'radish-rambo','clay')])],
+  ['canopy','Canopy',design(3,2,[seed(0,1,0),seed(1,1,0,'radish-rambo'),seed(2,1,0),seed(0,0,.5,'radish-rambo','clay'),seed(1,0,1,'tasty-tendrils-pea'),seed(2,0,1)])],
+  ['orchard','Orchard',{...design(3,3,[seed(0,1,0),seed(1,2,0,'radish-rambo','clay'),seed(2,2,0),seed(0,0,.5,'tasty-tendrils-pea'),seed(2,1,.5,'radish-rambo','clay'),seed(1,0,1,'radish-rambo'),seed(2,0,1,'tasty-tendrils-pea')]),frame:'perimeter'}],
+  ['treehouse','Treehouse',{...design(4,3,[
+    seed(0,1,0),seed(1,2,0,'radish-rambo','clay'),seed(2,2,0),seed(3,1,0,'tasty-tendrils-pea'),
+    seed(0,0,.5,'radish-rambo','clay'),seed(2,1,.5),seed(3,0,.5,'radish-rambo','clay'),
+    seed(1,0,1,'tasty-tendrils-pea'),seed(2,0,1),
+    seed(1,0,2,'radish-rambo'),seed(2,0,2,'tasty-tendrils-pea')
   ]),frame:'perimeter'}]
-].map(([id,name,layout])=>({id,name,layout,price:null,view:0,image:'assets/virelis/kits/'+id+(id==='treehouse'?'-card-v4.webp':'-card-v2.webp')}));
+].map(([id,name,layout])=>({id,name,layout,price:null,view:0,image:'assets/virelis/kits/'+id+(id==='orchard'?'-card-v4.webp':['courtyard','canopy','treehouse'].includes(id)?'-card-v5.webp':'-card-v2.webp')}));
 export const community=[]; // Curated records: name, creator, photo, permission, gifted, layout.
 export function validate(d){
   if(!d || d.version!==1 || d.revision!==revision || !['minimal','perimeter'].includes(d.frame) ||
@@ -159,7 +173,7 @@ export function quote({layout=null,kitQuantities={},extras={},owned={},free={}})
     if(!kit||!Number.isInteger(n)||n<0||n>100)throw Error('Invalid kit selection.');
     for(const [sku,units] of Object.entries(bill(kit.layout).counts))counts[sku]=(counts[sku]||0)+units*n;
   }
-  const designCounts={...counts};
+  if(Object.keys(free).length)throw Error('Bonus selections are retired.');
   for(const [sku,n] of Object.entries(quantities(extras)))counts[sku]=(counts[sku]||0)+n;
   quantities(owned);
   const lines=Object.keys(counts).sort().filter(s=>counts[s]>0).map(sku=>{
@@ -167,31 +181,22 @@ export function quote({layout=null,kitQuantities={},extras={},owned={},free={}})
     return {...catalogue.get(sku),required,owned:have,quantity:required-have};
   });
   const purchased=Object.fromEntries(lines.map(l=>[l.sku,l.quantity]));
-  const pricing=bestPrice(purchased,kits.filter(k=>k.price!==null).map(k=>({...k,counts:bill(k.layout).counts})),s=>catalogue.get(s).price);
-  const covered={};
-  for(const id of pricing.bundles){
-    for(const [sku,n] of Object.entries(bill(kits.find(k=>k.id===id).layout).counts))covered[sku]=(covered[sku]||0)+n;
-  }
-  const paidMats=lines.filter(l=>l.category==='mat').reduce((sum,l)=>sum+Math.max(0,l.quantity-Math.max(covered[l.sku]||0,designCounts[l.sku]||0)),0);
-  const allowance=earnedMats(paidMats);
-  let selected=0;
-  for(const [sku,n] of Object.entries(quantities(free))){
-    if(catalogue.get(sku).category!=='mat'||n%refillPolicy.step)throw Error('Invalid bonus selection.');
-    selected+=n;
-    if(selected>allowance)throw Error('Too many bonus mats.');
-    if(!n)continue;
-    let line=lines.find(l=>l.sku===sku);
-    if(!line){line={...catalogue.get(sku),required:0,owned:0,quantity:0};lines.push(line);}
-    line.bonus=n;line.quantity+=n;line.required+=n;
-  }
+  const packLines=lines.filter(l=>l.category==='pack');
+  const packs=packLines.reduce((sum,l)=>sum+l.quantity,0);
+  const hardware=lines.some(l=>l.quantity && !['mat','pack'].includes(l.category));
+  const refills=packQuote(packs,hardware);
+  const components={...purchased};
+  for(const line of packLines)delete components[line.sku];
+  const pricing=bestPrice(components,kits.filter(k=>k.price!==null).map(k=>({...k,counts:bill(k.layout).counts})),s=>catalogue.get(s).price);
+  if(pricing.total!==null)pricing.total+=refills.cents;
   const packing=lines.filter(l=>l.quantity>0);
-  const standaloneShortfall=!layout && packing.every(l=>l.category==='mat') && paidMats>0?Math.max(0,refillPolicy.standaloneMinimum-paidMats):0;
+  const standaloneShortfall=refills.shortfall;
   const fabricationReady=packing.length>0 && supported && !standaloneShortfall && packing.every(l=>l.stock>=l.quantity && l.status==='Released' && l.fitValidated && l.wetLoadValidated &&
     Array.isArray(l.sizeMm) && l.sizeMm.length===3 && interfaceLimits.manufacturingClearanceMm>0 &&
     l.sizeMm.every(mm=>mm>0 && mm<=interfaceLimits.printerEnvelopeMm-interfaceLimits.manufacturingClearanceMm));
   const retail=Object.entries(purchased).reduce((sum,[sku,n])=>n && catalogue.get(sku).price==null?NaN:sum+n*catalogue.get(sku).price,0);
   const savings=Number.isFinite(retail)&&pricing.total!=null?retail-pricing.total:null;
-  return {revision,lines,packing,supported,...pricing,savings,paidMats,allowance,selected,standaloneShortfall,fabricationReady,orderable:false};
+  return {revision,lines,packing,supported,...pricing,savings,refills,standaloneShortfall,fabricationReady,orderable:false};
 }
 export function kitStock(kit){
   const counts=bill(kit.layout).counts,stocks=Object.keys(counts).map(s=>catalogue.get(s).stock);

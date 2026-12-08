@@ -285,3 +285,5 @@
 }
 
 @media (max-width: 650px) { .launch-lineup .lineup-model { display: block; } }
+
+.pack-tiers{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}.pack-tiers>div{background:#edf0df;color:#273925;border-radius:.6rem;padding:.65rem 1rem}.pack-meter{height:.55rem;background:#d5ddca;border-radius:1rem;overflow:hidden;margin:.75rem 0}.pack-meter i{display:block;height:100%;background:#557646;transform-origin:left;transition:transform .35s ease}@media(prefers-reduced-motion:reduce){.pack-meter i{transition:none}}
