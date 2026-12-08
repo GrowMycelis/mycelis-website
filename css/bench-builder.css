@@ -19,7 +19,6 @@
 .playground .play-point[hidden]{display:none}
 .playground .play-point:is(:hover,:focus-visible){background:#38563c;color:white}
 .playground button {touch-action:manipulation}
-.tool-list [data-tool="build"] {grid-column:1/-1}
 .playground .mount {border-color:#92a68a;background:#f7faf2eb;color:#384c36;width:22px;height:22px;font-size:.9rem}
 .playground .mount[data-clip] {border-color:#9e774a;background:#faf1e4;color:#674a2c}
 .playground .mount:is(:hover,:focus-visible) {background:#38563c;color:white}
@@ -68,3 +67,16 @@
 .playground .quick-undo.fading {opacity:0}
 .playground .quick-undo[hidden] {display:none}
 @media(prefers-reduced-motion:reduce){.playground .quick-undo {transition:none}}
+
+.playground .add-tray-action {
+  display:inline-flex;align-items:center;justify-content:center;gap:.55rem;
+  min-height:48px;padding:.5rem .9rem;margin-right:.25rem;border-color:#24452f;
+  background:#24452f;color:#fff;border-radius:8px;font-size:.95rem;font-weight:700;
+  white-space:nowrap;box-shadow:0 2px 5px #20382430;
+}
+.add-tray-action span {
+  display:grid;place-items:center;width:1.35rem;height:1.35rem;border-radius:50%;
+  background:#ffffff2b;font-size:1.12rem;line-height:1;
+}
+.playground .add-tray-action:hover {background:#183523}
+.playground .add-tray-action:active {cursor:grabbing}
