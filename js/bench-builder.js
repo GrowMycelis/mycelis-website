@@ -55,6 +55,7 @@ function showQuickUndo(){
   clearTimeout(fadeTimer);clearTimeout(hideTimer);
   quickUndo.classList.remove('fading');quickUndo.hidden=false;
   fadeTimer=setTimeout(()=>{
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){hideQuickUndo();return;}
     quickUndo.classList.add('fading');
     hideTimer=setTimeout(hideQuickUndo,800);
   },3000);
@@ -740,4 +741,3 @@ if(shared){
   try{sessionStorage.setItem('mycelis-frame-mode',shared.frame);}catch{}
   const url=new URL(location.href);url.searchParams.delete('garden');url.searchParams.delete('review');history.replaceState(history.state,'',url);
 }else if(shared===false)find('[data-hint]').textContent='This shared design could not be loaded. Your current garden is shown.';
-    if(matchMedia('(prefers-reduced-motion: reduce)').matches){hideQuickUndo();return;}
