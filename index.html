@@ -27,7 +27,8 @@
 <link rel="stylesheet" href="css/discovery.css?v=20261207-range">
 <link rel="stylesheet" href="css/studio.css?v=20261208">
 <link rel="stylesheet" href="css/bench-builder.css?v=10">
-<script type="module" src="js/bench-builder.js?v=12"></script>
+<link rel="stylesheet" href="css/modular-store.css">
+<script type="module" src="js/bench-builder.js?v=13"></script>
 </head>
   <body class="page-home">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -40,7 +41,7 @@
         <button class="menu-button" type="button" aria-expanded="false" aria-controls="primary-nav" data-menu-button>
           <span class="menu-label">Menu</span><span class="menu-lines" aria-hidden="true"></span>
         </button>
-        <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation" data-menu><a href="index.html#builder">Build your own</a><a href="starter-kit.html">Starter kits</a><a href="refills.html">Seed mats</a><a href="starter-kit.html#trays">Components</a><a href="guides.html">Growing guides</a></nav>
+        <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation" data-menu><a href="index.html#builder">Build your own</a><a href="index.html#growing-kits">Growing kits</a><a href="refills.html">Seed mats</a><a href="index.html#parts">Parts &amp; expansions</a><a href="index.html#community">Community gardens</a><a href="guides.html">Growing guides</a></nav>
       </div>
     </header>
 
@@ -79,6 +80,7 @@
               <small>Actual light also depends on your window or grow light.</small>
             </section>
             <div class="play-inventory"><strong data-inventory></strong><small data-structure></small></div>
+            <button type="button" data-review>Review my garden</button>
             <details><summary>Your planting</summary><div class="garden-planting" data-planting></div></details>
             <small>Baseplates, mid-post clips and frames are concepts pending load and fit tests. <a class="inline-link" href="assets/virelis/varieties/credits.html">Plant photo credits</a></small>
           </aside>
@@ -86,6 +88,10 @@
         <p class="visually-hidden" role="status" data-bench-status></p>
         <noscript><a class="inline-link" href="starter-kit.html">Explore the Mycelis Starter</a></noscript>
       </section>
+      <dialog id="garden-review" aria-labelledby="review-title"><header><h2 id="review-title">Garden review</h2><button type="button" data-close>Close</button></header><div data-review-body></div></dialog>
+      <section class="modular-store" id="growing-kits"><h2>Growing kits</h2><p>The manual <a href="starter-kit.html">Starter Kit</a> includes two trays and two mats for <span data-manual-offer="virelis-starter-kit">NZ$29</span>. Explore the upcoming modular kits below.</p><div class="kit-grid" data-kits></div></section>
+      <section class="modular-store" id="parts"><h2>Parts &amp; expansions</h2><p>Plan replacements and additions for the nominal 80 mm system. For the manual range, see the <a href="starter-kit.html#trays"><span data-manual-offer="virelis-tray-pair">NZ$15</span> tray pair</a>.</p><div class="part-picker" data-parts></div></section>
+      <section class="modular-store" id="community"><h2>Community gardens</h2><div data-community></div><a href="contact.html">Share your garden with Mycelis ↗</a></section>
       <section class="range-compare" id="compare" aria-labelledby="range-title">
         <header><div><p class="section-index">Starting layouts</p><h2 id="range-title">Start with a setup.</h2></div>
         <a class="arrow-link" href="#waitlist">Get launch updates <span aria-hidden="true">↗</span></a></header>
@@ -154,7 +160,7 @@
         <div>
 <a class="footer-mark" href="index.html" aria-label="Mycelis home"><img src="assets/branding/dome-symbol.svg" alt="" width="28" height="28"><span class="wordmark-text">Mycelis</span></a><p class="brand-footer-note">The Microgreen Company</p>
 </div>
-        <nav aria-label="Footer navigation"><a href="index.html#builder">Build your own</a><a href="starter-kit.html">Starter kits</a><a href="refills.html">Seed mats</a><a href="starter-kit.html#trays">Components</a><a href="guides.html">Growing guides</a><a href="about.html">About</a><a href="contact.html">Support</a><a href="index.html#innovation">In development</a><a href="privacy.html">Privacy</a></nav>
+        <nav aria-label="Footer navigation"><a href="index.html#builder">Build your own</a><a href="index.html#growing-kits">Growing kits</a><a href="refills.html">Seed mats</a><a href="index.html#parts">Parts &amp; expansions</a><a href="index.html#community">Community gardens</a><a href="guides.html">Growing guides</a><a href="about.html">About</a><a href="contact.html">Support</a><a href="index.html#innovation">In development</a><a href="privacy.html">Privacy</a></nav>
       </div>
       <div class="footer-meta">
 <span>Designed in Christchurch, New Zealand</span><span>© 2026</span>

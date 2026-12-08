@@ -1,22 +1,10 @@
 import { solve, unsupported, size as side, height as levels } from './tray-structure.js?v=2';
 import { drawTray, finishes, photoClusters } from './bench-scene.js?v=6';
+import { installStore, sharedGarden } from './garden-store.mjs';
+import { revision,crops,reservoirGroups } from './modular-catalog.mjs';
 
 const builder = document.querySelector('#builder');
 const find = selector => builder.querySelector(selector);
-const crops = [
-  ['Broccoli for Micros','broccoli',88,40,1,1],
-  ['Radish Rambo','radish-rambo',315,34,1.15,1,'#b6899d'],
-  ['Tasty Tendrils Pea','tasty-tendrils-pea',90,44,1.5,1.15],
-  ['Dark Dragon Pak Choi','micro-pak-choy',101,32,.92,1],
-  ['Purple Kohlrabi','kohlrabi-purple',86,33,1.1,.95,'#ae779e'],
-  ['Moss Curled Cress','cress-moss',81,48,1,1.28],
-  ['Sunflower','sunflower',87,40,1.3,1.24],
-  ['Coriander Picante','coriander-picante',99,43,1.06,1.35],
-  ['Basil Sweet Genovese','sweet-genovese-basil',96,42,.91,1.1],
-  ['Bull’s Blood Beet','bulls-blood-beet',341,43,1.2,1.5,'#b96378'],
-  ['Spinach Santana F1','santana-spinach',97,43,1.08,1.45],
-  ['Amaranth Garnet Red','garnet-red-amaranth',332,56,1.17,1.3,'#ae536e']
-].map(([name,slug,hue,saturation,height,length,stem='#c4c8a4'])=>({name,slug,hue,saturation,height,length,stem}));
 
 
 const key = (x,y,z) => [x,y,z].join(',');
@@ -53,6 +41,8 @@ function readGarden() {
 }
 const setup = new URLSearchParams(location.search).get('setup');
 let garden = setup && Object.hasOwn(presets,setup) ? new Map(presets[setup]) : readGarden();
+const shared=sharedGarden();
+if(shared){columns=shared.columns;rows=shared.rows;garden=new Map(shared.trays);}
 let rotation=0, tool='build', colour='sage', choosing=false, preview=null;
 let nearby=[];
 let precise=false;
@@ -179,6 +169,7 @@ frameMode.onchange=()=>{
   try { sessionStorage.setItem('mycelis-frame-mode',frameMode.value); } catch {}
   refresh();
 };
+if(shared)frameMode.value=shared.frame;
 function allowed(candidate){
   for(const pos of unsupported(candidate)){
     if(!assembly.invalid.has(pos)) return false;
@@ -576,7 +567,19 @@ function draw(){
     }
     ctx.restore();
   }
+  const reservoirs=reservoirGroups(assembly.pieces);
   for(const p of pieces.sort(trayPaintOrder)){
+    const group=reservoirs.find(g=>g[0]===p);
+    if(group){
+      const last=group[group.length-1],x=p.x-.49,y=p.y-.49;
+      const rim=[[x,y],[last.x+.49,y],[last.x+.49,last.y+.49],[x,last.y+.49]].map(([u,v])=>projection(u,v,p.z));
+      ctx.save();ctx.globalAlpha=placing?.24:1;
+      for(const offset of [5,0]){
+        ctx.beginPath();rim.forEach(([u,v],i)=>i?ctx.lineTo(u,v+offset):ctx.moveTo(u,v+offset));ctx.closePath();
+        ctx.fillStyle=offset?'#938d77':finishes[p.t.finish].rim;ctx.fill();
+      }
+      ctx.restore();
+    }
     const {x,y,z}=p;
     ctx.save();
     if(placing)ctx.globalAlpha=p.pos===(drag?.source || moveFrom) ? .10 : .28;
@@ -743,3 +746,9 @@ if(setup && Object.hasOwn(presets,setup)){
 }
 find('.playground').hidden=false;
 refresh(); new ResizeObserver(draw).observe(world);
+installStore(()=>({version:1,revision,columns,rows,frame:frameMode.value,trays:[...garden]}));
+if(shared){
+  save();
+  try{sessionStorage.setItem('mycelis-frame-mode',shared.frame);}catch{}
+  const url=new URL(location.href);url.searchParams.delete('garden');url.searchParams.delete('review');history.replaceState(history.state,'',url);
+}else if(shared===false)find('[data-hint]').textContent='This shared design could not be loaded. Your current garden is shown.';
