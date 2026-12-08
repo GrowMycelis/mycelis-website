@@ -1,5 +1,5 @@
 export const componentPrices = Object.freeze({
-  tray: 900,
+  tray: 700,
   baseplates: Object.freeze({'1x1':450,'2x1':600,'3x1':750,'2x2':900,'3x2':1200,'3x3':1650}),
   posts: Object.freeze({half:75,full:100}),
   rail: 100,

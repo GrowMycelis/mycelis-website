@@ -1,5 +1,5 @@
 import {packPolicy} from './pack-pricing.mjs';
-import {catalogue,kits,retiredKits,community,validate,kitPricing,quote,kitStock,manualOffers,crops,bottleSku,bottlePrice} from './modular-catalog.mjs?v=13';
+import {catalogue,kits,retiredKits,community,validate,kitPricing,quote,kitStock,manualOffers,crops,bottleSku,bottlePrice} from './modular-catalog.mjs?v=14';
 const el=(tag,text)=>{const node=document.createElement(tag);if(text!=null)node.textContent=text;return node;};
 function button(label,action){const b=el('button',label);b.type='button';b.onclick=action;return b;}
 function shareURL(layout,review=false,view=0){

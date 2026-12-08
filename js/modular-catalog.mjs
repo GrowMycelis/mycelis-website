@@ -1,4 +1,4 @@
-import {componentPrices,baseplateSections} from './component-prices.mjs';
+import {componentPrices,baseplateSections} from './component-prices.mjs?v=2';
 import {packPolicy,packQuote} from './pack-pricing.mjs?v=2';
 import { solve } from './tray-structure.js?v=5';
 export const revision='modular-study-1';
