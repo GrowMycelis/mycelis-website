@@ -28,9 +28,9 @@
 <link rel="stylesheet" href="css/studio.css?v=20261208">
 <link rel="stylesheet" href="css/bench-builder.css?v=14">
 <link rel="stylesheet" href="css/modular-store.css?v=5">
-<link rel="stylesheet" href="css/home-playground.css?v=1">
+<link rel="stylesheet" href="css/home-playground.css?v=2">
 <script src="js/shared-builder-link.js?v=2"></script>
-<script type="module" src="js/bench-builder.js?v=34"></script>
+<script type="module" src="js/bench-builder.js?v=35"></script>
 <script type="module" src="js/storefront.mjs"></script>
 </head>
   <body class="page-home">
@@ -53,39 +53,26 @@
         <header class="bench-heading">
           <p class="bench-label">Mycelis · The Microgreen Company</p>
           <h1 id="builder-title">Grow <em>your way.</em></h1>
-          <p>Add a tray, plant something tasty and make it yours.</p>
+          <p>Add a tray. Discover a new colour and a little green surprise.</p>
         </header>
         <div class="playground" hidden>
           <div class="play-stage">
             <div class="play-top">
               <span class="play-label">Your garden</span>
-              <a class="shade-link" href="#light-check" hidden data-shade-link></a>
-              <button type="button" data-undo disabled aria-label="Undo last change">↶ Undo</button>
-              <button type="button" data-redo disabled aria-label="Redo last change">↷ Redo</button>
-              <button type="button" data-turn aria-label="Rotate view by 90 degrees">↻ Rotate</button>
             </div>
             <div class="play-world" role="group" aria-label="Garden and available tray mounts">
               <canvas aria-hidden="true"></canvas><div class="play-targets"></div>
               <output class="snap-note" hidden data-snap></output>
-              <button type="button" class="quick-undo" data-quick-undo hidden>↶ Undo</button>
             </div>
           </div>
           <aside class="play-tools" aria-labelledby="home-toolbox-title">
             <h2 id="home-toolbox-title">Toolbox</h2>
             <div class="tool-list" aria-label="Tools">
               <button type="button" class="add-tray-action" data-tool="build"><span aria-hidden="true">+</span> Add tray</button>
-              <button type="button" data-tool="plant" aria-pressed="false">Plant</button>
-              <button type="button" data-tool="paint" aria-pressed="false">Colour</button>
               <button type="button" data-tool="remove" aria-pressed="false">Remove</button>
+              <button type="button" data-turn aria-label="Rotate view by 90 degrees">↻ Rotate</button>
             </div>
-            <label class="play-option" data-crop-label hidden>Seed mat <span class="crop-choice"><img data-crop-image alt="" width="58" height="48"><select data-crop></select></span></label>
-            <fieldset class="play-option" data-finishes hidden><legend>Tray colour</legend><div class="swatch-row"></div></fieldset>
             <p data-hint aria-live="polite"></p>
-            <section hidden class="light-check" id="light-check" tabindex="-1" aria-labelledby="light-title">
-              <h3 id="light-title">Deep shade risk</h3><p role="status" data-light-summary></p>
-              <p data-light-advice hidden></p><button type="button" data-light-move hidden>Try a staggered layout</button>
-              <small>Actual light also depends on your window or grow light.</small>
-            </section>
           </aside>
         </div>
         <div class="home-garden-caption"><p><strong data-inventory>3 trays</strong> <span>· A garden to play with. Designs are in development.</span></p><div class="home-garden-links"><a class="continue-building" href="builder.html" data-continue>Keep designing</a><a href="#growing-kits">Explore growing kits</a></div></div>

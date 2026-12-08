@@ -6,7 +6,7 @@
 .home-playground .play-top button { min-height: 44px; padding-inline: .6rem; }
 .home-playground .play-tools { justify-content: flex-start; padding: 1.2rem; gap: .8rem; background: #f8f8f0; border-left: 1px solid #d5dacb; }
 .home-playground .play-tools h2 { font-size: 1.4rem; }
-.home-playground .tool-list { grid-template-columns: repeat(3,minmax(0,1fr)); gap: .4rem; }
+.home-playground .tool-list { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .4rem; }
 .home-playground .tool-list button { min-height: 44px; padding-inline: .3rem; text-align: center; }
 .home-playground .tool-list .add-tray-action { min-height: 52px; margin-bottom: .1rem; }
 .home-playground .play-tools p { font-size: .875rem; }
@@ -30,7 +30,7 @@
   .home-playground .playground { grid-template-columns: minmax(0,1fr); }
   .home-playground .play-tools { order: -1; border-left: 0; border-bottom: 1px solid #d5dacb; padding: .75rem; gap: .5rem; }
   .home-playground .play-tools h2 { font-size: 1.1rem; }
-  .home-playground .tool-list { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .home-playground .tool-list { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .home-playground .play-world { min-height: clamp(14rem,62vw,22rem); }
   .home-playground .play-top { gap: .25rem; padding: .4rem; }
   .home-playground .play-label { flex-basis: 100%; }

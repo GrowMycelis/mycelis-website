@@ -7,6 +7,8 @@ import { revision,crops } from './modular-catalog.mjs?v=15';
 const builder = document.querySelector('#builder');
 const find = selector => builder.querySelector(selector);
 const intro = builder.dataset.builder === 'intro';
+const randomItem = values => values[Math.floor(Math.random()*values.length)];
+const randomTray = () => ({crop:randomItem(crops).slug,finish:randomItem(Object.keys(finishes))});
 
 
 const key = (x,y,z) => [x,y,z].join(',');
@@ -39,7 +41,7 @@ function readGarden() {
     if (old && Number.isInteger(old.pairs) && old.pairs>=1 && old.pairs<=4)
       return new Map(Array.from({length:old.pairs*2},(_,i)=>tile(i%defaultSize,Math.floor(i/defaultSize),0,old.kit==='starter' && i<2 && cropById.has(old.variety)?old.variety:'',Object.hasOwn(finishes,old.finishes?.[i])?old.finishes[i]:'chalk')));
   } catch { /* Storage is optional. */ }
-  return new Map(presets.playground);
+  return new Map(presets.playground.map(([pos,t])=>[pos,intro?randomTray():t]));
 }
 const setup = new URLSearchParams(location.search).get('setup');
 let garden = setup && Object.hasOwn(presets,setup) ? new Map(presets[setup]) : readGarden();
@@ -48,14 +50,18 @@ if(shared){columns=shared.columns;rows=shared.rows;garden=new Map(shared.trays);
 const view=Number(new URLSearchParams(location.search).get('view'));
 let rotation=shared && Number.isInteger(view) && view>=0 && view<4 ? view : 0;
 let tool='build', colour='sage', choosing=false, preview=null;
+let pendingTray=null;
+function newTray(){return intro?(pendingTray ||= randomTray()):{crop:select.value,finish:colour};}
 const quickUndo=find('[data-quick-undo]');
 let fadeTimer, hideTimer;
 function hideQuickUndo(){
+  if(!quickUndo)return;
   clearTimeout(fadeTimer);clearTimeout(hideTimer);
   if(document.activeElement===quickUndo)find('[data-undo]').focus({preventScroll:true});
   quickUndo.hidden=true;quickUndo.classList.remove('fading');
 }
 function showQuickUndo(){
+  if(!quickUndo)return;
   clearTimeout(fadeTimer);clearTimeout(hideTimer);
   quickUndo.classList.remove('fading');quickUndo.hidden=false;
   fadeTimer=setTimeout(()=>{
@@ -84,12 +90,13 @@ let moveFrom=null, drag=null, camera=null;
 const mountNames=['Baseplate','Lower post clip','Raised frame','Middle post clip','Frame extension','Upper post clip','Top frame'];
 const mountName=z=>mountNames[z*2];
 const canvas=find('canvas'), ctx=canvas.getContext('2d'), world=find('.play-world');
-const targets=find('.play-targets'), select=find('[data-crop]');
+const targets=find('.play-targets'), select=find('[data-crop]') || document.createElement('select');
 select.add(new Option('Empty tray',''));
 for(const crop of crops) select.add(new Option(crop.name,crop.slug));
 select.value='broccoli';
 let buttons=[], available=[];
 for(const [name,finish] of Object.entries(finishes)){
+  if(!find('.swatch-row'))break;
   const b=document.createElement('button'); b.type='button'; b.dataset.colour=name;
   b.setAttribute('aria-label',name); b.title=name; b.style.setProperty('--sample',finish.rim);
   b.onclick=()=>{colour=name; refresh();}; find('.swatch-row').append(b);
@@ -102,7 +109,7 @@ function remember(){
 function save(){try{sessionStorage.setItem(storage,JSON.stringify({columns,rows,trays:[...garden]}));}catch{}}
 let motion=null,frame;
 function resetPlacement(){
-  choosing=false;moveFrom=null;preview=null;carried=null;carryMotion=null;
+  choosing=false;moveFrom=null;preview=null;carried=null;carryMotion=null;pendingTray=null;
 }
 function apply(x,y,z,keyboard){
   const pos=key(x,y,z), old=garden.get(pos);
@@ -142,9 +149,9 @@ function travel(from,to){
   hideQuickUndo();resetPlacement();to.push(snapshot());({columns,rows,garden}=from.pop());
   motion=null;save();refresh();
 }
-find('[data-undo]').onclick=()=>travel(previous,next);
-quickUndo.onclick=find('[data-undo]').onclick;
-find('[data-redo]').onclick=()=>{if(next.length){travel(next,previous);showQuickUndo();}};
+find('[data-undo]')?.addEventListener('click',()=>travel(previous,next));
+quickUndo?.addEventListener('click',()=>travel(previous,next));
+find('[data-redo]')?.addEventListener('click',()=>{if(next.length){travel(next,previous);showQuickUndo();}});
 find('[data-turn]').onclick=()=>{rotation=(rotation+1)%4; refresh();};
 for(const b of builder.querySelectorAll('[data-tool]')) b.onclick=e=>{
   resetPlacement();tool=b.dataset.tool;choosing=tool==='build';refresh();
@@ -260,14 +267,14 @@ function validDrop(x,y,z,source){
   const target=key(x,y,z);
   if(x<0 || x>=columns || y<0 || y>=rows || garden.has(target) || (source && !garden.has(source))) return false;
   const layout=new Map(garden);
-  const tray=source?layout.get(source):{crop:select.value,finish:colour};
+  const tray=source?layout.get(source):newTray();
   if(source)layout.delete(source);
   layout.set(target,tray);
   return allowed(layout);
 }
 function dropAt(x,y,z,source){
   if(!validDrop(x,y,z,source))return;
-  const pos=key(x,y,z), tray=source?garden.get(source):{crop:select.value,finish:colour};
+  const pos=key(x,y,z), tray=source?garden.get(source):newTray();
   remember();
   if(source)garden.delete(source);
   garden.set(pos,tray);
@@ -325,7 +332,7 @@ function trackDrag(e){
     const remaining=new Map(garden);
     remaining.delete(drag.source);
     drag.shafts=drag.source?solve(remaining).shafts:assembly.shafts;
-    drag.tray=drag.source?garden.get(drag.source):{crop:select.value,finish:colour};
+    drag.tray=drag.source?garden.get(drag.source):newTray();
     world.classList.add('is-dragging');preview=null;
   }
   Object.assign(drag,aimAt(e));
@@ -434,7 +441,7 @@ function suggestedMove() {
   }
   return nearest;
 }
-find('[data-light-move]').onclick=()=>{
+find('[data-light-move]')?.addEventListener('click',()=>{
   const move=suggestedMove();
   if(!move) return;
   const {tray,x,y}=move;
@@ -446,9 +453,10 @@ find('[data-light-move]').onclick=()=>{
   save();
   refresh();
   (assembly.covered.length ? find('#light-check') : find('[data-undo]')).focus({preventScroll:true});
-};
+});
 function updateLightCheck(){
   const count=assembly.covered.length;
+  if(!find('#light-check'))return;
   find('#light-check').hidden=!count;
   const summary=count===1?'One planted tray is tightly enclosed.':count+' planted trays are tightly enclosed.';
   const label=find('[data-light-summary]');
@@ -641,7 +649,7 @@ function draw(){
   }
   if(drag?.active)drawPlacement(ctx,drag);
   else if(choosing && preview){
-    drawPlacement(ctx,{snap:preview,mounts:[],inside:true,tray:garden.get(moveFrom) || {crop:select.value,finish:colour},shafts:previewShafts});
+    drawPlacement(ctx,{snap:preview,mounts:[],inside:true,tray:garden.get(moveFrom) || newTray(),shafts:previewShafts});
   }
   if(progress===1) motion=null;
   cancelAnimationFrame(frame);
@@ -649,6 +657,7 @@ function draw(){
 }
 function updateCropPhoto(){
   const img=find('[data-crop-image]');
+  if(!img)return;
   img.hidden=!select.value;
   if(select.value) img.src='assets/virelis/varieties/greens/'+select.value+'.webp';
 }
@@ -755,9 +764,10 @@ function refresh(){
     find('[data-hint]').textContent=available.length?(choosing?'Tap + to place at this level.':'Choose a level, then add or move a tray.'):'No supported spots at this level. Try another height or build the frame below.';
   }
   find('.play-label').textContent=choosing?(available.length?'Pick a spot':'No open mounts'):'Your garden';
-  find('[data-undo]').disabled=!previous.length;find('[data-redo]').disabled=!next.length;
-  find('[data-crop-label]').hidden=!(intro?tool==='plant':['build','plant'].includes(tool));
-  find('[data-finishes]').hidden=!(intro?tool==='paint':['build','paint'].includes(tool));
+  if(find('[data-undo]'))find('[data-undo]').disabled=!previous.length;
+  if(find('[data-redo]'))find('[data-redo]').disabled=!next.length;
+  if(find('[data-crop-label]'))find('[data-crop-label]').hidden=!['build','plant'].includes(tool);
+  if(find('[data-finishes]'))find('[data-finishes]').hidden=!['build','paint'].includes(tool);
   for(const b of builder.querySelectorAll('[data-tool]')) b.setAttribute('aria-pressed',String(tool===b.dataset.tool));
   for(const b of builder.querySelectorAll('[data-colour]')) b.setAttribute('aria-pressed',String(colour===b.dataset.colour));
   renderTargets();
@@ -788,6 +798,7 @@ if(setup && Object.hasOwn(presets,setup)){
 }
 find('.playground').hidden=false;
 refresh(); new ResizeObserver(draw).observe(world);
+if(intro)save();
 find('[data-review]')?.addEventListener('click',()=>{carried=null;carryMotion=null;draw();},true);
 find('[data-review]')?.addEventListener('click',()=>{if(!garden.size){find('[data-hint]').textContent='Place a tray to take your garden to the storefront.';return;}try{addGarden({version:1,revision,columns,rows,frame:shared?.frame || 'minimal',trays:[...garden]});}catch{find('[data-hint]').textContent='Could not save this garden. Check browser storage or remove a saved garden.';}});
 if(shared){
