@@ -7,7 +7,7 @@
 .playground {display:grid;grid-template-columns:minmax(0,1fr) minmax(15rem,19rem);border:1px solid #c1cbbb;border-radius:9px;overflow:hidden;background:#fbfcf6}
 .playground [hidden],.playground[hidden]{display:none}
 .play-stage {background:radial-gradient(ellipse at 42% 30%,#f5f5e8,#d4e0cc);min-width:0;display:flex;flex-direction:column}
-.play-top,.play-bar {display:flex;align-items:center;gap:.35rem;padding:.65rem 1rem}
+.play-top {display:flex;align-items:center;gap:.35rem;padding:.65rem 1rem}
 .play-top {justify-content:space-between}.play-label {font-size:.8rem;color:#43523f;font-weight:650}
 .playground button,.playground select {font:inherit;color:#2e4436;font-size:.9rem}
 .playground button {border:1px solid #b9c5b4;border-radius:6px;background:#fafbf5;cursor:pointer;min-height:42px;padding:.45rem .8rem}
@@ -18,12 +18,7 @@
 .playground .play-point {position:absolute;transform:translate(-50%,-50%);display:grid;place-items:center;min-height:0;width:30px;height:30px;padding:0;border:1px solid #819879;background:#f8fcf0ec;border-radius:50%;font-size:1.1rem;line-height:1;box-shadow:0 2px 4px #3d503426}
 .playground .play-point[hidden]{display:none}
 .playground .play-point:is(:hover,:focus-visible){background:#38563c;color:white}
-.play-bar {border-top:1px solid #a7b69c66}
-.play-bar {flex-wrap:wrap;justify-content:flex-end}
 .playground button {touch-action:manipulation}
-.play-bar [data-cancel] {margin-right:auto}
-.play-bar [data-place] {background:#354f3a;color:white;border-color:#354f3a}
-.play-world.has-preview .mount:not(:focus-visible) {opacity:.15}
 .tool-list [data-tool="build"] {grid-column:1/-1}
 .playground .mount {border-color:#92a68a;background:#f7faf2eb;color:#384c36;width:22px;height:22px;font-size:.9rem}
 .playground .mount[data-clip] {border-color:#9e774a;background:#faf1e4;color:#674a2c}
@@ -38,7 +33,7 @@
 .swatch-row button {width:38px;min-height:38px;padding:5px;background:var(--sample);background-clip:content-box;border:1px solid transparent;border-radius:50%}
 .swatch-row button[aria-pressed=true]{border-color:#344f38}
 .play-inventory {margin-top:auto;border-top:1px solid #d4dcce;padding-top:.7rem}.play-inventory>*{display:block}
-@media(max-width:740px){.bench-heading,.playground{grid-template-columns:minmax(0,1fr)}.bench-heading>p:last-child{padding:0;max-width:none}.play-world{min-height:clamp(14rem,65vw,22rem)}.play-top,.play-bar{padding:.35rem .55rem}.play-tools{padding:.9rem;gap:.55rem}.tool-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.tool-list button{flex:1 1 auto;padding-inline:.5rem}.playground .play-point{width:26px;height:26px}.play-tools h2{font-size:1.35rem}}
+@media(max-width:740px){.bench-heading,.playground{grid-template-columns:minmax(0,1fr)}.bench-heading>p:last-child{padding:0;max-width:none}.play-world{min-height:clamp(14rem,65vw,22rem)}.play-top{padding:.35rem .55rem}.play-tools{padding:.9rem;gap:.55rem}.tool-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.tool-list button{flex:1 1 auto;padding-inline:.5rem}.playground .play-point{width:26px;height:26px}.play-tools h2{font-size:1.35rem}}
 .light-check {border:1px solid #c8d4c1;background:#f1f5ed;border-radius:6px;padding:.65rem .8rem;scroll-margin-top:5rem}
 .light-check.has-cover,.play-top .shade-link {background:#fff0cd;border-color:#c2a462;color:#533b19}
 .light-check h3 {font-size:.92rem;margin:0 0 .25rem}
@@ -52,7 +47,6 @@
 .play-top [aria-pressed="true"] {background:#354f3a;color:#fff}
 .playground .play-point {background:transparent;border-color:transparent;box-shadow:none;color:#53634d;font-weight:500}
 .playground .play-point:is(:hover,:focus-visible) {background:#38563c;color:white}
-.play-bar {border-color:#c9c6ba}
 @media(max-width:740px){.play-top button{font-size:.78rem;padding:.36rem .5rem}.play-top .shade-link{order:4}.play-top{gap:.25rem}}
 .crop-choice,.garden-planting>div {display:flex;align-items:center;gap:.6rem}
 .crop-choice img,.garden-planting img {width:3.6rem;height:3rem;object-fit:cover;border-radius:4px}
@@ -68,3 +62,7 @@
 .base-axes label {font-weight:400;font-size:.78rem}
 .base-axes span {align-self:end;line-height:42px;color:#65735d}
 .base-confirm {margin-top:.5rem}.base-confirm p {margin:0 0 .4rem}
+.playground .quick-undo {position:absolute;right:.8rem;bottom:.8rem;z-index:3;min-height:44px;padding:.55rem 1rem;border-radius:2rem;background:#304b38;color:white;border:1px solid #fff9;box-shadow:0 3px 12px #26332430;transition:opacity .8s ease-out}
+.playground .quick-undo.fading {opacity:0}
+.playground .quick-undo[hidden] {display:none}
+@media(prefers-reduced-motion:reduce){.playground .quick-undo {transition:none}}
