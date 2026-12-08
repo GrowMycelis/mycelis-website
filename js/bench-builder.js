@@ -619,7 +619,7 @@ function draw(){
   }
   for(const {x,y,z,button} of buttons){
     const [cx,cy]=projection(x,y,z);
-    if(button.classList.contains('tray-handle')){
+    if(button.matches('.tray-handle,.remove-target')){
       button.style.setProperty('--tray-width',110*scale+'px');
       button.style.setProperty('--tray-height',75*scale+'px');
     }
@@ -698,6 +698,7 @@ function renderTargets(){
     for(const {x,y,z,pos,t} of ordered){
       const b=add(x,y,z), movable=tool==='build'||tool==='move';
       b.dataset.pos=pos;b.classList.toggle('tray-handle',movable);
+      b.classList.toggle('remove-target',tool==='remove');
       b.textContent=movable?'↔':tool==='remove'?'−':'●';
       const name=(cropById.get(t.crop)?.name || 'Empty tray')+', '+mountName(z)+', column '+(x+1)+', row '+(y+1);
       b.setAttribute('aria-label',(movable?'Move':tool)+' · '+name);
