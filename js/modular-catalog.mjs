@@ -76,6 +76,9 @@ register('rail','Side guide','standard','Stays on the posts when the whole tray 
 register('clip','Mid-post clip','standard','Tray corner to through-post');
 register('side-clip','Shared rail clip','standard','Connects adjacent trays on a common docking rail');
 register('cover','Germination cover','standard','Nominal insert rim');
+export const bottleSku=register('bottle','Water squirt bottle','standard','For hand-watering seed mats');
+export const bottlePrice=300;
+catalogue.get(bottleSku).price=bottlePrice;
 for(const v of varieties){
   const sku=register('mat','Seed mat',v,'Modular insert fit pending');
   const pack=register('pack','Seed mat pack',v,'Three same-variety mats in a labelled brown kraft paper slip','Nominal 80 × 80 mm per mat');
@@ -179,14 +182,25 @@ export function bestPrice(counts,bundles,priceOf){
   }
   const result=visit(counts);return {...result,total:Number.isFinite(result.total)?result.total:null};
 }
-export function quote({layout=null,kitQuantities={},extras={},owned={},free={}}){
+export function quote({layout=null,kitQuantities={},withoutBottles={},extras={},owned={},free={}}){
   const {counts,supported}=layout?bill(layout):{counts:{},supported:true};
   if(!kitQuantities || typeof kitQuantities!=='object'||Array.isArray(kitQuantities))throw Error('Invalid kit quantities.');
+  if(!withoutBottles || typeof withoutBottles!=='object'||Array.isArray(withoutBottles))throw Error('Invalid bottle selections.');
+  for(const [id,n] of Object.entries(withoutBottles)){
+    if(!Object.hasOwn(kitQuantities,id)||!Number.isInteger(n)||n<0||n>kitQuantities[id])throw Error('Invalid bottle selection.');
+  }
+  let included=0,removed=0;
   for(const [id,n] of Object.entries(kitQuantities)){
     const kit=kits.find(k=>k.id===id) || retiredKits.find(k=>k.id===id);
     if(!kit||!Number.isInteger(n)||n<0||n>100)throw Error('Invalid kit selection.');
+    const omitted=Object.hasOwn(withoutBottles,id)?withoutBottles[id]:0;
+    included+=n-omitted;
+    removed+=omitted;
     for(const [sku,units] of Object.entries(bill(kit.layout).counts))counts[sku]=(counts[sku]||0)+units*n;
   }
+  if(Object.hasOwn(extras||{},bottleSku)||Object.hasOwn(owned||{},bottleSku))throw Error('Choose bottles with your kits.');
+  if(included)counts[bottleSku]=included;
+  const bottles={included,removed,subtotal:included*bottlePrice,savings:removed*bottlePrice};
   if(Object.keys(free).length)throw Error('Bonus selections are retired.');
   for(const [sku,n] of Object.entries(quantities(extras)))counts[sku]=(counts[sku]||0)+n;
   quantities(owned);
@@ -210,7 +224,7 @@ export function quote({layout=null,kitQuantities={},extras={},owned={},free={}})
     l.sizeMm.every(mm=>mm>0 && mm<=interfaceLimits.printerEnvelopeMm-interfaceLimits.manufacturingClearanceMm));
   const retail=Object.entries(purchased).reduce((sum,[sku,n])=>n && catalogue.get(sku).price==null?NaN:sum+n*catalogue.get(sku).price,0);
   const savings=Number.isFinite(retail)&&pricing.total!=null?retail-pricing.total:null;
-  return {revision,lines,packing,supported,...pricing,savings,refills,standaloneShortfall,fabricationReady,orderable:false};
+  return {revision,lines,packing,supported,bottles,...pricing,savings,refills,standaloneShortfall,fabricationReady,orderable:false};
 }
 export function kitStock(kit){
   const counts=bill(kit.layout).counts,stocks=Object.keys(counts).map(s=>catalogue.get(s).stock);
