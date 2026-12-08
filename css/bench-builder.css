@@ -70,7 +70,7 @@
 
 .playground .add-tray-action {
   display:inline-flex;align-items:center;justify-content:center;gap:.55rem;
-  min-height:48px;padding:.5rem .9rem;margin-right:.25rem;border-color:#24452f;
+  grid-column:1/-1;min-height:52px;padding:.5rem .9rem;border-color:#24452f;
   background:#24452f;color:#fff;border-radius:8px;font-size:.95rem;font-weight:700;
   white-space:nowrap;box-shadow:0 2px 5px #20382430;
 }

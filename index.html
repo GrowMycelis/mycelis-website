@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="css/starter-kit.css?v=20261207-sunday">
 <link rel="stylesheet" href="css/discovery.css?v=20261207-range">
 <link rel="stylesheet" href="css/studio.css?v=20261208">
-<link rel="stylesheet" href="css/bench-builder.css?v=13">
+<link rel="stylesheet" href="css/bench-builder.css?v=14">
 <link rel="stylesheet" href="css/modular-store.css?v=4">
 <script type="module" src="js/bench-builder.js?v=32"></script>
 </head>
@@ -54,14 +54,15 @@
         </header>
         <div class="playground" hidden>
           <div class="play-stage">
-            <div class="play-top"><button type="button" class="add-tray-action" data-tool="build"><span aria-hidden="true">+</span> Add tray</button><span class="play-label">Your garden</span><a class="shade-link" href="#light-check" hidden data-shade-link></a><button type="button" data-turn aria-label="Rotate view by 90 degrees">↻ Rotate</button></div>
+            <div class="play-top"><span class="play-label">Your garden</span><a class="shade-link" href="#light-check" hidden data-shade-link></a><button type="button" data-turn aria-label="Rotate view by 90 degrees">↻ Rotate</button></div>
             <div class="play-world" role="group" aria-label="Garden and available tray mounts"><canvas aria-hidden="true"></canvas><div class="play-targets"></div><output class="snap-note" hidden data-snap></output><button type="button" class="quick-undo" data-quick-undo hidden>↶ Undo</button></div>
           </div>
           <aside class="play-tools"><h2>Toolbox</h2>
+            <div class="tool-list" aria-label="Tools">
+            <button type="button" class="add-tray-action" data-tool="build"><span aria-hidden="true">+</span> Add tray</button>
+            <button data-tool="plant" aria-pressed="false">✿ Plant</button><button data-tool="paint" aria-pressed="false">◐ Colour</button><button data-tool="move" aria-pressed="false">↔ Move</button><button data-tool="remove" aria-pressed="false">− Remove</button><button type="button" data-tool="carry" aria-pressed="false">Lift out tray</button><button type="button" data-undo disabled>↶ Undo</button><button type="button" data-redo disabled>↷ Redo</button></div>
             <div class="tool-list" role="group" aria-label="Placement mode"><button type="button" data-mode="free" aria-pressed="true">Free flow</button><button type="button" data-mode="precise" aria-pressed="false">Precise</button></div>
             <label class="play-option" hidden data-height-control>Placement level<select data-height></select></label>
-            <div class="tool-list" aria-label="Tools">
-            <button data-tool="plant" aria-pressed="false">✿ Plant</button><button data-tool="paint" aria-pressed="false">◐ Colour</button><button data-tool="move" aria-pressed="false">↔ Move</button><button data-tool="remove" aria-pressed="false">− Remove</button><button type="button" data-tool="carry" aria-pressed="false">Lift out tray</button><button type="button" data-undo disabled>↶ Undo</button><button type="button" data-redo disabled>↷ Redo</button></div>
             <p data-hint></p>
             <fieldset class="base-size play-option" data-base-size><legend>Baseplate</legend>
               <div class="base-axes"><label>Width<select data-columns></select></label><span aria-hidden="true">×</span><label>Depth<select data-rows></select></label></div>
