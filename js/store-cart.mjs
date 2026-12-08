@@ -1,4 +1,4 @@
-import {quoteStore} from './store-quote.mjs';
+import {quoteStore,availableSpares} from './store-quote.mjs';
 const key='mycelis-store-cart-v1';
 const empty=()=>({items:{},gardens:[],gifts:{}});
 export function cart(){
@@ -11,8 +11,19 @@ export function cart(){
 export function change(update){
   const value=cart();
   update(value);
+  const {allowance}=quoteStore({...value,gifts:{}});
+  let remaining=allowance,adjusted=false;
+  const available=new Map(availableSpares(value.items).map(p=>[p.id,p.stock-(value.items[p.id]||0)]));
+  for(const [id,n] of Object.entries(value.gifts)){
+    const kept=Math.min(n,available.get(id)||0,remaining);
+    if(kept!==n)adjusted=true;
+    if(kept)value.gifts[id]=kept;
+    else delete value.gifts[id];
+    remaining-=kept;
+  }
   quoteStore(value);
   localStorage.setItem(key,JSON.stringify(value));
+  return adjusted;
 }
 export function add(id,n=1){
   change(c=>{c.items[id]=(c.items[id]||0)+n;});

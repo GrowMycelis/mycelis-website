@@ -1,5 +1,5 @@
 import {products} from './store-products.mjs';
-import {catalogue,quoteStore} from './store-quote.mjs';
+import {catalogue,quoteStore,availableSpares} from './store-quote.mjs';
 import {add,cart,change} from './store-cart.mjs';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars} from './pack-pricing.mjs';
@@ -88,6 +88,23 @@ function department(id,choices){
   }
   select.onchange=show;show();
 }
+function spareSelection(c,q,choices){
+  const section=node('section');
+  section.append(node('h3','A little extra, on us.'),node('p','Every garden deserves a little room to grow. Choose a few complimentary pieces to keep as spares or use in your next creation.'));
+  const used=Object.values(c.gifts).reduce((sum,n)=>sum+n,0);
+  const meter=Object.assign(node('progress'),{max:q.allowance,value:used});
+  meter.setAttribute('aria-label','Complimentary pieces selected');
+  section.append(node('p','Choose up to '+q.allowance+' complimentary pieces · '+(q.allowance-used)+' remaining'),meter);
+  for(const p of choices){
+    const n=c.gifts[p.id]||0,label=node('label',name(p)+' · NZ$0 ');
+    const input=quantity(n,'Complimentary '+name(p),0);
+    input.max=Math.min(p.stock-(c.items[p.id]||0),n+q.allowance-used);
+    input.onchange=()=>{if(input.reportValidity()&&mutate(()=>change(c=>{if(+input.value)c.gifts[p.id]=+input.value;else delete c.gifts[p.id];})))renderCart();};
+    label.append(input);section.append(label);
+  }
+  section.append(button('Skip complimentary parts',()=>{if(mutate(()=>change(c=>{c.gifts={};})))renderCart();}));
+  return section;
+}
 function renderCart(){
   const target=find('[data-cart]');
   const expanded=target.querySelector('[data-expansion]')?.open;
@@ -96,7 +113,13 @@ function renderCart(){
   const q=quoteStore(c);
   target.replaceChildren();
   if(!q.lines.length&&!q.designs.length){target.append(node('p','Your cart is empty.'),link('Explore growing kits ↑','#kits'));return;}
-  function update(fn){if(mutate(()=>change(fn)))renderCart();}
+  function update(fn){
+    let adjusted=false;
+    if(mutate(()=>{adjusted=change(fn);})){
+      renderCart();
+      if(adjusted)notice('Your complimentary selection was adjusted to fit the updated cart.');
+    }
+  }
   for(const {id,n,unit} of q.lines){
     const p=catalogue.get(id),row=node('article');row.className='cart-line';
     const img=photo(p);if(img)row.append(img);
@@ -132,6 +155,8 @@ function renderCart(){
     if(!c.items['watering-bottle'])target.append(button('Add a watering bottle · NZ$3',()=>update(c=>{c.items['watering-bottle']=1;})));
     target.append(link('Choose extra seed mat varieties →','refills.html#bundle'));
   }
+  const spares=availableSpares(c.items);
+  if(q.allowance&&spares.length)target.append(spareSelection(c,q,spares));
   target.append(node('p','Checkout opens after validation.'));
 }
 if(preview){
