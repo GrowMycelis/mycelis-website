@@ -1,4 +1,4 @@
-import {packPolicy,packQuote,dollars} from './pack-pricing.mjs';
+import {packPolicy,packQuote,dollars} from './pack-pricing.mjs?v=2';
 import {createVarietyPhoto} from './variety-photo.js?v=20261208-greens';
 const planner=document.querySelector('.bundle-layout'), rows=[...planner.querySelectorAll('[data-name]')];
 const filter=document.querySelector('#flavour'),counts=new Map();
@@ -40,7 +40,7 @@ function refresh(){
   const stage=packPolicy.tiers.filter(t=>t.packs<=q.packs).at(-1);
   const set=(s,t)=>{find(s).textContent=t;};
   set('[data-stage]',stage&&stage.packs===q.packs?'Your mix is '+dollars(q.unit)+' per mat':'Your pack pricing');
-  set('[data-next]',q.protected?'Your price is capped at the next bundle. Add one more pack for the same total.':q.next?'Add '+(q.next.packs-q.packs)+' more pack'+(q.next.packs-q.packs===1?'':'s')+' to reach '+q.next.packs+' for '+dollars(q.next.cents)+'.':'Your mix uses the best combination of pack prices.');
+  set('[data-next]',q.next?'Add '+(q.next.packs-q.packs)+' more pack'+(q.next.packs-q.packs===1?'':'s')+' to reach '+q.next.packs+' for '+dollars(q.next.cents)+'.':'Your mix uses the best combination of pack prices.');
   const target=q.next?.packs||top.packs,meter=find('.pack-meter');
   meter.setAttribute('aria-valuemax',target);meter.setAttribute('aria-valuenow',Math.min(target,q.packs));meter.firstElementChild.style.transform='scaleX('+Math.min(1,q.packs/target)+')';
   const summary=q.packs+' pack'+(q.packs===1?'':'s')+' · '+q.mats+' mats';

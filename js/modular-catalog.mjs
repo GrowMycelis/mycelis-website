@@ -1,4 +1,5 @@
-import {packPolicy,packQuote} from './pack-pricing.mjs';
+import {componentPrices,baseplateSections} from './component-prices.mjs';
+import {packPolicy,packQuote} from './pack-pricing.mjs?v=2';
 import { solve } from './tray-structure.js?v=5';
 export const revision='modular-study-1';
 export const interfaceLimits={printerEnvelopeMm:300,manufacturingClearanceMm:null,wetLoadKg:null,tipTest:null,clipLoadTest:null,accessTest:null};
@@ -62,28 +63,28 @@ function register(category,name,variant,connection,dimensions=null){
     sizeMm:null,wetLoadValidated:false,fitValidated:false});
   return sku;
 }
-for(const f of finishes){
-  register('insert','Growing insert',f,'Reservoir seat','Nominal 80 mm insert');
-  register('single','Carry tray reservoir',f,'Individual watertight basin with integral grips and a removable growing insert');
-  register('double','Shared reservoir',f,'Two adjacent inserts with matching finish and height');
+function priced(category,name,variant,connection,price,dimensions=null){
+  const sku=register(category,name,variant,connection,dimensions);
+  catalogue.get(sku).price=price;
+  return sku;
 }
-register('plate','Baseplate section','sage','Corner sockets and adjoining plate sections');
-register('join','Baseplate join','standard','One joint per adjoining section edge');
-register('post','Support post','full','Joins the baseplate or lower post independently of the carry tray');
-register('post','Support post','half','Foot to mid-post shelf');
-register('arm','Clip-on side guide','standard','Projects one tray width from a mid-post clip');
-register('rail','Side guide','standard','Stays on the posts when the whole tray slides out');
-register('clip','Mid-post clip','standard','Tray corner to through-post');
-register('side-clip','Shared rail clip','standard','Connects adjacent trays on a common docking rail');
-register('cover','Germination cover','standard','Nominal insert rim');
-export const bottleSku=register('bottle','Water squirt bottle','standard','For hand-watering seed mats');
-export const bottlePrice=300;
-catalogue.get(bottleSku).price=bottlePrice;
+for(const f of finishes)priced('tray','Growing tray',f,'Removable hand-watered tray',componentPrices.tray,'Fits nominal 80 × 80 mm mats');
+for(const [size,price] of Object.entries(componentPrices.baseplates)){
+  const [w,h]=size.split('x').map(Number);
+  priced('plate','Baseplate',size,'Set of '+w*h+' tiles with internal joins',price,w+' × '+h+' tray positions');
+}
+priced('post','Support post','full','Standard-height post section',componentPrices.posts.full);
+priced('post','Support post','half','Short post section',componentPrices.posts.half);
+priced('rail','Side rail','short','One tray span',componentPrices.rail);
+priced('rail','Side rail','clip-on','One tray span from a mid-post connector',componentPrices.rail);
+priced('connector','Connector','standard','Connects adjoining baseplate tiles',componentPrices.connectors.standard);
+priced('connector','Connector','mid','Mid-post rail attachment',componentPrices.connectors.mid);
+export const bottlePrice=componentPrices.bottle;
+export const bottleSku=priced('bottle','Water squirt bottle','standard','For hand-watering seed mats',bottlePrice);
 for(const v of varieties){
-  const sku=register('mat','Seed mat',v,'Modular insert fit pending');
   const pack=register('pack','Seed mat pack',v,'Three same-variety mats in a labelled brown kraft paper slip','Nominal 80 × 80 mm per mat');
   catalogue.get(pack).price=packPolicy.tiers[0].cents;
-  catalogue.get(pack).image=catalogue.get(sku).image='assets/virelis/varieties/greens/'+v+'.webp';
+  catalogue.get(pack).image='assets/virelis/varieties/greens/'+v+'.webp';
 }
 const seed=(x,y,z,crop='broccoli',finish='sage')=>[[x,y,z].join(','),{crop,finish}];
 const design=(columns,rows,trays)=>({version:1,revision,columns,rows,trays,frame:'minimal'});
@@ -114,7 +115,7 @@ export const kits=[
     green(0,0,1),red(1,0,1),green(2,0,1),
     pea(0,0,2),red(2,0,2)
   ])]
-].map(([id,name,layout])=>({id,name,layout,price:null,view:0,image:'assets/virelis/kits/'+id+'-card-v10.webp'}));
+].map(([id,name,layout])=>({id,name,layout,view:0,image:'assets/virelis/kits/'+id+'-card-v10.webp'}));
 
 // Keep previously saved retired kits resolvable without offering them on the storefront.
 export const retiredKits=[
@@ -141,19 +142,47 @@ export function validate(d){
 }
 export function bill(layout){
   validate(layout);
-  const assembly=solve(new Map(layout.trays),layout.frame==='perimeter'), counts={};
-  const add=(category,variant,n=1)=>{const sku='M1-'+category+'-'+variant;if(n)counts[sku]=(counts[sku]||0)+n;};
-  add('plate','sage',layout.rows*layout.columns);
-  add('join','standard',(layout.rows-1)*layout.columns+(layout.columns-1)*layout.rows);
-  for(const {t} of assembly.pieces){
-    add('single',t.finish);add('insert',t.finish);add('cover','standard');if(t.crop)add('mat',t.crop);
-  }
-  for(const part of assembly.parts.values()){
-    const type=part.type==='collar'?'clip':part.type;
-    add(type,type==='post'?(part.b[2]-part.a[2]===1?'full':'half'):'standard');
+  const assembly=solve(new Map(layout.trays)),counts={};
+  const add=(sku,n=1)=>{if(n)counts[sku]=(counts[sku]||0)+n;};
+  const {sections,joins}=baseplateSections(layout.columns,layout.rows);
+  for(const {variant} of sections)add('M1-plate-'+variant);
+  add('M1-connector-standard',joins);
+  for(const {t} of assembly.pieces)add('M1-tray-'+t.finish);
+  for(const {type,a,b} of assembly.parts.values()){
+    if(type==='post')add('M1-post-'+(b[2]-a[2]===1?'full':'half'));
+    if(type==='rail')add('M1-rail-short');
+    if(type==='arm')add('M1-rail-clip-on');
+    if(type==='collar')add('M1-connector-mid');
   }
   return {counts,supported:!assembly.invalid.size};
 }
+
+function seedPacks(layout){
+  const crops=new Map();
+  for(const [,tray] of layout.trays)if(tray.crop)crops.set(tray.crop,(crops.get(tray.crop)||0)+1);
+  const planted=[...crops.values()].reduce((sum,n)=>sum+n,0);
+  const packs=Math.ceil(planted*componentPrices.growingCycles/packPolicy.mats);
+  if(!packs)return {};
+  // Allocate whole retail packs by proportion, resolving ties by planting order.
+  const split=[...crops].map(([crop,n])=>{
+    const share=n*packs/planted;
+    return {crop,count:Math.floor(share),remainder:share%1};
+  });
+  split.sort((a,b)=>b.remainder-a.remainder);
+  const left=packs-split.reduce((sum,p)=>sum+p.count,0);
+  return Object.fromEntries(split.map(({crop,count},i)=>['M1-pack-'+crop,count+Number(i<left)]).filter(([,n])=>n));
+}
+const retailPrice=counts=>Object.entries(counts).reduce((sum,[sku,n])=>sum+catalogue.get(sku).price*n,0);
+export function kitPricing(kit){
+  const {counts}=bill(kit.layout);
+  const seeds=seedPacks(kit.layout);
+  const packCount=Object.values(seeds).reduce((sum,n)=>sum+n,0);
+  const mats=packQuote(packCount,true);
+  const hardware=retailPrice(counts);
+  const price=Math.floor((hardware*(100-componentPrices.hardwareDiscountPercent)/100+mats.cents)/100)*100;
+  return {counts:{...counts,...seeds},hardware,mats,price,retail:hardware+mats.cents,savings:hardware+mats.cents-price};
+}
+
 function quantities(values){
   if(!values || typeof values!=='object' || Array.isArray(values))throw Error('Invalid component list.');
   for(const [sku,n] of Object.entries(values)){
@@ -189,6 +218,9 @@ export function quote({layout=null,kitQuantities={},withoutBottles={},extras={},
   for(const [id,n] of Object.entries(withoutBottles)){
     if(!Object.hasOwn(kitQuantities,id)||!Number.isInteger(n)||n<0||n>kitQuantities[id])throw Error('Invalid bottle selection.');
   }
+  const selected=[];
+  const add=(sku,units)=>{if(units)counts[sku]=(counts[sku]||0)+units;};
+  for(const [sku,units] of Object.entries(layout?seedPacks(layout):{}))add(sku,units);
   let included=0,removed=0;
   for(const [id,n] of Object.entries(kitQuantities)){
     const kit=kits.find(k=>k.id===id) || retiredKits.find(k=>k.id===id);
@@ -196,7 +228,10 @@ export function quote({layout=null,kitQuantities={},withoutBottles={},extras={},
     const omitted=Object.hasOwn(withoutBottles,id)?withoutBottles[id]:0;
     included+=n-omitted;
     removed+=omitted;
-    for(const [sku,units] of Object.entries(bill(kit.layout).counts))counts[sku]=(counts[sku]||0)+units*n;
+    if(!n)continue;
+    const pricing=kitPricing(kit);
+    selected.push({kit,pricing,n});
+    for(const [sku,units] of Object.entries(pricing.counts))add(sku,units*n);
   }
   if(Object.hasOwn(extras||{},bottleSku)||Object.hasOwn(owned||{},bottleSku))throw Error('Choose bottles with your kits.');
   if(included)counts[bottleSku]=included;
@@ -212,21 +247,53 @@ export function quote({layout=null,kitQuantities={},withoutBottles={},extras={},
   const packLines=lines.filter(l=>l.category==='pack');
   const packs=packLines.reduce((sum,l)=>sum+l.quantity,0);
   const hardware=lines.some(l=>l.quantity && !['mat','pack'].includes(l.category));
-  const refills=packQuote(packs,hardware);
+  const extraPacks=Object.entries(extras).reduce((sum,[sku,n])=>sum+(catalogue.get(sku)?.category==='pack'?n:0),0);
+  if(extraPacks>packPolicy.maxPacks)throw Error('Invalid extra pack quantity.');
+  const refills=packQuote(packs,hardware,packs);
   const components={...purchased};
   for(const line of packLines)delete components[line.sku];
-  const pricing=bestPrice(components,kits.filter(k=>k.price!==null).map(k=>({...k,counts:bill(k.layout).counts})),s=>catalogue.get(s).price);
-  if(pricing.total!==null)pricing.total+=refills.cents;
+  // Charge only for the parts still needed. Allocate explicitly selected
+  // kits first, then match compatible hardware from the custom layout.
+  const available={...components};
+  const bundles=[];
+  let discount=0;
+  for(const {kit,pricing,n} of selected){
+    const hardware=bill(kit.layout).counts;
+    const count=Math.min(n,...Object.entries(hardware).map(([sku,units])=>Math.floor((available[sku]||0)/units)));
+    if(!count)continue;
+    for(const [sku,units] of Object.entries(hardware))available[sku]-=units*count;
+    bundles.push({id:kit.id,name:kit.name,quantity:count});
+    discount+=pricing.savings*count;
+  }
+  if(layout){
+    const custom={};
+    for(const [sku,n] of Object.entries(bill(layout).counts))custom[sku]=Math.min(n,available[sku]||0);
+    const options=kits.map(kit=>{
+      const {hardware,savings}=kitPricing(kit);
+      return {id:kit.id,counts:bill(kit.layout).counts,price:hardware-savings};
+    });
+    // An equivalent layout qualifies across finish and crop choices.
+    const signature=layout=>layout.columns+'x'+layout.rows+':'+layout.trays.map(([pos])=>pos).sort().join('|');
+    const equivalent=kits.find(kit=>signature(kit.layout)===signature(layout));
+    if(equivalent && Object.entries(bill(layout).counts).every(([sku,n])=>custom[sku]===n)){
+      discount+=kitPricing(equivalent).savings;
+      bundles.push({id:equivalent.id,name:equivalent.name,quantity:1});
+    }else{
+      const matched=bestPrice(custom,options,sku=>catalogue.get(sku).price);
+      discount+=retailPrice(custom)-matched.total;
+      for(const id of new Set(matched.bundles))bundles.push({id,name:kits.find(k=>k.id===id).name,quantity:matched.bundles.filter(k=>k===id).length});
+    }
+  }
+  const retail=retailPrice(components)+refills.cents;
+  const total=retail-discount;
   const packing=lines.filter(l=>l.quantity>0);
   const standaloneShortfall=refills.shortfall;
   const fabricationReady=packing.length>0 && supported && !standaloneShortfall && packing.every(l=>l.stock>=l.quantity && l.status==='Released' && l.fitValidated && l.wetLoadValidated &&
     Array.isArray(l.sizeMm) && l.sizeMm.length===3 && interfaceLimits.manufacturingClearanceMm>0 &&
     l.sizeMm.every(mm=>mm>0 && mm<=interfaceLimits.printerEnvelopeMm-interfaceLimits.manufacturingClearanceMm));
-  const retail=Object.entries(purchased).reduce((sum,[sku,n])=>n && catalogue.get(sku).price==null?NaN:sum+n*catalogue.get(sku).price,0);
-  const savings=Number.isFinite(retail)&&pricing.total!=null?retail-pricing.total:null;
-  return {revision,lines,packing,supported,bottles,...pricing,savings,refills,standaloneShortfall,fabricationReady,orderable:false};
+  return {revision,lines,packing,supported,bottles,total,retail,bundles,savings:discount,refills,standaloneShortfall,fabricationReady,orderable:false};
 }
 export function kitStock(kit){
-  const counts=bill(kit.layout).counts,stocks=Object.keys(counts).map(s=>catalogue.get(s).stock);
+  const counts=kitPricing(kit).counts,stocks=Object.keys(counts).map(s=>catalogue.get(s).stock);
   return stocks.includes(null)?null:Math.min(...Object.entries(counts).map(([s,n])=>Math.floor(catalogue.get(s).stock/n)));
 }

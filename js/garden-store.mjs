@@ -1,5 +1,5 @@
 import {packPolicy} from './pack-pricing.mjs';
-import {catalogue,kits,retiredKits,community,validate,bill,quote,kitStock,manualOffers,crops,bottleSku,bottlePrice} from './modular-catalog.mjs?v=12';
+import {catalogue,kits,retiredKits,community,validate,kitPricing,quote,kitStock,manualOffers,crops,bottleSku,bottlePrice} from './modular-catalog.mjs?v=13';
 const el=(tag,text)=>{const node=document.createElement(tag);if(text!=null)node.textContent=text;return node;};
 function button(label,action){const b=el('button',label);b.type='button';b.onclick=action;return b;}
 function shareURL(layout,review=false,view=0){
@@ -11,6 +11,12 @@ export function sharedGarden(){
   const raw=new URL(location.href).searchParams.get('garden');
   if(!raw)return null;
   try{if(raw.length>24000)throw Error();return validate(JSON.parse(atob(raw)));}catch{return false;}
+}
+function componentVariant(c){
+  if(c.category==='pack')return crops.find(crop=>crop.slug===c.variant).name;
+  if(c.category==='plate')return c.variant.replace('x',' × ');
+  if(c.category==='post')return c.variant==='half'?'short':'standard';
+  return c.variant;
 }
 const money=n=>n==null?'Pricing pending':new Intl.NumberFormat('en-NZ',{style:'currency',currency:'NZD'}).format(n/100);
 function partImage(c){
@@ -28,9 +34,9 @@ function partImage(c){
   }
   if(c.category==='post')box(18,18,c.variant==='full'?84:43,'#d7ba91');
   else if(['rail','arm'].includes(c.category))box(160,14,12,'#929d84');
-  else if(c.category==='clip'||c.category==='join')box(48,34,14,'#a7af9a',true);
-  else if(c.category==='plate')box(130,130,6,'#bec5ac');
-  else box(c.category==='double'?142:91,88,c.category==='cover'?10:22,palette[c.variant]||'#d2cdbd',c.category!=='cover');
+  else if(c.category==='connector')box(48,34,14,'#a7af9a',true);
+  else if(c.category==='plate'){const [w,h]=c.variant.split('x').map(Number);box(45*w,45*h,6,'#bec5ac');}
+  else box(91,88,22,palette[c.variant]||'#d2cdbd',true);
   return canvas;
 }
 export function installStore(getLayout){
@@ -55,7 +61,15 @@ export function installStore(getLayout){
     label.append(input,el('span',text));
     return {label,input};
   };
-  try{const saved=JSON.parse(sessionStorage.getItem('mycelis-spares-v1')||'{}');quote({extras:saved});spares=saved;}catch{}
+  try{
+    const saved=JSON.parse(sessionStorage.getItem('mycelis-spares-v1')||'{}');
+    const previousParts={'M1-plate-sage':'M1-plate-1x1','M1-join-standard':'M1-connector-standard','M1-rail-standard':'M1-rail-short','M1-arm-standard':'M1-rail-clip-on','M1-clip-standard':'M1-connector-mid'};
+    for(const [oldSku,n] of Object.entries(saved)){
+      const sku=previousParts[oldSku] || oldSku.replace(/^M1-single-/,'M1-tray-');
+      if(catalogue.has(sku) && sku!==bottleSku && Number.isSafeInteger(n) && n>0)spares[sku]=Math.min(1000,(spares[sku]||0)+n);
+    }
+    quote({extras:spares});
+  }catch{spares={};}
   function qty(value,max,change,label,step=1){
     const input=el('input');input.type='number';input.min=0;input.max=max;input.step=step;input.value=value;input.setAttribute('aria-label',label);
     input.onchange=()=>{const stride=Number(input.step),n=Math.min(max,Math.max(Number(input.min),Math.floor((Number(input.value)||0)/stride)*stride));input.value=n;change(n);};return input;
@@ -130,7 +144,8 @@ export function installStore(getLayout){
     mats.onchange=updatePack;updatePack();body.append(label,addPack,removePack);
     if(q.refills.packs)body.append(el('p',q.refills.packs+' packs · '+q.refills.mats+' mats · '+money(q.refills.cents)+' · Save '+money(q.refills.savings)));
     if(Object.keys(extras).some(s=>extras[s]>(spares[s]||0)))body.append(button('Clear additional packs',()=>{extras={...spares};render();}));
-    body.append(el('p','Order total · '+money(q.total)),el('p',q.bundles.length?'Kit pricing applied · '+q.bundles.join(', ')+(q.savings?' · Total savings '+money(q.savings):''):'No confirmed kit discount.'));
+    if(q.bundles.length)body.append(el('p','Kit pricing applied · '+q.bundles.map(k=>k.quantity+' × '+k.name).join(', ')+' · Save '+money(q.savings)));
+    body.append(el('p','Estimated total · '+money(q.total)));
     const buy=button('Ordering opens after validation',()=>{});buy.disabled=true;body.append(buy);
     if(layout){
       const share=button('Share this garden',async()=>{
@@ -147,14 +162,16 @@ export function installStore(getLayout){
   for(const k of kits){
     const card=el('article'),img=el('img');img.src=k.image;img.alt=k.name+' modular garden concept';img.loading='lazy';
     const stock=kitStock(k);
+    const pricing=kitPricing(k);
     const price=el('p');
     const {label:option,input}=bottleToggle(true,'Include water squirt bottle · '+money(bottlePrice));
-    const updatePrice=()=>{price.textContent=k.layout.trays.length+' growing positions · '+money(k.price===null?null:k.price+(input.checked?bottlePrice:0));};
+    const updatePrice=()=>{price.textContent=money(pricing.price+(input.checked?bottlePrice:0))+' · Save '+money(pricing.savings)+' vs individual parts';};
     input.onchange=updatePrice;updatePrice();
-    card.append(img,el('h3',k.name),price);
-    if(k.id==='treehouse')card.append(el('p','Nine growing positions across three heights, with two separate top branches.'));
+    card.append(img,el('h3',k.name),price,el('p',k.layout.trays.length+' growing positions · '+pricing.mats.mats+' seed mats'));
+    price.setAttribute('aria-live','polite');
+    if(k.id==='treehouse')card.append(el('p','Three heights with two separate top branches.'));
     const details=el('details');details.append(el('summary','Kit contents and assembly'));
-    for(const [sku,n] of Object.entries(bill(k.layout).counts)){const c=catalogue.get(sku);details.append(el('div',n+' × '+c.name+' · '+c.variant));}
+    for(const [sku,n] of Object.entries(pricing.counts)){const c=catalogue.get(sku);details.append(el('div',n+' × '+c.name+' · '+componentVariant(c)));}
     details.append(el('p','Assembly and growing instructions are planned. Concept assembly sequence: join the base sections, lock the posts to the base, attach the side guides and slide each carry tray onto its guides. To carry a tray, lift its rim over the guide stops and withdraw the reservoir and planted insert together, then add seed mats. Supply water and suitable natural light. Release instructions follow physical testing.'));
     const link=el('a','Customise this design ↗');link.href=shareURL(k.layout,false,k.view);
     if(stock!=null)details.append(el('p',stock+' kits available from shared stock.'));
@@ -170,7 +187,7 @@ export function installStore(getLayout){
     const buy=button('Buy this kit · coming soon',()=>{});buy.disabled=true;card.append(details,link,option,review,buy);grid.append(card);
   }
   const parts=document.querySelector('[data-parts]'),category=el('select'),variant=el('select'),info=el('p'),photo=el('div');photo.className='part-image';
-  const groups=[...new Set([...catalogue.values()].map(c=>c.category).filter(id=>!['mat','double','side-clip','bottle'].includes(id)))];
+  const groups=[...new Set([...catalogue.values()].map(c=>c.category).filter(id=>id!=='bottle'))];
   for(const id of groups)category.add(new Option([...catalogue.values()].find(c=>c.category===id).name,id));
   category.setAttribute('aria-label','Component');variant.setAttribute('aria-label','Colour, length or variety');
   const quantity=qty(1,1000,()=>{},'Quantity to add'),status=el('p');status.setAttribute('role','status');
@@ -179,7 +196,7 @@ export function installStore(getLayout){
     info.textContent=[c.dimensions||'Final dimensions pending',c.connection,money(c.price),'Stock pending'].join(' · ');
     photo.replaceChildren(partImage(c));quantity.step=1;quantity.min=quantity.step;quantity.value=quantity.min;
   }
-  function variants(){variant.replaceChildren();for(const c of catalogue.values())if(c.category===category.value)variant.add(new Option(c.variant,c.sku));describe();}
+  function variants(){variant.replaceChildren();for(const c of catalogue.values())if(c.category===category.value)variant.add(new Option(componentVariant(c),c.sku));describe();}
   category.onchange=variants;variant.onchange=describe;variants();
   parts.append(photo,category,variant,quantity,info,button('Add to parts list',()=>{
     if(!quantity.reportValidity())return;
