@@ -70,7 +70,7 @@ export function installStore(getLayout){
     for(const l of q.lines){const row=table.insertRow();row.append(el('th',l.name+' · '+l.variant+(l.bonus?' ('+l.bonus+' free)':'')));for(const n of [l.required,l.owned,l.quantity])row.append(el('td',n));}
     body.append(table);
     if(q.standaloneShortfall)body.append(el('p','Standalone refills need '+q.standaloneShortfall+' more paid mats.'));
-    if(layout || q.allowance){
+    if(layout || Object.values(kitQuantities).some(Boolean) || q.allowance){
       const mats=el('select');mats.setAttribute('aria-label','Extra seed mat variety');
       for(const c of catalogue.values())if(c.category==='mat')mats.add(new Option(crops.find(v=>v.slug===c.variant).name,c.sku));
       const label=el('label','Optional extra mats ');label.append(mats);
