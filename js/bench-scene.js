@@ -22,7 +22,7 @@ function randomSource(seed) {
   };
 }
 
-export function drawTray(context, top, crop, palette, index, finish, foliage) {
+export function drawTray(context, top, crop, palette, index, finish, foliage, rotation=0) {
   const random = randomSource(401 + index * 79);
   const [ax, ay] = project(1, 0, 0, top), [bx, by] = project(0, 1, 0, top);
   function surface(size, z, colour) {
@@ -87,33 +87,22 @@ export function drawTray(context, top, crop, palette, index, finish, foliage) {
   }
 
   if (!foliage) return;
-  if(foliage.length===1){
-    const [tuft]=foliage, shoots=[];
-    for(let row=0;row<5;row++)for(let col=0;col<5;col++){
-      const px=(col-2+(random()-.5)*.55)*.17,py=(row-2+(random()-.5)*.55)*.17;
-      shoots.push(project(px,py,.148,top));
-    }
-    shoots.sort((a,b)=>a[1]-b[1]);
-    for(const [x,y] of shoots){
-      const w=22+random()*7,h=w*tuft.height/tuft.width*palette.height;
-      context.save();context.translate(x,y);context.scale(random()<.5?-1:1,1);
-      context.drawImage(tuft,-w/2,-h,w,h);context.restore();
-    }
-    return;
+  const tufts=foliage.length===1, rows=tufts?5:8, shoots=[];
+  for(let row=0;row<rows;row++)for(let col=0;col<rows;col++){
+    const jitter=tufts ? .55 : .7,spacing=tufts ? .17 : .109;
+    let x=(col-(rows-1)/2+(random()-.5)*jitter)*spacing;
+    let y=(row-(rows-1)/2+(random()-.5)*jitter)*spacing;
+    for(let turn=0;turn<rotation;turn++)[x,y]=[-y,x];
+    const [u,v]=project(x,y,.15,top);
+    const image=foliage[Math.floor(random()*foliage.length)];
+    const width=tufts?22+random()*7:19+random()*7;
+    const height=tufts?width*image.height/image.width*palette.height:(15+random()*5)*palette.height;
+    shoots.push({u,v,image,width,height,flip:tufts && random()<.5});
   }
-  // Plant photographed clusters back to front. Each clump keeps its upright
-  // silhouette while the bed follows the same projection as the tray rim.
-  const plants=[];
-  for(let row=0;row<8;row++) for(let col=0;col<8;col++){
-    const x=(col-3.5+(random()-.5)*.7)*.109;
-    const y=(row-3.5+(random()-.5)*.7)*.109;
-    plants.push(project(x,y,.154,top));
-  }
-  plants.sort((a,b)=>a[1]-b[1]);
-  for(const [x,y] of plants){
-    const clump=foliage[Math.floor(random()*foliage.length)];
-    const width=19+random()*7, height=(15+random()*5)*palette.height;
-    context.drawImage(clump,x-width/2,y-height*.85,width,height);
+  shoots.sort((a,b)=>a.v-b.v);
+  for(const {u,v,image,width,height,flip} of shoots){
+    context.save();context.translate(u,v);if(flip)context.scale(-1,1);
+    context.drawImage(image,-width/2,-height*(tufts?1:.85),width,height);context.restore();
   }
 }
 

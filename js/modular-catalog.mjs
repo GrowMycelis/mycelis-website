@@ -97,7 +97,7 @@ export const kits=[
     seed(1,0,1,'tasty-tendrils-pea'),seed(2,0,1),
     seed(1,0,2,'radish-rambo'),seed(2,0,2,'tasty-tendrils-pea')
   ]),frame:'perimeter'}]
-].map(([id,name,layout])=>({id,name,layout,price:null,view:0,image:'assets/virelis/kits/'+id+(id==='orchard'?'-card-v4.webp':['courtyard','canopy','treehouse'].includes(id)?'-card-v5.webp':'-card-v2.webp')}));
+].map(([id,name,layout])=>({id,name,layout,price:null,view:0,image:'assets/virelis/kits/'+id+'-card-v6.webp'}));
 export const community=[]; // Curated records: name, creator, photo, permission, gifted, layout.
 export function validate(d){
   if(!d || d.version!==1 || d.revision!==revision || !['minimal','perimeter'].includes(d.frame) ||

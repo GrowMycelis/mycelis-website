@@ -1,7 +1,7 @@
 import { solve, unsupported, size as side, height as levels } from './tray-structure.js?v=2';
-import { drawTray, finishes, photoClusters } from './bench-scene.js?v=6';
-import { installStore, sharedGarden } from './garden-store.mjs?v=5';
-import { revision,crops,reservoirGroups } from './modular-catalog.mjs?v=5';
+import { drawTray, finishes, photoClusters } from './bench-scene.js?v=7';
+import { installStore, sharedGarden } from './garden-store.mjs?v=6';
+import { revision,crops,reservoirGroups } from './modular-catalog.mjs?v=6';
 
 const builder = document.querySelector('#builder');
 const find = selector => builder.querySelector(selector);
@@ -160,11 +160,11 @@ function foliage(slug){
   return photographs.get(slug);
 }
 function sprite(t,i){
-  const id=[t.crop,t.finish,i%2].join('/');
+  const id=[t.crop,t.finish,i%2,rotation].join('/');
   if(!sprites.has(id)){
     const c=document.createElement('canvas');c.width=c.height=400;
     const brush=c.getContext('2d');brush.setTransform(2.5,0,0,2.5,200,212);
-    drawTray(brush,false,Boolean(t.crop),cropById.get(t.crop),i%2,finishes[t.finish],foliage(t.crop));
+    drawTray(brush,false,Boolean(t.crop),cropById.get(t.crop),i%2,finishes[t.finish],foliage(t.crop),rotation);
     if(sprites.size>40)sprites.delete(sprites.keys().next().value);
     sprites.set(id,c);
   }
@@ -537,11 +537,19 @@ function draw(){
     pieces.push({x,y,z,pos:motion.pos,t:motion.old,joins:[],base:z});
   }
   const progress=motion?Math.min(1,(performance.now()-motion.start)/210):1;
-  // Paint the frame beneath the tray silhouettes. A tall post can overlap a
-  // lower tray in projection even though it sits behind it in the garden.
+  // Each footprint paints from back to front in camera space. At a common
+  // footprint, assemble bottom to top. Split a shared reservoir at the grid
+  // boundary so its nearer half cannot cover the insert in its farther half.
+  const queue=[];
+  function enqueue(x,y,z,paint){
+    queue.push({depth:projection(x,y,0)[1],z,paint});
+  }
   const members=[...assembly.parts.values(),...[...transitions.values()].filter(t=>!t.enter).map(t=>t.part)];
-  const memberDepth=({a,b})=>projection((a[0]+b[0])/2,(a[1]+b[1])/2,0)[1];
-  for(const part of members.sort((a,b)=>memberDepth(a)-memberDepth(b))){
+  for(const part of members){
+    const {a,b}=part;
+    enqueue((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,()=>drawMember(part));
+  }
+  function drawMember(part){
     const tween=transitions.get(part.key);
     let fraction=1;
     if(tween){
@@ -561,25 +569,30 @@ function draw(){
     }
     ctx.restore();
   }
-  function drawReservoir(group){
-      const p=group[0];
-      const last=group[group.length-1],x=p.x-.49,y=p.y-.49;
-      const rim=[[x,y],[last.x+.49,y],[last.x+.49,last.y+.49],[x,last.y+.49]].map(([u,v])=>projection(u,v,p.z));
-      ctx.save();ctx.globalAlpha=placing ? .24 : 1;
-      for(const offset of [5,0]){
-        ctx.beginPath();rim.forEach(([u,v],i)=>i?ctx.lineTo(u,v+offset):ctx.moveTo(u,v+offset));ctx.closePath();
-        ctx.fillStyle=offset?'#938d77':finishes[p.t.finish].rim;ctx.fill();
-      }
-      ctx.restore();
-  }
-  const reservoirs=reservoirGroups(assembly.pieces);
-  let paintedHeight=null;
-  for(const p of pieces.sort(trayPaintOrder)){
-    // Lay down every reservoir at this height before any of its inserts.
-    if(p.z!==paintedHeight){
-      paintedHeight=p.z;
-      for(const group of reservoirs)if(group[0].z===p.z)drawReservoir(group);
+  function drawReservoirCell(p,partner){
+    const {x,y,z}=p;
+    const left=x-(partner?.x < x ? .5 : .49),right=x+(partner?.x > x ? .5 : .49);
+    const back=y-(partner?.y < y ? .5 : .49),front=y+(partner?.y > y ? .5 : .49);
+    const rim=[[left,back],[right,back],[right,front],[left,front]].map(([u,v])=>projection(u,v,z));
+    ctx.save();ctx.globalAlpha=placing ? .24 : 1;
+    const exterior=[partner?.y!==y-1,partner?.x!==x+1,partner?.y!==y+1,partner?.x!==x-1];
+    for(let i=0;i<4;i++){
+      const [u,v]=rim[i],[w,h]=rim[(i+1)%4];
+      if(!exterior[i] || w>=u)continue;
+      ctx.beginPath();ctx.moveTo(u,v);ctx.lineTo(w,h);ctx.lineTo(w,h+5);ctx.lineTo(u,v+5);ctx.closePath();
+      ctx.fillStyle='#938d77';ctx.fill();
     }
+    ctx.beginPath();rim.forEach(([u,v],i)=>i?ctx.lineTo(u,v):ctx.moveTo(u,v));ctx.closePath();
+    ctx.fillStyle=finishes[p.t.finish].rim;ctx.fill();ctx.restore();
+  }
+  for(const group of reservoirGroups(assembly.pieces)){
+    for(const p of group){
+      const partner=group.find(other=>other!==p);
+      enqueue(p.x,p.y,p.z-.01,()=>drawReservoirCell(p,partner));
+    }
+  }
+  for(const p of pieces)enqueue(p.x,p.y,p.z,()=>drawInsert(p));
+  function drawInsert(p){
     const {x,y,z}=p;
     ctx.save();
     if(placing)ctx.globalAlpha=p.pos===(drag?.source || moveFrom) ? .10 : .28;
@@ -592,6 +605,8 @@ function draw(){
     ctx.drawImage(sprite(p.t,x+y),cx-80,cy-84.8-lift,160,160);
     ctx.restore();
   }
+  queue.sort((a,b)=>a.depth-b.depth || a.z-b.z);
+  for(const item of queue)item.paint();
   // Draw markers after all tiers so a tray above cannot hide the feedback.
   for(const {x,y,z} of assembly.covered){
     if(placing)continue;
@@ -660,7 +675,7 @@ world.addEventListener('click',e=>{
   if(mount)dropAt(mount.x,mount.y,mount.z,moveFrom);
 });
 function trayPaintOrder(a,b){
-  return a.z-b.z || projection(a.x,a.y,0)[1]-projection(b.x,b.y,0)[1];
+  return projection(a.x,a.y,0)[1]-projection(b.x,b.y,0)[1] || a.z-b.z;
 }
 function renderTargets(){
   targets.replaceChildren();buttons=[];
