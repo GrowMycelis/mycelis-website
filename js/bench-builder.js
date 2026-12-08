@@ -1,5 +1,5 @@
 import { solve, unsupported, size as side, height as levels } from './tray-structure.js?v=2';
-import { drawTray, finishes, photoClusters } from './bench-scene.js?v=7';
+import { drawTray, finishes } from './bench-scene.js?v=8';
 import { installStore, sharedGarden } from './garden-store.mjs?v=7';
 import { revision,crops,reservoirGroups } from './modular-catalog.mjs?v=7';
 
@@ -146,16 +146,16 @@ document.querySelectorAll('[data-preset]').forEach(a=>a.onclick=e=>{
 const sprites=new Map(), photographs=new Map();
 const seedlingCutouts=new Set(['broccoli','radish-rambo','tasty-tendrils-pea']);
 function foliage(slug){
-  if(!slug)return null;
+  if(!seedlingCutouts.has(slug))return null;
   if(!photographs.has(slug)){
     photographs.set(slug,null);
     const image=new Image();
     image.onload=()=>{
-      photographs.set(slug,seedlingCutouts.has(slug)?[image]:photoClusters(image,slug));
+      photographs.set(slug,[image]);
       for(const id of sprites.keys()) if(id.startsWith(slug+'/')) sprites.delete(id);
       draw();
     };
-    image.src=seedlingCutouts.has(slug)?'assets/virelis/tuft-'+slug+'.webp':'assets/virelis/varieties/greens/'+slug+'.webp';
+    image.src='assets/virelis/tuft-'+slug+'.webp';
   }
   return photographs.get(slug);
 }

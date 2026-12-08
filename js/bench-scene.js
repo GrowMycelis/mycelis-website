@@ -22,6 +22,48 @@ function randomSource(seed) {
   };
 }
 
+// Length, spread, leaf width and lobe depth distinguish the young plants.
+const shootsByVariety = {
+  'micro-pak-choy': [13, 6, .72, 0],
+  'kohlrabi-purple': [16, 6, .85, .18],
+  'cress-moss': [12, 5, .55, .36],
+  sunflower: [20, 10, .46, 0],
+  'coriander-picante': [18, 9, .23, .14],
+  'sweet-genovese-basil': [12, 7.5, .60, 0],
+  'bulls-blood-beet': [20, 8, .38, 0],
+  'santana-spinach': [14, 9, .46, 0],
+  'garnet-red-amaranth': [17, 6.5, .24, 0]
+};
+
+function drawShoot(ctx, plant, profile){
+  const {u,v,height,lean,angle,tone,size}=plant;
+  const [,,width,lobe]=shootsByVariety[profile.slug];
+  ctx.save();ctx.translate(u,v);
+  const stem=ctx.createLinearGradient(0,0,lean,-height);
+  stem.addColorStop(0,'#7a7451');stem.addColorStop(.4,profile.stem);stem.addColorStop(1,profile.stem);
+  ctx.beginPath();ctx.moveTo(0,0);ctx.quadraticCurveTo(lean*.15,-height*.55,lean,-height);
+  ctx.lineWidth=.65;ctx.strokeStyle=stem;ctx.stroke();
+  ctx.translate(lean,-height);ctx.rotate(angle);
+  for(const side of [-1,1]){
+    ctx.save();ctx.scale(side,1);ctx.rotate(side*.16);
+    const length=size*(side===1?1:.85),spread=length*width;
+    const beet=profile.slug==='bulls-blood-beet';
+    const hue=beet && side===1 ? 105 : profile.hue;
+    const color=(light)=>'hsl('+hue+' '+profile.saturation+'% '+(tone+light-(beet?7:0))+'%)';
+    const leaf=ctx.createLinearGradient(0,-spread,length,spread);
+    leaf.addColorStop(0,color(16));leaf.addColorStop(.45,color(4));leaf.addColorStop(1,color(-14));
+    ctx.beginPath();ctx.moveTo(0,.2);
+    ctx.bezierCurveTo(length*.18,-spread*.8,length*(.65-lobe),-spread,length*.74,-spread*.73);
+    ctx.quadraticCurveTo(length*(1+lobe),-spread*.43,length,-spread*.10);
+    ctx.bezierCurveTo(length*.80,spread*.67,length*.46,spread*.67,0,.2);
+    ctx.fillStyle=leaf;ctx.fill();
+    ctx.beginPath();ctx.moveTo(.4,0);ctx.quadraticCurveTo(length*.48,-spread*.18,length*.81,-spread*.15);
+    ctx.strokeStyle=color(23);ctx.globalAlpha=.62;ctx.lineWidth=.43;ctx.stroke();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
 export function drawTray(context, top, crop, palette, index, finish, foliage, rotation=0) {
   const random = randomSource(401 + index * 79);
   const [ax, ay] = project(1, 0, 0, top), [bx, by] = project(0, 1, 0, top);
@@ -86,56 +128,29 @@ export function drawTray(context, top, crop, palette, index, finish, foliage, ro
     return;
   }
 
-  if (!foliage) return;
-  const tufts=foliage.length===1, rows=tufts?5:8, shoots=[];
+  const profile=shootsByVariety[palette.slug];
+  if(!foliage && !profile)return;
+  const rows=foliage?5:profile[1]>=9?7:9, shoots=[];
   for(let row=0;row<rows;row++)for(let col=0;col<rows;col++){
-    const jitter=tufts ? .55 : .7,spacing=tufts ? .17 : .109;
+    const jitter=foliage ? .55 : .60,spacing=foliage ? .17 : .82/rows;
     let x=(col-(rows-1)/2+(random()-.5)*jitter)*spacing;
     let y=(row-(rows-1)/2+(random()-.5)*jitter)*spacing;
     for(let turn=0;turn<rotation;turn++)[x,y]=[-y,x];
-    const [u,v]=project(x,y,.15,top);
-    const image=foliage[Math.floor(random()*foliage.length)];
-    const width=tufts?22+random()*7:19+random()*7;
-    const height=tufts?width*image.height/image.width*palette.height:(15+random()*5)*palette.height;
-    shoots.push({u,v,image,width,height,flip:tufts && random()<.5});
+    const [u,v]=project(x,y,foliage ? .148 : .15,top);
+    if(foliage){
+      shoots.push({u,v});
+    }else{
+      const [height,size]=profile;
+      shoots.push({u,v,height:height*(.65+random()*.52),size:size*(.78+random()*.43),
+        lean:(random()-.5)*6,angle:(random()-.5)*2,tone:28+random()*18});
+    }
   }
   shoots.sort((a,b)=>a.v-b.v);
-  for(const {u,v,image,width,height,flip} of shoots){
-    context.save();context.translate(u,v);if(flip)context.scale(-1,1);
-    context.drawImage(image,-width/2,-height*(tufts?1:.85),width,height);context.restore();
+  for(const plant of shoots){
+    if(!foliage){drawShoot(context,plant,palette);continue;}
+    const {u,v}=plant,[image]=foliage;
+    const width=22+random()*7,height=width*image.height/image.width*palette.height;
+    context.save();context.translate(u,v);if(random()<.5)context.scale(-1,1);
+    context.drawImage(image,-width/2,-height,width,height);context.restore();
   }
-}
-
-// Sample plant-only areas from the licensed variety photos. Soft perimeter
-// masks allow adjacent clusters to overlap without visible rectangular seams.
-const regions={
-  broccoli:[.53,.36,.53], 'bulls-blood-beet':[.22,.53,.36],
-  'coriander-picante':[.53,.54,.77], 'cress-moss':[.49,.5,.75],
-  'garnet-red-amaranth':[.5,.49,.75], 'kohlrabi-purple':[.5,.48,.7],
-  'micro-pak-choy':[.48,.47,.75], 'radish-rambo':[.52,.46,.75],
-  'santana-spinach':[.5,.53,.69], sunflower:[.5,.40,.40],
-  'sweet-genovese-basil':[.34,.48,.30], 'tasty-tendrils-pea':[.53,.39,.52]
-};
-export function photoClusters(image,slug){
-  const [cx,cy,area]=regions[slug];
-  return Array.from({length:6},(_,i)=>{
-    const c=document.createElement('canvas');c.width=80;c.height=80;
-    const brush=c.getContext('2d');
-    const span=image.height*area*.56;
-    const x=image.width*cx+((i%3)-1)*span*.46;
-    const y=image.height*cy+(Math.floor(i/3)-.5)*span*.7;
-    brush.drawImage(image,x-span/2,y-span/2,span,span,0,0,80,80);
-    const pixels=brush.getImageData(0,0,80,80);
-    for(let j=0;j<pixels.data.length;j+=4){
-      const px=((j/4)%80-39.5)/40, py=(Math.floor(j/320)-39.5)/40;
-      const [r,g,b]=pixels.data.subarray(j,j+3);
-      const edge=(1-Math.hypot(px,py))*5;
-      let opacity=Math.max(0,Math.min(1,edge));
-      if(slug==='bulls-blood-beet' || slug==='sunflower') opacity*=Math.min(1,Math.max(0,(Math.max(r,g,b)-Math.min(r,g,b)-10)/22));
-      if(slug==='tasty-tendrils-pea') opacity*=Math.max(0,Math.min(1,(g-Math.max(r*.85,b)-6)/20));
-      pixels.data[j+3]=Math.round(opacity*255);
-    }
-    brush.putImageData(pixels,0,0);
-    return c;
-  });
 }
