@@ -101,10 +101,7 @@ function renderCart(){
     const p=catalogue.get(id),row=node('article');row.className='cart-line';
     const img=photo(p);if(img)row.append(img);
     const detail=node('div');detail.append(link(name(p),url(p)));
-    if(p.contents){
-      detail.append(contents(p));
-      
-    }
+    if(p.contents)detail.append(contents(p));
     const step=p.group==='Seed mats'?3:1;
     const input=quantity(n*step,name(p)+' cart quantity',step);input.step=step;input.max=step*1000;
     input.onchange=()=>{if(input.reportValidity())update(c=>{c.items[id]=Number(input.value)/step;});};
