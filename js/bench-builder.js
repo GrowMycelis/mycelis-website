@@ -1,7 +1,7 @@
 import { solve, unsupported, size as side, height as levels } from './tray-structure.js?v=2';
 import { drawTray, finishes, photoClusters } from './bench-scene.js?v=6';
-import { installStore, sharedGarden } from './garden-store.mjs?v=3';
-import { revision,crops,reservoirGroups } from './modular-catalog.mjs?v=3';
+import { installStore, sharedGarden } from './garden-store.mjs?v=4';
+import { revision,crops,reservoirGroups } from './modular-catalog.mjs?v=4';
 
 const builder = document.querySelector('#builder');
 const find = selector => builder.querySelector(selector);
