@@ -6,6 +6,7 @@ import { revision,crops } from './modular-catalog.mjs?v=15';
 
 const builder = document.querySelector('#builder');
 const find = selector => builder.querySelector(selector);
+const intro = builder.dataset.builder === 'intro';
 
 
 const key = (x,y,z) => [x,y,z].join(',');
@@ -19,7 +20,7 @@ const presets = {
 };
 const storage = 'mycelis-baseplate-1';
 const defaultSize=4;
-let columns=defaultSize, rows=defaultSize;
+let columns=intro?3:defaultSize, rows=intro?3:defaultSize;
 const cropById = new Map(crops.map(c=>[c.slug,c]));
 function readGarden() {
   try {
@@ -64,7 +65,7 @@ function showQuickUndo(){
   },3000);
 }
 let precise=false;
-const heightInput=find('[data-height]');
+const heightInput=find('[data-height]') || document.createElement('select');
 for(let z=0;z<=levels-1;z+=.5){
   const label=Number.isInteger(z)?String(z+1):String(Math.floor(z)+1)+'½';
   heightInput.add(new Option('Level '+label+' · '+mountNameForHeight(z),String(z)));
@@ -134,7 +135,7 @@ function apply(x,y,z,keyboard){
   if(tool==='remove') garden.delete(pos); else garden.set(pos,value);
   motion=matchMedia('(prefers-reduced-motion: reduce)').matches?null:{pos,old,tool,start:performance.now()};
   save(); refresh();
-  find('[data-bench-status]').textContent=find('[data-inventory]').textContent+'. '+find('[data-structure]').textContent;
+  find('[data-bench-status]').textContent=find('[data-inventory]').textContent+'. '+(find('[data-structure]')?.textContent || '');
 }
 function travel(from,to){
   if(!from.length)return;
@@ -206,7 +207,7 @@ function allowed(candidate){
   }
   return true;
 }
-const widthInput=find('[data-columns]'), depthInput=find('[data-rows]');
+const widthInput=find('[data-columns]') || document.createElement('select'), depthInput=find('[data-rows]') || document.createElement('select');
 for(const input of [widthInput,depthInput]){
   for(let n=1;n<=side;n++)input.add(new Option(n,n));
   input.onchange=chooseFootprint;
@@ -248,8 +249,8 @@ function applyFootprint(){
   save();refresh();
   find('[data-bench-status]').textContent='Baseplate resized to '+columns+' by '+rows+'.'+(turned?' Trays turned to fit.':'');
 }
-find('[data-resize-apply]').onclick=applyFootprint;
-find('[data-resize-cancel]').onclick=()=>{refresh();widthInput.focus();};
+find('[data-resize-apply]')?.addEventListener('click',applyFootprint);
+find('[data-resize-cancel]')?.addEventListener('click',()=>{refresh();widthInput.focus();});
 function canRemove(pos){
   const candidate=new Map(garden);
   candidate.delete(pos);
@@ -653,6 +654,7 @@ function updateCropPhoto(){
 }
 function updatePlanting(){
   const list=find('[data-planting]');
+  if(!list)return;
   const counts=new Map();
   for(const {t} of assembly.pieces) counts.set(t.crop,(counts.get(t.crop)||0)+1);
   list.replaceChildren();
@@ -725,7 +727,8 @@ function renderTargets(){
 function refresh(){
   carried=null;carryMotion=null;
   if(drag)finishDrag(false);
-  resizePlan=null;find('[data-resize-confirm]').hidden=true;
+  resizePlan=null;
+  if(find('[data-resize-confirm]'))find('[data-resize-confirm]').hidden=true;
   widthInput.value=columns;depthInput.value=rows;
   const oldParts=assembly?.parts;
   assembly=solve(garden);
@@ -746,15 +749,15 @@ function refresh(){
   find('[data-hint]').textContent=choosing?(available.length?'Tap a spot to place your tray.':'There’s no open spot for this tray.'):hints[tool];
   if(choosing && available.some(m=>m.z>0) && !precise)
     find('[data-hint]').textContent+=' Snap beside a raised tray to share its frame.';
-  find('[data-height-control]').hidden=!precise;
+  if(find('[data-height-control]'))find('[data-height-control]').hidden=!precise;
   for(const b of builder.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String((b.dataset.mode==='precise')===precise));
   if(precise && (choosing || tool==='build' || tool==='move')){
     find('[data-hint]').textContent=available.length?(choosing?'Tap + to place at this level.':'Choose a level, then add or move a tray.'):'No supported spots at this level. Try another height or build the frame below.';
   }
   find('.play-label').textContent=choosing?(available.length?'Pick a spot':'No open mounts'):'Your garden';
   find('[data-undo]').disabled=!previous.length;find('[data-redo]').disabled=!next.length;
-  find('[data-crop-label]').hidden=!['build','plant'].includes(tool);
-  find('[data-finishes]').hidden=!['build','paint'].includes(tool);
+  find('[data-crop-label]').hidden=!(intro?tool==='plant':['build','plant'].includes(tool));
+  find('[data-finishes]').hidden=!(intro?tool==='paint':['build','paint'].includes(tool));
   for(const b of builder.querySelectorAll('[data-tool]')) b.setAttribute('aria-pressed',String(tool===b.dataset.tool));
   for(const b of builder.querySelectorAll('[data-colour]')) b.setAttribute('aria-pressed',String(colour===b.dataset.colour));
   renderTargets();
@@ -763,9 +766,17 @@ function refresh(){
   const posts=[...assembly.parts.values()].filter(p=>p.type==='post').length;
   const collars=[...assembly.parts.values()].filter(p=>p.type==='collar').length;
   const guides=[...assembly.parts.values()].filter(p=>p.type==='rail' || p.type==='arm').length;
-  find('[data-structure]').textContent=posts+' post sections'+(guides?' · '+guides+' side guides':'')+(collars?' · '+collars+' mid-post clips':'');
+  if(find('[data-structure]'))find('[data-structure]').textContent=posts+' post sections'+(guides?' · '+guides+' side guides':'')+(collars?' · '+collars+' mid-post clips':'');
   if(assembly.invalid.size)find('[data-hint]').textContent='This saved garden needs support. Add a frame beneath the unsupported trays or move them.';
   updateCropPhoto();updatePlanting();
+
+  const continuation=find('[data-continue]');
+  if(continuation){
+    const url=new URL('builder.html',location.href);
+    url.searchParams.set('garden',btoa(JSON.stringify({version:1,revision,columns,rows,frame:shared?.frame || 'minimal',trays:[...garden]})));
+    url.searchParams.set('view',String(rotation));
+    continuation.href=url.href;
+  }
 
   draw();
 }
@@ -777,8 +788,8 @@ if(setup && Object.hasOwn(presets,setup)){
 }
 find('.playground').hidden=false;
 refresh(); new ResizeObserver(draw).observe(world);
-find('[data-review]').addEventListener('click',()=>{carried=null;carryMotion=null;draw();},true);
-find('[data-review]').onclick=()=>{if(!garden.size){find('[data-hint]').textContent='Place a tray to take your garden to the storefront.';return;}try{addGarden({version:1,revision,columns,rows,frame:shared?.frame || 'minimal',trays:[...garden]});}catch{find('[data-hint]').textContent='Could not save this garden. Check browser storage or remove a saved garden.';}};
+find('[data-review]')?.addEventListener('click',()=>{carried=null;carryMotion=null;draw();},true);
+find('[data-review]')?.addEventListener('click',()=>{if(!garden.size){find('[data-hint]').textContent='Place a tray to take your garden to the storefront.';return;}try{addGarden({version:1,revision,columns,rows,frame:shared?.frame || 'minimal',trays:[...garden]});}catch{find('[data-hint]').textContent='Could not save this garden. Check browser storage or remove a saved garden.';}});
 if(shared){
   save();
   try{sessionStorage.setItem('mycelis-frame-mode',shared.frame);}catch{}

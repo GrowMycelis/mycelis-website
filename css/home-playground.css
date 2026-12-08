@@ -1,0 +1,39 @@
+.home-playground { scroll-margin-top: 5rem; }
+.home-playground .bench-heading > p:last-child { max-width: 35ch; }
+.home-playground .playground { grid-template-columns: minmax(0,1fr) 17rem; border-color: #c5c9ba; border-radius: 12px; }
+.home-playground .play-world { min-height: clamp(21rem,29vw,28rem); }
+.home-playground .play-top { padding: .65rem .85rem; }
+.home-playground .play-top button { min-height: 44px; padding-inline: .6rem; }
+.home-playground .play-tools { justify-content: flex-start; padding: 1.2rem; gap: .8rem; background: #f8f8f0; border-left: 1px solid #d5dacb; }
+.home-playground .play-tools h2 { font-size: 1.4rem; }
+.home-playground .tool-list { grid-template-columns: repeat(3,minmax(0,1fr)); gap: .4rem; }
+.home-playground .tool-list button { min-height: 44px; padding-inline: .3rem; text-align: center; }
+.home-playground .tool-list .add-tray-action { min-height: 52px; margin-bottom: .1rem; }
+.home-playground .play-tools p { font-size: .875rem; }
+.home-playground .play-option { font-size: .875rem; }
+.home-playground .swatch-row { gap: .3rem; }
+.home-playground .swatch-row button { width: 44px; min-height: 44px; }
+.home-playground .continue-building { display: flex; align-items: center; justify-content: center; min-height: 46px; margin-top: auto; padding: .45rem .9rem; border: 1px solid #63735d; border-radius: 6px; color: #304b38; font-size: .9375rem; font-weight: 600; text-align: center; }
+.home-playground .continue-building:hover { background: #e6ecdf; }
+.home-playground a:focus-visible { outline: 3px solid #344f38; outline-offset: 3px; }
+.home-garden-caption { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: .35rem 1rem; margin-top: .75rem; color: #50604d; font-size: .875rem; }
+.home-garden-caption a { display: inline-flex; align-items: center; min-height: 44px; color: #304b38; text-decoration: underline; text-underline-offset: .2em; }
+.home-garden-links { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.home-garden-caption .continue-building { text-decoration: none; }
+.home-photo-credit { font-size: .75rem; color: #50604d; }
+.home-photo-credit a { text-decoration: underline; }
+@media (max-width: 740px) {
+  .home-playground { margin-top: 1.1rem; }
+  .home-playground .bench-heading { gap: .3rem; margin-bottom: .9rem; }
+  .home-playground .bench-heading h1 { font-size: clamp(2.75rem,10vw,4rem); }
+  .home-playground .bench-label { font-size: .7rem; }
+  .home-playground .playground { grid-template-columns: minmax(0,1fr); }
+  .home-playground .play-tools { order: -1; border-left: 0; border-bottom: 1px solid #d5dacb; padding: .75rem; gap: .5rem; }
+  .home-playground .play-tools h2 { font-size: 1.1rem; }
+  .home-playground .tool-list { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .home-playground .play-world { min-height: clamp(14rem,62vw,22rem); }
+  .home-playground .play-top { gap: .25rem; padding: .4rem; }
+  .home-playground .play-label { flex-basis: 100%; }
+  .home-playground .play-top button { flex: 1; font-size: .8125rem; }
+  .home-garden-caption { font-size: .8125rem; }
+}
