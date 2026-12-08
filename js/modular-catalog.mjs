@@ -1,4 +1,4 @@
-import {componentPrices,baseplateSections} from './component-prices.mjs?v=2';
+import {componentPrices,baseplateSections} from './component-prices.mjs?v=3';
 import {packPolicy,packQuote} from './pack-pricing.mjs?v=2';
 import { solve } from './tray-structure.js?v=5';
 export const revision='modular-study-1';
@@ -157,11 +157,11 @@ export function bill(layout){
   return {counts,supported:!assembly.invalid.size};
 }
 
-function seedPacks(layout){
+function seedPacks(layout,maxPacks){
   const crops=new Map();
   for(const [,tray] of layout.trays)if(tray.crop)crops.set(tray.crop,(crops.get(tray.crop)||0)+1);
   const planted=[...crops.values()].reduce((sum,n)=>sum+n,0);
-  const packs=Math.ceil(planted*componentPrices.growingCycles/packPolicy.mats);
+  const packs=Math.min(maxPacks ?? Infinity,Math.ceil(planted*componentPrices.growingCycles/packPolicy.mats));
   if(!packs)return {};
   // Allocate whole retail packs by proportion, resolving ties by planting order.
   const split=[...crops].map(([crop,n])=>{
@@ -175,12 +175,17 @@ function seedPacks(layout){
 const retailPrice=counts=>Object.entries(counts).reduce((sum,[sku,n])=>sum+catalogue.get(sku).price*n,0);
 export function kitPricing(kit){
   const {counts}=bill(kit.layout);
-  const seeds=seedPacks(kit.layout);
+  const seeds=seedPacks(kit.layout,componentPrices.kitSeedPacks[kit.id]);
   const packCount=Object.values(seeds).reduce((sum,n)=>sum+n,0);
   const mats=packQuote(packCount,true);
   const hardware=retailPrice(counts);
-  const price=Math.floor((hardware*(100-componentPrices.hardwareDiscountPercent)/100+mats.cents)/100)*100;
-  return {counts:{...counts,...seeds},hardware,mats,price,retail:hardware+mats.cents,savings:hardware+mats.cents-price};
+  const formulaPrice=Math.floor((hardware*(100-componentPrices.hardwareDiscountPercent)/100+mats.cents)/100)*100;
+  const retail=hardware+mats.cents;
+  // Target discounts are measured against real individual prices. If the
+  // component catalogue changes, keep the advertised kit below separate retail.
+  const target=componentPrices.kitTargets[kit.id];
+  const price=target===undefined?formulaPrice:Math.min(target,retail);
+  return {counts:{...counts,...seeds},hardware,mats,price,retail,savings:retail-price};
 }
 
 function quantities(values){
@@ -211,21 +216,28 @@ export function bestPrice(counts,bundles,priceOf){
   }
   const result=visit(counts);return {...result,total:Number.isFinite(result.total)?result.total:null};
 }
-export function quote({layout=null,kitQuantities={},withoutBottles={},extras={},owned={},free={}}){
+export function quote({layout=null,kitQuantities={},withBottles,withoutBottles,extras={},owned={},free={}}){
+  const signature=layout=>layout.columns+'x'+layout.rows+':'+layout.trays.map(([pos])=>pos).sort().join('|');
+  const equivalent=layout?kits.find(kit=>signature(kit.layout)===signature(layout)):undefined;
   const {counts,supported}=layout?bill(layout):{counts:{},supported:true};
   if(!kitQuantities || typeof kitQuantities!=='object'||Array.isArray(kitQuantities))throw Error('Invalid kit quantities.');
-  if(!withoutBottles || typeof withoutBottles!=='object'||Array.isArray(withoutBottles))throw Error('Invalid bottle selections.');
-  for(const [id,n] of Object.entries(withoutBottles)){
-    if(!Object.hasOwn(kitQuantities,id)||!Number.isInteger(n)||n<0||n>kitQuantities[id])throw Error('Invalid bottle selection.');
+  if(withBottles!==undefined && withoutBottles!==undefined)throw Error('Choose one bottle quantity format.');
+  const bottleSelection=withBottles===undefined ? withoutBottles : withBottles;
+  if(bottleSelection!==undefined){
+    if(!bottleSelection || typeof bottleSelection!=='object'||Array.isArray(bottleSelection))throw Error('Invalid bottle selections.');
+    for(const [id,n] of Object.entries(bottleSelection)){
+      if(!Object.hasOwn(kitQuantities,id)||!Number.isInteger(n)||n<0||n>kitQuantities[id])throw Error('Invalid bottle selection.');
+    }
   }
   const selected=[];
   const add=(sku,units)=>{if(units)counts[sku]=(counts[sku]||0)+units;};
-  for(const [sku,units] of Object.entries(layout?seedPacks(layout):{}))add(sku,units);
+  for(const [sku,units] of Object.entries(layout?seedPacks(layout,componentPrices.kitSeedPacks[equivalent?.id]):{}))add(sku,units);
   let included=0,removed=0;
   for(const [id,n] of Object.entries(kitQuantities)){
     const kit=kits.find(k=>k.id===id) || retiredKits.find(k=>k.id===id);
     if(!kit||!Number.isInteger(n)||n<0||n>100)throw Error('Invalid kit selection.');
-    const omitted=Object.hasOwn(withoutBottles,id)?withoutBottles[id]:0;
+    const requested=Object.hasOwn(bottleSelection||{},id)?bottleSelection[id]:0;
+    const omitted=withoutBottles!==undefined?requested:n-requested;
     included+=n-omitted;
     removed+=omitted;
     if(!n)continue;
@@ -273,8 +285,6 @@ export function quote({layout=null,kitQuantities={},withoutBottles={},extras={},
       return {id:kit.id,counts:bill(kit.layout).counts,price:hardware-savings};
     });
     // An equivalent layout qualifies across finish and crop choices.
-    const signature=layout=>layout.columns+'x'+layout.rows+':'+layout.trays.map(([pos])=>pos).sort().join('|');
-    const equivalent=kits.find(kit=>signature(kit.layout)===signature(layout));
     if(equivalent && Object.entries(bill(layout).counts).every(([sku,n])=>custom[sku]===n)){
       discount+=kitPricing(equivalent).savings;
       bundles.push({id:equivalent.id,name:equivalent.name,quantity:1});

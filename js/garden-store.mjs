@@ -1,5 +1,5 @@
 import {packPolicy} from './pack-pricing.mjs';
-import {catalogue,kits,retiredKits,community,validate,kitPricing,quote,kitStock,manualOffers,crops,bottleSku,bottlePrice} from './modular-catalog.mjs?v=14';
+import {catalogue,kits,retiredKits,community,validate,kitPricing,quote,kitStock,manualOffers,crops,bottleSku,bottlePrice} from './modular-catalog.mjs?v=15';
 const el=(tag,text)=>{const node=document.createElement(tag);if(text!=null)node.textContent=text;return node;};
 function button(label,action){const b=el('button',label);b.type='button';b.onclick=action;return b;}
 function shareURL(layout,review=false,view=0){
@@ -44,16 +44,16 @@ export function installStore(getLayout){
   const hook=document.querySelector('[data-refill-hook]');if(hook)hook.textContent='Grow from just $'+Number((top.cents/100/(top.packs*packPolicy.mats)).toFixed(2))+' per mat with '+top.packs+' packs containing '+top.packs*packPolicy.mats+' mats.';
   for(const node of document.querySelectorAll('[data-manual-offer]'))node.textContent=money(manualOffers[node.dataset.manualOffer].price);
   const dialog=document.querySelector('#garden-review'),body=dialog.querySelector('[data-review-body]');
-  let chosenPack=null,layout=null,owned={},extras={},spares={},kitQuantities={},withoutBottles={};
-  const kitListKey='mycelis-kit-list-v2';
+  let showingRefills=false,layout=null,owned={},extras={},spares={},refillExtras={},kitQuantities={},withBottles={};
+  const kitListKey='mycelis-kit-list-v3';
   try{
-    const previous=JSON.parse(sessionStorage.getItem('mycelis-kit-list-v1')||'{}');
-    const saved=JSON.parse(sessionStorage.getItem(kitListKey)) || {kitQuantities:previous,withoutBottles:{...previous}};
+    const previous=JSON.parse(sessionStorage.getItem('mycelis-kit-list-v2'))?.kitQuantities || JSON.parse(sessionStorage.getItem('mycelis-kit-list-v1')||'{}');
+    const saved=JSON.parse(sessionStorage.getItem(kitListKey)) || {kitQuantities:previous,withBottles:{}};
     quote(saved);
-    ({kitQuantities,withoutBottles}=saved);
+    ({kitQuantities,withBottles}=saved);
   }catch{ /* A fresh list is always available. */ }
   function saveKits(){
-    try{sessionStorage.setItem(kitListKey,JSON.stringify({kitQuantities,withoutBottles}));}catch{ /* Storage is optional. */ }
+    try{sessionStorage.setItem(kitListKey,JSON.stringify({kitQuantities,withBottles}));}catch{ /* Storage is optional. */ }
   }
   const bottleToggle=(checked,text)=>{
     const label=el('label');label.className='kit-bottle';
@@ -70,30 +70,51 @@ export function installStore(getLayout){
     }
     quote({extras:spares});
   }catch{spares={};}
+  const refillKey='mycelis-refill-add-ons-v1';
+  try{
+    const saved=JSON.parse(sessionStorage.getItem(refillKey)||'{}');
+    if(Object.keys(saved).every(sku=>catalogue.get(sku)?.category==='pack')){
+      quote({extras:saved});refillExtras=saved;
+    }
+  }catch{ /* Optional storage. */ }
+  function setAddOn(sku,count){
+    if(sku)refillExtras[sku]=count;
+    else if(sku===null) refillExtras={};
+    extras={...spares};
+    // Apply the shared limit even when the parts list contains retail packs.
+    let remaining=packPolicy.maxPacks-Object.entries(spares).reduce((sum,[key,n])=>sum+(catalogue.get(key)?.category==='pack'?n:0),0);
+    for(const [key,n] of Object.entries(refillExtras)){
+      const allowed=Math.min(n,remaining);
+      extras[key]=(extras[key]||0)+allowed;
+      remaining-=allowed;
+    }
+    if(sku!==undefined)try{sessionStorage.setItem(refillKey,JSON.stringify(refillExtras));}catch{ /* Optional storage. */ }
+  }
   function qty(value,max,change,label,step=1){
     const input=el('input');input.type='number';input.min=0;input.max=max;input.step=step;input.value=value;input.setAttribute('aria-label',label);
     input.onchange=()=>{const stride=Number(input.step),n=Math.min(max,Math.max(Number(input.min),Math.floor((Number(input.value)||0)/stride)*stride));input.value=n;change(n);};return input;
   }
   function open(d){
-    layout=d;owned={};extras={...spares};render();dialog.showModal();
+    layout=d;owned={};showingRefills=false;setAddOn();render();dialog.showModal();
   }
   function render(){
+    const active=document.activeElement?.dataset.refillControl;
     const hadOwned=body.querySelector('[data-owned]')?.open;
-    const q=quote({layout,kitQuantities,withoutBottles,owned,extras});body.replaceChildren();
+    const q=quote({layout,kitQuantities,withBottles,owned,extras});body.replaceChildren();
     for(const k of [...kits,...retiredKits].filter(k=>kitQuantities[k.id])){
       const count=kitQuantities[k.id];
-      const omitted=withoutBottles[k.id]||0;
+      const included=withBottles[k.id]||0;
       const label=el('label',k.name+' kits in this list ');
       label.append(qty(count,100,n=>{
         kitQuantities[k.id]=n;
-        withoutBottles[k.id]=Math.min(omitted,n);
+        withBottles[k.id]=Math.min(included,n);
         saveKits();render();
       },k.name+' kit quantity'));
       body.append(label);
       if(count===1){
-        const {label:option,input}=bottleToggle(!omitted,'Include water squirt bottle for '+k.name+' · '+money(bottlePrice));
+        const {label:option,input}=bottleToggle(Boolean(included),'Include water squirt bottle for '+k.name+' · '+money(bottlePrice));
         input.onchange=()=>{
-          withoutBottles[k.id]=input.checked?0:1;
+          withBottles[k.id]=input.checked?1:0;
           saveKits();render();
           body.querySelector('[data-bottle-kit="'+k.id+'"]')?.focus({preventScroll:true});
         };
@@ -101,17 +122,16 @@ export function installStore(getLayout){
         body.append(option);
       }else{
         const option=el('label','Water squirt bottles for '+k.name+' · '+money(bottlePrice)+' each ');
-        option.append(qty(count-omitted,count,n=>{
-          withoutBottles[k.id]=count-n;
+        option.append(qty(included,count,n=>{
+          withBottles[k.id]=n;
           saveKits();render();
         },'Water squirt bottles for '+k.name));
         body.append(option);
       }
     }
-    if(q.bottles.included || q.bottles.removed){
-      const {included,removed,subtotal,savings}=q.bottles;
-      const summary=el('p',(included?included+' '+(included===1?'bottle':'bottles')+' · '+money(subtotal):'No bottles')+
-        (removed?' · '+money(savings)+' off for skipping '+(removed===1?'one bottle':removed+' bottles'):''));
+    if(q.bottles.included){
+      const {included,subtotal}=q.bottles;
+      const summary=el('p',included+' '+(included===1?'bottle':'bottles')+' · '+money(subtotal));
       summary.className='bottle-summary';
       summary.setAttribute('role','status');
       body.append(summary);
@@ -133,17 +153,37 @@ export function installStore(getLayout){
     for(const l of q.lines){const row=table.insertRow();row.append(el('th',l.name+' · '+l.variant));for(const n of [l.required,l.owned,l.quantity])row.append(el('td',n));row.append(el('td',money(l.price)));}
     body.append(table);
     if(q.standaloneShortfall)body.append(el('p','Standalone refills need '+q.standaloneShortfall+' more packs.'));
-    const mats=el('select');mats.setAttribute('aria-label','Extra seed mat variety');
-    for(const c of catalogue.values())if(c.category==='pack')mats.add(new Option(crops.find(v=>v.slug===c.variant).name,c.sku));
-    if(chosenPack)mats.value=chosenPack;
-    const label=el('label','Optional refill packs · three mats of one variety ');label.append(mats);
-    const addPack=button('Add one pack',()=>{extras[mats.value]=(extras[mats.value]||0)+1;render();});
-    addPack.disabled=Object.entries(extras).reduce((sum,[sku,n])=>sum+(catalogue.get(sku).category==='pack'?n:0),0)>=packPolicy.maxPacks;
-    const removePack=button('Remove one pack',()=>{extras[mats.value]--;render();});
-    const updatePack=()=>{chosenPack=mats.value;removePack.disabled=!(extras[chosenPack]>(spares[chosenPack]||0));};
-    mats.onchange=updatePack;updatePack();body.append(label,addPack,removePack);
-    if(q.refills.packs)body.append(el('p',q.refills.packs+' packs · '+q.refills.mats+' mats · '+money(q.refills.cents)+' · Save '+money(q.refills.savings)));
-    if(Object.keys(extras).some(s=>extras[s]>(spares[s]||0)))body.append(button('Clear additional packs',()=>{extras={...spares};render();}));
+    const addOns=el('details');
+    addOns.className='garden-add-ons';addOns.open=showingRefills;
+    addOns.ontoggle=()=>{if(addOns.isConnected)showingRefills=addOns.open;};
+    addOns.append(el('summary','Explore extra seed mat varieties'));
+    addOns.append(el('p','Three mats per pack · '+money(packPolicy.tiers[0].cents)+' for one pack. Mix varieties for bundle pricing.'));
+    const grid=el('div');grid.className='garden-refill-grid';
+    const totalExtras=Object.entries(extras).reduce((sum,[sku,n])=>sum+(catalogue.get(sku)?.category==='pack'?n:0),0);
+    for(const crop of crops){
+      const sku='M1-pack-'+crop.slug;
+      const count=(extras[sku]||0)-(spares[sku]||0);
+      const card=el('article'),photo=el('img');photo.src=catalogue.get(sku).image;photo.alt='';photo.loading='lazy';
+      const controls=el('div');controls.className='garden-refill-controls';
+      for(const [delta,text] of [[-1,'−'],[1,count?'+':'Add']]){
+        const control=button(text,()=>{setAddOn(sku,count+delta);render();});
+        control.disabled=delta===1?totalExtras>=packPolicy.maxPacks:!count;
+        control.dataset.refillControl=crop.slug+'-'+delta;
+        control.setAttribute('aria-label',(delta===1?'Add':'Remove')+' one '+crop.name+' pack');
+        controls.append(control);
+      }
+      controls.insertBefore(el('span',String(count)),controls.lastElementChild);
+      card.append(photo,el('strong',crop.name),controls);grid.append(card);
+    }
+    addOns.append(grid);
+    const packTotal=el('p',q.refills.packs?q.refills.packs+' packs in your list · '+money(q.refills.cents):'No packs selected');
+    packTotal.setAttribute('role','status');addOns.append(packTotal);
+    if(Object.entries(extras).some(([sku,n])=>n>(spares[sku]||0))) addOns.append(button('Clear additional packs',()=>{setAddOn(null);render();}));
+    body.insertBefore(addOns,details);
+    if(active){
+      const focused=grid.querySelector('[data-refill-control="'+active+'"]');
+      (focused?.disabled?focused.parentElement.querySelector('button:not(:disabled)'):focused)?.focus({preventScroll:true});
+    }
     if(q.bundles.length)body.append(el('p','Kit pricing applied · '+q.bundles.map(k=>k.quantity+' × '+k.name).join(', ')+' · Save '+money(q.savings)));
     body.append(el('p','Estimated total · '+money(q.total)));
     const buy=button('Ordering opens after validation',()=>{});buy.disabled=true;body.append(buy);
@@ -164,8 +204,8 @@ export function installStore(getLayout){
     const stock=kitStock(k);
     const pricing=kitPricing(k);
     const price=el('p');
-    const {label:option,input}=bottleToggle(true,'Include water squirt bottle · '+money(bottlePrice));
-    const updatePrice=()=>{price.textContent=money(pricing.price+(input.checked?bottlePrice:0))+' · Save '+money(pricing.savings)+' vs individual parts';};
+    const {label:option,input}=bottleToggle(false,'Add water squirt bottle · '+money(bottlePrice));
+    const updatePrice=()=>{price.textContent=money(pricing.price+(input.checked?bottlePrice:0))+(pricing.savings?' · Save '+money(pricing.savings)+' vs individual parts':'');};
     input.onchange=updatePrice;updatePrice();
     card.append(img,el('h3',k.name),price,el('p',k.layout.trays.length+' growing positions · '+pricing.mats.mats+' seed mats'));
     price.setAttribute('aria-live','polite');
@@ -179,7 +219,7 @@ export function installStore(getLayout){
       const count=kitQuantities[k.id]||0;
       if(count<100){
         kitQuantities[k.id]=count+1;
-        if(!input.checked)withoutBottles[k.id]=(withoutBottles[k.id]||0)+1;
+        if(input.checked)withBottles[k.id]=(withBottles[k.id]||0)+1;
         saveKits();
       }
       open(null);

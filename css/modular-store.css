@@ -5,3 +5,12 @@
 .kit-grid .kit-bottle,#garden-review .kit-bottle{display:flex;align-items:center;gap:.6rem;min-height:44px;margin:.7rem 0;padding:.45rem .65rem;border:1px solid #ccd4c4;border-radius:6px;background:#eef1e8;font-size:.9rem;cursor:pointer}
 .kit-grid .kit-bottle input,#garden-review .kit-bottle input{width:1.15rem;height:1.15rem;flex:none;margin:0;accent-color:#35553e}
 #garden-review .bottle-summary{margin:.8rem 0;font-weight:600}
+
+.garden-add-ons{margin:1rem 0;padding:.85rem;border:1px solid #c9d4bf;border-radius:10px;background:#eef2e7}
+.garden-add-ons summary{cursor:pointer;font-weight:700}
+.garden-refill-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:.6rem}
+.garden-refill-grid article{overflow:hidden;display:flex;flex-direction:column;gap:.35rem;background:#fffdf7;border:1px solid #ced7c7;border-radius:7px}
+.garden-refill-grid img{width:100%;aspect-ratio:2/1;object-fit:cover}
+.garden-refill-grid strong{font-size:.87rem;padding:0 .45rem;flex:1}
+.garden-refill-controls{display:flex;justify-content:space-between;align-items:center}
+#garden-review .garden-refill-controls button{min-width:44px;min-height:44px}

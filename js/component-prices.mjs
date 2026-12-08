@@ -6,7 +6,12 @@ export const componentPrices = Object.freeze({
   connectors: Object.freeze({standard:50,mid:75}),
   bottle: 300,
   hardwareDiscountPercent: 15,
-  growingCycles: 2
+  growingCycles: 2,
+  kitTargets: Object.freeze({
+    'starter-layout':1900, window:2900, 'long-window':4500, steps:3900,
+    tower:3900, terrace:5400, ladder:7700, canopy:8900, treehouse:11600
+  }),
+  kitSeedPacks: Object.freeze({'starter-layout':1})
 });
 
 // A listed footprint is sold as a kit of tiles and its internal joins.
