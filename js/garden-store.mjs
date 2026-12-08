@@ -1,8 +1,9 @@
-import {catalogue,kits,community,validate,bill,quote,kitStock,manualOffers,crops} from './modular-catalog.mjs?v=2';
+import {catalogue,kits,community,validate,bill,quote,kitStock,manualOffers,crops} from './modular-catalog.mjs?v=3';
 const el=(tag,text)=>{const node=document.createElement(tag);if(text!=null)node.textContent=text;return node;};
 function button(label,action){const b=el('button',label);b.type='button';b.onclick=action;return b;}
-function shareURL(layout,review=false){
+function shareURL(layout,review=false,view=0){
   const url=new URL('index.html',location.href);url.searchParams.set('garden',btoa(JSON.stringify(validate(layout))));
+  if(view)url.searchParams.set('view',String(view));
   if(review)url.searchParams.set('review','1');url.hash='builder';return url.href;
 }
 export function sharedGarden(){
@@ -103,7 +104,7 @@ export function installStore(getLayout){
     const details=el('details');details.append(el('summary','Kit contents and assembly'));
     for(const [sku,n] of Object.entries(bill(k.layout).counts)){const c=catalogue.get(sku);details.append(el('div',n+' × '+c.name+' · '+c.variant));}
     details.append(el('p','Concept assembly sequence: join the base sections, fit the frame and clips, seat the reservoirs and inserts, then add seed mats. Supply water and suitable natural light. Release instructions follow physical testing.'));
-    const link=el('a','Customise this design ↗');link.href=shareURL(k.layout);
+    const link=el('a','Customise this design ↗');link.href=shareURL(k.layout,false,k.view);
     if(stock!=null)details.append(el('p',stock+' kits available from shared stock.'));
     const review=button('Add kit to list',()=>{
       kitQuantities[k.id]=Math.min(100,(kitQuantities[k.id]||0)+1);

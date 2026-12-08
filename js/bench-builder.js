@@ -1,7 +1,7 @@
 import { solve, unsupported, size as side, height as levels } from './tray-structure.js?v=2';
 import { drawTray, finishes, photoClusters } from './bench-scene.js?v=6';
-import { installStore, sharedGarden } from './garden-store.mjs?v=2';
-import { revision,crops,reservoirGroups } from './modular-catalog.mjs?v=2';
+import { installStore, sharedGarden } from './garden-store.mjs?v=3';
+import { revision,crops,reservoirGroups } from './modular-catalog.mjs?v=3';
 
 const builder = document.querySelector('#builder');
 const find = selector => builder.querySelector(selector);
@@ -43,7 +43,9 @@ const setup = new URLSearchParams(location.search).get('setup');
 let garden = setup && Object.hasOwn(presets,setup) ? new Map(presets[setup]) : readGarden();
 const shared=sharedGarden();
 if(shared){columns=shared.columns;rows=shared.rows;garden=new Map(shared.trays);}
-let rotation=0, tool='build', colour='sage', choosing=false, preview=null;
+const view=Number(new URLSearchParams(location.search).get('view'));
+let rotation=shared && Number.isInteger(view) && view>=0 && view<4 ? view : 0;
+let tool='build', colour='sage', choosing=false, preview=null;
 const quickUndo=find('[data-quick-undo]');
 let fadeTimer, hideTimer;
 function hideQuickUndo(){
