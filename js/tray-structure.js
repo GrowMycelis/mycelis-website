@@ -46,13 +46,14 @@ export const unsupported=garden=>bearingsFor(garden).missing;
 // maximising shared edges. A row mask chooses east/west supports for its set
 // bits and north/south supports for the remaining occupied cells. Only adjacent
 // rows interact, so retaining the best path for each row mask is exact.
-function railDirections(rows){
+function railDirections(rows, requireEW, requireNS){
   let states=[{ns:0,score:0,path:[]}];
-  for(const occupied of rows){
+  for(const [y,occupied] of rows.entries()){
     const next=[];
     for(let ew=0;ew<1<<size;ew++){
       if((ew & occupied)!==ew) continue;
       const ns=occupied ^ ew;
+      if((ew & requireEW[y])!==requireEW[y] || (ns & requireNS[y])!==requireNS[y])continue;
       const within=pointCount(ew & (ew>>1));
       let best=null;
       for(const prior of states){
@@ -73,8 +74,15 @@ export function solve(garden,perimeter=false){
     const key=type+':'+a.join(',')+'/'+b.join(',');
     if(!parts.has(key)) parts.set(key,{key,type,a,b});
   }
+  const railUses=new Set();
+  function rail(a,b){
+    const key=a.join(',')+'/'+b.join(',');
+    if(railUses.has(key))part('side-clip',a,b);
+    else{railUses.add(key);part('rail',a,b);}
+  }
   for(let z=0;z<=height-1;z+=.5){
     const layer=[],rows=Array(size).fill(0);
+    const requireEW=Array(size).fill(0),requireNS=Array(size).fill(0);
     for(let y=0;y<size;y++) for(let x=0;x<size;x++){
       const pos=id(x,y,z),t=garden.get(pos);
       if(!t)continue;
@@ -86,8 +94,15 @@ export function solve(garden,perimeter=false){
       if(!z || invalid.has(pos)) continue;
       rows[y]|=1<<x;
       layer.push(piece);
+      if(!Number.isInteger(z)){
+        const shaft=(u,v)=>shafts[z].has(u+','+v);
+        const ew=(shaft(x,y)&&shaft(x,y+1)) || (shaft(x+1,y)&&shaft(x+1,y+1));
+        const ns=(shaft(x,y)&&shaft(x+1,y)) || (shaft(x,y+1)&&shaft(x+1,y+1));
+        if(ew&&!ns)requireEW[y]|=1<<x;
+        if(ns&&!ew)requireNS[y]|=1<<x;
+      }
     }
-    const ew=railDirections(rows);
+    const ew=railDirections(rows,requireEW,requireNS);
     for(const {x,y} of layer){
       for(const [dx,dy] of corners){
         const u=x+dx-.5,v=y+dy-.5;
@@ -97,8 +112,8 @@ export function solve(garden,perimeter=false){
       }
       const eastWest=Boolean(ew[y] & (1<<x));
       for(const offset of [-.5,.5]){
-        if(perimeter || eastWest) part('rail',[x+offset,y-.5,z],[x+offset,y+.5,z]);
-        if(perimeter || !eastWest) part('rail',[x-.5,y+offset,z],[x+.5,y+offset,z]);
+        if(perimeter || eastWest) rail([x+offset,y-.5,z],[x+offset,y+.5,z]);
+        if(perimeter || !eastWest) rail([x-.5,y+offset,z],[x+.5,y+offset,z]);
       }
     }
   }

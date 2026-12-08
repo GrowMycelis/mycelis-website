@@ -1,7 +1,7 @@
-import { solve, unsupported, size as side, height as levels } from './tray-structure.js?v=2';
+import { solve, unsupported, size as side, height as levels } from './tray-structure.js?v=3';
 import { drawTray, finishes } from './bench-scene.js?v=8';
-import { installStore, sharedGarden } from './garden-store.mjs?v=7';
-import { revision,crops,reservoirGroups } from './modular-catalog.mjs?v=7';
+import { installStore, sharedGarden } from './garden-store.mjs?v=8';
+import { revision,crops,reservoirGroups } from './modular-catalog.mjs?v=8';
 
 const builder = document.querySelector('#builder');
 const find = selector => builder.querySelector(selector);
@@ -561,7 +561,10 @@ function draw(){
     ctx.save();
     ctx.globalAlpha=fraction*(placing ? .24 : 1);
     const post=part.type==='post';
-    if(part.type==='collar')boxMember(part.a,end,true,.07);
+    if(part.type==='side-clip'){
+      const [x,y,z]=part.a.map((v,i)=>(v+end[i])/2);
+      boxMember([x,y,z-.075],[x,y,z+.012],true,.072);
+    }else if(part.type==='collar')boxMember(part.a,end,true,.07);
     else boxMember(part.a,end,post);
     if(post && fraction>.95){
       const [x,y,z]=end;
@@ -729,6 +732,8 @@ function refresh(){
   if(choosing)hideQuickUndo();
   const hints={build:'Drag Add tray into the garden, or tap it and pick a spot.',move:'Drag a tray, or tap it and pick a new spot.',plant:'Pick a seed mat, then tap a tray.',paint:'Pick a colour, then tap a tray.',remove:'Tap a tray to remove it. Remove dependent trays first.'};
   find('[data-hint]').textContent=choosing?(available.length?'Tap a spot to place your tray.':'There’s no open spot for this tray.'):hints[tool];
+  if(choosing && available.some(m=>m.z>0) && !precise)
+    find('[data-hint]').textContent+=' Snap beside a raised tray to share its frame.';
   find('[data-height-control]').hidden=!precise;
   for(const b of builder.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String((b.dataset.mode==='precise')===precise));
   if(precise && (choosing || tool==='build' || tool==='move')){
@@ -745,7 +750,9 @@ function refresh(){
   find('[data-inventory]').parentElement.setAttribute('aria-label','Whole garden parts');
   const posts=[...assembly.parts.values()].filter(p=>p.type==='post').length;
   const collars=[...assembly.parts.values()].filter(p=>p.type==='collar').length;
-  find('[data-structure]').textContent=posts+' post sections · '+(assembly.parts.size-posts-collars)+' docking rails'+(collars?' · '+collars+' mid-post clips':'');
+  const sideClips=[...assembly.parts.values()].filter(p=>p.type==='side-clip').length;
+  find('[data-structure]').textContent=posts+' post sections · '+(assembly.parts.size-posts-collars-sideClips)+' docking rails'+
+    (collars?' · '+collars+' mid-post clips':'')+(sideClips?' · '+sideClips+' shared rail clips':'');
   if(assembly.invalid.size)find('[data-hint]').textContent='This saved garden needs support. Add a frame beneath the unsupported trays or move them.';
   updateCropPhoto();updatePlanting();
 

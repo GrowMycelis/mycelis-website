@@ -1,5 +1,5 @@
 import {packPolicy,packQuote} from './pack-pricing.mjs';
-import { solve } from './tray-structure.js?v=2';
+import { solve } from './tray-structure.js?v=3';
 export const revision='modular-study-1';
 export const interfaceLimits={printerEnvelopeMm:300,manufacturingClearanceMm:null,wetLoadKg:null,tipTest:null,clipLoadTest:null,accessTest:null};
 export const finishes=['chalk','sage','clay','ochre','graphite'];
@@ -73,6 +73,7 @@ register('post','Support post','full','Between tied frame corners');
 register('post','Support post','half','Foot to mid-post shelf');
 register('rail','Docking rail','standard','Opposite tray edges');
 register('clip','Mid-post clip','standard','Side shelf to through-post');
+register('side-clip','Shared rail clip','standard','Connects adjacent trays on a common docking rail');
 register('cover','Germination cover','standard','Nominal insert rim');
 for(const v of varieties){
   const sku=register('mat','Seed mat',v,'Modular insert fit pending');
