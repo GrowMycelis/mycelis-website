@@ -559,18 +559,24 @@ function draw(){
     }
     ctx.restore();
   }
-  const reservoirs=reservoirGroups(assembly.pieces);
-  for(const p of pieces.sort(trayPaintOrder)){
-    const group=reservoirs.find(g=>g[0]===p);
-    if(group){
+  function drawReservoir(group){
+      const p=group[0];
       const last=group[group.length-1],x=p.x-.49,y=p.y-.49;
       const rim=[[x,y],[last.x+.49,y],[last.x+.49,last.y+.49],[x,last.y+.49]].map(([u,v])=>projection(u,v,p.z));
-      ctx.save();ctx.globalAlpha=placing?.24:1;
+      ctx.save();ctx.globalAlpha=placing ? .24 : 1;
       for(const offset of [5,0]){
         ctx.beginPath();rim.forEach(([u,v],i)=>i?ctx.lineTo(u,v+offset):ctx.moveTo(u,v+offset));ctx.closePath();
         ctx.fillStyle=offset?'#938d77':finishes[p.t.finish].rim;ctx.fill();
       }
       ctx.restore();
+  }
+  const reservoirs=reservoirGroups(assembly.pieces);
+  let paintedHeight=null;
+  for(const p of pieces.sort(trayPaintOrder)){
+    // Lay down every reservoir at this height before any of its inserts.
+    if(p.z!==paintedHeight){
+      paintedHeight=p.z;
+      for(const group of reservoirs)if(group[0].z===p.z)drawReservoir(group);
     }
     const {x,y,z}=p;
     ctx.save();
