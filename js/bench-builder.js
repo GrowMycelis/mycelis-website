@@ -55,6 +55,20 @@ const setup = new URLSearchParams(location.search).get('setup');
 let garden = setup && Object.hasOwn(presets,setup) ? new Map(presets[setup]) : readGarden();
 let rotation=0, tool='build', colour='sage', choosing=false, preview=null;
 let nearby=[];
+let precise=false;
+const heightInput=find('[data-height]');
+for(let z=0;z<=levels-1;z+=.5){
+  const label=Number.isInteger(z)?String(z+1):String(Math.floor(z)+1)+'½';
+  heightInput.add(new Option('Level '+label+' · '+mountNameForHeight(z),String(z)));
+}
+function mountNameForHeight(z){
+  if(!z)return 'baseplate';
+  return Number.isInteger(z)?'frame':'post clip';
+}
+for(const b of builder.querySelectorAll('[data-mode]'))b.onclick=()=>{
+  precise=b.dataset.mode==='precise';refresh();
+};
+heightInput.onchange=()=>refresh();
 const previous=[], next=[];
 let moveFrom=null, drag=null, camera=null;
 const mountNames=['Baseplate','Lower post clip','Raised frame','Middle post clip','Frame extension','Upper post clip','Top frame'];
@@ -252,6 +266,7 @@ function startDrag(e){
 function dragMounts(source){
   const mounts=[];
   for(let z=0;z<=levels-1;z+=.5)for(let y=0;y<rows;y++)for(let x=0;x<columns;x++){
+    if(precise && z!==Number(heightInput.value))continue;
     if(!validDrop(x,y,z,source))continue;
     const [u,v]=projection(x,y,z);
     mounts.push({x,y,z,u,v});
@@ -377,7 +392,7 @@ function finishDrag(commit){
   world.classList.remove('is-dragging');note.hidden=true;
   if(commit && snap){
     if(!source)tool='build';
-    const alternatives=closeAlternatives(mounts,snap);
+    const alternatives=precise?[]:closeAlternatives(mounts,snap);
     if(alternatives.length){
       choosing=true;moveFrom=source;refresh();holdPreview(snap,alternatives);
     }else dropAt(snap.x,snap.y,snap.z,source);
@@ -620,7 +635,7 @@ world.addEventListener('pointerleave',()=>{
   if(choosing && !drag && !nearby.length){preview=null;draw();}
 });
 world.addEventListener('click',e=>{
-  if(!choosing || !e.detail)return;
+  if(!choosing || !e.detail || precise)return;
   const mount=inferMount(aimAt(e),available,nearby.length?null:preview);
   if(mount)holdPreview(mount,closeAlternatives(available,mount));
 });
@@ -640,7 +655,7 @@ function renderTargets(){
       if(!Number.isInteger(z))b.dataset.clip='';
       b.setAttribute('aria-label','Place tray · '+mountName(z)+', column '+(x+1)+', row '+(y+1));
       b.onfocus=e=>{if(!nearby.length && e.target.matches(':focus-visible')){preview=m;draw();}};
-      b.onclick=e=>{if(!e.detail)dropAt(x,y,z,moveFrom);};
+      b.onclick=e=>{if(precise || !e.detail){e.stopPropagation();dropAt(x,y,z,moveFrom);}};
     }
   }else{
     // DOM hit areas follow the same paint order as their tray sprites.
@@ -680,6 +695,11 @@ function refresh(){
   find('[data-undo]').hidden=choosing;find('[data-redo]').hidden=choosing;
   const hints={build:'Drag Add tray into the garden, or tap it and pick a spot.',move:'Drag a tray, or tap it and pick a new spot.',plant:'Pick a seed mat, then tap a tray.',paint:'Pick a colour, then tap a tray.',remove:'Tap a tray to remove it. Remove dependent trays first.'};
   find('[data-hint]').textContent=choosing?(available.length?'Tap to preview. Tap another spot to adjust, then choose Place here.':'There’s no open spot for this tray.'):hints[tool];
+  find('[data-height-control]').hidden=!precise;
+  for(const b of builder.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String((b.dataset.mode==='precise')===precise));
+  if(precise && (choosing || tool==='build' || tool==='move')){
+    find('[data-hint]').textContent=available.length?(choosing?'Tap + to place at this level.':'Choose a level, then add or move a tray.'):'No supported spots at this level. Try another height or build the frame below.';
+  }
   find('[data-cancel]').hidden=!choosing;
   find('.play-label').textContent=choosing?(available.length?'Pick a spot':'No open mounts'):'Your garden';
   find('[data-undo]').disabled=!previous.length;find('[data-redo]').disabled=!next.length;

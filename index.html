@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="css/discovery.css?v=20261207-range">
 <link rel="stylesheet" href="css/studio.css?v=20261208">
 <link rel="stylesheet" href="css/bench-builder.css?v=9">
-<script type="module" src="js/bench-builder.js?v=10"></script>
+<script type="module" src="js/bench-builder.js?v=11"></script>
 </head>
   <body class="page-home">
     <a class="skip-link" href="#main">Skip to content</a>
@@ -57,7 +57,10 @@
             <div class="play-world" role="group" aria-label="Garden and available tray mounts"><canvas aria-hidden="true"></canvas><div class="play-targets"></div><output class="snap-note" hidden data-snap></output></div>
             <div class="play-bar"><button type="button" hidden data-place>Place here</button><button type="button" hidden data-next-spot>Next spot</button><button type="button" hidden data-cancel>Cancel</button><button type="button" data-undo>Undo</button><button type="button" data-redo>Redo</button></div>
           </div>
-          <aside class="play-tools"><h2>Toolbox</h2><div class="tool-list" aria-label="Tools">
+          <aside class="play-tools"><h2>Toolbox</h2>
+            <div class="tool-list" role="group" aria-label="Placement mode"><button type="button" data-mode="free" aria-pressed="true">Free flow</button><button type="button" data-mode="precise" aria-pressed="false">Precise</button></div>
+            <label class="play-option" hidden data-height-control>Placement level<select data-height></select></label>
+            <div class="tool-list" aria-label="Tools">
             <button type="button" data-tool="build">＋ Add tray</button>
             <button data-tool="plant" aria-pressed="false">✿ Plant</button><button data-tool="paint" aria-pressed="false">◐ Colour</button><button data-tool="move" aria-pressed="false">↔ Move</button><button data-tool="remove" aria-pressed="false">− Remove</button></div>
             <p data-hint></p>
