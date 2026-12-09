@@ -28,9 +28,9 @@
 <link rel="stylesheet" href="css/studio.css?v=20261208">
 <link rel="stylesheet" href="css/bench-builder.css?v=14">
 <link rel="stylesheet" href="css/modular-store.css?v=5">
-<link rel="stylesheet" href="css/home-playground.css?v=5">
+<link rel="stylesheet" href="css/home-playground.css?v=6">
 <script src="js/shared-builder-link.js?v=2"></script>
-<script type="module" src="js/bench-builder.js?v=37"></script>
+<script type="module" src="js/bench-builder.js?v=38"></script>
 <script type="module" src="js/storefront.mjs"></script>
 <link rel="stylesheet" href="css/header-cart.css">
 </head>
@@ -54,7 +54,7 @@
         <header class="bench-heading">
           <p class="bench-label">Mycelis · The Microgreen Company</p>
           <h1 id="builder-title">Grow <em>your way.</em></h1>
-          <p>Tap the + in the garden to grow a tray.</p>
+          <p>Tap the garden + or press the + key to add a tray.</p>
         </header>
         <div class="playground" hidden>
           <div class="play-stage">
@@ -69,7 +69,7 @@
           <aside class="play-tools" aria-labelledby="home-toolbox-title">
             <h2 id="home-toolbox-title">Toolbox</h2>
             <div class="tool-list" aria-label="Tools">
-              <button type="button" class="add-tray-action" data-tool="build"><span aria-hidden="true">+</span> Add tray</button>
+              <button type="button" class="add-tray-action" data-tool="build"><span aria-hidden="true">+</span> Add tray<svg data-add-arrow hidden aria-hidden="true" focusable="false" viewBox="0 0 40 24" width="32" height="24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M36 12H5m9-9-9 9 9 9"/></svg></button>
               <button type="button" data-tool="remove" aria-pressed="false">Remove</button>
               <button type="button" data-turn aria-label="Rotate view by 90 degrees">↻ Rotate</button>
             </div>

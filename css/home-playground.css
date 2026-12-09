@@ -59,3 +59,11 @@
 
 /* Keep the board still as the instruction changes between steps. */
 .home-playground [data-hint] {min-block-size:2lh}
+
+/* Point into the Add tray label without shifting the toolbox or the board. */
+.home-playground .add-tray-action {position:relative}
+.home-playground [data-add-arrow] {position:absolute;left:calc(50% + 49px);color:#ffe29c;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+  .home-playground [data-add-arrow]:not([hidden]) {animation:point-to-add .8s ease-in-out 3 alternate}
+}
+@keyframes point-to-add {from{transform:translateX(5px)}to{transform:translateX(-2px)}}

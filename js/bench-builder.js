@@ -51,7 +51,9 @@ const view=Number(new URLSearchParams(location.search).get('view'));
 let rotation=shared && Number.isInteger(view) && view>=0 && view<4 ? view : 0;
 let tool='build', colour='sage', choosing=false, preview=null;
 let pendingTray=null;
-let showLesson=intro;
+const guidedTrayCount=3;
+let quickAdds=0, usedToolbox=false;
+const showHand=()=>intro && !usedToolbox && quickAdds<guidedTrayCount;
 let guideObserver;
 function newTray(){return intro?(pendingTray ||= randomTray()):{crop:select.value,finish:colour};}
 const quickUndo=find('[data-quick-undo]');
@@ -274,13 +276,15 @@ function validDrop(x,y,z,source){
   layout.set(target,tray);
   return allowed(layout);
 }
-function dropAt(x,y,z,source){
+function dropAt(x,y,z,source,quick=false){
   if(!validDrop(x,y,z,source))return;
   const pos=key(x,y,z), tray=source?garden.get(source):newTray();
   remember();
   if(source)garden.delete(source);
   garden.set(pos,tray);
-  if(!source)showLesson=false;
+  if(intro && !source){
+    if(quick)quickAdds++;else usedToolbox=true;
+  }
   resetPlacement();
   motion=matchMedia('(prefers-reduced-motion: reduce)').matches?null:{pos,tool:'build',start:performance.now()};
   save();refresh();
@@ -421,6 +425,15 @@ builder.addEventListener('click',e=>{
   swallowedClick=null;
 },true);
 document.addEventListener('keydown',e=>{
+  if(intro && e.key==='+' && !e.defaultPrevented && !e.repeat && !e.isComposing && !e.ctrlKey && !e.metaKey && !e.altKey && !drag && !choosing){
+    const active=document.activeElement;
+    if(active?.isContentEditable || active?.closest('input,textarea,select,[role="textbox"]'))return;
+    const point=targets.querySelector('[data-suggested]');
+    if(!point || (active!==document.body && !find('.playground').contains(active)))return;
+    const box=point.getBoundingClientRect();
+    if(box.bottom<=0 || box.top>=innerHeight)return;
+    e.preventDefault();point.click();return;
+  }
   if(e.key!=='Escape')return;
   if(drag)finishDrag(false);
   if(choosing)cancelPlacement();
@@ -735,7 +748,7 @@ function renderTargets(){
     buttons.push({x,y,z,button});targets.append(button);return button;
   };
   if(choosing){
-    const guide=showLesson && !moveFrom && tool==='build' ? suggestedSpot() : null;
+    const guide=showHand() && !moveFrom && tool==='build' ? suggestedSpot() : null;
     for(const m of available){
       const {x,y,z}=m,b=add(x,y,z);
       b.classList.add('mount');b.dataset.mount=key(x,y,z);b.textContent='+';
@@ -765,8 +778,12 @@ function renderTargets(){
       b.classList.add('suggested-spot');b.dataset.suggested=key(x,y,z);
       b.setAttribute('aria-label','Add a tray here, column '+(x+1)+', row '+(y+1));
       b.textContent='+';
-      if(showLesson)attachGuide(b,x+y);
-      b.onclick=e=>{e.stopPropagation();dropAt(x,y,z,null);};
+      if(showHand())attachGuide(b,x+y);
+      b.setAttribute('aria-keyshortcuts','Plus');
+      b.onclick=e=>{
+        e.stopPropagation();dropAt(x,y,z,null,true);
+        if(!e.detail)targets.querySelector('[data-suggested]')?.focus({preventScroll:true});
+      };
     }
   }
 }
@@ -793,7 +810,11 @@ function refresh(){
   if(choosing)hideQuickUndo();
   const hints={carry:'Tap a tray to lift out its reservoir and greens together.',build:'Drag Add tray into the garden, or tap it and pick a spot.',move:'Drag a tray, or tap it and pick a new spot.',plant:'Pick a seed mat, then tap a tray.',paint:'Pick a colour, then tap a tray.',remove:'Tap a tray to remove it. Remove dependent trays first.'};
   find('[data-hint]').textContent=choosing?(available.length?'Tap a spot to place your tray.':'There’s no open spot for this tray.'):hints[tool];
-  if(intro && tool==='build' && !choosing)find('[data-hint]').textContent=available.length?'Use the garden + for a suggested spot, or Add tray to choose your own.':'Your garden is full. Remove a tray to make space.';
+  if(intro){
+    const pointToTool=!usedToolbox && quickAdds>=guidedTrayCount && !choosing && tool==='build' && available.length>0;
+    find('[data-add-arrow]').toggleAttribute('hidden',!pointToTool);
+    if(tool==='build' && !choosing)find('[data-hint]').textContent=!available.length?'Your garden is full. Remove a tray to make space.':pointToTool?'Try Add tray to choose the next spot yourself.':showHand()?(quickAdds?'Try the next +.':'Follow the hand to the first spot.'):'Use Add tray to choose a spot, or + for a suggestion.';
+  }
   if(intro && choosing && available.length)find('[data-hint]').textContent=moveFrom?'Choose a new spot for this tray.':'Choose a + in the garden.';
   if(!intro && choosing && available.some(m=>m.z>0) && !precise)
     find('[data-hint]').textContent+=' Snap beside a raised tray to share its frame.';
