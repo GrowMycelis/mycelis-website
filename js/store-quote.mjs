@@ -6,12 +6,12 @@ import {validate,finishes} from './modular-catalog.mjs?v=15';
 import {coloured,bundles,tax} from './retail.mjs';
 export function bundleSku(index,items){
  const groups=bundles[index][2];
- return 'exp-'+index+'-'+Object.keys(groups).map(base=>finishes.map(f=>items[base+'::'+f]||0).join('.')).join('-');
+ return 'shelf-'+index+'-'+Object.keys(groups).map(base=>finishes.map(f=>items[base+'::'+f]||0).join('.')).join('-');
 }
 class Catalogue extends Map{
  get(id){
    if(super.has(id))return super.get(id);
-   if(typeof id!=='string'||id.length>100||!/^exp-[0-5]-(?:[0-8][.\-]?)+$/.test(id))return;
+   if(typeof id!=='string'||id.length>100||!/^shelf-[01]-(?:[0-8][.\-]?)+$/.test(id))return;
    const [,index,...rows]=id.split('-'),[name,price,groups]=bundles[index],parts={},contents=[];
    if(rows.length!==Object.keys(groups).length)return;
    for(const [i,[base,n]] of Object.entries(groups).entries()){

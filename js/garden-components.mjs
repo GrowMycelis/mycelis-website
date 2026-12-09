@@ -15,5 +15,5 @@ export function designComponents(layout){
     }
   }
   const count=layout.trays.length;
-  return {'removable-growing-tray':count,'retaining-tray-holder':count,'shelf-rail':rails,'universal-support-rod':[...columns.values()].reduce((a,b)=>a+b,0)};
+  return {'removable-growing-tray':count,'retaining-tray-holder':rails/2,'shelf-rail':rails,'universal-support-rod':[...columns.values()].reduce((a,b)=>a+b,0)};
 }

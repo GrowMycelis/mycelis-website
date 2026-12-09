@@ -154,6 +154,7 @@ function renderCart(){
   const expanded=target.querySelector('[data-expansion]')?.open;
   let c;
   try{c=cart();}catch{target.replaceChildren(node('p','Your saved cart could not be opened.'),button('Start a new cart',()=>{localStorage.removeItem('mycelis-store-cart-v1');renderCart();}));return;}
+  if(sessionStorage.getItem('mycelis-retired-set')){notice('An older expansion set was removed from your cart. Choose a shelf pack under Parts & expansions.');sessionStorage.removeItem('mycelis-retired-set');}
   const q=quoteStore(c);
   target.replaceChildren();
   if(!q.lines.length&&!q.designs.length){target.append(node('p','Your cart is empty.'),link('Explore growing kits ↑','#kits'));return;}
@@ -228,7 +229,7 @@ if(preview){
 }else{
   const kitGrid=find('[data-store-kits]');kitGrid.className='purchase-grid';kitGrid.append(...kits.map(shopTile));
   department('parts',products.filter(p=>['Parts','Bases','Replacement parts','Expansion parts'].includes(p.group)));
-  const expansion=node('section');expansion.append(node('h3','Expand your garden'),node('p','Choose a fixed set, then mix colours within its included quantities. Physical fit is awaiting validation.'));
+  const expansion=node('section');expansion.append(node('h3','Expand your garden'),node('p','Each pack supports an elevated tray and includes two shelf rails and one retaining holder. Choose two or four support rods. Growing tray sold separately. Physical fit is awaiting validation.'));
   const grid=node('div');grid.className='purchase-grid';
   for(const [index,[name,price,parts]] of bundles.entries()){
     const tile=node('article'),pics=node('div');pics.className='bundle-pics';

@@ -7,12 +7,8 @@ export const unitPrices={[tray]:500,[holder]:250,[rod]:100,[rail]:100,label:80,'
   ...Object.fromEntries([[30,200],[60,250],[90,300]].map(([k,v])=>['curved-base-connector-'+k,v]))};
 export const kitPrices={starter:1900,window:3200,steps:4300,terrace:5200,ladder:6900,canopy:7900,treehouse:9900,greenhouse:13900,conservatory:19900};
 export const bundles=[
-  ['Single growing position',700,{[tray]:1,[holder]:1}],
-  ['Double growing position',1300,{[tray]:2,[holder]:2}],
-  ['Quad growing position',2600,{[tray]:4,[holder]:4}],
-  ['Elevation kit',500,{[rod]:4,[rail]:2}],
-  ['Double elevation kit',900,{[rod]:8,[rail]:4}],
-  ['Raised growing position',1200,{[tray]:1,[holder]:1,[rod]:4,[rail]:2}]
+  ['2-rod shelf pack',550,{[rail]:2,[holder]:1,[rod]:2}],
+  ['4-rod shelf pack',700,{[rail]:2,[holder]:1,[rod]:4}]
 ];
 export const expansionSaving=index=>{
  const [,price,parts]=bundles[index];

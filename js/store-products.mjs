@@ -7,7 +7,7 @@ export const products = [
     "name": "Starter",
     "variant": "",
     "unit": "1 complete kit",
-    "description": "A two-position garden for a first grow. Includes 2 removable trays with holders and 3 seed mats.",
+    "description": "A two-position garden for a first grow. Includes 2 removable trays and 3 seed mats.",
     "price": 1900,
     "status": "Awaiting validation",
     "stock": null,
@@ -26,11 +26,6 @@ export const products = [
         2
       ],
       [
-        "Tray holder",
-        "R38 retaining holder",
-        2
-      ],
-      [
         "Seed mat",
         "80 x 80 mm; varieties per order",
         3
@@ -43,7 +38,7 @@ export const products = [
     "name": "Window",
     "variant": "",
     "unit": "1 complete kit",
-    "description": "Three growing positions in a narrow windowsill row. Includes 3 removable trays with holders and 6 seed mats.",
+    "description": "Three growing positions in a narrow windowsill row. Includes 3 removable trays and 6 seed mats.",
     "price": 3200,
     "status": "Awaiting validation",
     "stock": null,
@@ -69,7 +64,7 @@ export const products = [
       [
         "Tray holder",
         "R38 retaining holder",
-        3
+        1
       ],
       [
         "Shelf rail",
@@ -94,7 +89,7 @@ export const products = [
     "name": "Steps",
     "variant": "",
     "unit": "1 complete kit",
-    "description": "Three trays rise from ground level through a half-step to a full step. Includes 3 removable trays with holders and 6 seed mats.",
+    "description": "Three trays rise from ground level through a half-step to a full step. Includes 3 removable trays and 6 seed mats.",
     "price": 4300,
     "status": "Awaiting validation",
     "stock": null,
@@ -125,7 +120,7 @@ export const products = [
       [
         "Tray holder",
         "R38 retaining holder",
-        3
+        2
       ],
       [
         "Shelf rail",
@@ -150,7 +145,7 @@ export const products = [
     "name": "Terrace",
     "variant": "",
     "unit": "1 complete kit",
-    "description": "Four growing positions in a compact terraced garden. Includes 4 removable trays with holders and 9 seed mats.",
+    "description": "Four growing positions in a compact terraced garden. Includes 4 removable trays and 9 seed mats.",
     "price": 5200,
     "status": "Awaiting validation",
     "stock": null,
@@ -171,7 +166,7 @@ export const products = [
       [
         "Tray holder",
         "R38 retaining holder",
-        4
+        2
       ],
       [
         "Shelf rail",
@@ -196,7 +191,7 @@ export const products = [
     "name": "Ladder",
     "variant": "",
     "unit": "1 complete kit",
-    "description": "Six growing positions in two staggered runs. Includes 6 removable trays with holders and 12 seed mats.",
+    "description": "Six growing positions in two staggered runs. Includes 6 removable trays and 12 seed mats.",
     "price": 6900,
     "status": "Awaiting validation",
     "stock": null,
@@ -222,7 +217,7 @@ export const products = [
       [
         "Tray holder",
         "R38 retaining holder",
-        6
+        5
       ],
       [
         "Shelf rail",
@@ -247,7 +242,7 @@ export const products = [
     "name": "Canopy",
     "variant": "",
     "unit": "1 complete kit",
-    "description": "Seven growing positions across two angled wings with a fitted centre panel. Includes 7 removable trays with holders and 15 seed mats.",
+    "description": "Seven growing positions across two angled wings with a fitted centre panel. Includes 7 removable trays and 15 seed mats.",
     "price": 7900,
     "status": "Awaiting validation",
     "stock": null,
@@ -278,7 +273,7 @@ export const products = [
       [
         "Tray holder",
         "R38 retaining holder",
-        7
+        5
       ],
       [
         "Shelf rail",
@@ -303,7 +298,7 @@ export const products = [
     "name": "Treehouse",
     "variant": "",
     "unit": "1 complete kit",
-    "description": "Nine growing positions at staggered heights across an asymmetric base. Includes 9 removable trays with holders and 18 seed mats.",
+    "description": "Nine growing positions at staggered heights across an asymmetric base. Includes 9 removable trays and 18 seed mats.",
     "price": 9900,
     "status": "Awaiting validation",
     "stock": null,
@@ -339,7 +334,7 @@ export const products = [
       [
         "Tray holder",
         "R38 retaining holder",
-        9
+        7
       ],
       [
         "Shelf rail",
@@ -364,7 +359,7 @@ export const products = [
     "name": "Greenhouse",
     "variant": "",
     "unit": "1 complete kit",
-    "description": "Thirteen growing positions around an open-front courtyard. Includes 13 removable trays with holders and 30 seed mats.",
+    "description": "Thirteen growing positions around an open-front courtyard. Includes 13 removable trays and 30 seed mats.",
     "price": 13900,
     "status": "Awaiting validation",
     "stock": null,
@@ -420,7 +415,7 @@ export const products = [
       [
         "Tray holder",
         "R38 retaining holder",
-        13
+        10
       ],
       [
         "Shelf rail",
@@ -445,7 +440,7 @@ export const products = [
     "name": "Conservatory",
     "variant": "",
     "unit": "1 complete kit",
-    "description": "Twenty growing positions spread across four storeys. Includes 20 removable trays with holders and 48 seed mats.",
+    "description": "Twenty growing positions spread across four storeys. Includes 20 removable trays and 48 seed mats.",
     "price": 19900,
     "status": "Awaiting validation",
     "stock": null,
@@ -491,7 +486,7 @@ export const products = [
       [
         "Tray holder",
         "R38 retaining holder",
-        20
+        15
       ],
       [
         "Shelf rail",
@@ -527,7 +522,7 @@ export const products = [
     "name": "Retaining tray holder",
     "variant": "",
     "unit": "1 holder",
-    "description": "Seats one removable tray. Rear tabs retain its rim; lift the front and draw the tray forward to release. Twelve attachment holes include positions for variety tags.",
+    "description": "Holds one removable growing tray on two elevated shelf rails. Ground-level trays do not use a holder.",
     "price": null,
     "status": "Awaiting validation",
     "stock": null
