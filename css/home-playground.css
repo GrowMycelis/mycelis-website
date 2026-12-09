@@ -60,15 +60,11 @@
 /* Keep the board still as the instruction changes between steps. */
 .home-playground [data-hint] {min-block-size:2lh}
 
-/* Point into the Add tray label without shifting the toolbox or the board. */
 .home-playground .add-tray-action {position:relative}
-.home-playground [data-add-arrow] {position:absolute;left:calc(50% + 49px);color:#ffe29c;pointer-events:none}
-@media(prefers-reduced-motion:no-preference){
-  .home-playground [data-add-arrow]:not([hidden]) {animation:point-to-add .8s ease-in-out 3 alternate}
-}
-@keyframes point-to-add {from{transform:translateX(5px)}to{transform:translateX(-2px)}}
-
+.home-playground [data-add-hand] {position:absolute;left:min(calc(50% + 2rem),calc(100% - 36px));top:48%;width:38px;height:43px;z-index:2;pointer-events:none;transform:translateY(-50%) rotate(-65deg);filter:drop-shadow(0 2px 2px #19362270)}
+[data-add-hand][hidden]{display:none}
+@media(prefers-reduced-motion:no-preference){.home-playground [data-add-hand]:not([hidden]){animation:garden-tap 3.4s ease-in-out infinite}}
 .home-playground .playground {position:relative;isolation:isolate}
 .travelling-hand {position:absolute;left:0;top:0;width:46px;height:52px;z-index:4;pointer-events:none;user-select:none;filter:drop-shadow(0 2px 2px #19362270)}
-.guide-in-flight .demo-hand,.guide-in-flight [data-add-arrow],.guide-in-flight .guided-spot canvas {visibility:hidden}
-.guide-in-flight .first-tray-demo .demo-hand,.guide-in-flight .first-tray-demo canvas,.guide-in-flight [data-add-arrow] {animation-play-state:paused}
+.guide-in-flight .demo-hand,.guide-in-flight [data-add-hand],.guide-in-flight .guided-spot canvas {visibility:hidden}
+.guide-in-flight .first-tray-demo .demo-hand,.guide-in-flight .first-tray-demo canvas,.guide-in-flight [data-add-hand] {animation-play-state:paused}

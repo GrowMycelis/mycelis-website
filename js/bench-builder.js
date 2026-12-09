@@ -51,9 +51,8 @@ const view=Number(new URLSearchParams(location.search).get('view'));
 let rotation=shared && Number.isInteger(view) && view>=0 && view<4 ? view : 0;
 let tool='build', colour='sage', choosing=false, preview=null;
 let pendingTray=null;
-const guidedTrayCount=3;
-let quickAdds=0, usedToolbox=false;
-const showHand=()=>intro && !usedToolbox && quickAdds<guidedTrayCount;
+let usedToolbox=false;
+const showHand=()=>intro && !usedToolbox;
 let guideObserver, flight=null;
 const reducedGuideMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function stopGuideFlight(){
@@ -65,7 +64,7 @@ function guideCentre(el){
   const r=el?.getBoundingClientRect();
   return r && r.width && r.height ? {x:r.left+r.width/2,y:r.top+r.height/2} : null;
 }
-function glideGuide(from,destination,toTool){
+function glideGuide(from,destination){
   const to=guideCentre(destination);
   if(!from || !to || reducedGuideMotion.matches)return;
   const stage=find('.playground'),box=stage.getBoundingClientRect();
@@ -81,8 +80,8 @@ function glideGuide(from,destination,toTool){
     const x=from.x-box.left-stage.clientLeft+dx*t,y=from.y-box.top-stage.clientTop+dy*t-arc;
     keys.push({offset:.92*t,transform:'translate('+x+'px,'+y+'px) translate(-50%,-50%) rotate('+(-65+8*Math.sin(Math.PI*t))+'deg)',opacity:1});
   }
-  keys.push({...keys.at(-1),offset:1,opacity:toTool?0:1});
-  const animation=hand.animate(keys,{duration:toTool?3000:1600,easing:'ease-in-out',fill:'both'});
+  keys.push({...keys.at(-1),offset:1,opacity:1});
+  const animation=hand.animate(keys,{duration:2100,easing:'ease-in-out',fill:'both'});
   flight={hand,animation,stage};
   animation.onfinish=()=>{if(flight?.hand===hand)stopGuideFlight();};
 }
@@ -191,10 +190,12 @@ quickUndo?.addEventListener('click',()=>travel(previous,next));
 find('[data-redo]')?.addEventListener('click',()=>{if(next.length){travel(next,previous);showQuickUndo();}});
 find('[data-turn]').onclick=()=>{rotation=(rotation+1)%4; refresh();};
 for(const b of builder.querySelectorAll('[data-tool]')) b.onclick=e=>{
+  const from=b.dataset.tool==='build' && showHand()?guideCentre(b.querySelector('[data-add-hand]')):null;
   resetPlacement();tool=b.dataset.tool;choosing=tool==='build';refresh();
   if(!choosing)return;
   if(!e.detail)focusDestination();
   else world.scrollIntoView({block:'nearest'});
+  if(from)glideGuide(guideCentre(b),targets.querySelector('.demo-hand'));
 };
 function cancelPlacement(){
   const source=moveFrom;
@@ -309,23 +310,17 @@ function validDrop(x,y,z,source){
   layout.set(target,tray);
   return allowed(layout);
 }
-function dropAt(x,y,z,source,quick=false){
+function dropAt(x,y,z,source){
   if(!validDrop(x,y,z,source))return;
-  const from=quick && showHand() && !reducedGuideMotion.matches ? guideCentre(flight?.hand || targets.querySelector('.demo-hand')) : null;
   const pos=key(x,y,z), tray=source?garden.get(source):newTray();
   remember();
   if(source)garden.delete(source);
   garden.set(pos,tray);
-  if(intro && !source){
-    if(quick)quickAdds++;else usedToolbox=true;
-  }
+  if(intro && !source)usedToolbox=true;
   resetPlacement();
   motion=matchMedia('(prefers-reduced-motion: reduce)').matches?null:{pos,tool:'build',start:performance.now()};
   save();refresh();
-  if(from){
-    const arrow=find('[data-add-arrow]:not([hidden])');
-    glideGuide(from,arrow || targets.querySelector('.demo-hand'),Boolean(arrow));
-  }
+
   find('[data-bench-status]').textContent='Tray '+(source?'moved':'placed')+' · '+mountName(z)+', column '+(x+1)+', row '+(y+1)+'.';
   targets.querySelector('[data-pos="'+pos+'"]')?.focus({preventScroll:true});
 }
@@ -463,15 +458,6 @@ builder.addEventListener('click',e=>{
   swallowedClick=null;
 },true);
 document.addEventListener('keydown',e=>{
-  if(intro && e.key==='+' && !e.defaultPrevented && !e.repeat && !e.isComposing && !e.ctrlKey && !e.metaKey && !e.altKey && !drag && !choosing){
-    const active=document.activeElement;
-    if(active?.isContentEditable || active?.closest('input,textarea,select,[role="textbox"]'))return;
-    const point=targets.querySelector('[data-suggested]');
-    if(!point || (active!==document.body && !find('.playground').contains(active)))return;
-    const box=point.getBoundingClientRect();
-    if(box.bottom<=0 || box.top>=innerHeight)return;
-    e.preventDefault();point.click();return;
-  }
   if(e.key!=='Escape')return;
   if(drag)finishDrag(false);
   if(choosing)cancelPlacement();
@@ -737,7 +723,7 @@ function updatePlanting(){
 }
 let previewShafts;
 function focusDestination(){
-  (targets.querySelector('button') || find('[data-tool="build"]')).focus({preventScroll:true});
+  (targets.querySelector('.guided-spot') || targets.querySelector('button') || find('[data-tool="build"]')).focus({preventScroll:true});
 }
 world.addEventListener('pointermove',e=>{
   if(!choosing || drag || e.pointerType!=='mouse')return;
@@ -795,7 +781,7 @@ function renderTargets(){
       b.setAttribute('aria-label','Place tray · '+mountName(z)+', column '+(x+1)+', row '+(y+1));
       b.onfocus=e=>{if(e.target.matches(':focus-visible')){preview=m;draw();}};
       if(m===guide)attachGuide(b,x+y);
-      b.onclick=e=>{if(m===guide || precise || !e.detail){e.stopPropagation();dropAt(x,y,z,moveFrom);}};
+      b.onclick=e=>{if(intro || precise || !e.detail){e.stopPropagation();dropAt(x,y,z,moveFrom);}};
     }
   }else{
     // DOM hit areas follow the same paint order as their tray sprites.
@@ -812,18 +798,7 @@ function renderTargets(){
       b.title=b.disabled?'Remove the trays this frame supports first':name;
       b.onclick=e=>{e.stopPropagation();apply(x,y,z,!e.detail);};
     }
-    if(intro && tool==='build' && available.length){
-      const {x,y,z}=suggestedSpot(),b=add(x,y,z);
-      b.classList.add('suggested-spot');b.dataset.suggested=key(x,y,z);
-      b.setAttribute('aria-label','Add a tray here, column '+(x+1)+', row '+(y+1));
-      b.textContent='+';
-      if(showHand())attachGuide(b,x+y);
-      b.setAttribute('aria-keyshortcuts','Plus');
-      b.onclick=e=>{
-        e.stopPropagation();dropAt(x,y,z,null,true);
-        if(!e.detail)targets.querySelector('[data-suggested]')?.focus({preventScroll:true});
-      };
-    }
+
   }
 }
 function refresh(){
@@ -850,11 +825,11 @@ function refresh(){
   const hints={carry:'Tap a tray to lift out its reservoir and greens together.',build:'Drag Add tray into the garden, or tap it and pick a spot.',move:'Drag a tray, or tap it and pick a new spot.',plant:'Pick a seed mat, then tap a tray.',paint:'Pick a colour, then tap a tray.',remove:'Tap a tray to remove it. Remove dependent trays first.'};
   find('[data-hint]').textContent=choosing?(available.length?'Tap a spot to place your tray.':'There’s no open spot for this tray.'):hints[tool];
   if(intro){
-    const pointToTool=!usedToolbox && quickAdds>=guidedTrayCount && !choosing && tool==='build' && available.length>0;
-    find('[data-add-arrow]').toggleAttribute('hidden',!pointToTool);
-    if(tool==='build' && !choosing)find('[data-hint]').textContent=!available.length?'Your garden is full. Remove a tray to make space.':pointToTool?'Try Add tray to choose the next spot yourself.':showHand()?(quickAdds?'Try the next +.':'Follow the hand to the first spot.'):'Use Add tray to choose a spot, or + for a suggestion.';
+    const pointToTool=showHand() && !choosing && tool==='build' && available.length>0;
+    find('[data-add-hand]').hidden=!pointToTool;
+    if(tool==='build' && !choosing)find('[data-hint]').textContent=!available.length?'Your garden is full. Remove a tray to make space.':pointToTool?'First, select Add tray.':'Select Add tray to place another tray.';
   }
-  if(intro && choosing && available.length)find('[data-hint]').textContent=moveFrom?'Choose a new spot for this tray.':'Choose a + in the garden.';
+  if(intro && choosing && available.length)find('[data-hint]').textContent=moveFrom?'Choose a new spot for this tray.':'Now select an open spot to place your tray.';
   if(!intro && choosing && available.some(m=>m.z>0) && !precise)
     find('[data-hint]').textContent+=' Snap beside a raised tray to share its frame.';
   if(find('[data-height-control]'))find('[data-height-control]').hidden=!precise;

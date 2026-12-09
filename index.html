@@ -28,9 +28,9 @@
 <link rel="stylesheet" href="css/studio.css?v=20261208">
 <link rel="stylesheet" href="css/bench-builder.css?v=14">
 <link rel="stylesheet" href="css/modular-store.css?v=5">
-<link rel="stylesheet" href="css/home-playground.css?v=7">
+<link rel="stylesheet" href="css/home-playground.css?v=8">
 <script src="js/shared-builder-link.js?v=2"></script>
-<script type="module" src="js/bench-builder.js?v=39"></script>
+<script type="module" src="js/bench-builder.js?v=40"></script>
 <script type="module" src="js/storefront.mjs?v=journey1"></script>
 <link rel="stylesheet" href="css/header-cart.css">
 <link rel="stylesheet" href="css/kitchen.css?v=2">
@@ -55,7 +55,7 @@
         <header class="bench-heading">
           <p class="bench-label">Your garden playground</p>
           <h2 id="builder-title">Grow <em>your way.</em></h2>
-          <p>Tap the garden + or press the + key to add a tray.</p>
+          <p>Select Add tray, then choose a spot in the garden.</p>
         </header>
         <div class="playground" hidden>
           <div class="play-stage">
@@ -70,7 +70,7 @@
           <aside class="play-tools" aria-labelledby="home-toolbox-title">
             <h2 id="home-toolbox-title">Toolbox</h2>
             <div class="tool-list" aria-label="Tools">
-              <button type="button" class="add-tray-action" data-tool="build"><span aria-hidden="true">+</span> Add tray<svg data-add-arrow hidden aria-hidden="true" focusable="false" viewBox="0 0 40 24" width="32" height="24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M36 12H5m9-9-9 9 9 9"/></svg></button>
+              <button type="button" class="add-tray-action" data-tool="build"><span aria-hidden="true">+</span> Add tray<img data-add-hand hidden src="assets/guide-hand.svg" alt="" width="38" height="43" draggable="false"></button>
               <button type="button" data-tool="remove" aria-pressed="false">Remove</button>
               <button type="button" data-turn aria-label="Rotate view by 90 degrees">↻ Rotate</button>
             </div>
