@@ -315,9 +315,9 @@ if(preview){
   for(const id of Object.values(varieties)){
     const p=catalogue.get(id),tile=node('article');tile.dataset.pack=id;tile.append(photo(p),node('h4',p.variant),refillPicker(p));find('[data-optional-mats]').append(tile);
   }
-  const extras=find('#accessories');const details=node('details');details.id='optional-accessories';details.append(node('summary','Optional accessories'),...Array.from(extras.children).slice(1));find('#refills').append(details,link('Review your cart →','#cart'));find('#refills').lastChild.className='journey-next';
+  const extras=find('#accessories');const details=node('details');details.id='optional-accessories';details.append(node('summary','Optional accessories'),...Array.from(extras.children).slice(1));find('#refills').append(details);
   find('[data-see-extras]').onclick=()=>{details.open=true;details.querySelector('summary').focus();details.scrollIntoView({block:'start'});};
-  find('#parts').append(link('Continue to seed mats & extras →','#refills'));find('#parts').lastChild.className='journey-next';
+
   const id=new URL(location.href).searchParams.get('product');
   if(catalogue.has(id))productPage(catalogue.get(id));
   else if(id)notice('This product could not be found. Browse the current range below.');
@@ -333,7 +333,7 @@ if(preview){
     const active=requested==='kit-parts'?'parts':requested==='product'&&catalogue.has(id)?'product':requested==='accessories'?'refills':['expand','kit-mats'].includes(requested)&&!hasKit?'kits':['kits','expand','parts','kit-mats','refills','cart'].includes(requested)?requested:'start';
     for(const section of document.querySelectorAll('.shop > section'))section.hidden=section.id!==active;
     const isKitParts=requested==='kit-parts'&&hasKit;
-    for(const a of find('#parts').querySelectorAll('.journey-next')){a.href=isKitParts?'#kit-mats':'#refills';a.textContent=isKitParts?'Choose included kit mats →':'Continue to optional refills →';}
+    for(const a of find('#parts').querySelectorAll('.journey-next')){a.href=isKitParts?'#kit-mats':'#refills';a.textContent='Next →';a.setAttribute('aria-label',isKitParts?'Next: choose included kit mats':'Next: optional refills');}
     find('#parts > a').href=isKitParts?'#expand':'#start';
     for(const a of find('#parts').querySelectorAll('a[href*="?product="]')){const u=new URL(a.href);if(isKitParts)u.searchParams.set('from','kit-parts');else u.searchParams.delete('from');a.href=u.href;}
     const kitRoute=isKitParts||active==='kits'||['expand','kit-mats'].includes(active)||active==='product'&&(catalogue.get(id).group==='Growing kits'||kitParts())||hasKit&&sessionStorage.getItem('mycelis-shop-path')!=='parts'&&['cart','refills'].includes(active);
