@@ -6,7 +6,7 @@ import {dollars} from './pack-pricing.mjs';
 const el=(tag,text)=>Object.assign(document.createElement(tag),text==null?{}:{textContent:text});
 const button=(label,action)=>Object.assign(el('button',label),{type:'button',onclick:action});
 const title=s=>s[0].toUpperCase()+s.slice(1);
-export function mixControls(groups,after,index=null){
+export function mixControls(groups,after,index=null,onSelection=()=>{}){
   const box=el('div');box.className='mix-controls';
   const rows=[];
   const summary=el('output');summary.setAttribute('aria-live','polite');
@@ -24,6 +24,7 @@ export function mixControls(groups,after,index=null){
     return {[bundleSku(index,chosen)]:1};
   }
   function refresh(){
+    onSelection(Object.fromEntries(rows.map(r=>[r.id,Number(r.input.value)])));
     try{
       const items=selection(),n=Object.values(items).reduce((a,b)=>a+b,0);
       const q=quoteStore({items});
