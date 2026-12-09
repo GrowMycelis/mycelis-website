@@ -213,6 +213,13 @@ function renderCart(){
     if(!c.items['watering-bottle'])extras.append(button('Add a watering bottle · NZ$3',()=>update(c=>{c.items['watering-bottle']=1;})));
     extras.append(link('Choose extra seed mat varieties','refills.html#bundle'));
   }
+  const checkout=button('Preview checkout',()=>{
+    const url=new URL('https://mycelis-virelis-private-store.growmycelis.workers.dev/store/modular-checkout.html');
+    url.hash=new URLSearchParams({cart:JSON.stringify(c)}).toString();
+    location.assign(url);
+  });
+  checkout.disabled=q.subtotal===null || q.refill.shortfall>0;
+  target.append(checkout,node('p',q.subtotal===null?'Checkout needs a price for every item.':'Private test checkout · Preview password required. No real payments.'));
   const spares=availableSpares(c.items);
   if(q.allowance&&spares.length)target.append(spareSelection(c,q,spares));
 
