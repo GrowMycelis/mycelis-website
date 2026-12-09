@@ -14,5 +14,8 @@ export const bundles=[
   ['Double elevation kit',900,{[rod]:8,[rail]:4}],
   ['Raised growing position',1200,{[tray]:1,[holder]:1,[rod]:4,[rail]:2}]
 ];
-export const rewardEvery=4;
+export const expansionSaving=index=>{
+ const [,price,parts]=bundles[index];
+ return Object.entries(parts).reduce((sum,[id,n])=>sum+n*unitPrices[id],0)-price;
+};
 export const familyOf=id=>id.startsWith('variety-tag-')?'label':id.split('::')[0];

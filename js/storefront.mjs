@@ -1,5 +1,5 @@
 import {products} from './store-products.mjs';
-import {catalogue,quoteStore,availableSpares,spareCapacity} from './store-quote.mjs';
+import {catalogue,quoteStore} from './store-quote.mjs';
 import {add,cart,change} from './store-cart.mjs';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy} from './pack-pricing.mjs';
@@ -100,7 +100,7 @@ function quantity(start,label,min=1){
 function productControls(p){
   const panel=node('div');panel.className='product-controls';
   if(coloured.includes(p.base||p.id)||p.name==='Variety tag'){
-    panel.append(node('p',dollars(p.price)+' each'+(p.name==='Variety tag'||['shelf-rail','universal-support-rod'].includes(p.base||p.id)?' · Buy 4, choose 1 free':'')),mixControls(p.name==='Variety tag'?{labels:p.id}:{[p.base||p.id]:1},addedMix));return panel;
+    panel.append(node('p',dollars(p.price)+' each'),mixControls(p.name==='Variety tag'?{labels:p.id}:{[p.base||p.id]:1},addedMix));return panel;
   }
   const refill=p.group==='Seed mats',step=refill?3:1;
   const qty=quantity(step,name(p)+' quantity',step);qty.step=step;
@@ -149,33 +149,8 @@ function department(id,choices){
   }
   if(secondary.childElementCount)section.append(replacements);
 }
-function spareSelection(c,q,choices){
-  const section=node('section');section.className='reward-card';
-  section.append(node('h3','Buy 4, choose 1 free'),node('p',q.eligible+' paid rods, rails and labels · '+q.allowance+' free to choose. Mix colours and varieties.'));
-  const used=Object.values(c.gifts).reduce((sum,n)=>sum+n,0);
-  const meter=Object.assign(node('progress'),{max:q.allowance,value:used});
-  meter.setAttribute('aria-label','Complimentary pieces selected');
-  section.append(node('p','Choose up to '+q.allowance+' complimentary pieces · '+(q.allowance-used)+' remaining'),meter,node('p',(q.eligible+used)+' offer pieces selected · '+used+' complimentary'));
-  const groups=new Map();
-  for(const [id,n] of Object.entries(c.gifts)){
-    const p=catalogue.get(id),line=node('div');line.className='reward-picked';line.append(photo(p),node('span',n+' × '+name(p)),node('strong',dollars(0)));section.append(line);
-  }
-  for(const p of choices){
-    if(!groups.has(p.name)){
-      const group=node('details');group.dataset.rewardGroup=p.name;group.append(node('summary',p.name==='Variety tag'?'Variety labels':p.name+'s'));groups.set(p.name,group);section.append(group);
-    }
-    const n=c.gifts[p.id]||0,label=node('label',name(p)+(p.variant?'': ' · chalk')+' · NZ$0 ');
-    const input=quantity(n,'Complimentary '+name(p),0);
-    input.max=Math.min(spareCapacity(p,q.paidAllocation),n+q.allowance-used);
-    input.onchange=()=>{if(input.reportValidity()&&mutate(()=>change(c=>{if(+input.value)c.gifts[p.id]=+input.value;else delete c.gifts[p.id];})))renderCart();};
-    label.append(input);groups.get(p.name).append(label);
-  }
-  section.append(button('Skip complimentary parts',()=>{if(mutate(()=>change(c=>{c.gifts={};})))renderCart();}));
-  return section;
-}
 function renderCart(){
   const target=find('[data-cart]');
-  const openRewards=[...target.querySelectorAll('[data-reward-group][open]')].map(d=>d.dataset.rewardGroup);
   const expanded=target.querySelector('[data-expansion]')?.open;
   let c;
   try{c=cart();}catch{target.replaceChildren(node('p','Your saved cart could not be opened.'),button('Start a new cart',()=>{localStorage.removeItem('mycelis-store-cart-v1');renderCart();}));return;}
@@ -183,11 +158,7 @@ function renderCart(){
   target.replaceChildren();
   if(!q.lines.length&&!q.designs.length){target.append(node('p','Your cart is empty.'),link('Explore growing kits ↑','#kits'));return;}
   function update(fn){
-    let adjusted=false;
-    if(mutate(()=>{adjusted=change(fn);})){
-      renderCart();
-      if(adjusted)notice('Your complimentary selection was adjusted to fit the updated cart.');
-    }
+    if(mutate(()=>change(fn)))renderCart();
   }
   for(const {id,n,unit,total} of q.lines){
     const p=catalogue.get(id),row=node('article');row.className='cart-line';
@@ -247,10 +218,6 @@ function renderCart(){
     location.assign(url);
   });
   checkout.disabled=q.subtotal===null || q.refill.shortfall>0;
-  const spares=availableSpares(q.paidAllocation);
-  if(q.allowance&&spares.length)target.append(spareSelection(c,q,spares));
-  else if(q.allowance){const info=node('aside');info.append(node('h3','A little extra, on us.'),node('p','Your cart qualifies for '+q.allowance+' complimentary pieces. None are available for this selection.'));target.append(info);}
-  for(const d of target.querySelectorAll('[data-reward-group]'))d.open=openRewards.includes(d.dataset.rewardGroup);
   target.append(checkout,node('p',q.subtotal===null?'Checkout needs a price for every item.':'Private test checkout · Preview password required. No real payments.'));
 
 

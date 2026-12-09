@@ -1,4 +1,4 @@
-import {coloured,bundles} from './retail.mjs';
+import {coloured,bundles,expansionSaving} from './retail.mjs';
 import {bundleSku,catalogue,quoteStore} from './store-quote.mjs';
 import {change} from './store-cart.mjs';
 import {finishes} from './modular-catalog.mjs?v=15';
@@ -27,7 +27,7 @@ export function mixControls(groups,after,index=null){
     try{
       const items=selection(),n=Object.values(items).reduce((a,b)=>a+b,0);
       const q=quoteStore({items});
-      summary.textContent=index!==null?'Fixed set · '+dollars(q.subtotal):n+' paid · '+dollars(q.subtotal)+(q.eligible?' · '+q.allowance+' free to choose':'');
+      summary.textContent=index!==null?dollars(q.subtotal)+' per set · Save '+dollars(expansionSaving(index))+' vs loose parts':n+' piece'+(n===1?'':'s')+' · '+dollars(q.subtotal);
       add.disabled=!n;
     }catch(e){summary.textContent=e.message;add.disabled=true;}
   }
