@@ -84,6 +84,17 @@ function notice(message){
 function mutate(action){
   try{action();return true;}catch{notice('Could not save that selection. Check the quantity or allow browser storage and try again.');return false;}
 }
+const gardenNotes={
+ starter:'Two trays for trying a new flavour alongside a favourite.',
+ window:'A row of three trays for a bright sill.',
+ 'long-window':'Spread four crops side by side along a longer sill.',
+ steps:'Three planting spots step up from front to back.',
+ tower:'Three trays share one footprint. Check that light reaches the lower leaves.',
+ terrace:'Four trays at different heights keep several flavours within reach.',
+ ladder:'Two staggered rows give six crops their own places.',
+ canopy:'Seven growing spots branch out across two wings.',
+ treehouse:'Nine growing spots at different heights for a bigger mix of crops.'
+};
 function kitCard(p){
   const card=node('article');
   const a=link('',url(p));a.append(photo(p));a.setAttribute('aria-label','Explore '+p.name);
@@ -128,7 +139,9 @@ function productPage(p){
   const section=find('#product');section.hidden=false;
   document.title=name(p)+' | Mycelis storefront';
   const img=photo(p);if(img)section.append(img);
-  section.append(node('h2',name(p)),node('p',p.description));
+  section.append(node('h2',name(p)),node('p',gardenNotes[p.id]||p.description));
+  if(p.group==='Growing kits')section.append(node('strong',p.positions+' trays · '+p.mats+' seed mats'),node('p','Grow in a bright indoor spot and water your trays by hand.'),link('How to grow your first tray','guides.html#mats'));
+  if(p.group==='Seed mats')section.append(link('Find meal pairings and build a mix','refills.html#bundle'));
   if(p.contents)section.append(contents(p));
   section.append(productControls(p),link('View cart →','#cart'));
 }
@@ -136,7 +149,9 @@ function shopTile(product){
   const tile=node('article');
   const title=node('h3');
   title.append(link(product.name==='Variety tag'?'Variety labels':product.group==='Seed mats'?product.variant:name(product),url(product)));
-  tile.append(photo(product),title,productControls(product));
+  tile.append(photo(product),title);
+  if(product.group==='Growing kits')tile.append(node('p',gardenNotes[product.id]),node('small',product.positions+' trays · '+product.mats+' seed mats'));
+  tile.append(productControls(product));
   return tile;
 }
 function department(id,choices){
@@ -159,7 +174,7 @@ function renderCart(){
   if(sessionStorage.getItem('mycelis-retired-set')){notice('A discontinued item was removed. Your other selections are still in your cart.');sessionStorage.removeItem('mycelis-retired-set');}
   const q=quoteStore(c);
   target.replaceChildren();
-  if(!q.lines.length&&!q.designs.length){target.append(node('p','Your cart is empty.'),link('Explore growing kits ↑','#kits'));return;}
+  if(!q.lines.length&&!q.designs.length){target.append(node('p','Your cart is empty.'),link('Meet the two-tray Starter','starter-kit.html'),link('Find greens for a meal','refills.html#bundle'));return;}
   function update(fn){
     if(mutate(()=>change(fn)))renderCart();
   }
@@ -223,6 +238,7 @@ function renderCart(){
   const checkout=button('Test checkout',()=>{
     const url=new URL('https://mycelis-virelis-private-store.growmycelis.workers.dev/store/modular-checkout.html');
     url.hash=new URLSearchParams({cart:JSON.stringify(c)}).toString();
+    window.dispatchEvent(new CustomEvent('mycelis:discovery',{detail:{event:'test_checkout_start'}}));
     location.assign(url);
   });
   if(q.held.length)target.append(node('p',q.held.join(', ')+' is currently unavailable. Remove it to continue.'));
@@ -233,7 +249,7 @@ function renderCart(){
 }
 if(preview){
   const status=node('p');status.dataset.previewStatus='';status.setAttribute('role','status');preview.before(status);
-  preview.append(...kits.map(kitCard));
+  preview.append(...kits.filter(p=>!preview.dataset.kitPreviews || p.id===preview.dataset.kitPreviews).map(kitCard));
 }else{
   const kitGrid=find('[data-store-kits]');kitGrid.className='purchase-grid';kitGrid.append(...kits.map(shopTile));
   department('parts',products.filter(p=>['Parts','Bases','Replacement parts','Expansion parts'].includes(p.group)));

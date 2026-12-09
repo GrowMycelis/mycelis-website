@@ -1,5 +1,6 @@
 import {packPolicy,packQuote,dollars} from './pack-pricing.mjs?v=2';
 import {createVarietyPhoto} from './variety-photo.js?v=20261208-greens';
+import {signal} from './discovery-events.mjs';
 import {cart,change} from './store-cart.mjs';
 import {products} from './store-products.mjs';
 import {quoteStore} from './store-quote.mjs';
@@ -11,12 +12,13 @@ const season = ['summer', 'autumn', 'winter', 'spring'][Math.floor((month % 12) 
 const seasonal = filter.querySelector('[value="seasonal"]');
 seasonal.textContent = season[0].toUpperCase() + season.slice(1) + ' cooking picks';
 seasonal.hidden = false;
-const requestedFilter = new URLSearchParams(location.search).get('flavour');
+const params=new URLSearchParams(location.search);
+const requestedFilter=params.has('pick')?'pick-'+params.get('pick'):params.get('flavour');
 if ([...filter.options].some(option => option.value === requestedFilter)) filter.value = requestedFilter;
 
 function filterRows() {
   for (const row of rows) {
-    row.hidden = filter.value === 'seasonal' ? row.dataset.season !== season
+    row.hidden = filter.value.startsWith('pick-') ? !row.dataset.picks.split(' ').includes(filter.value.slice(5)) : filter.value === 'seasonal' ? row.dataset.season !== season
       : filter.value !== 'All flavours' && row.dataset.family !== filter.value;
   }
 }
@@ -28,8 +30,6 @@ for(const tier of packPolicy.tiers){
   find('[data-pack-tiers]').append(item);
 }
 const top=packPolicy.tiers.at(-1);
-find('[data-pack-hook]').textContent='Grow from just $'+Number((top.cents/100/(top.packs*packPolicy.mats)).toFixed(2))+' per mat.';
-find('[data-pack-disclosure]').textContent='At '+top.packs+' packs containing '+top.packs*packPolicy.mats+' mats.';
 find('[data-pack-minimum]').textContent='NZ$25 merchandise minimum for refills, including mixed parts orders. No minimum with a complete garden or at markets.';
 let lastStage=0;
 function refresh(){
@@ -58,7 +58,18 @@ function refresh(){
   }
   lastStage=stage?.packs||0;find('[data-reset]').disabled=!q.packs;find('[data-store-mix]').disabled=!q.packs;
 }
-filter.onchange=filterRows;find('[data-reset]').onclick=()=>{counts.clear();refresh();filter.focus();};
+function selectShelf(){
+  filterRows();signal('variety_exploration',{filter:filter.value});const url=new URL(location.href);url.searchParams.delete('flavour');url.searchParams.delete('pick');
+  if(filter.value.startsWith('pick-'))url.searchParams.set('pick',filter.value.slice(5));
+  else if(filter.value!=='All flavours')url.searchParams.set('flavour',filter.value);
+  history.replaceState(history.state,'',url);
+}
+filter.onchange=selectShelf;
+document.querySelectorAll('.seed-collections a').forEach(a=>a.onclick=e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  e.preventDefault();filter.value='pick-'+new URL(a.href).searchParams.get('pick');selectShelf();filter.focus();
+});
+find('[data-reset]').onclick=()=>{counts.clear();refresh();filter.focus();};
 for(const row of rows){
   const photo=row.querySelector('[data-serving-photo]');createVarietyPhoto(photo,{name:row.dataset.name,meal:photo.dataset.servingPhoto});
   const counter=row.querySelector('.counter');counter.classList.add('mat-quantity');
