@@ -96,12 +96,19 @@ const gardenNotes={
  canopy:'Seven growing spots branch out across two wings.',
  treehouse:'Nine growing spots at different heights for a bigger mix of crops.'
 };
+function chooseKit(p){
+  return button('Choose kit',()=>{
+    if(p.held||!mutate(()=>add(kitSku(p.id,'chalk',Array(p.mats/3).fill('br')),1)))return;
+    if(preview){location.assign('storefront.html#expand');return;}
+    renderCart();location.hash='expand';
+  });
+}
 function kitCard(p){
   const card=node('article');
   const a=link('',url(p));a.append(photo(p));a.setAttribute('aria-label','Explore '+p.name);
   card.append(a,node('h3',p.name),node('p',p.positions+' growing positions · '+p.mats+' seed mats'),node('strong',dollars(p.price)));
   if(preview&&p.held){card.append(node('small','Currently unavailable'));}else if(preview){
-    card.append(link('Customise '+p.name+' →',url(p)));
+    card.append(chooseKit(p));
   }else { a.append(...Array.from(card.children).slice(1)); }
   return card;
 }
@@ -132,7 +139,7 @@ function productControls(p,detail=false){
   }
   if(p.group==='Growing kits'){
     panel.append(node('p',dollars(p.price)+' per kit'));
-    if(!detail){panel.append(link('Customise '+p.name+' →',url(p)));return panel;}
+    if(!detail){panel.append(chooseKit(p));return panel;}
     const qty=quantity(1,p.name+' kit quantity'),label=node('label','Kits ');label.append(qty);
     panel.append(label,button('Add kit & continue →',()=>{
       if(!qty.reportValidity())return;
