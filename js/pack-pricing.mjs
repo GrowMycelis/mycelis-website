@@ -8,7 +8,7 @@ export function packQuote(packs,hardware=false,limit=packPolicy.maxPacks){
   if(!Number.isSafeInteger(packs)||packs<0||packs>limit)throw Error('Invalid pack quantity.');
   const best=[0];
   for(let n=1;n<=packs;n++){
-    best[n]=Math.min(...tiers.filter(t=>t.packs<=n).map(t=>best[n-t.packs]+t.cents));
+    best[n]=Math.min(...tiers.map(t=>best[Math.max(0,n-t.packs)]+t.cents));
   }
   const cents=best[packs],next=tiers.find(t=>t.packs>packs);
   return {packs,mats:packs*mats,cents,savings:packs*tiers[0].cents-cents,
