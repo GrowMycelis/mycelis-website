@@ -52,12 +52,7 @@ let rotation=shared && Number.isInteger(view) && view>=0 && view<4 ? view : 0;
 let tool='build', colour='sage', choosing=false, preview=null;
 let pendingTray=null;
 let showLesson=intro;
-try { if(sessionStorage.getItem('mycelis-placed-tray'))showLesson=false; } catch {}
-function completeLesson(){
-  if(!intro)return;
-  showLesson=false;
-  try { sessionStorage.setItem('mycelis-placed-tray','1'); } catch {}
-}
+let guideObserver;
 function newTray(){return intro?(pendingTray ||= randomTray()):{crop:select.value,finish:colour};}
 const quickUndo=find('[data-quick-undo]');
 let fadeTimer, hideTimer;
@@ -285,7 +280,7 @@ function dropAt(x,y,z,source){
   remember();
   if(source)garden.delete(source);
   garden.set(pos,tray);
-  if(!source)completeLesson();
+  if(!source)showLesson=false;
   resetPlacement();
   motion=matchMedia('(prefers-reduced-motion: reduce)').matches?null:{pos,tool:'build',start:performance.now()};
   save();refresh();
@@ -718,20 +713,37 @@ function suggestedSpot(){
   }
   return available.reduce((best,m)=>!best||score(m)>score(best)?m:best,null);
 }
+function attachGuide(b,seed){
+  b.classList.add('guided-spot');
+  const hand=document.createElement('img');hand.className='demo-hand';hand.alt='';hand.draggable=false;
+  hand.src='assets/guide-hand.svg';hand.width=46;hand.height=52;
+  const ghost=document.createElement('canvas');ghost.width=ghost.height=160;
+  ghost.setAttribute('aria-hidden','true');
+  ghost.getContext('2d').drawImage(sprite(newTray(),seed),0,0,160,160);
+  b.append(ghost,hand);
+  guideObserver=new IntersectionObserver(entries=>{
+    if(!b.isConnected || !entries.some(entry=>entry.intersectionRatio>=.65))return;
+    b.classList.add('first-tray-demo');guideObserver.disconnect();
+  },{threshold:.65});
+  guideObserver.observe(b);
+}
 function renderTargets(){
+  guideObserver?.disconnect();
   targets.replaceChildren();buttons=[];
   const add=(x,y,z)=>{
     const button=document.createElement('button');button.type='button';button.className='play-point';
     buttons.push({x,y,z,button});targets.append(button);return button;
   };
   if(choosing){
+    const guide=showLesson && !moveFrom && tool==='build' ? suggestedSpot() : null;
     for(const m of available){
       const {x,y,z}=m,b=add(x,y,z);
       b.classList.add('mount');b.dataset.mount=key(x,y,z);b.textContent='+';
       if(!Number.isInteger(z))b.dataset.clip='';
       b.setAttribute('aria-label','Place tray · '+mountName(z)+', column '+(x+1)+', row '+(y+1));
       b.onfocus=e=>{if(e.target.matches(':focus-visible')){preview=m;draw();}};
-      b.onclick=e=>{if(precise || !e.detail){e.stopPropagation();dropAt(x,y,z,moveFrom);}};
+      if(m===guide)attachGuide(b,x+y);
+      b.onclick=e=>{if(m===guide || precise || !e.detail){e.stopPropagation();dropAt(x,y,z,moveFrom);}};
     }
   }else{
     // DOM hit areas follow the same paint order as their tray sprites.
@@ -753,22 +765,7 @@ function renderTargets(){
       b.classList.add('suggested-spot');b.dataset.suggested=key(x,y,z);
       b.setAttribute('aria-label','Add a tray here, column '+(x+1)+', row '+(y+1));
       b.textContent='+';
-      if(showLesson){
-        showLesson=false;
-        // Start when the spot enters view, including layouts where the board begins below the fold.
-        const observer=new IntersectionObserver(entries=>{
-          if(!b.isConnected || entries.some(entry=>entry.isIntersecting)){
-            observer.disconnect();
-            if(b.isConnected)b.classList.add('first-tray-demo');
-          }
-        },{threshold:0.65});
-        observer.observe(b);
-        const ghost=document.createElement('canvas');ghost.width=ghost.height=160;
-        ghost.setAttribute('aria-hidden','true');
-        ghost.getContext('2d').drawImage(sprite(newTray(),x+y),0,0,160,160);
-        const hand=document.createElement('span');hand.className='demo-hand';hand.setAttribute('aria-hidden','true');
-        b.append(ghost,hand);
-      }
+      if(showLesson)attachGuide(b,x+y);
       b.onclick=e=>{e.stopPropagation();dropAt(x,y,z,null);};
     }
   }
