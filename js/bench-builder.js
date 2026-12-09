@@ -51,6 +51,13 @@ const view=Number(new URLSearchParams(location.search).get('view'));
 let rotation=shared && Number.isInteger(view) && view>=0 && view<4 ? view : 0;
 let tool='build', colour='sage', choosing=false, preview=null;
 let pendingTray=null;
+let showLesson=intro;
+try { if(sessionStorage.getItem('mycelis-placed-tray'))showLesson=false; } catch {}
+function completeLesson(){
+  if(!intro)return;
+  showLesson=false;
+  try { sessionStorage.setItem('mycelis-placed-tray','1'); } catch {}
+}
 function newTray(){return intro?(pendingTray ||= randomTray()):{crop:select.value,finish:colour};}
 const quickUndo=find('[data-quick-undo]');
 let fadeTimer, hideTimer;
@@ -278,6 +285,7 @@ function dropAt(x,y,z,source){
   remember();
   if(source)garden.delete(source);
   garden.set(pos,tray);
+  if(!source)completeLesson();
   resetPlacement();
   motion=matchMedia('(prefers-reduced-motion: reduce)').matches?null:{pos,tool:'build',start:performance.now()};
   save();refresh();
@@ -701,6 +709,15 @@ world.addEventListener('click',e=>{
 function trayPaintOrder(a,b){
   return projection(a.x,a.y,0)[1]-projection(b.x,b.y,0)[1] || a.z-b.z;
 }
+// Use a supported, preferably ground-level spot towards the front, clear of existing trays.
+function suggestedSpot(){
+  const occupied=assembly.pieces.map(p=>projection(p.x,p.y,p.z));
+  function score(m){
+    const clearance=Math.min(95,...occupied.map(([x,y])=>Math.hypot(x-m.u,(y-m.v)*1.35)));
+    return clearance+(m.z===0?45:0)+m.v*.08;
+  }
+  return available.reduce((best,m)=>!best||score(m)>score(best)?m:best,null);
+}
 function renderTargets(){
   targets.replaceChildren();buttons=[];
   const add=(x,y,z)=>{
@@ -731,6 +748,29 @@ function renderTargets(){
       b.title=b.disabled?'Remove the trays this frame supports first':name;
       b.onclick=e=>{e.stopPropagation();apply(x,y,z,!e.detail);};
     }
+    if(intro && tool==='build' && available.length){
+      const {x,y,z}=suggestedSpot(),b=add(x,y,z);
+      b.classList.add('suggested-spot');b.dataset.suggested=key(x,y,z);
+      b.setAttribute('aria-label','Add a tray here, column '+(x+1)+', row '+(y+1));
+      b.textContent='+';
+      if(showLesson){
+        showLesson=false;
+        // Start when the spot enters view, including layouts where the board begins below the fold.
+        const observer=new IntersectionObserver(entries=>{
+          if(!b.isConnected || entries.some(entry=>entry.isIntersecting)){
+            observer.disconnect();
+            if(b.isConnected)b.classList.add('first-tray-demo');
+          }
+        },{threshold:0.65});
+        observer.observe(b);
+        const ghost=document.createElement('canvas');ghost.width=ghost.height=160;
+        ghost.setAttribute('aria-hidden','true');
+        ghost.getContext('2d').drawImage(sprite(newTray(),x+y),0,0,160,160);
+        const hand=document.createElement('span');hand.className='demo-hand';hand.setAttribute('aria-hidden','true');
+        b.append(ghost,hand);
+      }
+      b.onclick=e=>{e.stopPropagation();dropAt(x,y,z,null);};
+    }
   }
 }
 function refresh(){
@@ -756,7 +796,9 @@ function refresh(){
   if(choosing)hideQuickUndo();
   const hints={carry:'Tap a tray to lift out its reservoir and greens together.',build:'Drag Add tray into the garden, or tap it and pick a spot.',move:'Drag a tray, or tap it and pick a new spot.',plant:'Pick a seed mat, then tap a tray.',paint:'Pick a colour, then tap a tray.',remove:'Tap a tray to remove it. Remove dependent trays first.'};
   find('[data-hint]').textContent=choosing?(available.length?'Tap a spot to place your tray.':'There’s no open spot for this tray.'):hints[tool];
-  if(choosing && available.some(m=>m.z>0) && !precise)
+  if(intro && tool==='build' && !choosing)find('[data-hint]').textContent=available.length?'Use the garden + for a suggested spot, or Add tray to choose your own.':'Your garden is full. Remove a tray to make space.';
+  if(intro && choosing && available.length)find('[data-hint]').textContent=moveFrom?'Choose a new spot for this tray.':'Choose a + in the garden.';
+  if(!intro && choosing && available.some(m=>m.z>0) && !precise)
     find('[data-hint]').textContent+=' Snap beside a raised tray to share its frame.';
   if(find('[data-height-control]'))find('[data-height-control]').hidden=!precise;
   for(const b of builder.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String((b.dataset.mode==='precise')===precise));
@@ -802,6 +844,7 @@ if(intro)save();
 find('[data-review]')?.addEventListener('click',()=>{carried=null;carryMotion=null;draw();},true);
 find('[data-review]')?.addEventListener('click',()=>{if(!garden.size){find('[data-hint]').textContent='Place a tray to take your garden to the storefront.';return;}try{addGarden({version:1,revision,columns,rows,frame:shared?.frame || 'minimal',trays:[...garden]});}catch{find('[data-hint]').textContent='Could not save this garden. Check browser storage or remove a saved garden.';}});
 if(shared){
+  if(!intro && new URLSearchParams(location.search).has('view'))find('[data-editor-intro]').textContent='Your garden is open in the full editor. Choose Plant or Colour, then select a tray.';
   save();
   try{sessionStorage.setItem('mycelis-frame-mode',shared.frame);}catch{}
   const url=new URL(location.href);url.searchParams.delete('garden');url.searchParams.delete('review');history.replaceState(history.state,'',url);

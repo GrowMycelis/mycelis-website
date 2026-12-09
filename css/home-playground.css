@@ -38,3 +38,23 @@
   .home-garden-caption { font-size: .8125rem; }
 }
 .tray-feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(1rem,4vw,4rem);margin:clamp(2rem,5vw,4.5rem) var(--page-gutter);padding:clamp(1rem,3vw,2.5rem);background:#f2f1e9;border-radius:12px;color:#283c30}.tray-feature img{width:100%;height:auto}.tray-feature p{max-width:40ch;margin:1rem 0}.tray-feature a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline}@media(max-width:640px){.tray-feature{grid-template-columns:1fr}.tray-feature img{max-height:12rem;object-fit:contain}}
+
+.home-garden-links {align-items:flex-start}
+.editor-options {max-width:26ch}
+.editor-options summary {cursor:pointer;min-height:44px;line-height:44px;color:#304b38}
+.editor-options p {margin:.15rem 0}
+.editor-options summary:focus-visible {outline:3px solid #344f38;outline-offset:2px}
+.home-playground .suggested-spot {width:44px;height:44px;min-height:44px;border:2px solid white;border-radius:50%;background:#274d36;color:white;font:600 1.6rem/1 system-ui;box-shadow:0 2px 6px #18312145;z-index:1}
+.home-playground .mount {background:#fffdf2;color:#25472d;border:1px solid #6e8767}
+.suggested-spot canvas,.suggested-spot .demo-hand {pointer-events:none;opacity:0}
+.play-world .suggested-spot canvas {position:absolute;inset:auto;width:5.7rem;height:5.7rem}
+.demo-hand {position:absolute;left:50%;top:50%;width:30px;height:32px;background:center/contain no-repeat url('../assets/guide-hand.svg')}
+@media(prefers-reduced-motion:no-preference){
+  .first-tray-demo .demo-hand {animation:garden-tap 3.4s ease-out .35s 1 both}
+  .first-tray-demo canvas {animation:garden-tray 3.4s ease-out .35s 1 both}
+}
+@keyframes garden-tap {0%{opacity:0;transform:translate(22px,24px)}18%{opacity:1}36%,46%{opacity:1;transform:translate(-4px,-6px) scale(.93)}60%,100%{opacity:0;transform:translate(8px,10px)}}
+@keyframes garden-tray {0%,42%{opacity:0;transform:translateY(-14px)}58%,77%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(0)}}
+
+/* Keep the board still as the instruction changes between steps. */
+.home-playground [data-hint] {min-block-size:2lh}
