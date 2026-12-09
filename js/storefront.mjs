@@ -1,5 +1,5 @@
 import {products} from './store-products.mjs';
-import {catalogue,quoteStore,availableSpares,stockKey,stockOf} from './store-quote.mjs';
+import {catalogue,quoteStore,availableSpares,spareCapacity} from './store-quote.mjs';
 import {add,cart,change} from './store-cart.mjs';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy} from './pack-pricing.mjs';
@@ -70,6 +70,7 @@ const cadParts=new Set([
   "variety-tag-tasty-tendrils-pea"
 ]);
 function photo(p){
+  if(p.parts)return photo(catalogue.get(Object.keys(p.parts)[0]));
   if(cadParts.has(p.base||p.id))return Object.assign(node('img'),{src:'assets/parts-cad/'+(p.base||p.id)+'.webp',alt:'CAD rendering of '+name(p),loading:'lazy'});
   const variety=crops.find(c=>c.name===p.variant);
   const src=p.image||(p.group==='Seed mats'&&variety?'assets/virelis/varieties/greens/'+variety.slug+'.webp':null);
@@ -99,7 +100,7 @@ function quantity(start,label,min=1){
 function productControls(p){
   const panel=node('div');panel.className='product-controls';
   if(coloured.includes(p.base||p.id)||p.name==='Variety tag'){
-    panel.append(node('p',dollars(p.price)+' each'),mixControls(p.name==='Variety tag'?{labels:p.id}:{[p.base||p.id]:1},addedMix));return panel;
+    panel.append(node('p',dollars(p.price)+' each'+(p.name==='Variety tag'||['shelf-rail','universal-support-rod'].includes(p.base||p.id)?' · Buy 4, choose 1 free':'')),mixControls(p.name==='Variety tag'?{labels:p.id}:{[p.base||p.id]:1},addedMix));return panel;
   }
   const refill=p.group==='Seed mats',step=refill?3:1;
   const qty=quantity(step,name(p)+' quantity',step);qty.step=step;
@@ -149,24 +150,32 @@ function department(id,choices){
   if(secondary.childElementCount)section.append(replacements);
 }
 function spareSelection(c,q,choices){
-  const section=node('section');
-  section.append(node('h3','A little extra, on us.'),node('p','Every garden deserves a little room to grow. Choose a few complimentary pieces to keep as spares or use in your next creation.'));
+  const section=node('section');section.className='reward-card';
+  section.append(node('h3','Buy 4, choose 1 free'),node('p',q.eligible+' paid rods, rails and labels · '+q.allowance+' free to choose. Mix colours and varieties.'));
   const used=Object.values(c.gifts).reduce((sum,n)=>sum+n,0);
   const meter=Object.assign(node('progress'),{max:q.allowance,value:used});
   meter.setAttribute('aria-label','Complimentary pieces selected');
-  section.append(node('p','Choose up to '+q.allowance+' complimentary pieces · '+(q.allowance-used)+' remaining'),meter);
+  section.append(node('p','Choose up to '+q.allowance+' complimentary pieces · '+(q.allowance-used)+' remaining'),meter,node('p',(q.eligible+used)+' offer pieces selected · '+used+' complimentary'));
+  const groups=new Map();
+  for(const [id,n] of Object.entries(c.gifts)){
+    const p=catalogue.get(id),line=node('div');line.className='reward-picked';line.append(photo(p),node('span',n+' × '+name(p)),node('strong',dollars(0)));section.append(line);
+  }
   for(const p of choices){
-    const n=c.gifts[p.id]||0,label=node('label',name(p)+' · NZ$0 ');
+    if(!groups.has(p.name)){
+      const group=node('details');group.dataset.rewardGroup=p.name;group.append(node('summary',p.name==='Variety tag'?'Variety labels':p.name+'s'));groups.set(p.name,group);section.append(group);
+    }
+    const n=c.gifts[p.id]||0,label=node('label',name(p)+(p.variant?'': ' · chalk')+' · NZ$0 ');
     const input=quantity(n,'Complimentary '+name(p),0);
-    input.max=Math.min(stockOf(p)-(q.paidAllocation[stockKey(p.id)]||0),n+q.allowance-used);
+    input.max=Math.min(spareCapacity(p,q.paidAllocation),n+q.allowance-used);
     input.onchange=()=>{if(input.reportValidity()&&mutate(()=>change(c=>{if(+input.value)c.gifts[p.id]=+input.value;else delete c.gifts[p.id];})))renderCart();};
-    label.append(input);section.append(label);
+    label.append(input);groups.get(p.name).append(label);
   }
   section.append(button('Skip complimentary parts',()=>{if(mutate(()=>change(c=>{c.gifts={};})))renderCart();}));
   return section;
 }
 function renderCart(){
   const target=find('[data-cart]');
+  const openRewards=[...target.querySelectorAll('[data-reward-group][open]')].map(d=>d.dataset.rewardGroup);
   const expanded=target.querySelector('[data-expansion]')?.open;
   let c;
   try{c=cart();}catch{target.replaceChildren(node('p','Your saved cart could not be opened.'),button('Start a new cart',()=>{localStorage.removeItem('mycelis-store-cart-v1');renderCart();}));return;}
@@ -183,7 +192,7 @@ function renderCart(){
   for(const {id,n,unit,total} of q.lines){
     const p=catalogue.get(id),row=node('article');row.className='cart-line';
     const img=photo(p);if(img)row.append(img);
-    const detail=node('div');detail.append(link(name(p),url(p)));
+    const detail=node('div');detail.append(p.parts?node('strong',p.name):link(name(p),url(p)));
     if(p.contents)detail.append(contents(p));
     const step=p.group==='Seed mats'?3:1;
     const input=quantity(n*step,name(p)+' cart quantity',step);input.step=step;input.max=step*1000;
@@ -223,11 +232,11 @@ function renderCart(){
     }
     target.append(details);
   }
-  if(q.hardwareSaving)target.append(node('p','Automatic component savings · '+dollars(q.hardwareSaving)));
+
   if(q.refill.savings)target.append(node('p','Mixed refill discount −'+dollars(q.refill.savings)));
   target.append(node('h3','Subtotal · '+(q.subtotal===null?'Pricing pending':dollars(q.subtotal))));
   if(q.refill.shortfall)target.append(node('p','Add '+q.refill.shortfall*3+' more mats for a refill-only order.'));
-  if(q.lines.some(l=>catalogue.get(l.id).contents)){
+  if(q.lines.some(l=>catalogue.get(l.id).group==='Growing kits')){
     const extras=node('details');extras.append(node('summary','Optional extras'));target.append(extras);
     if(!c.items['watering-bottle'])extras.append(button('Add a watering bottle · NZ$3',()=>update(c=>{c.items['watering-bottle']=1;})));
     extras.append(link('Choose extra seed mat varieties','refills.html#bundle'));
@@ -240,7 +249,8 @@ function renderCart(){
   checkout.disabled=q.subtotal===null || q.refill.shortfall>0;
   const spares=availableSpares(q.paidAllocation);
   if(q.allowance&&spares.length)target.append(spareSelection(c,q,spares));
-  else if(q.allowance){const info=node('aside');info.append(node('h3','A little extra, on us.'),node('p','Your cart qualifies for up to '+q.allowance+' complimentary pieces. Spare stock has not been released yet.'));target.append(info);}
+  else if(q.allowance){const info=node('aside');info.append(node('h3','A little extra, on us.'),node('p','Your cart qualifies for '+q.allowance+' complimentary pieces. None are available for this selection.'));target.append(info);}
+  for(const d of target.querySelectorAll('[data-reward-group]'))d.open=openRewards.includes(d.dataset.rewardGroup);
   target.append(checkout,node('p',q.subtotal===null?'Checkout needs a price for every item.':'Private test checkout · Preview password required. No real payments.'));
 
 
@@ -251,12 +261,12 @@ if(preview){
 }else{
   const kitGrid=find('[data-store-kits]');kitGrid.className='purchase-grid';kitGrid.append(...kits.map(shopTile));
   department('parts',products.filter(p=>['Parts','Bases','Replacement parts','Expansion parts'].includes(p.group)));
-  const expansion=node('section');expansion.append(node('h3','Expand your garden'),node('p','Choose a starting set, then adjust the pieces and colours. Physical fit is awaiting validation.'));
+  const expansion=node('section');expansion.append(node('h3','Expand your garden'),node('p','Choose a fixed set, then mix colours within its included quantities. Physical fit is awaiting validation.'));
   const grid=node('div');grid.className='purchase-grid';
-  for(const [name,price,parts] of bundles){
+  for(const [index,[name,price,parts]] of bundles.entries()){
     const tile=node('article'),pics=node('div');pics.className='bundle-pics';
     for(const id of Object.keys(parts))pics.append(photo(catalogue.get(id)));
-    tile.append(pics,node('h3',name),node('p',Object.entries(parts).map(([id,n])=>n+' × '+catalogue.get(id).name).join(' · ')),mixControls(parts,addedMix));grid.append(tile);
+    tile.append(pics,node('h3',name),node('p',Object.entries(parts).map(([id,n])=>n+' × '+catalogue.get(id).name).join(' · ')),mixControls(parts,addedMix,index));grid.append(tile);
   }
   expansion.append(grid);find('#parts').append(expansion);
   const labels=products.filter(p=>p.name==='Variety tag');

@@ -1,12 +1,12 @@
 import {coloured,bundles} from './retail.mjs';
-import {catalogue,quoteStore} from './store-quote.mjs';
+import {bundleSku,catalogue,quoteStore} from './store-quote.mjs';
 import {change} from './store-cart.mjs';
 import {finishes} from './modular-catalog.mjs?v=15';
 import {dollars} from './pack-pricing.mjs';
 const el=(tag,text)=>Object.assign(document.createElement(tag),text==null?{}:{textContent:text});
 const button=(label,action)=>Object.assign(el('button',label),{type:'button',onclick:action});
 const title=s=>s[0].toUpperCase()+s.slice(1);
-export function mixControls(groups,after){
+export function mixControls(groups,after,index=null){
   const box=el('div');box.className='mix-controls';
   const rows=[];
   const summary=el('output');summary.setAttribute('aria-live','polite');
@@ -15,14 +15,21 @@ export function mixControls(groups,after){
     try{const items=selection();change(c=>{for(const [id,n] of Object.entries(items))c.items[id]=(c.items[id]||0)+n;});after();}
     catch{summary.textContent='Check the quantities and try again.';}
   });
-  function selection(){return Object.fromEntries(rows.filter(r=>Number(r.input.value)>0).map(r=>[r.id,Number(r.input.value)]));}
+  function selection(){
+    const chosen=Object.fromEntries(rows.filter(r=>Number(r.input.value)>0).map(r=>[r.id,Number(r.input.value)]));
+    if(index===null)return chosen;
+    for(const [base,n] of Object.entries(groups)){
+      if(finishes.reduce((sum,f)=>sum+(chosen[base+'::'+f]||0),0)!==n)throw Error('Choose '+n+' × '+catalogue.get(base).name+' across the colours.');
+    }
+    return {[bundleSku(index,chosen)]:1};
+  }
   function refresh(){
-    const items=selection(),n=Object.values(items).reduce((a,b)=>a+b,0);
     try{
+      const items=selection(),n=Object.values(items).reduce((a,b)=>a+b,0);
       const q=quoteStore({items});
-      summary.textContent=n+' piece'+(n===1?'':'s')+' · '+dollars(q.subtotal)+(n>1?' · '+dollars(q.subtotal/n)+' each on average':'')+(q.hardwareSaving?' · Save '+dollars(q.hardwareSaving):'');
+      summary.textContent=index!==null?'Fixed set · '+dollars(q.subtotal):n+' paid · '+dollars(q.subtotal)+(q.eligible?' · '+q.allowance+' free to choose':'');
       add.disabled=!n;
-    }catch{summary.textContent='Check your quantity';add.disabled=true;}
+    }catch(e){summary.textContent=e.message;add.disabled=true;}
   }
   for(const [base,initial] of Object.entries(groups)){
     const labels=base==='labels',all=labels?[...catalogue.values()].filter(p=>p.name==='Variety tag'):finishes.map(f=>catalogue.get(base+'::'+f));
