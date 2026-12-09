@@ -66,8 +66,8 @@ function productControls(p){
   const price=p.price!==null?dollars(p.price):refill?'NZ$4.50 per three mats':'Price pending';
   const shortcuts={'removable-growing-tray':[1,2,4],'retaining-tray-holder':[1,2,4],'universal-support-rod':[1,4,8,16],'shelf-rail':[1,2,4,8]};
   const options=shortcuts[p.id]||(p.name==='Curved base connector'?[1,2,4]:[]);
-  for(const n of options)label.append(button(String(n),()=>{qty.value=n;}));
-  panel.append(node('p',price+' · '+p.status),label,button('Add to cart',()=>{
+  if(!find('.shop') || location.hash==='#product')for(const n of options)label.append(button(String(n),()=>{qty.value=n;}));
+  panel.append(node('p',price),label,button('Add to cart',()=>{
     if(!qty.reportValidity())return;
     if(mutate(()=>add(p.id,Number(qty.value)/step))){renderCart();notice(name(p)+' added. ');find('[data-notice]').append(link('View cart','#cart'));}
   }));
@@ -87,33 +87,24 @@ function productPage(p){
   if(p.contents)section.append(contents(p));
   section.append(productControls(p),link('View cart →','#cart'));
 }
+function shopTile(product){
+  const tile=node('article');
+  const title=node('h3');
+  title.append(link(product.group==='Seed mats'?product.variant:name(product),url(product)));
+  tile.append(photo(product),title,productControls(product));
+  return tile;
+}
 function department(id,choices){
-  const section=find('#'+id),select=node('select'),panel=node('article');
-  if(id==='parts'){
-    const nav=node('nav');nav.setAttribute('aria-label','Parts options');
-    nav.append(link('Expand my garden →','builder.html'));
-    function filterChoices(list){select.replaceChildren(...list.map(p=>new Option(name(p),p.id)));show();}
-    nav.append(button('Replace a part',()=>filterChoices(choices.filter(p=>['Parts','Replacement parts'].includes(p.group)))),button('Browse all parts',()=>filterChoices(choices)));
-    section.append(nav);
+  const section=find('#'+id);
+  const grid=node('div');grid.className='purchase-grid';section.append(grid);
+  const replacements=node('details');
+  const secondary=node('div');secondary.className='purchase-grid';
+  replacements.append(node('summary','Kit-specific replacements'),secondary);
+  for(const product of choices){
+    const isReplacement=/^(contour-base-set-|canopy-base-panel-|treehouse-base-panel-)/.test(product.id);
+    (isReplacement?secondary:grid).append(shopTile(product));
   }
-  const label=node('label','Choose a '+({refills:'variety',parts:'component',accessories:'product'}[id])+' ');
-  for(const p of choices)select.add(new Option(name(p),p.id));
-  label.append(select);section.append(label,panel);
-  function show(){
-    const p=catalogue.get(select.value),img=photo(p);panel.replaceChildren();
-    if(img)panel.append(img);
-    panel.append(productControls(p),link('Details',url(p)));
-  }
-  select.onchange=show;show();
-  if(id==='refills'){
-    const gallery=node('div');gallery.className='crop-gallery';
-    for(const p of choices){
-      const choice=button('',()=>{select.value=p.id;show();for(const b of gallery.children)b.setAttribute('aria-pressed',String(b===choice));});
-      choice.setAttribute('aria-pressed',String(select.value===p.id));
-      choice.append(photo(p),node('span',p.variant));gallery.append(choice);
-    }
-    label.hidden=true;panel.before(gallery);
-  }
+  if(secondary.childElementCount)section.append(replacements);
 }
 function spareSelection(c,q,choices){
   const section=node('section');
@@ -199,7 +190,7 @@ if(preview){
   const status=node('p');status.dataset.previewStatus='';status.setAttribute('role','status');preview.before(status);
   preview.append(...kits.map(kitCard));
 }else{
-  find('[data-store-kits]').append(...kits.map(kitCard));
+  const kitGrid=find('[data-store-kits]');kitGrid.className='purchase-grid';kitGrid.append(...kits.map(shopTile));
   department('parts',products.filter(p=>['Parts','Bases','Replacement parts','Expansion parts'].includes(p.group)));
   department('accessories',products.filter(p=>p.group==='Accessories'));
   department('refills',products.filter(p=>p.group==='Seed mats'));
