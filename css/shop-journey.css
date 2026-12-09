@@ -9,3 +9,5 @@ body:has(.shop>section:not([hidden]) .journey-next) .site-footer{padding-bottom:
 html:has(.shop){scroll-padding-bottom:4.75rem}
 
 .kit-pack summary{display:flex;align-items:center;gap:.6rem;cursor:pointer;min-height:46px}.kit-pack summary img{width:3rem;height:2.6rem;object-fit:cover;border-radius:.4rem}.kit-pack summary small{margin-left:auto;text-decoration:underline}.kit-varieties{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(7rem,100%),1fr));gap:.4rem}.shop .kit-varieties button{display:grid;align-content:start;gap:.3rem;margin:0;padding:.35rem;text-align:left}.kit-varieties img{width:100%;height:3.3rem;object-fit:cover;border-radius:.25rem}.kit-varieties [aria-pressed=true]{outline:2px solid #365438}
+
+.shop [data-pack]>.pack-stepper{margin:.5rem .75rem;padding:0}.shop [data-pack]>.pack-stepper>button{width:44px;flex:none}
