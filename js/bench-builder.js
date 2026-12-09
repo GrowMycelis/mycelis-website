@@ -54,7 +54,40 @@ let pendingTray=null;
 const guidedTrayCount=3;
 let quickAdds=0, usedToolbox=false;
 const showHand=()=>intro && !usedToolbox && quickAdds<guidedTrayCount;
-let guideObserver;
+let guideObserver, flight=null;
+const reducedGuideMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function stopGuideFlight(){
+  if(!flight)return;
+  const {hand,animation,stage}=flight;
+  flight=null;animation.cancel();hand.remove();stage.classList.remove('guide-in-flight');
+}
+function guideCentre(el){
+  const r=el?.getBoundingClientRect();
+  return r && r.width && r.height ? {x:r.left+r.width/2,y:r.top+r.height/2} : null;
+}
+function glideGuide(from,destination,toTool){
+  const to=guideCentre(destination);
+  if(!from || !to || reducedGuideMotion.matches)return;
+  const stage=find('.playground'),box=stage.getBoundingClientRect();
+  const dx=to.x-from.x,dy=to.y-from.y,distance=Math.hypot(dx,dy);
+  if(distance<8)return;
+  const hand=document.createElement('img');hand.className='travelling-hand';hand.alt='';hand.draggable=false;
+  hand.src='assets/guide-hand.svg';
+  stage.append(hand);stage.classList.add('guide-in-flight');
+  // Trace a shallow curve in the playground's coordinate system, so scrolling carries the hand with the board.
+  const bend=Math.min(64,distance*.18),keys=[];
+  for(let i=0;i<=24;i++){
+    const t=i/24,arc=Math.sin(Math.PI*t)*bend;
+    const x=from.x-box.left-stage.clientLeft+dx*t,y=from.y-box.top-stage.clientTop+dy*t-arc;
+    keys.push({offset:.92*t,transform:'translate('+x+'px,'+y+'px) translate(-50%,-50%) rotate('+(-65+8*Math.sin(Math.PI*t))+'deg)',opacity:1});
+  }
+  keys.push({...keys.at(-1),offset:1,opacity:toTool?0:1});
+  const animation=hand.animate(keys,{duration:toTool?3000:1600,easing:'ease-in-out',fill:'both'});
+  flight={hand,animation,stage};
+  animation.onfinish=()=>{if(flight?.hand===hand)stopGuideFlight();};
+}
+reducedGuideMotion.addEventListener('change',stopGuideFlight);
+window.addEventListener('resize',stopGuideFlight);
 function newTray(){return intro?(pendingTray ||= randomTray()):{crop:select.value,finish:colour};}
 const quickUndo=find('[data-quick-undo]');
 let fadeTimer, hideTimer;
@@ -278,6 +311,7 @@ function validDrop(x,y,z,source){
 }
 function dropAt(x,y,z,source,quick=false){
   if(!validDrop(x,y,z,source))return;
+  const from=quick && showHand() && !reducedGuideMotion.matches ? guideCentre(flight?.hand || targets.querySelector('.demo-hand')) : null;
   const pos=key(x,y,z), tray=source?garden.get(source):newTray();
   remember();
   if(source)garden.delete(source);
@@ -288,6 +322,10 @@ function dropAt(x,y,z,source,quick=false){
   resetPlacement();
   motion=matchMedia('(prefers-reduced-motion: reduce)').matches?null:{pos,tool:'build',start:performance.now()};
   save();refresh();
+  if(from){
+    const arrow=find('[data-add-arrow]:not([hidden])');
+    glideGuide(from,arrow || targets.querySelector('.demo-hand'),Boolean(arrow));
+  }
   find('[data-bench-status]').textContent='Tray '+(source?'moved':'placed')+' · '+mountName(z)+', column '+(x+1)+', row '+(y+1)+'.';
   targets.querySelector('[data-pos="'+pos+'"]')?.focus({preventScroll:true});
 }
@@ -741,6 +779,7 @@ function attachGuide(b,seed){
   guideObserver.observe(b);
 }
 function renderTargets(){
+  stopGuideFlight();
   guideObserver?.disconnect();
   targets.replaceChildren();buttons=[];
   const add=(x,y,z)=>{

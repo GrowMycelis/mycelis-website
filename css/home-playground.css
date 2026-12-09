@@ -67,3 +67,8 @@
   .home-playground [data-add-arrow]:not([hidden]) {animation:point-to-add .8s ease-in-out 3 alternate}
 }
 @keyframes point-to-add {from{transform:translateX(5px)}to{transform:translateX(-2px)}}
+
+.home-playground .playground {position:relative;isolation:isolate}
+.travelling-hand {position:absolute;left:0;top:0;width:46px;height:52px;z-index:4;pointer-events:none;user-select:none;filter:drop-shadow(0 2px 2px #19362270)}
+.guide-in-flight .demo-hand,.guide-in-flight [data-add-arrow],.guide-in-flight .guided-spot canvas {visibility:hidden}
+.guide-in-flight .first-tray-demo .demo-hand,.guide-in-flight .first-tray-demo canvas,.guide-in-flight [data-add-arrow] {animation-play-state:paused}
