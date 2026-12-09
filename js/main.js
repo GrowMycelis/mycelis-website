@@ -85,3 +85,12 @@ document.querySelectorAll("[data-product-panel]").forEach((panel) => {
     panel.style.removeProperty("--image-y");
   });
 });
+
+// Keep the header useful on browsing pages without loading the product catalogue there.
+const cartLink=document.querySelector('.header-cart');
+if(cartLink){
+ const badge=document.createElement('span');badge.className='cart-count';badge.setAttribute('aria-hidden','true');cartLink.append(badge);
+ function syncCartCount(){let count=0;try{const saved=JSON.parse(localStorage.getItem('mycelis-store-cart-v1')||'{}');count=Object.values(saved.items||{}).filter(n=>Number.isInteger(n)&&n>0).length+(Array.isArray(saved.gardens)?saved.gardens.length:0);}catch{}
+ badge.hidden=count===0;badge.textContent=count>99?'99+':String(count);cartLink.setAttribute('aria-label',count?'Cart, '+count+' saved '+(count===1?'selection':'selections'):'Cart');}
+ syncCartCount();window.addEventListener('mycelis:cart-changed',syncCartCount);window.addEventListener('pageshow',syncCartCount);window.addEventListener('storage',syncCartCount);
+}

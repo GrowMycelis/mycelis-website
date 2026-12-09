@@ -28,6 +28,7 @@ export function mixControls(groups,after,index=null){
       const items=selection(),n=Object.values(items).reduce((a,b)=>a+b,0);
       const q=quoteStore({items});
       summary.textContent=index!==null?dollars(q.subtotal)+' per set'+(expansionSaving(index)>0?' · Save '+dollars(expansionSaving(index))+' vs loose parts':''):n+' piece'+(n===1?'':'s')+' · '+dollars(q.subtotal);
+      if(index===null){const selected=rows.filter(r=>Number(r.input.value)>0);if(selected.length===1)summary.textContent=title(catalogue.get(selected[0].id).variant)+' · '+summary.textContent;}
       add.disabled=!n;
     }catch(e){summary.textContent=e.message;add.disabled=true;}
   }
