@@ -33,6 +33,12 @@ function partIcon(id){
   const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',shapes[kind]);svg.append(path);return svg;
 }
 const cadParts=new Set([
+  "grid-base-1-x-1",
+  "grid-base-2-x-1",
+  "grid-base-2-x-2",
+  "grid-base-3-x-1",
+  "grid-base-3-x-2",
+  "grid-base-3-x-3",
   "canopy-base-panel-centre-infill",
   "canopy-base-panel-left-wing",
   "canopy-base-panel-right-wing",
