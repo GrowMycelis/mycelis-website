@@ -1,14 +1,22 @@
 import {designComponents} from './garden-components.mjs';
 import {products} from './store-products.mjs';
 import {packPolicy,packQuote} from './pack-pricing.mjs';
-import {validate,crops} from './modular-catalog.mjs?v=15';
+import {validate,finishes} from './modular-catalog.mjs?v=15';
 
 export const catalogue=new Map(products.map(p=>[p.id,p]));
-export const spareTiers=[[10000,6],[7000,5],[4000,4],[2000,3],[1000,2]];
-export const spareIds=new Set(products.filter(p=>p.name==='Universal support rod'||p.name==='Shelf rail'||(p.name==='Variety tag'&&crops.slice(0,3).some(c=>c.name===p.variant))).map(p=>p.id));
+import {applyHardware,coloured,spareTiers,hardwareCosts,tax} from './retail.mjs';
+export {spareTiers};
+for(const base of coloured)for(const colour of finishes){
+ const p=catalogue.get(base),id=base+'::'+colour;
+ catalogue.set(id,{...p,id,base,variant:colour});
+}
+export const spareIds=new Set([...catalogue.values()].filter(p=>['Universal support rod','Shelf rail','Variety tag'].includes(p.name)).map(p=>p.id));
+// Unqualified legacy hardware SKUs share the Chalk stock bin.
+export const stockKey=id=>id.endsWith('::chalk')?id.slice(0,-7):id;
+export function stockOf(p){return catalogue.get(stockKey(p.id))?.stock;}
 const record=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 export function availableSpares(items){
-  return [...spareIds].map(id=>catalogue.get(id)).filter(p=>p.status==='Released'&&Number.isSafeInteger(p.stock)&&p.stock>(items[p.id]||0));
+  return [...spareIds].map(id=>catalogue.get(id)).filter(p=>p.status==='Released'&&Number.isSafeInteger(stockOf(p))&&stockOf(p)>(items[stockKey(p.id)]||0)&&!p.id.endsWith('::chalk'));
 }
 export function quoteStore(input){
   if(!record(input)||Object.keys(input).some(k=>!['items','gardens','gifts','owned'].includes(k)))throw Error('Unexpected cart fields');
@@ -32,22 +40,46 @@ export function quoteStore(input){
     if(refill)packs+=n;
     else if(unit!==null)subtotal+=unit*n;
     else pending=true;
-    if(['Parts','Bases','Growing kits','Replacement parts','Expansion parts'].includes(p.group)){
+    if(['Parts','Bases','Growing kits','Replacement parts','Expansion parts'].includes(p.group)||p.name==='Variety tag'){
       hardware=true;
       eligible+=(unit??0)*n;
     }
     lines.push({id,n,unit});
   }
+  const hardwareSaving=applyHardware(lines);
+  eligible-=hardwareSaving;subtotal-=hardwareSaving;
   const refill=packQuote(packs,hardware);
   subtotal+=refill.cents;
+  const allocation={};
+  const addStock=(sku,n)=>{sku=stockKey(sku);allocation[sku]=(allocation[sku]||0)+n;};
+  const bom={'Growing tray':'removable-growing-tray','Tray holder':'retaining-tray-holder','Shelf rail':'shelf-rail','Support rod':'universal-support-rod'};
+  for(const {id,n} of lines){
+    const p=catalogue.get(id);
+    if(p.contents)for(const [name,variant,qty] of p.contents)addStock(bom[name]??name+'::'+variant,n*qty);
+    else addStock(id,n);
+  }
+  const additional={};
+  function need(id,n){if(n)additional[id]=(additional[id]||0)+n;}
+  const trayId='removable-growing-tray';
+  let ownedTrays=owned[trayId]||0;
+  for(const layout of designs)for(const [,tray] of layout.trays){
+    if(ownedTrays){ownedTrays--;continue;}need(trayId+'::'+tray.finish,1);
+  }
+  for(const [id,n] of Object.entries(required))if(id!==trayId)need(id,n-(owned[id]||0));
+  for(const [id,n] of Object.entries(additional))addStock(id,n);
+  const paidAllocation={...allocation};
   const allowance=spareTiers.find(([min])=>eligible>=min)?.[1]??0;
   let claimed=0;
   for(const [id,n] of Object.entries(gifts)){
     const p=catalogue.get(id);
-    if(!spareIds.has(id)||p.status!=='Released'||!Number.isSafeInteger(n)||n<1||p.stock<n+(items[id]||0))throw Error('Spare unavailable');
-    claimed+=n;
+    if(!spareIds.has(id)||p.status!=='Released'||!Number.isSafeInteger(n)||n<1||!Number.isSafeInteger(stockOf(p))||stockOf(p)<n+(allocation[stockKey(id)]||0))throw Error('Spare unavailable');
+    addStock(id,n);claimed+=n;
   }
   if(claimed>allowance)throw Error('Spare allowance exceeded');
+  for(const [id,n] of Object.entries(allocation)){
+    const stock=catalogue.get(id)?.stock;
+    if(Number.isSafeInteger(stock)&&n>stock)throw Error('Insufficient stock');
+  }
   const packing=new Map();
   function count(part,variant,n){
     const key=JSON.stringify([part,variant]);
@@ -58,7 +90,8 @@ export function quoteStore(input){
     if(p.contents)for(const [part,variant,q] of p.contents)count(part,variant,n*q);
     else count(p.name,p.variant,n*(p.group==='Seed mats'?packPolicy.mats:1));
   }
-  for(const [id,n] of Object.entries(required))if(n>(owned[id]||0))count(catalogue.get(id).name,'Custom garden estimate',n-(owned[id]||0));
+  for(const [id,n] of Object.entries(additional))count(catalogue.get(id).name,catalogue.get(id).variant||'Custom garden estimate',n);
   for(const [id,n] of Object.entries(gifts))count(catalogue.get(id).name,catalogue.get(id).variant+' (complimentary)',n);
-  return {required,packing:[...packing].map(([key,n])=>[...JSON.parse(key),n]),lines,designs,refill,subtotal:pending?null:subtotal,allowance,eligible,orderable:false};
+  const estimate=hardwareCosts(Object.fromEntries(Object.entries(required).map(([k,n])=>[k,n-(owned[k]||0)])));
+  return {tax,additional,paidAllocation,allocation,hardwareSaving,componentEstimate:estimate.position+estimate.frame,required,packing:[...packing].map(([key,n])=>[...JSON.parse(key),n]),lines,designs,refill,subtotal:pending?null:subtotal,allowance,eligible,orderable:false};
 }

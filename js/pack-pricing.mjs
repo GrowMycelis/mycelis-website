@@ -1,6 +1,6 @@
 export const packPolicy = {
   mats: 3, sizeMm: 80, minimum: 3, maxPacks: 300,
-  tiers: [{packs:1,cents:450},{packs:3,cents:1200},{packs:5,cents:1750},{packs:8,cents:2400}]
+  tiers: [{packs:1,cents:450},{packs:2,cents:800},{packs:4,cents:1400},{packs:8,cents:2400}]
 };
 export const dollars = cents => 'NZ$'+(cents/100).toFixed(2);
 export function packQuote(packs,hardware=false,limit=packPolicy.maxPacks){

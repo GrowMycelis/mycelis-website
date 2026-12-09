@@ -1,4 +1,5 @@
 // Customer catalogue from the design packing lists. Prices in NZ cents.
+import {unitPrices,kitPrices,familyOf} from './retail.mjs';
 export const products = [
   {
     "id": "starter",
@@ -1027,3 +1028,5 @@ export const products = [
     "stock": null
   }
 ];
+
+for(const p of products)p.price=unitPrices[familyOf(p.id)]??kitPrices[p.id]??p.price;
