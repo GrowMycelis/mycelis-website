@@ -1,0 +1,4 @@
+.site-header .wordmark { margin-right: auto; }
+.site-header .nav-shell { column-gap: clamp(.45rem, 1.5vw, 1.25rem); }
+.site-header .header-cart { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 44px; height: 44px; color: #fff; border-radius: 50%; }
+.site-header .header-cart:hover, .site-header .header-cart:focus-visible { background: #405448; }
