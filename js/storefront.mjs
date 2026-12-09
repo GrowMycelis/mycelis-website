@@ -299,6 +299,13 @@ function renderCart(){
     target.append(details);
   }
 
+  if(!c.items['spray-bottle']){
+    const bottle=catalogue.get('spray-bottle'),offer=node('aside');offer.className='spray-offer';
+    offer.append(node('strong','Did you also need a spray bottle?'),button('Add spray bottle · '+dollars(bottle.price),()=>{
+      update(c=>{if(!c.items[bottle.id])c.items[bottle.id]=1;});
+      target.querySelector('[data-item="spray-bottle"]')?.focus({preventScroll:true});
+    }));target.append(offer);
+  }
   if(q.refill.savings)target.append(node('p','Mixed refill discount −'+dollars(q.refill.savings)));
   target.append(node('h3','Subtotal · '+(q.subtotal===null?'Pricing pending':dollars(q.subtotal))));
   if(q.minimum){const meter=node('progress');meter.max=q.minimum;meter.value=Math.min(q.minimum,q.subtotal??0);meter.setAttribute('aria-label','Merchandise minimum');target.append(meter,node('p',q.remaining?'Add '+dollars(q.remaining)+' to reach the '+dollars(q.minimum)+' online minimum.':'Online minimum reached.'));}
