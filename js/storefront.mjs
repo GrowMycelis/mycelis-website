@@ -219,7 +219,13 @@ function renderSeedStep(c,q){
  for(const picker of document.querySelectorAll('[data-refill]')){
    const n=c.items[picker.dataset.refill]||0,buttons=picker.querySelectorAll('button');picker.querySelector('output').textContent=n*packPolicy.mats;buttons[0].disabled=!n;buttons[1].disabled=q.refill.packs>=packPolicy.maxPacks;
  }
- const info=find('[data-pack-summary]');info.textContent=q.refill.mats+' refill mats · '+dollars(q.refill.cents)+(q.refill.savings?' · Save '+dollars(q.refill.savings):'');
+ const base=packPolicy.tiers[0],saving=t=>base.cents*t.packs/base.packs-t.cents,offers=packPolicy.tiers.filter(t=>t===base||saving(t)>0);
+ const prices=find('[data-refill-prices]');if(!prices.children.length)for(const t of offers){const item=node('li');item.append(node('strong',t.packs*packPolicy.mats+' mats · '+dollars(t.cents)),node('small',saving(t)?'Save '+dollars(saving(t)):'Standard price'));prices.append(item);}
+ const info=find('[data-pack-summary]');info.replaceChildren(node('strong','Your refills · '+q.refill.mats+' mats · '+dollars(q.refill.cents)));
+ if(q.refill.savings)info.append(node('small','You save '+dollars(q.refill.savings)+' compared with buying three mats at a time.'));
+ const next=offers.find(t=>saving(t)>0&&t.packs>q.refill.packs);
+ if(next&&q.refill.packs)info.append(node('small','Add '+(next.packs-q.refill.packs)*packPolicy.mats+' more mats for '+next.packs*packPolicy.mats+' at '+dollars(next.cents)+' total.'));
+
  if(q.refill.packs&&q.remaining)info.append(node('small','Another '+dollars(q.remaining)+' in merchandise reaches the online minimum.'));
 }
 function renderCart(){
