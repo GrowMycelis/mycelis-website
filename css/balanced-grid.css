@@ -1,0 +1,6 @@
+@media screen {
+  #main .balanced-grid { grid-template-columns: repeat(var(--tracks), minmax(0,1fr)); }
+  #main .balanced-grid > * { grid-column: var(--column) / span 2; min-width: 0; }
+  #main [data-optional-mats].balanced-grid article { display:flex; flex-direction:column; }
+  #main [data-optional-mats].balanced-grid .pack-stepper { margin-top:auto; }
+}
