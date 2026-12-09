@@ -37,3 +37,4 @@
   .home-playground .play-top button { flex: 1; font-size: .8125rem; }
   .home-garden-caption { font-size: .8125rem; }
 }
+.tray-feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(1rem,4vw,4rem);margin:clamp(2rem,5vw,4.5rem) var(--page-gutter);padding:clamp(1rem,3vw,2.5rem);background:#f2f1e9;border-radius:12px;color:#283c30}.tray-feature img{width:100%;height:auto}.tray-feature p{max-width:40ch;margin:1rem 0}.tray-feature a{display:inline-flex;align-items:center;min-height:44px;text-decoration:underline}@media(max-width:640px){.tray-feature{grid-template-columns:1fr}.tray-feature img{max-height:12rem;object-fit:contain}}
