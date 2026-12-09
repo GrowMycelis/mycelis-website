@@ -1,11 +1,12 @@
-import {createVarietyPhoto} from './variety-photo.js?v=20261208-greens';
+import {createVarietyPhoto} from './variety-photo.js?v=library-toggle';
 import {signal} from './discovery-events.mjs';
 const form=document.querySelector('.field-filter'),search=form.querySelector('input'),filter=form.querySelector('select');
 const cards=[...document.querySelectorAll('.field-cards article')],status=document.querySelector('.field-count');
 const month=Number(new Intl.DateTimeFormat('en-NZ',{month:'numeric',timeZone:'Pacific/Auckland'}).format(new Date()));
 const season=['summer','autumn','winter','spring'][Math.floor(month%12/3)];
 const seasonal=filter.querySelector('[value="seasonal"]');seasonal.hidden=false;seasonal.textContent=season[0].toUpperCase()+season.slice(1)+' cooking picks';
-for(const card of cards){const image=card.querySelector('img');createVarietyPhoto(image,{name:card.dataset.name,meal:image.dataset.servingPhoto});}
+const setters=[];
+for(const card of cards){const image=card.querySelector('img');createVarietyPhoto(image,{name:card.dataset.name,meal:image.dataset.servingPhoto,register:fn=>setters.push(fn)});}
 const params=new URLSearchParams(location.search),pick=params.has('pick')?'pick-'+params.get('pick'):params.get('flavour');
 if([...filter.options].some(o=>o.value===pick))filter.value=pick;
 search.value=params.get('q')||'';
@@ -16,3 +17,12 @@ function show(){
  const url=new URL(location.href);for(const k of ['pick','flavour','q'])url.searchParams.delete(k);if(v.startsWith('pick-'))url.searchParams.set('pick',v.slice(5));else if(v!=='All flavours')url.searchParams.set('flavour',v);if(search.value.trim())url.searchParams.set('q',search.value.trim());history.replaceState(history.state,'',url);
 }
 form.hidden=false;form.onsubmit=e=>e.preventDefault();form.onreset=()=>queueMicrotask(show);filter.onchange=()=>{show();signal('variety_exploration',{filter:filter.value});};search.oninput=show;show();
+
+const toggle=document.querySelector('[data-library-toggle]'),label=toggle.querySelector('span');
+let serving=false;
+toggle.hidden=false;
+toggle.addEventListener('click',()=>{
+ serving=!serving;
+ label.textContent=serving?'Show all greens':'Show all serving ideas';
+ setters.forEach(set=>set(serving));
+});

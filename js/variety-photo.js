@@ -1,4 +1,4 @@
-export function createVarietyPhoto(greens, { name, meal }) {
+export function createVarietyPhoto(greens, { name, meal, register }) {
   const button = document.createElement('button');
   button.type = 'button';
   button.className = 'variety-photo';
@@ -26,15 +26,16 @@ export function createVarietyPhoto(greens, { name, meal }) {
     button.setAttribute('aria-label', (showMeal ? 'See greens for ' : 'See a serving idea for ') + name);
   }
 
-  button.addEventListener('click', async () => {
+  async function setServing(wanted) {
     const current = ++request;
-    if (showMeal || button.hasAttribute('aria-busy')) {
+    if (!wanted) {
       showMeal = false;
       button.removeAttribute('aria-busy');
       update();
       return;
     }
 
+    if(showMeal)return;
     button.setAttribute('aria-busy', 'true');
     action.textContent = 'Loading…';
     try {
@@ -49,7 +50,9 @@ export function createVarietyPhoto(greens, { name, meal }) {
         update();
       }
     }
-  });
+  }
+  button.addEventListener('click',()=>setServing(!(showMeal || button.hasAttribute('aria-busy'))));
+  register?.(setServing);
 
   update();
   return button;
