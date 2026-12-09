@@ -108,6 +108,19 @@ function quantity(start,label,min=1){
   const input=Object.assign(node('input'),{type:'number',min,max:1000,step:1,value:start});
   input.setAttribute('aria-label',label);return input;
 }
+function matStepper(p,packs,max,adjust){
+  const wrap=node('div'),output=node('output',String(packs*packPolicy.mats));
+  wrap.className='pack-stepper cart-stepper';wrap.setAttribute('role','group');wrap.setAttribute('aria-label',p.variant+' mat quantity');
+  const down=button('−',()=>adjust(-1)),up=button('+',()=>adjust(1));
+  down.setAttribute('aria-label','Remove three '+p.variant+' mats');up.setAttribute('aria-label','Add three '+p.variant+' mats');
+  down.disabled=packs<=1;up.disabled=packs>=max;wrap.append(down,output,up);return wrap;
+}
+function refillPicker(p){
+  let packs=1;const box=node('div'),price=node('p',dollars(packPolicy.tiers[0].cents)+' per three mats');
+  const commit=button('Add to cart',()=>{if(mutate(()=>add(p.id,packs)))addedMix(packs*packPolicy.mats+' '+p.variant+' mats added. ');});
+  function paint(focus){const picker=matStepper(p,packs,packPolicy.maxPacks,by=>{packs+=by;paint(by);});box.replaceChildren(price,picker,commit);if(focus){const controls=picker.querySelectorAll('button');(controls[focus>0?1:0].disabled?controls[focus>0?0:1]:controls[focus>0?1:0]).focus({preventScroll:true});}}
+  paint();return box;
+}
 function productControls(p,detail=false){
   const panel=node('div');panel.className='product-controls';
   if(p.held){panel.append(node('p',dollars(p.price)+' · Currently unavailable'));return panel;}
@@ -126,10 +139,11 @@ function productControls(p,detail=false){
       if(mutate(()=>add(kitSku(p.id,finish,codes),Number(qty.value)))){renderCart();location.hash='refills';}
     }));return panel;
   }
-  const refill=p.group==='Seed mats',step=refill?3:1;
+  if(p.group==='Seed mats')return refillPicker(p);
+  const step=1;
   const qty=quantity(step,name(p)+' quantity',step);qty.step=step;
-  const label=node('label',refill?'Mats ':'Quantity ');label.append(qty);
-  const price=p.price!==null?dollars(p.price):refill?dollars(packPolicy.tiers[0].cents)+' per three mats':'Price pending';
+  const label=node('label','Quantity ');label.append(qty);
+  const price=p.price!==null?dollars(p.price):'Price pending';
   const shortcuts={'removable-growing-tray':[1,2,4],'retaining-tray-holder':[1,2,4],'universal-support-rod':[1,4,8,16],'shelf-rail':[1,2,4,8]};
   const options=shortcuts[p.id]||(p.name==='Curved base connector'?[1,2,4]:[]);
   if(!find('.shop') || location.hash==='#product')for(const n of options)label.append(button(String(n),()=>{qty.value=n;}));
@@ -192,7 +206,6 @@ function renderSeedStep(c,q){
      };label.append(select);box.append(label);
    });box.dataset.kitLine=id;container.append(box);
  }
- for(const el of document.querySelectorAll('[data-pack]')){const n=c.items[el.dataset.pack]||0;el.querySelector('output').textContent=n+' '+(n===1?'pack':'packs');el.querySelector('button').disabled=!n;el.querySelectorAll('button')[1].disabled=q.refill.packs>=packPolicy.maxPacks;}
  const info=find('[data-pack-summary]'),meter=node('progress');meter.max=q.refill.next?.packs||packPolicy.tiers.at(-1).packs;meter.value=Math.min(meter.max,q.refill.packs);meter.setAttribute('aria-label','Refill pricing tier');
  const changed=info.dataset.packs!==undefined&&Number(info.dataset.packs)!==q.refill.packs;info.dataset.packs=q.refill.packs;
  info.replaceChildren(node('strong',q.refill.mats+' extra mats · '+dollars(q.refill.cents)),node('p',packPolicy.tiers.map(t=>t.packs*3+' mats '+dollars(t.cents)).join(' · ')),meter);
@@ -219,6 +232,10 @@ function renderCart(){
     const detail=node('div');detail.append(p.parts?node('strong',p.name):link(name(p),url(p)));
     if(p.contents)detail.append(contents(p));
     const step=p.group==='Seed mats'?3:1;
+    if(step===3){
+      const picker=matStepper(p,n,n+packPolicy.maxPacks-q.refill.packs,by=>{update(c=>{c.items[id]+=by;});const controls=target.querySelector('[data-mat-line="'+id+'"]')?.querySelectorAll('button');if(controls){const b=controls[by>0?1:0];(b.disabled?controls[by>0?0:1]:b).focus({preventScroll:true});}});
+      picker.dataset.matLine=id;row.append(detail,picker,node('strong',dollars(total)),button('Remove',()=>update(c=>delete c.items[id])));target.append(row);continue;
+    }
     const input=quantity(n*step,name(p)+' cart quantity',step);input.step=step;input.max=step*1000;
     input.onchange=()=>{if(input.reportValidity())update(c=>{c.items[id]=Number(input.value)/step;});};
     const label=node('div');label.className='cart-stepper';
@@ -229,7 +246,7 @@ function renderCart(){
     };
     input.dataset.item=id;
     label.append(adjust('−',-step),input,adjust('+',step));
-    if(step===3)label.append(node('small','mats'));
+
     row.append(detail,label,node('strong',unit===null?'Price pending':dollars(total)),button('Remove',()=>update(c=>delete c.items[id])));target.append(row);
   }
   q.designs.forEach((d,i)=>{
@@ -293,10 +310,8 @@ if(preview){
   expansion.append(grid);find('#parts').append(expansion);
   const labels=products.filter(p=>p.name==='Variety tag');
   department('accessories',products.filter(p=>p.group==='Accessories'&&(p.name!=='Variety tag'||p===labels[0])));
-  for(const [code,id] of Object.entries(varieties)){
-    const p=catalogue.get(id),tile=node('article'),minus=button('−',()=>adjust(-1)),plus=button('+',()=>adjust(1)),count=node('output');
-    function adjust(by){if(mutate(()=>change(c=>{const n=(c.items[id]||0)+by;if(n)c.items[id]=n;else delete c.items[id];}))){renderCart();if(minus.disabled&&by<0)plus.focus();}}
-    tile.dataset.pack=id;minus.setAttribute('aria-label','Remove a pack of '+p.variant);plus.setAttribute('aria-label','Add a pack of '+p.variant);const picker=node('div');picker.className='pack-stepper';picker.append(minus,count,plus);tile.append(photo(p),node('h4',p.variant),picker);find('[data-optional-mats]').append(tile);
+  for(const id of Object.values(varieties)){
+    const p=catalogue.get(id),tile=node('article');tile.dataset.pack=id;tile.append(photo(p),node('h4',p.variant),refillPicker(p));find('[data-optional-mats]').append(tile);
   }
   const extras=find('#accessories');const details=node('details');details.id='optional-accessories';details.append(node('summary','Optional accessories'),...Array.from(extras.children).slice(1));find('#refills').append(details,link('Review your cart →','#cart'));find('#refills').lastChild.className='journey-next';
   find('[data-see-extras]').onclick=()=>{details.open=true;details.querySelector('summary').focus();details.scrollIntoView({block:'start'});};
