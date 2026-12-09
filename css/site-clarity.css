@@ -73,3 +73,7 @@
   .library-toggle { background: #f4f5ed; color: #2c4833; border: 1px solid #879680; font-size: .9375rem; padding: .5rem .85rem; font-weight: 600; }
   .library-toggle svg { width: 18px; height: 18px; }
 }
+
+.shop a.refill-shortcut{display:flex;align-items:center;gap:.85rem;width:fit-content;max-width:100%;padding:.55rem .95rem .55rem .55rem;border:1px solid #9cab91;border-radius:.65rem;background:#ebf0e4;color:#294532;text-decoration:none}
+.refill-shortcut img{width:3.5rem;height:3.25rem;object-fit:cover;border-radius:.35rem}.refill-shortcut small,.refill-shortcut strong{display:block}.refill-shortcut strong{line-height:1.35}.refill-shortcut b{margin-left:auto}.refill-shortcut:hover strong,.refill-shortcut:focus-visible strong{text-decoration:underline}
+@media(max-width:700px){.shop a.refill-shortcut{width:100%;box-sizing:border-box}}
