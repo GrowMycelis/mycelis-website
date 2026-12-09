@@ -1,10 +1,11 @@
 import {products} from './store-products.mjs';
-import {catalogue,quoteStore,kitSku,varieties} from './store-quote.mjs';
+import {catalogue,quoteStore,kitSku,bundleSku,varieties} from './store-quote.mjs';
 import {add,cart,change} from './store-cart.mjs';
-import {crops,finishes} from './modular-catalog.mjs?v=15';
+import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy} from './pack-pricing.mjs';
 
 import {mixControls,coloured,bundles} from './mix-controls.mjs';
+import {expansionSaving} from './retail.mjs';
 import {matchedKit} from './kit-layouts.mjs';
 const find=s=>document.querySelector(s);
 const node=(tag,text)=>Object.assign(document.createElement(tag),text==null?{}:{textContent:text});
@@ -132,12 +133,10 @@ function productControls(p,detail=false){
   if(p.group==='Growing kits'){
     panel.append(node('p',dollars(p.price)+' per kit'));
     if(!detail){panel.append(link('Customise '+p.name+' →',url(p)));return panel;}
-    const colour=node('fieldset');colour.className='finish-options';colour.append(node('legend','Tray colour'));
-    finishes.forEach(f=>{const label=node('label'),radio=Object.assign(node('input'),{type:'radio',name:'kit-finish',value:f,checked:f==='chalk'});label.dataset.colour=f;label.append(radio,f[0].toUpperCase()+f.slice(1));colour.append(label);});
     const qty=quantity(1,p.name+' kit quantity'),label=node('label','Kits ');label.append(qty);
-    panel.append(colour,label,button('Add kit & continue →',()=>{
+    panel.append(label,button('Add kit & continue →',()=>{
       if(!qty.reportValidity())return;
-      const finish=colour.querySelector(':checked').value,codes=Array(p.mats/3).fill('br');
+      const finish='chalk',codes=Array(p.mats/3).fill('br');
       if(mutate(()=>add(kitSku(p.id,finish,codes),Number(qty.value)))){renderCart();location.hash='expand';}
     }));return panel;
   }
@@ -320,7 +319,7 @@ if(preview){
   for(const [index,[name,price,parts]] of bundles.entries()){
     const tile=node('article'),pics=node('div');pics.className='bundle-pics';
     for(const id of Object.keys(parts))pics.append(photo(catalogue.get(id)));
-    tile.append(pics,node('h3',name),node('p',Object.entries(parts).map(([id,n])=>n+' × '+catalogue.get(id).name).join(' · ')),mixControls(parts,addedMix,index));grid.append(tile);
+    tile.append(pics,node('h3',name),node('p',Object.entries(parts).map(([id,n])=>n+' × '+catalogue.get(id).name).join(' · ')),node('strong',dollars(price)+' per set'+(expansionSaving(index)?' · Save '+dollars(expansionSaving(index))+' vs loose parts':'')),button('Add to cart',()=>{const sku=bundleSku(index,Object.fromEntries(Object.entries(parts).map(([id,n])=>[id+'::chalk',n])));if(mutate(()=>add(sku)))addedMix();}));grid.append(tile);
   }
   expansion.append(grid);find('#parts').append(expansion);
   const labels=products.filter(p=>p.name==='Variety tag');
