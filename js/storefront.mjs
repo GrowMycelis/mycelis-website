@@ -272,9 +272,9 @@ function renderCart(){
   }
   q.designs.forEach((d,i)=>{
     const row=node('article');row.className='cart-line';
-    const match=catalogue.get(matchedKit(d));if(match){
+    const match=catalogue.get(matchedKit(d));if(match&&!match.held){
  const offer=node('div');offer.append(node('p','Matching complete garden · '+match.name+' · '+dollars(match.price)+' with '+match.mats+' seed mats.'));
- if(match.held)offer.append(node('small','Currently unavailable'));else offer.append(button('Choose complete '+match.name+' kit',()=>update(c=>{c.items[match.id]=(c.items[match.id]||0)+1;c.gardens.splice(i,1);const {required}=quoteStore({...c,owned:{}});for(const k of Object.keys(c.owned||{})){if(required[k])c.owned[k]=Math.min(c.owned[k],required[k]);else delete c.owned[k];}})));
+ offer.append(button('Choose complete '+match.name+' kit',()=>update(c=>{c.items[match.id]=(c.items[match.id]||0)+1;c.gardens.splice(i,1);const {required}=quoteStore({...c,owned:{}});for(const k of Object.keys(c.owned||{})){if(required[k])c.owned[k]=Math.min(c.owned[k],required[k]);else delete c.owned[k];}})));
  target.append(offer);}
     const href='builder.html?garden='+encodeURIComponent(btoa(JSON.stringify(d)))+'#builder';
     row.append(partIcon('garden'),link('Custom garden · '+d.trays.length+' positions · '+d.columns+' × '+d.rows,href),node('span','Design estimate pending'),button('Remove',()=>update(c=>{c.gardens.splice(i,1); const {required}=quoteStore({...c,owned:{}});for(const id of Object.keys(c.owned||{})){if(required[id])c.owned[id]=Math.min(required[id],c.owned[id]);else delete c.owned[id];}})));target.append(row);
@@ -332,7 +332,6 @@ if(starterEntry){
   preview.append(...kits.filter(p=>!preview.dataset.kitPreviews || p.id===preview.dataset.kitPreviews).map(kitCard));
 }else{
   const kitGrid=find('[data-store-kits]');kitGrid.className='purchase-grid';kitGrid.append(...kits.filter(p=>!p.held).map(shopTile));
-  const held=node('details'),heldGrid=node('div');heldGrid.className='purchase-grid';held.append(node('summary','Currently unavailable layouts'),heldGrid);heldGrid.append(...kits.filter(p=>p.held).map(shopTile));if(heldGrid.childElementCount)kitGrid.after(held);
   department('parts',products.filter(p=>['Parts','Bases','Replacement parts','Expansion parts'].includes(p.group)));
   const expansion=node('section');expansion.append(node('h3','Expand your garden'),node('p','Choose a shelf pack, pair a tray with its holder, or stack two rod sections for a tall post.'));
   const grid=node('div');grid.className='purchase-grid';
@@ -359,7 +358,8 @@ if(starterEntry){
   const extras=find('#accessories');const details=node('details');details.id='optional-accessories';details.append(node('summary','Optional accessories'),...Array.from(extras.children).slice(1));find('#refills').append(details);
 
   const id=new URL(location.href).searchParams.get('product');
-  if(catalogue.has(id))productPage(catalogue.get(id));
+  const product=catalogue.get(id);
+  if(product&&!product.held)productPage(product);
   else if(id)notice('This product could not be found. Browse the current range below.');
   renderCart();
   window.addEventListener('pageshow',renderCart);
@@ -370,7 +370,7 @@ if(starterEntry){
     const hasKit=!!find('[data-included] fieldset');
     if(['kits','expand','kit-parts','kit-mats'].includes(requested))sessionStorage.setItem('mycelis-shop-path','kit');
     if(requested==='parts')sessionStorage.setItem('mycelis-shop-path','parts');
-    const active=requested==='kit-parts'?'parts':requested==='product'&&catalogue.has(id)?'product':requested==='accessories'?'refills':['expand','kit-mats'].includes(requested)&&!hasKit?'kits':['kits','expand','parts','kit-mats','refills','cart'].includes(requested)?requested:'start';
+    const active=requested==='kit-parts'?'parts':requested==='product'&&product?.held?'kits':requested==='product'&&product?'product':requested==='accessories'?'refills':['expand','kit-mats'].includes(requested)&&!hasKit?'kits':['kits','expand','parts','kit-mats','refills','cart'].includes(requested)?requested:'start';
     for(const section of document.querySelectorAll('.shop > section'))section.hidden=section.id!==active;
     const isKitParts=requested==='kit-parts'&&hasKit;
     for(const a of find('#parts').querySelectorAll('.journey-next')){a.href=isKitParts?'#kit-mats':'#refills';a.textContent='Next →';a.setAttribute('aria-label',isKitParts?'Next: choose included kit mats':'Next: optional refills');}
