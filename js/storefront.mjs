@@ -133,10 +133,10 @@ function productControls(p,detail=false){
     const colour=node('fieldset');colour.className='finish-options';colour.append(node('legend','Tray colour'));
     finishes.forEach(f=>{const label=node('label'),radio=Object.assign(node('input'),{type:'radio',name:'kit-finish',value:f,checked:f==='chalk'});label.dataset.colour=f;label.append(radio,f[0].toUpperCase()+f.slice(1));colour.append(label);});
     const qty=quantity(1,p.name+' kit quantity'),label=node('label','Kits ');label.append(qty);
-    panel.append(colour,label,button('Add kit & choose seeds →',()=>{
+    panel.append(colour,label,button('Add kit & continue →',()=>{
       if(!qty.reportValidity())return;
       const finish=colour.querySelector(':checked').value,codes=Array(p.mats/3).fill('br');
-      if(mutate(()=>add(kitSku(p.id,finish,codes),Number(qty.value)))){renderCart();location.hash='refills';}
+      if(mutate(()=>add(kitSku(p.id,finish,codes),Number(qty.value)))){renderCart();location.hash='expand';}
     }));return panel;
   }
   if(p.group==='Seed mats')return refillPicker(p);
@@ -153,7 +153,8 @@ function productControls(p,detail=false){
   }));
   return panel;
 }
-function addedMix(message){renderCart();const extra=['#accessories','#refills'].includes(location.hash);notice(typeof message==='string'?message:'Added to cart. ');find('[data-notice]').append(link(extra?'Review your cart →':'Continue to seed mats & extras →',extra?'#cart':'#refills'));}
+const kitParts=()=>location.hash==='#kit-parts'||(location.hash==='#product'&&new URLSearchParams(location.search).get('from')==='kit-parts');
+function addedMix(message){renderCart();const extra=['#accessories','#refills'].includes(location.hash)||location.hash==='#product'&&catalogue.get(new URLSearchParams(location.search).get('product'))?.group==='Seed mats';notice(typeof message==='string'?message:'Added to cart. ');find('[data-notice]').append(link(extra?'Review your cart →':kitParts()?'Choose included kit mats →':'Continue to optional refills →',extra?'#cart':kitParts()?'#kit-mats':'#refills'));}
 function contents(p){
   const details=node('details');details.append(node('summary','Included in this kit'));
   const list=node('ul');
@@ -161,7 +162,7 @@ function contents(p){
   details.append(list);return details;
 }
 function productPage(p){
-  const section=find('#product');section.hidden=false;section.append(link('← '+(p.group==='Growing kits'?'Choose a garden':'Browse items'),p.group==='Growing kits'?'#kits':p.group==='Seed mats'?'#refills':p.group==='Accessories'?'#accessories':'#parts'));
+  const section=find('#product');section.hidden=false;section.append(link('← '+(p.group==='Growing kits'?'Choose a garden':'Browse items'),p.group==='Growing kits'?'#kits':p.group==='Seed mats'?'#refills':p.group==='Accessories'?'#accessories':kitParts()?'#kit-parts':'#parts'));
   document.title=name(p)+' | Mycelis storefront';
   const img=photo(p);if(img)section.append(img);
   section.append(node('h2',name(p)),node('p',gardenNotes[p.id]||p.description));
@@ -231,6 +232,7 @@ function renderCart(){
     const img=photo(p);if(img)row.append(img);
     const detail=node('div');detail.append(p.parts?node('strong',p.name):link(name(p),url(p)));
     if(p.contents)detail.append(contents(p));
+    if(p.group==='Growing kits')detail.append(link('Edit included mats','#kit-mats'));
     const step=p.group==='Seed mats'?3:1;
     if(step===3){
       const picker=matStepper(p,n,n+packPolicy.maxPacks-q.refill.packs,by=>{update(c=>{c.items[id]+=by;});const controls=target.querySelector('[data-mat-line="'+id+'"]')?.querySelectorAll('button');if(controls){const b=controls[by>0?1:0];(b.disabled?controls[by>0?0:1]:b).focus({preventScroll:true});}});
@@ -325,10 +327,19 @@ if(preview){
   const nav=find('.journey-steps');
   function showDepartment(event){
     const requested=location.hash.slice(1);
-    const active=requested==='product'&&catalogue.has(id)?'product':requested==='accessories'?'refills':['kits','parts','refills','cart'].includes(requested)?requested:'start';
+    const hasKit=!!find('[data-included] fieldset');
+    if(['kits','expand','kit-parts','kit-mats'].includes(requested))sessionStorage.setItem('mycelis-shop-path','kit');
+    if(requested==='parts')sessionStorage.setItem('mycelis-shop-path','parts');
+    const active=requested==='kit-parts'?'parts':requested==='product'&&catalogue.has(id)?'product':requested==='accessories'?'refills':['expand','kit-mats'].includes(requested)&&!hasKit?'kits':['kits','expand','parts','kit-mats','refills','cart'].includes(requested)?requested:'start';
     for(const section of document.querySelectorAll('.shop > section'))section.hidden=section.id!==active;
-    const step=['refills','cart'].includes(active)?active:'start';
-    for(const a of nav.children){if(a.hash==='#'+step)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current');}
+    const isKitParts=requested==='kit-parts'&&hasKit;
+    for(const a of find('#parts').querySelectorAll('.journey-next')){a.href=isKitParts?'#kit-mats':'#refills';a.textContent=isKitParts?'Choose included kit mats →':'Continue to optional refills →';}
+    find('#parts > a').href=isKitParts?'#expand':'#start';
+    for(const a of find('#parts').querySelectorAll('a[href*="?product="]')){const u=new URL(a.href);if(isKitParts)u.searchParams.set('from','kit-parts');else u.searchParams.delete('from');a.href=u.href;}
+    const kitRoute=isKitParts||active==='kits'||['expand','kit-mats'].includes(active)||active==='product'&&(catalogue.get(id).group==='Growing kits'||kitParts())||hasKit&&sessionStorage.getItem('mycelis-shop-path')!=='parts'&&['cart','refills'].includes(active);
+    const steps=kitRoute?[['kits','Kit'],['expand','Optional parts'],['kit-mats','Included mats'],['refills','Refills'],['cart','Review']]:[['parts','Individual items'],['refills','Refills'],['cart','Review']];
+    const current=active==='product'?(kitParts()?'expand':catalogue.get(id).group==='Growing kits'?'kits':catalogue.get(id).group==='Seed mats'?'refills':'parts'):isKitParts?'expand':active;
+    nav.hidden=active==='start';nav.replaceChildren(...steps.map(([dest,title],i)=>{const a=link((i+1)+' · '+title,'#'+dest);if(current===dest)a.setAttribute('aria-current','step');return a;}));
     if(event)notice('');
     if(requested==='accessories')details.open=true;
     const section=requested==='accessories'?details:document.getElementById(active);
