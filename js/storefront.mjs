@@ -32,7 +32,38 @@ function partIcon(id){
   svg.setAttribute('viewBox','0 0 64 64');svg.setAttribute('aria-hidden','true');svg.classList.add('part-icon');
   const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',shapes[kind]);svg.append(path);return svg;
 }
+const cadParts=new Set([
+  "canopy-base-panel-centre-infill",
+  "canopy-base-panel-left-wing",
+  "canopy-base-panel-right-wing",
+  "contour-base-set-canopy",
+  "contour-base-set-treehouse",
+  "curved-base-connector-30",
+  "curved-base-connector-60",
+  "curved-base-connector-90",
+  "removable-growing-tray",
+  "retaining-tray-holder",
+  "shelf-rail",
+  "treehouse-base-panel-centre-infill",
+  "treehouse-base-panel-left-wing",
+  "treehouse-base-panel-right-wing",
+  "treehouse-base-panel-tail-extension",
+  "universal-support-rod",
+  "variety-tag-amaranth-garnet-red",
+  "variety-tag-basil-sweet-genovese",
+  "variety-tag-broccoli-for-micros",
+  "variety-tag-bulls-blood-beet",
+  "variety-tag-coriander-picante",
+  "variety-tag-dark-dragon-pak-choi",
+  "variety-tag-moss-curled-cress",
+  "variety-tag-purple-kohlrabi",
+  "variety-tag-radish-rambo",
+  "variety-tag-spinach-santana-f1",
+  "variety-tag-sunflower",
+  "variety-tag-tasty-tendrils-pea"
+]);
 function photo(p){
+  if(cadParts.has(p.id))return Object.assign(node('img'),{src:'assets/parts-cad/'+p.id+'.webp',alt:'CAD rendering of '+name(p),loading:'lazy'});
   const variety=crops.find(c=>c.name===p.variant);
   const src=p.image||(p.group==='Seed mats'&&variety?'assets/virelis/varieties/greens/'+variety.slug+'.webp':null);
   return src?Object.assign(node('img'),{src,alt:'',loading:'lazy'}):partIcon(p.id);
