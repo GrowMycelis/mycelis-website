@@ -117,7 +117,7 @@ export function quoteStore(input){
   }
   for(const [id,n] of Object.entries(additional))count(catalogue.get(id).name,catalogue.get(id).variant||'Custom garden estimate',n);
   const estimate=Object.entries(additional).reduce((sum,[id,n])=>sum+catalogue.get(id).price*n,0);
-  const minimum=lines.some(l=>catalogue.get(l.id).group==='Growing kits')?0:packs?commerce.refillMinimum:commerce.componentMinimum;
+  const minimum=commerce.merchandiseMinimum;
   const remaining=Math.max(0,minimum-subtotal);
   return {unknownBase,held,minimum,remaining,delivery:commerce.delivery,tax,additional,allocation,componentEstimate:estimate,required,packing:[...packing].map(([key,n])=>[...JSON.parse(key),n]),lines,designs,refill,subtotal:pending?null:subtotal,orderable:false};
 }

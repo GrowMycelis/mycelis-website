@@ -30,7 +30,7 @@ for(const tier of packPolicy.tiers){
   find('[data-pack-tiers]').append(item);
 }
 const top=packPolicy.tiers.at(-1);
-find('[data-pack-minimum]').textContent='NZ$25 merchandise minimum for refills, including mixed parts orders. No minimum with a complete garden or at markets.';
+find('[data-pack-minimum]').textContent='NZ$19.90 merchandise minimum for all online orders.';
 let lastStage=0;
 function refresh(){
   const q=packQuote([...counts.values()].reduce((a,b)=>a+b,0));
@@ -49,7 +49,7 @@ function refresh(){
   const summary=q.packs+' pack'+(q.packs===1?'':'s')+' · '+q.mats+' mats';
   set('[data-mix-total]',summary);set('[data-mobile-count]',summary+' · '+dollars(q.cents));set('[data-mix-price]',dollars(q.cents));set('[data-savings]',dollars(q.savings));
   set('[data-unit-price]',q.packs?dollars(q.unit)+' per mat · ':'');let remaining=0;
-  try{const saved=cart(),items={...saved.items};for(const [name,n] of counts){const id=products.find(p=>p.group==='Seed mats'&&p.variant===name).id;items[id]=(items[id]||0)+n;}remaining=quoteStore({...saved,items}).remaining;}catch{remaining=Math.max(0,2500-q.cents);}
+  try{const saved=cart(),items={...saved.items};for(const [name,n] of counts){const id=products.find(p=>p.group==='Seed mats'&&p.variant===name).id;items[id]=(items[id]||0)+n;}remaining=quoteStore({...saved,items}).remaining;}catch{remaining=Math.max(0,1990-q.cents);}
   set('[data-shortfall]',q.packs&&remaining?'Another '+dollars(remaining)+' in merchandise to reach the online minimum.':'');
   find('[data-mix-lines]').replaceChildren(...[...counts].map(([name,n])=>{const li=document.createElement('li');li.textContent=n+' × '+name+' pack';return li;}));
   if(q.packs&&!matchMedia('(prefers-reduced-motion:reduce)').matches){

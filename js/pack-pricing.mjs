@@ -1,6 +1,6 @@
 import {commerce} from './retail.mjs';
 export const packPolicy = {
-  mats: 3, sizeMm: 80, get minimum(){for(let n=1;n<=this.maxPacks;n++){if(exact(n,this.tiers)>=commerce.refillMinimum)return n;}throw Error("Unreachable refill minimum");}, maxPacks: 300,
+  mats: 3, sizeMm: 80, get minimum(){for(let n=1;n<=this.maxPacks;n++){if(exact(n,this.tiers)>=commerce.merchandiseMinimum)return n;}throw Error("Unreachable refill minimum");}, maxPacks: 300,
   tiers: commerce.matTiers
 };
 export const dollars = cents => 'NZ$'+(cents/100).toFixed(2);
