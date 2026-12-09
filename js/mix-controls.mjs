@@ -27,7 +27,7 @@ export function mixControls(groups,after,index=null){
     try{
       const items=selection(),n=Object.values(items).reduce((a,b)=>a+b,0);
       const q=quoteStore({items});
-      summary.textContent=index!==null?dollars(q.subtotal)+' per set · Save '+dollars(expansionSaving(index))+' vs loose parts':n+' piece'+(n===1?'':'s')+' · '+dollars(q.subtotal);
+      summary.textContent=index!==null?dollars(q.subtotal)+' per set'+(expansionSaving(index)>0?' · Save '+dollars(expansionSaving(index))+' vs loose parts':''):n+' piece'+(n===1?'':'s')+' · '+dollars(q.subtotal);
       add.disabled=!n;
     }catch(e){summary.textContent=e.message;add.disabled=true;}
   }

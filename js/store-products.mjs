@@ -354,158 +354,6 @@ export const products = [
     ]
   },
   {
-    "id": "greenhouse",
-    "group": "Growing kits",
-    "name": "Greenhouse",
-    "variant": "",
-    "unit": "1 complete kit",
-    "description": "Thirteen growing positions around an open-front courtyard. Includes 13 removable trays and 30 seed mats.",
-    "price": 13900,
-    "status": "Awaiting validation",
-    "stock": null,
-    "image": "assets/virelis/kits/greenhouse-concept.webp",
-    "positions": 13,
-    "mats": 30,
-    "contents": [
-      [
-        "Base panel",
-        "Greenhouse / Left front",
-        1
-      ],
-      [
-        "Base panel",
-        "Greenhouse / Courtyard bay",
-        1
-      ],
-      [
-        "Base panel",
-        "Greenhouse / Right front",
-        1
-      ],
-      [
-        "Base panel",
-        "Greenhouse / Left return",
-        1
-      ],
-      [
-        "Base panel",
-        "Greenhouse / Right return",
-        1
-      ],
-      [
-        "Base panel",
-        "Greenhouse / Rear left",
-        1
-      ],
-      [
-        "Base panel",
-        "Greenhouse / Rear centre",
-        1
-      ],
-      [
-        "Base panel",
-        "Greenhouse / Rear right",
-        1
-      ],
-      [
-        "Growing tray",
-        "R35 removable insert",
-        13
-      ],
-      [
-        "Tray holder",
-        "R38 retaining holder",
-        10
-      ],
-      [
-        "Shelf rail",
-        "R37 two-pin rail",
-        20
-      ],
-      [
-        "Support rod",
-        "R33 matched-band section",
-        48
-      ],
-      [
-        "Seed mat",
-        "80 x 80 mm; varieties per order",
-        30
-      ]
-    ]
-  },
-  {
-    "id": "conservatory",
-    "group": "Growing kits",
-    "name": "Conservatory",
-    "variant": "",
-    "unit": "1 complete kit",
-    "description": "Twenty growing positions spread across four storeys. Includes 20 removable trays and 48 seed mats.",
-    "price": 19900,
-    "status": "Awaiting validation",
-    "stock": null,
-    "image": "assets/virelis/kits/conservatory-concept.webp",
-    "positions": 20,
-    "mats": 48,
-    "contents": [
-      [
-        "Base panel",
-        "Conservatory / Front left",
-        1
-      ],
-      [
-        "Base panel",
-        "Conservatory / Front centre",
-        1
-      ],
-      [
-        "Base panel",
-        "Conservatory / Front right",
-        1
-      ],
-      [
-        "Base panel",
-        "Conservatory / Rear left",
-        1
-      ],
-      [
-        "Base panel",
-        "Conservatory / Rear centre",
-        1
-      ],
-      [
-        "Base panel",
-        "Conservatory / Rear right",
-        1
-      ],
-      [
-        "Growing tray",
-        "R35 removable insert",
-        20
-      ],
-      [
-        "Tray holder",
-        "R38 retaining holder",
-        15
-      ],
-      [
-        "Shelf rail",
-        "R37 two-pin rail",
-        30
-      ],
-      [
-        "Support rod",
-        "R33 matched-band section",
-        54
-      ],
-      [
-        "Seed mat",
-        "80 x 80 mm; varieties per order",
-        48
-      ]
-    ]
-  },
-  {
     "id": "removable-growing-tray",
     "group": "Parts",
     "name": "Removable growing tray",
@@ -1021,7 +869,122 @@ export const products = [
     "price": null,
     "status": "Awaiting validation",
     "stock": null
+  },
+  {
+    "id": "long-window",
+    "group": "Growing kits",
+    "name": "Long Window",
+    "variant": "",
+    "unit": "1 complete kit",
+    "description": "Four growing positions in a windowsill row.",
+    "price": 1900,
+    "status": "Awaiting validation",
+    "stock": null,
+    "image": "assets/virelis/kits/long-window-card-v10.webp",
+    "positions": 4,
+    "mats": 9,
+    "contents": [
+      [
+        "Grid base",
+        "3 × 1",
+        1
+      ],
+      [
+        "Grid base",
+        "1 × 1",
+        1
+      ],
+      [
+        "Small base connector",
+        "Standard",
+        1
+      ],
+      [
+        "Growing tray",
+        "R35 removable insert",
+        4
+      ],
+      [
+        "Seed mat",
+        "80 x 80 mm; varieties per order",
+        9
+      ]
+    ]
+  },
+  {
+    "id": "tower",
+    "group": "Growing kits",
+    "name": "Tower",
+    "variant": "",
+    "unit": "1 complete kit",
+    "description": "Three growing positions stacked on a single footprint.",
+    "price": 1900,
+    "status": "Awaiting validation",
+    "stock": null,
+    "image": "assets/virelis/kits/tower-card-v10.webp",
+    "positions": 3,
+    "mats": 6,
+    "contents": [
+      [
+        "Grid base",
+        "1 × 1",
+        1
+      ],
+      [
+        "Tray holder",
+        "R38 retaining holder",
+        2
+      ],
+      [
+        "Shelf rail",
+        "R37 two-pin rail",
+        4
+      ],
+      [
+        "Support rod",
+        "R33 matched-band section",
+        8
+      ],
+      [
+        "Growing tray",
+        "R35 removable insert",
+        3
+      ],
+      [
+        "Seed mat",
+        "80 x 80 mm; varieties per order",
+        6
+      ]
+    ]
+  },
+  {
+    "id": "window-baseplate",
+    "name": "Window baseplate",
+    "group": "Bases",
+    "variant": "",
+    "unit": "1 piece",
+    "description": "Matched base for the Window garden.",
+    "price": null,
+    "stock": null,
+    "status": "Awaiting validation"
+  },
+  {
+    "id": "small-base-connector",
+    "name": "Small base connector",
+    "group": "Parts",
+    "variant": "",
+    "unit": "1 piece",
+    "description": "Connects adjoining base sections.",
+    "price": null,
+    "stock": null,
+    "status": "Awaiting validation"
   }
 ];
 
 for(const p of products)p.price=unitPrices[familyOf(p.id)]??kitPrices[p.id]??p.price;
+
+// Display kits in the owner-approved order.
+const kitOrder=Object.keys(kitPrices);
+products.sort((a,b)=>(kitOrder.includes(a.id)?kitOrder.indexOf(a.id):99)-(kitOrder.includes(b.id)?kitOrder.indexOf(b.id):99));
+
+for(const p of products)if(['window','long-window','tower'].includes(p.id))p.held=true;

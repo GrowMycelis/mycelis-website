@@ -3,7 +3,7 @@ import {products} from './store-products.mjs';
 import {packPolicy,packQuote} from './pack-pricing.mjs';
 import {validate,finishes} from './modular-catalog.mjs?v=15';
 
-import {coloured,bundles,tax} from './retail.mjs';
+import {coloured,bundles,tax,commerce} from './retail.mjs';
 export function bundleSku(index,items){
  const groups=bundles[index][2];
  return 'shelf-'+index+'-'+Object.keys(groups).map(base=>finishes.map(f=>items[base+'::'+f]||0).join('.')).join('-');
@@ -11,7 +11,7 @@ export function bundleSku(index,items){
 class Catalogue extends Map{
  get(id){
    if(super.has(id))return super.get(id);
-   if(typeof id!=='string'||id.length>100||!/^shelf-[01]-(?:[0-8][.\-]?)+$/.test(id))return;
+   if(typeof id!=='string'||id.length>100||!/^shelf-[0-3]-(?:[0-8][.\-]?)+$/.test(id))return;
    const [,index,...rows]=id.split('-'),[name,price,groups]=bundles[index],parts={},contents=[];
    if(rows.length!==Object.keys(groups).length)return;
    for(const [i,[base,n]] of Object.entries(groups).entries()){
@@ -40,14 +40,21 @@ export function quoteStore(input){
   if(designs.some(d=>!d.trays.length))throw Error('Place a tray before adding a garden');
   const required={};
   for(const layout of designs)for(const [id,n] of Object.entries(designComponents(layout)))required[id]=(required[id]||0)+n;
+  // A rectangular design can use a catalogued grid size. Preserve custom contour bases for complete kits.
+  let unknownBase=false;
+  for(const d of designs){
+    const size=[d.columns,d.rows].sort((a,b)=>b-a),id='grid-base-'+size.join('-x-');
+    if(catalogue.has(id))required[id]=(required[id]||0)+1;else unknownBase=true;
+  }
   for(const [id,n] of Object.entries(owned)){
     if(!Object.hasOwn(required,id)||!Number.isSafeInteger(n)||n<0||n>required[id])throw Error('Invalid owned quantity');
   }
   let subtotal=0,packs=0,pending=designs.length>0,hardware=designs.some(g=>g.trays.length);
-  const lines=[];
+  const lines=[],held=[];
   for(const [id,n] of Object.entries(items)){
     const p=catalogue.get(id);
     if(!p||!Number.isSafeInteger(n)||n<1||n>1000)throw Error('Invalid item quantity');
+    if(p.held)held.push(p.name);
     const refill=p.group==='Seed mats';
     const unit=refill?packPolicy.tiers[0].cents:p.price;
     if(refill)packs+=n;
@@ -67,7 +74,7 @@ export function quoteStore(input){
   for(const {id,n} of lines){
     const p=catalogue.get(id);
     if(p.parts)for(const [sku,qty] of Object.entries(p.parts))addStock(sku,n*qty);
-    else if(p.contents)for(const [name,variant,qty] of p.contents)addStock(bom[name]??name+'::'+variant,n*qty);
+    else if(p.contents)for(const [name,variant,qty] of p.contents)addStock(name==='Grid base'?'grid-base-'+variant.replaceAll(' × ','-x-'):name==='Small base connector'?'small-base-connector':bom[name]??name+'::'+variant,n*qty);
     else addStock(id,n);
   }
   const additional={};
@@ -95,5 +102,7 @@ export function quoteStore(input){
   }
   for(const [id,n] of Object.entries(additional))count(catalogue.get(id).name,catalogue.get(id).variant||'Custom garden estimate',n);
   const estimate=Object.entries(additional).reduce((sum,[id,n])=>sum+catalogue.get(id).price*n,0);
-  return {tax,additional,allocation,componentEstimate:estimate,required,packing:[...packing].map(([key,n])=>[...JSON.parse(key),n]),lines,designs,refill,subtotal:pending?null:subtotal,orderable:false};
+  const minimum=lines.some(l=>catalogue.get(l.id).group==='Growing kits')?0:packs?commerce.refillMinimum:commerce.componentMinimum;
+  const remaining=Math.max(0,minimum-subtotal);
+  return {unknownBase,held,minimum,remaining,delivery:commerce.delivery,tax,additional,allocation,componentEstimate:estimate,required,packing:[...packing].map(([key,n])=>[...JSON.parse(key),n]),lines,designs,refill,subtotal:pending?null:subtotal,orderable:false};
 }

@@ -5,6 +5,7 @@ import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy} from './pack-pricing.mjs';
 
 import {mixControls,coloured,bundles} from './mix-controls.mjs';
+import {matchedKit} from './kit-layouts.mjs';
 const find=s=>document.querySelector(s);
 const node=(tag,text)=>Object.assign(document.createElement(tag),text==null?{}:{textContent:text});
 const link=(label,href)=>Object.assign(node('a',label),{href});
@@ -87,8 +88,8 @@ function kitCard(p){
   const card=node('article');
   const a=link('',url(p));a.append(photo(p));a.setAttribute('aria-label','Explore '+p.name);
   card.append(a,node('h3',p.name),node('p',p.positions+' growing positions · '+p.mats+' seed mats'),node('strong',dollars(p.price)));
-  if(preview){
-    const b=button('Add to cart & visit storefront',()=>{if(mutate(()=>add(p.id)))location.assign('storefront.html#cart');});
+  if(preview&&p.held){card.append(node('small','Currently unavailable'));}else if(preview){
+    const b=button('Add to cart',()=>{if(mutate(()=>add(p.id)))location.assign('storefront.html#cart');});
     b.setAttribute('aria-label','Add '+p.name+' to cart and visit storefront');card.append(b);
   }else { a.append(...Array.from(card.children).slice(1)); }
   return card;
@@ -99,6 +100,7 @@ function quantity(start,label,min=1){
 }
 function productControls(p){
   const panel=node('div');panel.className='product-controls';
+  if(p.held){panel.append(node('p',dollars(p.price)+' · Currently unavailable'));return panel;}
   if(coloured.includes(p.base||p.id)||p.name==='Variety tag'){
     panel.append(node('p',dollars(p.price)+' each'),mixControls(p.name==='Variety tag'?{labels:p.id}:{[p.base||p.id]:1},addedMix));return panel;
   }
@@ -154,7 +156,7 @@ function renderCart(){
   const expanded=target.querySelector('[data-expansion]')?.open;
   let c;
   try{c=cart();}catch{target.replaceChildren(node('p','Your saved cart could not be opened.'),button('Start a new cart',()=>{localStorage.removeItem('mycelis-store-cart-v1');renderCart();}));return;}
-  if(sessionStorage.getItem('mycelis-retired-set')){notice('An older expansion set was removed from your cart. Choose a shelf pack under Parts & expansions.');sessionStorage.removeItem('mycelis-retired-set');}
+  if(sessionStorage.getItem('mycelis-retired-set')){notice('A discontinued item was removed. Your other selections are still in your cart.');sessionStorage.removeItem('mycelis-retired-set');}
   const q=quoteStore(c);
   target.replaceChildren();
   if(!q.lines.length&&!q.designs.length){target.append(node('p','Your cart is empty.'),link('Explore growing kits ↑','#kits'));return;}
@@ -182,16 +184,20 @@ function renderCart(){
   }
   q.designs.forEach((d,i)=>{
     const row=node('article');row.className='cart-line';
+    const match=catalogue.get(matchedKit(d));if(match){
+ const offer=node('div');offer.append(node('p','Matching complete garden · '+match.name+' · '+dollars(match.price)+' with '+match.mats+' seed mats.'));
+ if(match.held)offer.append(node('small','Currently unavailable'));else offer.append(button('Choose complete '+match.name+' kit',()=>update(c=>{c.items[match.id]=(c.items[match.id]||0)+1;c.gardens.splice(i,1);const {required}=quoteStore({...c,owned:{}});for(const k of Object.keys(c.owned||{})){if(required[k])c.owned[k]=Math.min(c.owned[k],required[k]);else delete c.owned[k];}})));
+ target.append(offer);}
     const href='builder.html?garden='+encodeURIComponent(btoa(JSON.stringify(d)))+'#builder';
     row.append(partIcon('garden'),link('Custom garden · '+d.trays.length+' positions · '+d.columns+' × '+d.rows,href),node('span','Design estimate pending'),button('Remove',()=>update(c=>{c.gardens.splice(i,1); const {required}=quoteStore({...c,owned:{}});for(const id of Object.keys(c.owned||{})){if(required[id])c.owned[id]=Math.min(required[id],c.owned[id]);else delete c.owned[id];}})));target.append(row);
   });
   if(q.designs.length){
     const details=node('details');details.dataset.expansion='';details.open=Boolean(expanded);details.append(node('summary','Expansion estimate · account for parts you own'));
-    details.append(node('p','Additional tray and support components · '+dollars(q.componentEstimate)));
-    details.append(node('p','Estimates use shared rod stacks. The base, mounting geometry and physical fit need confirmation.'));
+    details.append(node('p','Parts still needed · '+dollars(q.componentEstimate)));
+    details.append(node('p',q.unknownBase?'Shared rods are counted once. This footprint needs a custom base, which is excluded from the estimate.':'Shared rods are counted once. The estimate includes the rectangular grid base for this footprint.'));
     for(const [id,n] of Object.entries(q.required)){
       if(!n)continue;
-      const count=c.owned?.[id]||0,label=node('label',catalogue.get(id).name+' · '+n+' required · '+(n-count)+' to add · already own ');
+      const count=c.owned?.[id]||0,label=node('label',name(catalogue.get(id))+' · '+n+' required · '+(n-count)+' to add · already own ');
       const input=quantity(count,'Owned '+catalogue.get(id).name,0);input.max=n;
       input.onchange=()=>{if(input.reportValidity())update(c=>{c.owned??={};c.owned[id]=Number(input.value);});};
       label.append(input);details.append(label);
@@ -200,26 +206,28 @@ function renderCart(){
       details.append(button('Replace design estimate with these parts',()=>update(c=>{
         for(const [id,n] of Object.entries(q.additional))c.items[id]=(c.items[id]||0)+n;
         c.gardens=[];c.owned={};
-      })),node('small','Transfers the additional trays, holders, rods and rails only. No base is included.'));
+      })),node('small','Transfers only the listed parts you still need.'));
     }
     target.append(details);
   }
 
   if(q.refill.savings)target.append(node('p','Mixed refill discount −'+dollars(q.refill.savings)));
   target.append(node('h3','Subtotal · '+(q.subtotal===null?'Pricing pending':dollars(q.subtotal))));
-  if(q.refill.shortfall)target.append(node('p','Add '+q.refill.shortfall*3+' more mats for a refill-only order.'));
+  if(q.minimum){const meter=node('progress');meter.max=q.minimum;meter.value=Math.min(q.minimum,q.subtotal??0);meter.setAttribute('aria-label','Merchandise minimum');target.append(meter,node('p',q.remaining?'Add '+dollars(q.remaining)+' to reach the '+dollars(q.minimum)+' online minimum.':'Online minimum reached.'));}
+  target.append(node('p','NZ delivery · '+dollars(q.delivery)+(q.subtotal===null?'':' · Total with delivery '+dollars(q.subtotal+q.delivery))));
   if(q.lines.some(l=>catalogue.get(l.id).group==='Growing kits')){
     const extras=node('details');extras.append(node('summary','Optional extras'));target.append(extras);
-    if(!c.items['watering-bottle'])extras.append(button('Add a watering bottle · NZ$3',()=>update(c=>{c.items['watering-bottle']=1;})));
+    if(!c.items['watering-bottle'])extras.append(button('Add a watering bottle · '+dollars(catalogue.get('watering-bottle').price),()=>update(c=>{c.items['watering-bottle']=1;})));
     extras.append(link('Choose extra seed mat varieties','refills.html#bundle'));
   }
-  const checkout=button('Preview checkout',()=>{
+  const checkout=button('Test checkout',()=>{
     const url=new URL('https://mycelis-virelis-private-store.growmycelis.workers.dev/store/modular-checkout.html');
     url.hash=new URLSearchParams({cart:JSON.stringify(c)}).toString();
     location.assign(url);
   });
-  checkout.disabled=q.subtotal===null || q.refill.shortfall>0;
-  target.append(checkout,node('p',q.subtotal===null?'Checkout needs a price for every item.':'Private test checkout · Preview password required. No real payments.'));
+  if(q.held.length)target.append(node('p',q.held.join(', ')+' is currently unavailable. Remove it to continue.'));
+  checkout.disabled=q.held.length>0||q.subtotal===null || q.remaining>0;
+  target.append(checkout,node('p',q.subtotal===null?'Checkout needs a price for every item.':'Test checkout requires a password. No payment is taken and no order will ship.'));
 
 
 }
@@ -229,7 +237,7 @@ if(preview){
 }else{
   const kitGrid=find('[data-store-kits]');kitGrid.className='purchase-grid';kitGrid.append(...kits.map(shopTile));
   department('parts',products.filter(p=>['Parts','Bases','Replacement parts','Expansion parts'].includes(p.group)));
-  const expansion=node('section');expansion.append(node('h3','Expand your garden'),node('p','Each pack supports an elevated tray and includes two shelf rails and one retaining holder. Choose two or four support rods. Growing tray sold separately. Physical fit is awaiting validation.'));
+  const expansion=node('section');expansion.append(node('h3','Expand your garden'),node('p','Choose a shelf pack, pair a tray with its holder, or stack two rod sections for a tall post.'));
   const grid=node('div');grid.className='purchase-grid';
   for(const [index,[name,price,parts]] of bundles.entries()){
     const tile=node('article'),pics=node('div');pics.className='bundle-pics';
