@@ -51,8 +51,12 @@ const view=Number(new URLSearchParams(location.search).get('view'));
 let rotation=shared && Number.isInteger(view) && view>=0 && view<4 ? view : 0;
 let tool='build', colour='sage', choosing=false, preview=null;
 let pendingTray=null;
-let usedToolbox=false;
-const showHand=()=>intro && !usedToolbox;
+const lessonSpots=['0,2,0','0,1,0','2,2,0'];
+let lessonStep=0;
+try{lessonStep=Math.max(0,Math.min(3,parseInt(localStorage.getItem('mycelis-placement-lesson-v1'),10)||0));}catch{}
+const showHand=()=>intro && lessonStep<lessonSpots.length;
+const lessonActive=()=>showHand()&&choosing&&!moveFrom&&tool==='build';
+function lessonSpot(){return available.find(m=>key(m.x,m.y,m.z)===lessonSpots[lessonStep])||available[0];}
 let guideObserver, flight=null;
 const reducedGuideMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function stopGuideFlight(){
@@ -316,13 +320,15 @@ function dropAt(x,y,z,source){
   remember();
   if(source)garden.delete(source);
   garden.set(pos,tray);
-  if(intro && !source)usedToolbox=true;
+  const taught=lessonActive()&&!source&&preview&&pos===key(preview.x,preview.y,preview.z);
+  if(taught){lessonStep++;try{localStorage.setItem('mycelis-placement-lesson-v1',String(lessonStep));}catch{}}
   resetPlacement();
+  if(taught&&showHand())choosing=true;
   motion=matchMedia('(prefers-reduced-motion: reduce)').matches?null:{pos,tool:'build',start:performance.now()};
   save();refresh();
 
   find('[data-bench-status]').textContent='Tray '+(source?'moved':'placed')+' · '+mountName(z)+', column '+(x+1)+', row '+(y+1)+'.';
-  targets.querySelector('[data-pos="'+pos+'"]')?.focus({preventScroll:true});
+  if(taught&&choosing)focusDestination();else targets.querySelector('[data-pos="'+pos+'"]')?.focus({preventScroll:true});
 }
 const note=find('[data-snap]');
 function startDrag(e){
@@ -718,7 +724,7 @@ function focusDestination(){
   (targets.querySelector('.guided-spot') || targets.querySelector('button') || find('[data-tool="build"]')).focus({preventScroll:true});
 }
 function chooseSpot(m){
-  if(!m || !choosing)return;
+  if(!m || !choosing || lessonActive())return;
   preview=m;renderTargets();draw();
 }
 find('[data-other-spot]').onclick=()=>chooseSpot(available[(available.indexOf(preview)+1)%available.length]);
@@ -726,7 +732,7 @@ find('[data-stop-placement]').onclick=cancelPlacement;
 world.addEventListener('click',e=>{
   if(!choosing || !e.detail)return;
   const mount=inferMount(aimAt(e),available,preview);
-  if(mount)chooseSpot(mount);
+  if(mount && intro && !showHand())dropAt(mount.x,mount.y,mount.z,moveFrom);else if(mount)chooseSpot(mount);
 });
 function trayPaintOrder(a,b){
   return projection(a.x,a.y,0)[1]-projection(b.x,b.y,0)[1] || a.z-b.z;
@@ -760,10 +766,10 @@ function renderTargets(){
     buttons.push({x,y,z,button});targets.append(button);return button;
   };
   if(choosing){
-    const m=preview||suggestedSpot();if(!m)return;
+    const m=lessonActive()?lessonSpot():preview||suggestedSpot();if(!m)return;
     preview=m;
     const {x,y,z}=m,b=add(x,y,z);
-    b.classList.add('mount','place-preview');b.dataset.mount=key(x,y,z);b.textContent='Place here';
+    b.classList.add('mount','place-preview');b.dataset.mount=key(x,y,z);b.textContent=intro&&!showHand()?'✓':'Place here';
     b.setAttribute('aria-label','Place tray · '+mountName(z)+', column '+(x+1)+', row '+(y+1));
     if(showHand()&&!moveFrom)attachGuide(b,x+y);
     b.onclick=e=>{e.stopPropagation();dropAt(x,y,z,moveFrom);};
@@ -822,8 +828,9 @@ function refresh(){
     find('[data-hint]').textContent=available.length?(choosing?'Tap + to place at this level.':'Choose a level, then add or move a tray.'):'No supported spots at this level. Try another height or build the frame below.';
   }
   find('[data-spot-controls]').hidden=!choosing;
+  find('[data-other-spot]').hidden=lessonActive();
   find('[data-other-spot]').disabled=available.length<2;
-  if(choosing && available.length)find('[data-hint]').textContent='Select Place here, or try another spot.';
+  if(choosing && available.length)find('[data-hint]').textContent=lessonActive()?'Place tray '+(lessonStep+1)+' of 3.':intro?'Tap a spot to place your tray.':'Select Place here, or try another spot.';
   find('.play-label').textContent=choosing?(available.length?'Pick a spot':'No open mounts'):'Your garden';
   if(find('[data-undo]'))find('[data-undo]').disabled=!previous.length;
   if(find('[data-redo]'))find('[data-redo]').disabled=!next.length;
