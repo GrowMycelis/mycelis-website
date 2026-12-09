@@ -1,7 +1,7 @@
 import {products} from './store-products.mjs';
-import {catalogue,quoteStore} from './store-quote.mjs';
+import {catalogue,quoteStore,kitSku,varieties} from './store-quote.mjs';
 import {add,cart,change} from './store-cart.mjs';
-import {crops} from './modular-catalog.mjs?v=15';
+import {crops,finishes} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy} from './pack-pricing.mjs';
 
 import {mixControls,coloured,bundles} from './mix-controls.mjs';
@@ -15,7 +15,7 @@ const button=(label,fn)=>{
 const kits=products.filter(p=>p.group==='Growing kits');
 const preview=find('[data-kit-previews]');
 const name=p=>p.variant?p.name+' · '+p.variant:p.name;
-const url=p=>'storefront.html?product='+encodeURIComponent(p.base||p.id)+'#product';
+const url=p=>'storefront.html?product='+encodeURIComponent(p.kitId||p.base||p.id)+'#product';
 function partIcon(id){
   const shapes = {
     cart:'M8 14h7l6 26h26l7-19H18 M23 48a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M41 48a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
@@ -100,8 +100,7 @@ function kitCard(p){
   const a=link('',url(p));a.append(photo(p));a.setAttribute('aria-label','Explore '+p.name);
   card.append(a,node('h3',p.name),node('p',p.positions+' growing positions · '+p.mats+' seed mats'),node('strong',dollars(p.price)));
   if(preview&&p.held){card.append(node('small','Currently unavailable'));}else if(preview){
-    const b=button('Add to cart',()=>{if(mutate(()=>add(p.id)))location.assign('storefront.html#cart');});
-    b.setAttribute('aria-label','Add '+p.name+' to cart and visit storefront');card.append(b);
+    card.append(link('Customise '+p.name+' →',url(p)));
   }else { a.append(...Array.from(card.children).slice(1)); }
   return card;
 }
@@ -109,11 +108,23 @@ function quantity(start,label,min=1){
   const input=Object.assign(node('input'),{type:'number',min,max:1000,step:1,value:start});
   input.setAttribute('aria-label',label);return input;
 }
-function productControls(p){
+function productControls(p,detail=false){
   const panel=node('div');panel.className='product-controls';
   if(p.held){panel.append(node('p',dollars(p.price)+' · Currently unavailable'));return panel;}
   if(coloured.includes(p.base||p.id)||p.name==='Variety tag'){
     panel.append(node('p',dollars(p.price)+' each'),mixControls(p.name==='Variety tag'?{labels:p.id}:{[p.base||p.id]:1},addedMix));return panel;
+  }
+  if(p.group==='Growing kits'){
+    panel.append(node('p',dollars(p.price)+' per kit'));
+    if(!detail){panel.append(link('Customise '+p.name+' →',url(p)));return panel;}
+    const colour=node('fieldset');colour.className='finish-options';colour.append(node('legend','Tray colour'));
+    finishes.forEach(f=>{const label=node('label'),radio=Object.assign(node('input'),{type:'radio',name:'kit-finish',value:f,checked:f==='chalk'});label.dataset.colour=f;label.append(radio,f[0].toUpperCase()+f.slice(1));colour.append(label);});
+    const qty=quantity(1,p.name+' kit quantity'),label=node('label','Kits ');label.append(qty);
+    panel.append(colour,label,button('Add kit & choose seeds →',()=>{
+      if(!qty.reportValidity())return;
+      const finish=colour.querySelector(':checked').value,codes=Array(p.mats/3).fill('br');
+      if(mutate(()=>add(kitSku(p.id,finish,codes),Number(qty.value)))){renderCart();location.hash='refills';}
+    }));return panel;
   }
   const refill=p.group==='Seed mats',step=refill?3:1;
   const qty=quantity(step,name(p)+' quantity',step);qty.step=step;
@@ -124,11 +135,11 @@ function productControls(p){
   if(!find('.shop') || location.hash==='#product')for(const n of options)label.append(button(String(n),()=>{qty.value=n;}));
   panel.append(node('p',price),label,button('Add to cart',()=>{
     if(!qty.reportValidity())return;
-    if(mutate(()=>add(p.id,Number(qty.value)/step))){renderCart();notice(name(p)+' added. ');find('[data-notice]').append(link('View cart','#cart'));}
+    if(mutate(()=>add(p.id,Number(qty.value)/step)))addedMix(name(p)+' added. ');
   }));
   return panel;
 }
-function addedMix(){renderCart();notice('Added to cart. ');find('[data-notice]').append(link('View cart','#cart'));}
+function addedMix(message){renderCart();const extra=['#accessories','#refills'].includes(location.hash);notice(typeof message==='string'?message:'Added to cart. ');find('[data-notice]').append(link(extra?'Review your cart →':'Continue to seed mats & extras →',extra?'#cart':'#refills'));}
 function contents(p){
   const details=node('details');details.append(node('summary','Included in this kit'));
   const list=node('ul');
@@ -136,14 +147,14 @@ function contents(p){
   details.append(list);return details;
 }
 function productPage(p){
-  const section=find('#product');section.hidden=false;
+  const section=find('#product');section.hidden=false;section.append(link('← '+(p.group==='Growing kits'?'Choose a garden':'Browse items'),p.group==='Growing kits'?'#kits':p.group==='Seed mats'?'#refills':p.group==='Accessories'?'#accessories':'#parts'));
   document.title=name(p)+' | Mycelis storefront';
   const img=photo(p);if(img)section.append(img);
   section.append(node('h2',name(p)),node('p',gardenNotes[p.id]||p.description));
   if(p.group==='Growing kits')section.append(node('strong',p.positions+' trays · '+p.mats+' seed mats'),node('p','Grow in a bright indoor spot and water your trays by hand.'),link('How to grow your first tray','guides.html#mats'));
-  if(p.group==='Seed mats')section.append(link('Find meal pairings and build a mix','refills.html#bundle'));
+  if(p.group==='Seed mats')section.append(link('Explore meal pairings in the seed library','refills.html#bundle'));
   if(p.contents)section.append(contents(p));
-  section.append(productControls(p),link('View cart →','#cart'));
+  section.append(productControls(p,true));
 }
 function shopTile(product){
   const tile=node('article');
@@ -166,15 +177,39 @@ function department(id,choices){
   }
   if(secondary.childElementCount)section.append(replacements);
 }
+function renderSeedStep(c,q){
+ const container=find('[data-included]');container.replaceChildren();
+ for(const {id,n} of q.lines){
+   const kit=catalogue.get(id);if(kit.group!=='Growing kits')continue;
+   const finish=kit.finish||'chalk',codes=kit.codes||Array(kit.mats/3).fill('br'),box=node('fieldset');
+   box.append(node('legend',kit.name+' · '+kit.mats+' mats included per kit'),node('p',n>1?'These flavour choices apply to each of your '+n+' matching kits.':'Each pack has three mats of one variety. Included in your kit price.'));
+   if(!kit.kitId)box.append(node('small','Previously saved kit. Select a flavour to confirm the included mix.'));
+   codes.forEach((code,i)=>{const label=node('label','Pack '+(i+1)+' '),select=node('select');
+     if(!kit.kitId)select.append(Object.assign(new Option('Choose a variety','',true,true),{disabled:true}));
+     for(const [k,sku] of Object.entries(varieties))select.append(new Option(catalogue.get(sku).variant,k,false,kit.kitId&&code===k));
+     select.onchange=()=>{const next=[...codes];next[i]=select.value;const key=kitSku(kit.kitId||id,finish,next);
+       if(mutate(()=>change(c=>{delete c.items[id];c.items[key]=(c.items[key]||0)+n;}))){renderCart();Array.from(container.querySelectorAll('[data-kit-line]')).find(el=>el.dataset.kitLine===key)?.querySelector('select')?.focus({preventScroll:true});}else renderCart();
+     };label.append(select);box.append(label);
+   });box.dataset.kitLine=id;container.append(box);
+ }
+ for(const el of document.querySelectorAll('[data-pack]')){const n=c.items[el.dataset.pack]||0;el.querySelector('output').textContent=n+' '+(n===1?'pack':'packs');el.querySelector('button').disabled=!n;el.querySelectorAll('button')[1].disabled=q.refill.packs>=packPolicy.maxPacks;}
+ const info=find('[data-pack-summary]'),meter=node('progress');meter.max=q.refill.next?.packs||packPolicy.tiers.at(-1).packs;meter.value=Math.min(meter.max,q.refill.packs);meter.setAttribute('aria-label','Refill pricing tier');
+ const changed=info.dataset.packs!==undefined&&Number(info.dataset.packs)!==q.refill.packs;info.dataset.packs=q.refill.packs;
+ info.replaceChildren(node('strong',q.refill.mats+' extra mats · '+dollars(q.refill.cents)),node('p',packPolicy.tiers.map(t=>t.packs*3+' mats '+dollars(t.cents)).join(' · ')),meter);
+ if(changed&&!matchMedia('(prefers-reduced-motion: reduce)').matches)info.firstChild.animate([{opacity:.45},{opacity:1}],220);
+ if(q.refill.packs&&q.remaining)info.append(node('small','Add '+dollars(q.remaining)+' in merchandise to reach the online minimum.'));
+ if(q.refill.savings)info.append(node('small','Volume savings · '+dollars(q.refill.savings)));
+ if(q.refill.next){const left=q.refill.next.packs-q.refill.packs;info.append(node('small',left+' more '+(left===1?'pack':'packs')+' to reach '+q.refill.next.packs*3+' mats for '+dollars(q.refill.next.cents)+'.'));}
+}
 function renderCart(){
   const target=find('[data-cart]');
   const expanded=target.querySelector('[data-expansion]')?.open;
   let c;
   try{c=cart();}catch{target.replaceChildren(node('p','Your saved cart could not be opened.'),button('Start a new cart',()=>{localStorage.removeItem('mycelis-store-cart-v1');renderCart();}));return;}
   if(sessionStorage.getItem('mycelis-retired-set')){notice('A discontinued item was removed. Your other selections are still in your cart.');sessionStorage.removeItem('mycelis-retired-set');}
-  const q=quoteStore(c);
+  const q=quoteStore(c);renderSeedStep(c,q);
   target.replaceChildren();
-  if(!q.lines.length&&!q.designs.length){target.append(node('p','Your cart is empty.'),link('Meet the two-tray Starter','starter-kit.html'),link('Find greens for a meal','refills.html#bundle'));return;}
+  if(!q.lines.length&&!q.designs.length){target.append(node('p','Your cart is empty.'),link('Choose a kit or individual items →','#start'),link('Shop seed mats','#refills'));return;}
   function update(fn){
     if(mutate(()=>change(fn)))renderCart();
   }
@@ -230,11 +265,6 @@ function renderCart(){
   target.append(node('h3','Subtotal · '+(q.subtotal===null?'Pricing pending':dollars(q.subtotal))));
   if(q.minimum){const meter=node('progress');meter.max=q.minimum;meter.value=Math.min(q.minimum,q.subtotal??0);meter.setAttribute('aria-label','Merchandise minimum');target.append(meter,node('p',q.remaining?'Add '+dollars(q.remaining)+' to reach the '+dollars(q.minimum)+' online minimum.':'Online minimum reached.'));}
   target.append(node('p','NZ delivery · '+dollars(q.delivery)+(q.subtotal===null?'':' · Total with delivery '+dollars(q.subtotal+q.delivery))));
-  if(q.lines.some(l=>catalogue.get(l.id).group==='Growing kits')){
-    const extras=node('details');extras.append(node('summary','Optional extras'));target.append(extras);
-    if(!c.items['watering-bottle'])extras.append(button('Add a watering bottle · '+dollars(catalogue.get('watering-bottle').price),()=>update(c=>{c.items['watering-bottle']=1;})));
-    extras.append(link('Choose extra seed mat varieties','refills.html#bundle'));
-  }
   const checkout=button('Test checkout',()=>{
     const url=new URL('https://mycelis-virelis-private-store.growmycelis.workers.dev/store/modular-checkout.html');
     url.hash=new URLSearchParams({cart:JSON.stringify(c)}).toString();
@@ -263,22 +293,32 @@ if(preview){
   expansion.append(grid);find('#parts').append(expansion);
   const labels=products.filter(p=>p.name==='Variety tag');
   department('accessories',products.filter(p=>p.group==='Accessories'&&(p.name!=='Variety tag'||p===labels[0])));
-  department('refills',products.filter(p=>p.group==='Seed mats'));
+  for(const [code,id] of Object.entries(varieties)){
+    const p=catalogue.get(id),tile=node('article'),minus=button('−',()=>adjust(-1)),plus=button('+',()=>adjust(1)),count=node('output');
+    function adjust(by){if(mutate(()=>change(c=>{const n=(c.items[id]||0)+by;if(n)c.items[id]=n;else delete c.items[id];}))){renderCart();if(minus.disabled&&by<0)plus.focus();}}
+    tile.dataset.pack=id;minus.setAttribute('aria-label','Remove a pack of '+p.variant);plus.setAttribute('aria-label','Add a pack of '+p.variant);const picker=node('div');picker.className='pack-stepper';picker.append(minus,count,plus);tile.append(photo(p),node('h4',p.variant),picker);find('[data-optional-mats]').append(tile);
+  }
+  const extras=find('#accessories');const details=node('details');details.id='optional-accessories';details.append(node('summary','Optional accessories'),...Array.from(extras.children).slice(1));find('#refills').append(details,link('Review your cart →','#cart'));find('#refills').lastChild.className='journey-next';
+  find('[data-see-extras]').onclick=()=>{details.open=true;details.querySelector('summary').focus();details.scrollIntoView({block:'start'});};
+  find('#parts').append(link('Continue to seed mats & extras →','#refills'));find('#parts').lastChild.className='journey-next';
   const id=new URL(location.href).searchParams.get('product');
   if(catalogue.has(id))productPage(catalogue.get(id));
   else if(id)notice('This product could not be found. Browse the current range below.');
   renderCart();
   window.addEventListener('pageshow',renderCart);
   window.addEventListener('storage',renderCart);
-  const nav=find('nav[aria-label="Shop departments"]');
-  const icons={kits:photo(kits[0]),refills:photo(products.find(p=>p.group==='Seed mats')),parts:partIcon('tray'),accessories:partIcon('bottle'),cart:partIcon('cart')};
-  for(const a of nav.children){const icon=icons[a.hash.slice(1)];if(icon)a.prepend(icon);}
-  function showDepartment(){
+  const nav=find('.journey-steps');
+  function showDepartment(event){
     const requested=location.hash.slice(1);
-    const active=requested==='product' && catalogue.has(id)?'product':Object.hasOwn(icons,requested)?requested:'kits';
+    const active=requested==='product'&&catalogue.has(id)?'product':requested==='accessories'?'refills':['kits','parts','refills','cart'].includes(requested)?requested:'start';
     for(const section of document.querySelectorAll('.shop > section'))section.hidden=section.id!==active;
-    for(const a of nav.children){if(a.hash==='#'+active)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}
-    if(location.hash) document.getElementById(active).scrollIntoView({block:'start'});
+    const step=['refills','cart'].includes(active)?active:'start';
+    for(const a of nav.children){if(a.hash==='#'+step)a.setAttribute('aria-current','step');else a.removeAttribute('aria-current');}
+    if(event)notice('');
+    if(requested==='accessories')details.open=true;
+    const section=requested==='accessories'?details:document.getElementById(active);
+    if(location.hash||event){section.tabIndex=-1;section.focus({preventScroll:true});section.scrollIntoView({block:'start'});}
+    document.title=active==='product'?name(catalogue.get(id))+' | Mycelis shop':(section.querySelector('h2,summary')?.textContent||'Shop')+' | Mycelis';
   }
   showDepartment();window.addEventListener('hashchange',showDepartment);
 }

@@ -29,11 +29,11 @@
 <link rel="stylesheet" href="css/bench-builder.css?v=14">
 <link rel="stylesheet" href="css/modular-store.css?v=5">
 
-<script type="module" src="js/storefront.mjs?v=kitchen1"></script>
+<script type="module" src="js/storefront.mjs?v=journey1"></script>
 <link rel="stylesheet" href="css/shop-visual.css?v=4">
 <link rel="stylesheet" href="css/header-cart.css">
 <link rel="stylesheet" href="css/kitchen.css?v=2">
-<script type="module" src="js/discovery-events.mjs"></script></head>
+<script type="module" src="js/discovery-events.mjs"></script><link rel="stylesheet" href="css/shop-journey.css"></head>
   <body class="page-home">
     <a class="skip-link" href="#main">Skip to content</a>
 
@@ -50,15 +50,16 @@
     </header>
 
     <main id="main" class="modular-store shop">
-      <header><h1>Shop Mycelis</h1><p>Choose a garden for your space, or find a new flavour for the one you have. NZ prices · Test checkout only.</p></header>
-      <p>Parts orders start at $20. Orders with refills start at $25. Add a complete garden and there’s no minimum. Market purchases have no minimum.</p><nav aria-label="Shop departments"><a href="#kits">Growing kits</a><a href="#refills">Seed mats</a><a href="#parts">Parts &amp; expansions</a><a href="#accessories">Accessories</a><a href="#cart">Your cart</a></nav>
-      <p role="status" data-notice></p><noscript>Enable JavaScript to select products and save a cart.</noscript>
+      <header><p class="eyebrow">The Mycelis shop</p><h1>Build your order</h1><p>NZ prices · Test checkout only</p></header>
+      <nav class="journey-steps" aria-label="Shopping steps"><a href="#start">1 · Garden or parts</a><a href="#refills">2 · Seed mats &amp; extras</a><a href="#cart">3 · Review</a></nav>
+      <p role="status" data-notice></p><noscript>Enable JavaScript to customise products and save a cart. You can still explore the <a href="refills.html">seed mat library</a>.</noscript>
+      <section id="start"><h2>Where would you like to start?</h2><div class="journey-choices"><a href="#kits"><img src="assets/virelis/kits/starter-concept.webp" alt=""><span><strong>Start with a kit →</strong><small>Pick a garden, choose your tray colour, then choose the included seeds.</small></span></a><a href="#parts"><img src="assets/parts-cad/removable-growing-tray.webp" alt=""><span><strong>Shop individual items →</strong><small>Choose parts, colours and quantities for your own setup.</small></span></a></div><p>Already growing? <a href="#refills">Go straight to seed mats &amp; extras →</a></p></section>
       <section id="product" hidden></section>
-      <section id="kits"><h2>Ready-made gardens</h2><p>Start with two trays, spread out along a sill or build upwards. <a href="starter-kit.html">Meet the two-tray Starter</a>.</p><div class="kit-grid" data-store-kits></div></section>
-      <section id="refills"><h2>Seed mats</h2><p>Looking for something sweet, mild or peppery? <a href="refills.html#bundle">Find seed mats by flavour or meal</a>. Your cart applies the lowest refill price.</p></section>
-      <section id="parts"><h2>Parts &amp; expansions</h2><p>Loose parts have a fixed price per piece. Choose an expansion kit to save on a matching set.</p></section>
-      <section id="accessories"><h2>Accessories</h2></section>
-      <section id="cart" tabindex="-1"><h2>Your cart</h2><a href="#kits">Keep exploring gardens</a><div data-cart></div><p>NZ delivery estimated at $6 per order. <a href="index.html#waitlist">Get launch updates</a>.</p></section>
+      <section id="kits" hidden><a href="#start">← Change starting point</a><h2>Choose your garden</h2><p>Each kit comes with trays and seed mats. Pick a kit to customise it.</p><div class="kit-grid" data-store-kits></div></section>
+      <section id="parts" hidden><a href="#start">← Change starting point</a><h2>Choose individual items</h2><p>Choose your colours and add as many parts or expansion packs as you need.</p><a class="journey-next" href="#refills">Continue to seed mats &amp; extras →</a></section>
+      <section id="refills" hidden><h2>Seed mats &amp; extras</h2><div data-included></div><div class="journey-bar"><button type="button" data-see-extras>Browse accessories ↓</button> <a class="journey-next" href="#cart">Review your cart →</a></div><h3>Extra seed mats</h3><p>Optional packs of three. Mix varieties for refill pricing, or skip this step and use your own seeds. <a href="refills.html">Explore the seed library</a>.</p><div data-pack-summary></div><div data-optional-mats></div></section>
+      <section id="accessories" hidden><h2>Accessories</h2></section>
+      <section id="cart" hidden tabindex="-1"><a href="#refills">← Edit seed mats &amp; extras</a><h2>Review your cart</h2><div data-cart></div><a href="#start">Continue shopping</a><p>Parts orders start at NZ$20, orders with refills at NZ$25. Complete garden kits have no merchandise minimum.</p></section>
     </main>
     <footer class="site-footer">
       <div class="footer-primary">

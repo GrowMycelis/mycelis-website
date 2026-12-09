@@ -8,9 +8,21 @@ export function bundleSku(index,items){
  const groups=bundles[index][2];
  return 'shelf-'+index+'-'+Object.keys(groups).map(base=>finishes.map(f=>items[base+'::'+f]||0).join('.')).join('-');
 }
+// Stable codes keep saved carts and checkout links readable across catalogue reordering.
+export const varieties=Object.fromEntries(Object.entries({
+ br:'broccoli-for-micros',ra:'radish-rambo',pe:'tasty-tendrils-pea',pa:'dark-dragon-pak-choi',ko:'purple-kohlrabi',cr:'moss-curled-cress',su:'sunflower',co:'coriander-picante',ba:'basil-sweet-genovese',be:'bulls-blood-beet',sp:'spinach-santana-f1',am:'amaranth-garnet-red'
+}).map(([code,slug])=>[code,'microgreen-seed-mats-'+slug]));
+export const kitSku=(base,finish,codes)=>['garden',base,finish,[...codes].sort().join('.')].join('~');
 class Catalogue extends Map{
  get(id){
    if(super.has(id))return super.get(id);
+   if(typeof id==='string'&&id.length<=100&&id.startsWith('garden~')){
+     const [,kitId,finish,mix]=id.split('~'),kit=super.get(kitId),codes=mix?.split('.');
+     if(kit?.group!=='Growing kits'||!finishes.includes(finish)||codes?.length!==kit.mats/3||!codes.every(k=>Object.hasOwn(varieties,k))||kitSku(kitId,finish,codes)!==id)return;
+     const contents=kit.contents.filter(([part])=>part!=='Seed mat').map(([part,v,n])=>[part,part==='Growing tray'?finish:v,n]);
+     for(const code of new Set(codes))contents.push(['Seed mat',super.get(varieties[code]).variant,3*codes.filter(x=>x===code).length]);
+     return {...kit,id,kitId,finish,codes,contents,variant:finish+' trays'};
+   }
    if(typeof id!=='string'||id.length>100||!/^shelf-[0-3]-(?:[0-8][.\-]?)+$/.test(id))return;
    const [,index,...rows]=id.split('-'),[name,price,groups]=bundles[index],parts={},contents=[];
    if(rows.length!==Object.keys(groups).length)return;
@@ -74,8 +86,11 @@ export function quoteStore(input){
   for(const {id,n} of lines){
     const p=catalogue.get(id);
     if(p.parts)for(const [sku,qty] of Object.entries(p.parts))addStock(sku,n*qty);
-    else if(p.contents)for(const [name,variant,qty] of p.contents)addStock(name==='Grid base'?'grid-base-'+variant.replaceAll(' × ','-x-'):name==='Small base connector'?'small-base-connector':bom[name]??name+'::'+variant,n*qty);
-    else addStock(id,n);
+    else if(p.contents)for(const [name,variant,qty] of p.contents){
+      if(p.kitId&&name==='Seed mat'){addStock(varieties[p.codes.find(k=>catalogue.get(varieties[k]).variant===variant)],n*qty/3);continue;}
+      if(p.kitId&&name==='Growing tray'){addStock(bom[name]+'::'+p.finish,n*qty);continue;}
+      addStock(name==='Grid base'?'grid-base-'+variant.replaceAll(' × ','-x-'):name==='Small base connector'?'small-base-connector':bom[name]??name+'::'+variant,n*qty);
+    }else addStock(id,n);
   }
   const additional={};
   function need(id,n){if(n)additional[id]=(additional[id]||0)+n;}

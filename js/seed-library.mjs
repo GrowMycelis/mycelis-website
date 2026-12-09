@@ -1,0 +1,18 @@
+import {createVarietyPhoto} from './variety-photo.js?v=20261208-greens';
+import {signal} from './discovery-events.mjs';
+const form=document.querySelector('.field-filter'),search=form.querySelector('input'),filter=form.querySelector('select');
+const cards=[...document.querySelectorAll('.field-cards article')],status=document.querySelector('.field-count');
+const month=Number(new Intl.DateTimeFormat('en-NZ',{month:'numeric',timeZone:'Pacific/Auckland'}).format(new Date()));
+const season=['summer','autumn','winter','spring'][Math.floor(month%12/3)];
+const seasonal=filter.querySelector('[value="seasonal"]');seasonal.hidden=false;seasonal.textContent=season[0].toUpperCase()+season.slice(1)+' cooking picks';
+for(const card of cards){const image=card.querySelector('img');createVarietyPhoto(image,{name:card.dataset.name,meal:image.dataset.servingPhoto});}
+const params=new URLSearchParams(location.search),pick=params.has('pick')?'pick-'+params.get('pick'):params.get('flavour');
+if([...filter.options].some(o=>o.value===pick))filter.value=pick;
+search.value=params.get('q')||'';
+function show(){
+ let count=0;const v=filter.value,words=search.value.trim().toLowerCase().split(/\s+/);
+ for(const card of cards){const d=card.dataset,pass=v==='All flavours'||v===d.family||(v==='seasonal'&&d.season===season)||(v.startsWith('pick-')&&d.picks.split(' ').includes(v.slice(5)));card.hidden=!pass||!words.every(w=>(card.textContent+' '+d.picks).toLowerCase().includes(w));if(!card.hidden)count++;}
+ status.textContent=count?count+' '+(count===1?'variety':'varieties'):'No matches. Try another ingredient or select Show all.';
+ const url=new URL(location.href);for(const k of ['pick','flavour','q'])url.searchParams.delete(k);if(v.startsWith('pick-'))url.searchParams.set('pick',v.slice(5));else if(v!=='All flavours')url.searchParams.set('flavour',v);if(search.value.trim())url.searchParams.set('q',search.value.trim());history.replaceState(history.state,'',url);
+}
+form.hidden=false;form.onsubmit=e=>e.preventDefault();form.onreset=()=>queueMicrotask(show);filter.onchange=()=>{show();signal('variety_exploration',{filter:filter.value});};search.oninput=show;show();
