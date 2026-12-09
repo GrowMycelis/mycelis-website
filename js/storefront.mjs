@@ -199,12 +199,19 @@ function renderSeedStep(c,q){
    const finish=kit.finish||'chalk',codes=kit.codes||Array(kit.mats/3).fill('br'),box=node('fieldset');
    box.append(node('legend',kit.name+' · '+kit.mats+' mats included per kit'),node('p',n>1?'These flavour choices apply to each of your '+n+' matching kits.':'Each pack has three mats of one variety. Included in your kit price.'));
    if(!kit.kitId)box.append(node('small','Previously saved kit. Select a flavour to confirm the included mix.'));
-   codes.forEach((code,i)=>{const label=node('label','Pack '+(i+1)+' '),select=node('select');
-     if(!kit.kitId)select.append(Object.assign(new Option('Choose a variety','',true,true),{disabled:true}));
-     for(const [k,sku] of Object.entries(varieties))select.append(new Option(catalogue.get(sku).variant,k,false,kit.kitId&&code===k));
-     select.onchange=()=>{const next=[...codes];next[i]=select.value;const key=kitSku(kit.kitId||id,finish,next);
-       if(mutate(()=>change(c=>{delete c.items[id];c.items[key]=(c.items[key]||0)+n;}))){renderCart();Array.from(container.querySelectorAll('[data-kit-line]')).find(el=>el.dataset.kitLine===key)?.querySelector('select')?.focus({preventScroll:true});}else renderCart();
-     };label.append(select);box.append(label);
+   // Checkout groups identical mixes. Keep the shopper's numbered pack order separately.
+   let ordered=codes;try{const saved=JSON.parse(localStorage.getItem('mycelis-pack-order:'+id));if(Array.isArray(saved)&&saved.every(k=>Object.hasOwn(varieties,k))&&saved.slice().sort().join('.')===codes.slice().sort().join('.'))ordered=saved;}catch{}
+   ordered.forEach((code,i)=>{
+     const group=node('details'),summary=node('summary'),grid=node('div');group.className='kit-pack';grid.className='kit-varieties';
+     const selected=catalogue.get(varieties[code]);if(kit.kitId)summary.append(photo(selected));summary.append(node('strong','Pack '+(i+1)),node('span',kit.kitId?selected.variant:'Choose a variety'),node('small',kit.kitId?'Change':'Choose'));
+     group.append(summary,grid);box.append(group);
+     for(const [k,sku] of Object.entries(varieties)){const p=catalogue.get(sku),tile=button('',()=>{
+       const next=[...ordered];next[i]=k;const key=kitSku(kit.kitId||id,finish,next);
+       if(mutate(()=>change(c=>{delete c.items[id];c.items[key]=(c.items[key]||0)+n;}))){
+         localStorage.setItem('mycelis-pack-order:'+key,JSON.stringify(next));renderCart();
+         Array.from(container.children).find(el=>el.dataset.kitLine===key)?.querySelectorAll('summary')[i]?.focus({preventScroll:true});
+       }
+     });tile.append(photo(p),node('span',p.variant));tile.setAttribute('aria-pressed',String(!!kit.kitId&&code===k));grid.append(tile);}
    });box.dataset.kitLine=id;container.append(box);
  }
  const info=find('[data-pack-summary]'),meter=node('progress');meter.max=q.refill.next?.packs||packPolicy.tiers.at(-1).packs;meter.value=Math.min(meter.max,q.refill.packs);meter.setAttribute('aria-label','Refill pricing tier');
