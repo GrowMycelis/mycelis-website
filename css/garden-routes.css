@@ -1,1 +1,10 @@
 .bench-builder .garden-routes{display:flex;flex-wrap:wrap;gap:.5rem;align-items:stretch;margin:.75rem 0 1rem}.bench-builder .garden-routes a{display:inline-flex;align-items:center;justify-content:space-between;gap:.6rem;box-sizing:border-box;min-height:44px;padding:.55rem .9rem;border:1px solid #95a38c;border-radius:.55rem;color:#254932;background:#fffdf6;font-size:1rem;font-weight:600;line-height:1.25;text-decoration:none}.bench-builder .garden-routes .garden-route-kit{background:#2e5138;color:#fffdf6;border-color:#2e5138}.garden-routes a:hover{text-decoration:underline}.garden-routes a:focus-visible{outline:3px solid #a36223;outline-offset:2px}.garden-routes{scroll-margin-top:6rem}@media(max-width:580px){.bench-builder .garden-routes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.garden-routes .garden-route-kit{grid-column:1/-1}.bench-builder .garden-routes a{font-size:.95rem;padding:.55rem .7rem}}
+
+.home-route-tiles{margin:clamp(1.35rem,3vw,2.75rem) var(--page-gutter);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.4rem,1.5vw,1.2rem);scroll-margin-top:6rem}
+.home-route-tiles a{display:flex;flex-direction:column;overflow:hidden;border:1px solid #bbc6b3;border-radius:.75rem;background:#faf8ee;color:#283f30;text-decoration:none}
+.home-route-tiles a:first-child{background:#31543c;color:white;border-color:#31543c}
+.home-route-tiles img{display:block;width:100%;height:clamp(5rem,13vw,12rem);object-fit:cover;background:#eeeee4}
+.home-route-tiles a:nth-child(-n+2) img{object-fit:contain}
+.home-route-tiles span{display:flex;flex:1;align-items:center;justify-content:space-between;gap:.3rem;padding:clamp(.55rem,1.25vw,1.1rem);font-size:clamp(.88rem,1.55vw,1.35rem);font-weight:650;line-height:1.2}
+.home-route-tiles i{font-style:normal}.home-route-tiles a:hover span{text-decoration:underline;text-underline-offset:.2em}.home-route-tiles a:focus-visible{outline:3px solid #a36223;outline-offset:3px}
+@media(max-width:480px){.home-route-tiles img{height:clamp(4.5rem,20vw,6rem)}.home-route-tiles span{display:block;padding:.55rem .4rem}.home-route-tiles i{display:none}}
