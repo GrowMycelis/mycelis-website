@@ -384,16 +384,8 @@ function trackDrag(e){
   note.hidden=false;draw();
 }
 function drawPlacement(brush,placement){
-  const {snap,mounts,inside,u,v,tray}=placement;
+  const {snap,inside,u,v,tray}=placement;
   const scale=camera.scale;
-  for(const m of mounts){
-    const selected=m===snap;
-    if(!inside && m.z>0)continue;
-    if(!selected && inside && Math.hypot(m.u-u,m.v-v)*scale>76)continue;
-    brush.beginPath();brush.arc(m.u,m.v,(selected?10:4)/scale,0,2*Math.PI);
-    brush.fillStyle=selected?'#314e37':Number.isInteger(m.z)?'#f7f6ec':'#bf8d51';
-    brush.fill();brush.lineWidth=(selected?2:1.4)/scale;brush.strokeStyle=selected?'#fff':'#53654c';brush.stroke();
-  }
   if(!inside)return;
   const cx=snap?snap.u:u, cy=snap?snap.v:v;
   brush.save();
@@ -725,18 +717,16 @@ let previewShafts;
 function focusDestination(){
   (targets.querySelector('.guided-spot') || targets.querySelector('button') || find('[data-tool="build"]')).focus({preventScroll:true});
 }
-world.addEventListener('pointermove',e=>{
-  if(!choosing || drag || e.pointerType!=='mouse')return;
-  preview=inferMount(aimAt(e),available,preview);
-  draw();
-});
-world.addEventListener('pointerleave',()=>{
-  if(choosing && !drag){preview=null;draw();}
-});
+function chooseSpot(m){
+  if(!m || !choosing)return;
+  preview=m;renderTargets();draw();
+}
+find('[data-other-spot]').onclick=()=>chooseSpot(available[(available.indexOf(preview)+1)%available.length]);
+find('[data-stop-placement]').onclick=cancelPlacement;
 world.addEventListener('click',e=>{
-  if(!choosing || !e.detail || precise)return;
+  if(!choosing || !e.detail)return;
   const mount=inferMount(aimAt(e),available,preview);
-  if(mount)dropAt(mount.x,mount.y,mount.z,moveFrom);
+  if(mount)chooseSpot(mount);
 });
 function trayPaintOrder(a,b){
   return projection(a.x,a.y,0)[1]-projection(b.x,b.y,0)[1] || a.z-b.z;
@@ -754,10 +744,7 @@ function attachGuide(b,seed){
   b.classList.add('guided-spot');
   const hand=document.createElement('img');hand.className='demo-hand';hand.alt='';hand.draggable=false;
   hand.src='assets/guide-hand.svg';hand.width=46;hand.height=52;
-  const ghost=document.createElement('canvas');ghost.width=ghost.height=160;
-  ghost.setAttribute('aria-hidden','true');
-  ghost.getContext('2d').drawImage(sprite(newTray(),seed),0,0,160,160);
-  b.append(ghost,hand);
+  b.append(hand);
   guideObserver=new IntersectionObserver(entries=>{
     if(!b.isConnected || !entries.some(entry=>entry.intersectionRatio>=.65))return;
     b.classList.add('first-tray-demo');guideObserver.disconnect();
@@ -773,16 +760,13 @@ function renderTargets(){
     buttons.push({x,y,z,button});targets.append(button);return button;
   };
   if(choosing){
-    const guide=showHand() && !moveFrom && tool==='build' ? suggestedSpot() : null;
-    for(const m of available){
-      const {x,y,z}=m,b=add(x,y,z);
-      b.classList.add('mount');b.dataset.mount=key(x,y,z);b.textContent='+';
-      if(!Number.isInteger(z))b.dataset.clip='';
-      b.setAttribute('aria-label','Place tray · '+mountName(z)+', column '+(x+1)+', row '+(y+1));
-      b.onfocus=e=>{if(e.target.matches(':focus-visible')){preview=m;draw();}};
-      if(m===guide)attachGuide(b,x+y);
-      b.onclick=e=>{if(intro || precise || !e.detail){e.stopPropagation();dropAt(x,y,z,moveFrom);}};
-    }
+    const m=preview||suggestedSpot();if(!m)return;
+    preview=m;
+    const {x,y,z}=m,b=add(x,y,z);
+    b.classList.add('mount','place-preview');b.dataset.mount=key(x,y,z);b.textContent='Place here';
+    b.setAttribute('aria-label','Place tray · '+mountName(z)+', column '+(x+1)+', row '+(y+1));
+    if(showHand()&&!moveFrom)attachGuide(b,x+y);
+    b.onclick=e=>{e.stopPropagation();dropAt(x,y,z,moveFrom);};
   }else{
     // DOM hit areas follow the same paint order as their tray sprites.
     const ordered=assembly.pieces.slice().sort(trayPaintOrder);
@@ -837,6 +821,9 @@ function refresh(){
   if(precise && (choosing || tool==='build' || tool==='move')){
     find('[data-hint]').textContent=available.length?(choosing?'Tap + to place at this level.':'Choose a level, then add or move a tray.'):'No supported spots at this level. Try another height or build the frame below.';
   }
+  find('[data-spot-controls]').hidden=!choosing;
+  find('[data-other-spot]').disabled=available.length<2;
+  if(choosing && available.length)find('[data-hint]').textContent='Select Place here, or try another spot.';
   find('.play-label').textContent=choosing?(available.length?'Pick a spot':'No open mounts'):'Your garden';
   if(find('[data-undo]'))find('[data-undo]').disabled=!previous.length;
   if(find('[data-redo]'))find('[data-redo]').disabled=!next.length;

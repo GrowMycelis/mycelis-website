@@ -80,3 +80,5 @@
 }
 .playground .add-tray-action:hover {background:#183523}
 .playground .add-tray-action:active {cursor:grabbing}
+
+.spot-controls{display:flex;align-items:center;gap:.5rem;padding:.3rem .6rem}.spot-controls[hidden]{display:none}.spot-controls button{min-height:44px}.bench-builder .play-world .play-point.place-preview{width:auto;height:auto;min-height:38px;min-width:72px;padding:.3rem .6rem;background:#294d35;color:white;border:2px solid #fffdf3;border-radius:.6rem;white-space:nowrap;font-size:.8rem;line-height:1.2}.place-preview .demo-hand{pointer-events:none}

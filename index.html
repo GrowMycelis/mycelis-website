@@ -26,11 +26,11 @@
 <link rel="stylesheet" href="css/starter-kit.css?v=20261207-sunday">
 <link rel="stylesheet" href="css/discovery.css?v=20261207-range">
 <link rel="stylesheet" href="css/studio.css?v=20261208">
-<link rel="stylesheet" href="css/bench-builder.css?v=14">
+<link rel="stylesheet" href="css/bench-builder.css?v=single-position">
 <link rel="stylesheet" href="css/modular-store.css?v=5">
 <link rel="stylesheet" href="css/home-playground.css?v=8">
 <script src="js/shared-builder-link.js?v=2"></script>
-<script type="module" src="js/bench-builder.js?v=40"></script>
+<script type="module" src="js/bench-builder.js?v=single-position"></script>
 <script type="module" src="js/storefront.mjs?v=choosekit"></script>
 <link rel="stylesheet" href="css/header-cart.css">
 <link rel="stylesheet" href="css/kitchen.css?v=2">
@@ -63,6 +63,7 @@
             <div class="play-top">
               <span class="play-label">Your garden</span>
             </div>
+            <div class="spot-controls" data-spot-controls hidden><button type="button" data-other-spot>Another spot ↻</button><button type="button" data-stop-placement>Cancel</button></div>
             <div class="play-world" role="group" aria-label="Garden and available tray mounts">
               <canvas aria-hidden="true"></canvas><div class="play-targets"></div>
               <output class="snap-note" hidden data-snap></output>
