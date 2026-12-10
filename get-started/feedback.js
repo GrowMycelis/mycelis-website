@@ -1,0 +1,4 @@
+const form=document.querySelector('#trial'), stages=[...form.querySelectorAll('fieldset')], stage=form.elements.stage;
+function show(){stages.forEach((s,i)=>s.hidden=i!==stage.selectedIndex);}
+stage.onchange=show;show();
+form.onsubmit=e=>{e.preventDefault();const body=['Trial '+form.elements.code.value,stage.value,...[...stages[stage.selectedIndex].querySelectorAll('label')].map(l=>l.textContent+' '+l.querySelector('textarea').value)].join('\n\n');const copy=document.querySelector('#copy');copy.hidden=false;copy.value=body;document.querySelector('#status').textContent='Send the draft from your email app. If it did not open, copy your answers and email hello@mycelis.co.nz.';location.href='mailto:hello@mycelis.co.nz?subject=Household%20trial%20feedback&body='+encodeURIComponent(body);};
