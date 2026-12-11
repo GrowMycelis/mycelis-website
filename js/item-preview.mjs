@@ -36,10 +36,22 @@ export function createItemPreview(photo, catalogue, example) {
       sample.append(badge);
       tiles.push(sample);
     }
+    const count = tiles.length;
+    const maxColumns = count === 4 ? 2 : count < 10 ? 3 : 4;
+    const rows = Math.ceil(count / maxColumns);
+    const columns = Math.ceil(count / rows);
+    let offset = 0;
+    for (let row = 0; row < rows; row++) {
+      const length = Math.floor(count / rows) + Number(row < count % rows);
+      for (let col = 0; col < length; col++) {
+        const tile = tiles[offset++];
+        tile.style.gridRow = row + 1;
+        tile.style.gridColumn = (1 + columns - length + 2 * col) + ' / span 2';
+      }
+    }
+    box.style.setProperty('--preview-columns', columns * 2);
+    box.style.setProperty('--preview-rows', rows);
     box.replaceChildren(...tiles);
-    const columns = Math.min(tiles.length, Math.ceil(Math.sqrt(tiles.length * 1.4)));
-    box.style.setProperty('--preview-columns', columns);
-    box.style.setProperty('--preview-rows', Math.ceil(tiles.length / columns));
     box.setAttribute('aria-label', descriptions.join(', ') || example.name + ', none selected');
     box.title = box.getAttribute('aria-label');
   }

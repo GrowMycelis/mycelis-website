@@ -1,4 +1,4 @@
-import {createItemPreview} from './item-preview.mjs';
+import {createItemPreview} from './item-preview.mjs?v=balanced';
 import {products} from './store-products.mjs';
 import {catalogue,quoteStore,kitSku,bundleSku,varieties} from './store-quote.mjs';
 import {add,cart,change} from './store-cart.mjs';
