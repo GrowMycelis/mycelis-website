@@ -382,6 +382,8 @@ if(starterEntry){
   renderCart();
   window.addEventListener('pageshow',renderCart);
   window.addEventListener('storage',renderCart);
+  // Keep forward navigation after the dynamically generated choices in tab order.
+  for(const next of document.querySelectorAll('.shop > section > .journey-next')) next.parentElement.append(next);
   const nav=find('.journey-steps');
   function showDepartment(event){
     let requested=location.hash.slice(1);

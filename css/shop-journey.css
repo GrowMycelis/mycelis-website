@@ -16,3 +16,13 @@ html:has(.shop){scroll-padding-bottom:4.75rem}
 
 .spray-offer{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.75rem;padding:1rem;margin:1rem 0;background:#eaf0e3;border-radius:.55rem}.shop .spray-offer button{min-height:44px}
 .shop .journey-steps a[aria-disabled="true"]{color:#61675f;text-decoration:none;cursor:default;background:transparent}.shop [data-kit-step-hint]{font-size:.9rem;color:#465446;margin:.4rem 0}
+@media (min-width: 701px) {
+  .shop > section > a.journey-next {
+    position: static;
+    display: flex;
+    width: fit-content;
+    margin: 1rem 0 0 auto;
+    box-shadow: none;
+  }
+  body:has(.shop > section:not([hidden]) .journey-next) .site-footer { padding-bottom: 1.5rem; }
+}
