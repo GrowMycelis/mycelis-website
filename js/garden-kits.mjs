@@ -519,8 +519,9 @@ export const gardenKits = [
     "positions": 11,
     "mats": 24,
     "description": "Timber arches, rooftop gardens and turreted walls form a connected treehouse village.",
-    "image": "assets/garden-layouts/alderwick-village.webp",
-    "darkImage": "assets/garden-layouts/alderwick-village-dark.webp",
+    "image": "assets/garden-layouts/alderwick-crown-light.webp",
+    "darkImage": "assets/garden-layouts/alderwick-crown-dark.webp",
+    "imageCaption": "Crown of the Alder · 10-tray design preview",
     "contents": [
       [
         "Seat",

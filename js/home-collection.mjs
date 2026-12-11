@@ -13,6 +13,6 @@ for(const id of ['half-landing','skyline-bench','alderwick-village']){
   const title=document.createElement('h3');title.textContent=kit.name;
   const meta=document.createElement('strong');meta.textContent=money(kit.price)+' · '+kit.positions+' trays';
   const desc=document.createElement('p');desc.textContent=kit.description;
-  const stage=document.createElement('small');stage.textContent=id==='half-landing'?'Preparing for household trials':'In development';
+  const stage=document.createElement('small');stage.textContent=kit.imageCaption||(id==='half-landing'?'Preparing for household trials':'In development');
   link.append(photo,title,meta,desc,stage);picks.append(link);
 }

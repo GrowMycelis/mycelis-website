@@ -75,7 +75,7 @@ const cadParts=new Set([
 function photo(p){
   if(p.darkImage){
     const frame=node('span');frame.className='kit-finish-picture';
-    const light=Object.assign(node('img'),{src:p.image,alt:p.name+' garden layout',loading:'lazy'});
+    const light=Object.assign(node('img'),{src:p.image,alt:p.imageCaption||p.name+' garden layout',loading:'lazy'});
     const dark=Object.assign(node('img'),{src:p.darkImage,alt:'',loading:'lazy'});
     frame.append(light,dark);return frame;
   }
@@ -115,6 +115,7 @@ function kitCard(p){
   const card=node('article');
   const a=link('',url(p));a.append(photo(p));a.setAttribute('aria-label','Explore '+p.name);
   card.append(a,node('h3',p.name),node('p',p.positions+' growing positions · '+p.mats+' seed mats'),node('strong',dollars(p.price)));
+  if(p.imageCaption)card.append(node('small',p.imageCaption));
   if(preview&&p.held){card.append(node('small','Currently unavailable'));}else if(preview){
     card.append(chooseKit(p));
   }else { a.append(...Array.from(card.children).slice(1)); }
@@ -184,6 +185,7 @@ function productPage(p){
   const section=find('#product');section.hidden=false;section.append(link('← '+(p.group==='Growing kits'?'Choose a garden':'Browse items'),p.group==='Growing kits'?'#kits':p.group==='Seed mats'?'#refills':p.group==='Accessories'?'#accessories':kitParts()?'#kit-parts':'#parts'));
   document.title=name(p)+' | Mycelis storefront';
   const display=createItemPreview(photo,catalogue,p);section.append(display.box);
+  if(p.imageCaption)section.append(node('small',p.imageCaption));
   section.append(node('h2',name(p)),node('p',gardenNotes[p.id]||p.description));
   if(p.group==='Growing kits')section.append(node('strong',p.positions+' trays · '+p.mats+' seed mats'),node('p','Grow in a bright indoor spot and water your trays by hand.'),link('How to grow your first tray','guides.html#mats'));
   if(p.group==='Seed mats')section.append(link('Explore meal pairings in the seed library','refills.html#bundle'));
@@ -195,6 +197,7 @@ function shopTile(product){
   const title=node('h3');
   title.append(link(product.name==='Variety tag'?'Variety labels':product.group==='Seed mats'?product.variant:name(product),url(product)));
   const display=createItemPreview(photo,catalogue,product);tile.append(display.box,title);
+  if(product.imageCaption)tile.append(node('small',product.imageCaption));
   if(product.group==='Growing kits')tile.append(node('p',gardenNotes[product.id]||product.description),node('small',product.positions+' trays · '+product.mats+' seed mats'));
   tile.append(productControls(product,false,display));
   return tile;
