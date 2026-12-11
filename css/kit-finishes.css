@@ -4,3 +4,10 @@
 .shop .item-preview .kit-finish-picture{height:100%}
 @keyframes alternate-kit-finish{0%,55%,100%{opacity:0}5%,50%{opacity:1}}
 @media(prefers-reduced-motion:no-preference){.kit-finish-picture>img+img{animation:alternate-kit-finish 20s linear 10s infinite}}
+
+.taste-hero.flagship-hero{grid-template-columns:minmax(0,1.65fr) minmax(15rem,.85fr);padding:0;gap:0;overflow:hidden;background:#f3eee5}
+.flagship-image{display:block;min-width:0}
+.flagship-image img{display:block;aspect-ratio:1152/690;object-fit:contain}
+.flagship-copy{padding:clamp(1.35rem,3vw,3.3rem)}
+.flagship-hero h1{font-size:clamp(2.7rem,5.2vw,5.8rem)}
+@media(max-width:740px){.taste-hero.flagship-hero{grid-template-columns:1fr;margin-top:1rem}.flagship-copy{padding:1rem 1.3rem 1.5rem}}
