@@ -260,7 +260,7 @@
 .seed-mat-modes button {
   display: flex; justify-content: center; align-items: center; gap: .42rem;
   min-height: 44px; padding: .25rem .3rem; border: 0; border-radius: .55rem;
-  background: transparent; color: #2e492a; font: 700 .85rem/1.15 system-ui, sans-serif; cursor: pointer;
+  background: transparent; color: #2e492a; font: 700 .85rem/1.15 var(--body-font); cursor: pointer;
 }
 .seed-mat-modes button span { padding: .25rem .4rem; border-radius: 1rem; background: #e5edda; color: #2e492a; font-size: .75rem; white-space: nowrap; }
 .seed-mat-modes button:last-child { color: #553766; }

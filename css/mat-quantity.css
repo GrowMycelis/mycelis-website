@@ -33,7 +33,7 @@
   border-radius: 999px;
   background: transparent;
   color: inherit;
-  font: 650 .94rem/1 system-ui, sans-serif;
+  font: 650 .94rem/1 var(--body-font);
   cursor: pointer;
 }
 .mat-quantity button:disabled { opacity: .48; cursor: default; }
@@ -47,7 +47,7 @@
   padding: .15rem 0;
   border-inline: 1px solid var(--quantity-divider);
   text-align: center;
-  font: 720 .85rem/1 system-ui, sans-serif;
+  font: 720 .85rem/1 var(--body-font);
   font-variant-numeric: tabular-nums;
 }
 .mat-quantity.is-empty button {

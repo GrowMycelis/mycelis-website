@@ -44,7 +44,7 @@
 .editor-options summary {cursor:pointer;min-height:44px;line-height:44px;color:#304b38}
 .editor-options p {margin:.15rem 0}
 .editor-options summary:focus-visible {outline:3px solid #344f38;outline-offset:2px}
-.home-playground .suggested-spot {width:44px;height:44px;min-height:44px;border:2px solid white;border-radius:50%;background:#274d36;color:white;font:600 1.6rem/1 system-ui;box-shadow:0 2px 6px #18312145;z-index:1}
+.home-playground .suggested-spot {width:44px;height:44px;min-height:44px;border:2px solid white;border-radius:50%;background:#274d36;color:white;font:600 1.6rem/1 var(--body-font);box-shadow:0 2px 6px #18312145;z-index:1}
 .home-playground .mount {background:#fffdf2;color:#25472d;border:1px solid #6e8767}
 .guided-spot canvas {pointer-events:none;opacity:0}
 .play-world .guided-spot canvas {position:absolute;inset:auto;width:5.7rem;height:5.7rem}
