@@ -1,7 +1,7 @@
 export const gardenKits = [
   {
     "id": "half-landing",
-    "name": "Half Landing",
+    "name": "Starter",
     "group": "Growing kits",
     "variant": "",
     "unit": "1 complete kit",

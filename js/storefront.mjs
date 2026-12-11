@@ -339,7 +339,7 @@ function renderCart(){
 }
 const starterEntry=find('[data-choose-starter]');
 if(starterEntry){
-  const kit=catalogue.get('half-landing');if(kit&&!kit.held){const action=chooseKit(kit);action.className=starterEntry.className;action.textContent='Choose Half Landing';starterEntry.replaceWith(action);}
+  const kit=catalogue.get('half-landing');if(kit&&!kit.held){const action=chooseKit(kit);action.className=starterEntry.className;action.textContent='Choose Starter';starterEntry.replaceWith(action);}
 }else if(preview){
   const status=node('p');status.dataset.previewStatus='';status.setAttribute('role','status');preview.before(status);
   preview.append(...kits.filter(p=>!preview.dataset.kitPreviews || p.id===preview.dataset.kitPreviews).map(kitCard));
@@ -371,7 +371,8 @@ if(starterEntry){
   }
   const extras=find('#accessories');const details=node('details');details.id='optional-accessories';details.append(node('summary','Optional accessories'),...Array.from(extras.children).slice(1));find('#refills').append(details);
 
-  const id=new URL(location.href).searchParams.get('product');
+  const requestedId=new URL(location.href).searchParams.get('product');
+  const id=requestedId==='starter'?'half-landing':requestedId;
   const product=catalogue.get(id);
   if(product&&!product.held)productPage(product);
   else if(id)notice('This product could not be found. Browse the current range below.');
