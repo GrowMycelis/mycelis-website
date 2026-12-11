@@ -19,9 +19,9 @@ class Catalogue extends Map{
    if(typeof id==='string'&&id.length<=100&&id.startsWith('garden~')){
      const [,kitId,finish,mix]=id.split('~'),kit=super.get(kitId),codes=mix?.split('.');
      if(kit?.group!=='Growing kits'||!finishes.includes(finish)||codes?.length!==kit.mats/3||!codes.every(k=>Object.hasOwn(varieties,k))||kitSku(kitId,finish,codes)!==id)return;
-     const contents=kit.contents.filter(([part])=>part!=='Seed mat').map(([part,v,n])=>[part,part==='Growing tray'?finish:v,n]);
+     const contents=kit.contents.filter(([part])=>part!=='Seed mat').map(([part,v,n])=>[part,part==='Growing tray'&&!kit.darkImage?finish:v,n]);
      for(const code of new Set(codes))contents.push(['Seed mat',super.get(varieties[code]).variant,3*codes.filter(x=>x===code).length]);
-     return {...kit,id,kitId,finish,codes,contents,variant:finish+' trays'};
+     return {...kit,id,kitId,finish,codes,contents,variant:kit.darkImage?'':finish+' trays'};
    }
    if(typeof id!=='string'||id.length>100||!/^shelf-[0-3]-(?:[0-8][.\-]?)+$/.test(id))return;
    const [,index,...rows]=id.split('-'),[name,price,groups]=bundles[index],parts={},contents=[];
@@ -88,7 +88,7 @@ export function quoteStore(input){
     if(p.parts)for(const [sku,qty] of Object.entries(p.parts))addStock(sku,n*qty);
     else if(p.contents)for(const [name,variant,qty] of p.contents){
       if(p.kitId&&name==='Seed mat'){addStock(varieties[p.codes.find(k=>catalogue.get(varieties[k]).variant===variant)],n*qty/3);continue;}
-      if(p.kitId&&name==='Growing tray'){addStock(bom[name]+'::'+p.finish,n*qty);continue;}
+      if(p.kitId&&name==='Growing tray'){addStock(bom[name]+'::'+(p.darkImage?variant:p.finish),n*qty);continue;}
       addStock(name==='Grid base'?'grid-base-'+variant.replaceAll(' × ','-x-'):name==='Small base connector'?'small-base-connector':bom[name]??name+'::'+variant,n*qty);
     }else addStock(id,n);
   }

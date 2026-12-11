@@ -73,6 +73,12 @@ const cadParts=new Set([
   "variety-tag-tasty-tendrils-pea"
 ]);
 function photo(p){
+  if(p.darkImage){
+    const frame=node('span');frame.className='kit-finish-picture';
+    const light=Object.assign(node('img'),{src:p.image,alt:p.name+' garden layout',loading:'lazy'});
+    const dark=Object.assign(node('img'),{src:p.darkImage,alt:'',loading:'lazy'});
+    frame.append(light,dark);return frame;
+  }
   if(coloured.includes(p.base||p.id))return Object.assign(node('img'),{src:'assets/parts-cad/finishes/'+(p.base||p.id)+'-'+(p.base?p.variant:'chalk')+'.webp',alt:'',loading:'lazy'});
   if(p.parts)return photo(catalogue.get(Object.keys(p.parts)[0]));
   if(cadParts.has(p.base||p.id))return Object.assign(node('img'),{src:'assets/parts-cad/'+(p.base||p.id)+'.webp',alt:'CAD rendering of '+name(p),loading:'lazy'});
@@ -189,7 +195,7 @@ function shopTile(product){
   const title=node('h3');
   title.append(link(product.name==='Variety tag'?'Variety labels':product.group==='Seed mats'?product.variant:name(product),url(product)));
   const display=createItemPreview(photo,catalogue,product);tile.append(display.box,title);
-  if(product.group==='Growing kits')tile.append(node('p',gardenNotes[product.id]),node('small',product.positions+' trays · '+product.mats+' seed mats'));
+  if(product.group==='Growing kits')tile.append(node('p',gardenNotes[product.id]||product.description),node('small',product.positions+' trays · '+product.mats+' seed mats'));
   tile.append(productControls(product,false,display));
   return tile;
 }
@@ -333,7 +339,7 @@ function renderCart(){
 }
 const starterEntry=find('[data-choose-starter]');
 if(starterEntry){
-  const kit=catalogue.get('starter');if(kit&&!kit.held){const action=chooseKit(kit);action.className=starterEntry.className;action.textContent='Choose the Starter';starterEntry.replaceWith(action);}
+  const kit=catalogue.get('half-landing');if(kit&&!kit.held){const action=chooseKit(kit);action.className=starterEntry.className;action.textContent='Choose Half Landing';starterEntry.replaceWith(action);}
 }else if(preview){
   const status=node('p');status.dataset.previewStatus='';status.setAttribute('role','status');preview.before(status);
   preview.append(...kits.filter(p=>!preview.dataset.kitPreviews || p.id===preview.dataset.kitPreviews).map(kitCard));

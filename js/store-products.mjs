@@ -1,5 +1,6 @@
 // Customer catalogue from the design packing lists. Prices in NZ cents.
 import {unitPrices,kitPrices,familyOf} from './retail.mjs';
+import {gardenKits} from './garden-kits.mjs';
 export const products = [
   {
     "id": "starter",
@@ -984,8 +985,8 @@ export const products = [
 products.push({id:'spray-bottle',group:'Accessories',name:'Spray bottle',variant:'',unit:'1 bottle',description:'A spray bottle for misting your seed mats.',price:500,stock:null,status:'Awaiting validation'});
 for(const p of products)p.price=unitPrices[familyOf(p.id)]??kitPrices[p.id]??p.price;
 
-// Display kits in the owner-approved order.
-const kitOrder=Object.keys(kitPrices);
-products.sort((a,b)=>(kitOrder.includes(a.id)?kitOrder.indexOf(a.id):99)-(kitOrder.includes(b.id)?kitOrder.indexOf(b.id):99));
-
-for(const p of products)if(['window','long-window','tower'].includes(p.id))p.held=true;
+// Keep retired IDs readable in saved carts, with checkout held.
+for(const product of products) if(product.group==='Growing kits') product.held=true;
+const legacyOrder=Object.keys(kitPrices);
+products.sort((a,b)=>(legacyOrder.includes(a.id)?legacyOrder.indexOf(a.id):99)-(legacyOrder.includes(b.id)?legacyOrder.indexOf(b.id):99));
+products.unshift(...gardenKits);
