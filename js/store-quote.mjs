@@ -3,7 +3,7 @@ import {designComponents} from './garden-components.mjs';
 import {products,partIds as coloured} from './store-products.mjs';
 import {currentParts} from './current-parts.mjs';
 const currentByName=new Map(currentParts.map(p=>[p.name,p.id]));
-import {packPolicy,packQuote} from './pack-pricing.mjs?v=harvest1';
+import {packPolicy,packQuote} from './pack-pricing.mjs?v=harvest2';
 import {validate,finishes} from './modular-catalog.mjs?v=15';
 
 import {bundles,tax,commerce} from './retail.mjs';

@@ -1,10 +1,10 @@
 import {partsBrowser} from './parts-browser.mjs?v=journeys1';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
 import {products} from './store-products.mjs';
-import {catalogue,quoteStore,kitSku,varieties} from './store-quote.mjs?v=journeys1';
+import {catalogue,quoteStore,kitSku,varieties} from './store-quote.mjs?v=harvest2';
 import {add,cart,change} from './store-cart.mjs';
 import {crops} from './modular-catalog.mjs?v=15';
-import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=harvest1';
+import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=harvest2';
 import {commerce} from './retail.mjs';
 import {alternatives} from './alternate-builds.mjs';
 

@@ -1,4 +1,4 @@
-import {commerce} from './retail.mjs?v=harvest1';
+import {commerce} from './retail.mjs?v=harvest2';
 const {matPack,rewardInterval,packDiscounts}=commerce;
 const cycle=rewardInterval*packDiscounts.length;
 const rewards=packDiscounts.map((percent,i)=>({

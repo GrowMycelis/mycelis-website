@@ -1,6 +1,6 @@
 import {cart,change} from './store-cart.mjs';
-import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=harvest1';
-import {dollars,packPolicy,packQuote,rewardHint} from './pack-pricing.mjs?v=harvest1';
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=harvest2';
+import {dollars,packPolicy,packQuote,rewardHint} from './pack-pricing.mjs?v=harvest2';
 
 const el=(tag,value)=>Object.assign(document.createElement(tag),{textContent:value});
 const {tiers,mats,maxPacks}=packPolicy;

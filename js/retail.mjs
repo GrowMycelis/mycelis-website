@@ -19,4 +19,4 @@ export const expansionSaving=index=>{
 };
 export const familyOf=id=>id.startsWith('variety-tag-')?'label':id.split('::')[0];
 
-export const commerce={delivery:600,ruralSurcharge:500,matPack:600,rewardInterval:4,packDiscounts:[50,75,100]};
+export const commerce={delivery:600,ruralSurcharge:500,matPack:600,rewardInterval:4,packDiscounts:[25,50,100]};
