@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="css/studio.css?v=20261208">
 <link rel="stylesheet" href="css/bench-builder.css?v=single-position">
 <link rel="stylesheet" href="css/modular-store.css?v=5">
-<link rel="stylesheet" href="css/garden-studio.css">
+<link rel="stylesheet" href="css/garden-studio.css?v=grid2">
 <script type="module">
 const query=new URLSearchParams(location.search);
 if(['garden','setup','editor','view','review'].some(key=>query.has(key))){
@@ -38,7 +38,7 @@ if(['garden','setup','editor','view','review'].some(key=>query.has(key))){
   document.querySelector('.garden-routes').insertAdjacentHTML('afterbegin','<a href="builder.html">Back to studio</a>');
   await import('./js/bench-builder.js?v=three-spots');
 }else{
-  await import('./js/garden-studio.js');
+  await import('./js/garden-studio.js?v=grid2');
 }
 </script>
 
