@@ -1,13 +1,13 @@
 import {partsBrowser} from './parts-browser.mjs';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
 import {products} from './store-products.mjs';
-import {catalogue,quoteStore,kitSku,bundleSku,varieties} from './store-quote.mjs';
+import {catalogue,quoteStore,kitSku,varieties} from './store-quote.mjs';
 import {add,cart,change} from './store-cart.mjs';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy} from './pack-pricing.mjs';
 
-import {mixControls,coloured,bundles} from './mix-controls.mjs?v=current-parts';
-import {expansionSaving} from './retail.mjs';
+import {mixControls,coloured} from './mix-controls.mjs?v=current-parts';
+import {expansionPacks} from './expansion-packs.mjs';
 import {matchedKit} from './kit-layouts.mjs';
 const find=s=>document.querySelector(s);
 const node=(tag,text)=>Object.assign(document.createElement(tag),text==null?{}:{textContent:text});
@@ -81,6 +81,7 @@ function photo(p){
     frame.append(light,dark);return frame;
   }
   if(p.model)return Object.assign(node('img'),{src:'assets/parts-current/'+p.model+'-'+(p.variant||'chalk')+'.webp',alt:name(p),loading:'lazy'});
+  if(p.heights)return Object.assign(node('img'),{src:p.image,alt:p.name,loading:'lazy'});
   if(p.parts)return photo(catalogue.get(Object.keys(p.parts)[0]));
   if(cadParts.has(p.base||p.id))return Object.assign(node('img'),{src:'assets/parts-cad/'+(p.base||p.id)+'.webp',alt:'CAD rendering of '+name(p),loading:'lazy'});
   const variety=crops.find(c=>c.name===p.variant);
@@ -177,7 +178,7 @@ function productControls(p,detail,display){
 const kitParts=()=>location.hash==='#kit-parts'||(location.hash==='#product'&&new URLSearchParams(location.search).get('from')==='kit-parts');
 function addedMix(message){renderCart();const extra=['#accessories','#refills'].includes(location.hash)||location.hash==='#product'&&catalogue.get(new URLSearchParams(location.search).get('product'))?.group==='Seed mats';notice(typeof message==='string'?message:'Added to cart. ');find('[data-notice]').append(link(extra?'Review your cart →':kitParts()?'Choose included kit mats →':'Continue to optional refills →',extra?'#cart':kitParts()?'#kit-mats':'#refills'));}
 function contents(p){
-  const details=node('details');details.append(node('summary','Included in this kit'));
+  const details=node('details');details.append(node('summary',p.heights?'Inside the pack · '+p.pieces+' pieces':'Included in this kit'));
   const list=node('ul');
   for(const [part,variant,n] of p.contents)list.append(node('li',n+' × '+part+' · '+variant));
   details.append(list);return details;
@@ -276,7 +277,7 @@ function renderCart(){
   for(const {id,n,unit,total} of q.lines){
     const p=catalogue.get(id),row=node('article');row.className='cart-line';
     const display=createItemPreview(photo,catalogue,p);
-    display.update(p.parts?Object.fromEntries(Object.entries(p.parts).map(([sku,qty])=>[sku,qty*n])):{[id]:n*(p.group==='Seed mats'?packPolicy.mats:1)});
+    display.update(p.parts&&!p.heights?Object.fromEntries(Object.entries(p.parts).map(([sku,qty])=>[sku,qty*n])):{[id]:n*(p.group==='Seed mats'?packPolicy.mats:1)});
     row.append(display.box);
     const detail=node('div');detail.append(p.parts?node('strong',p.name):link(name(p),url(p)));
     if(unit!=null)detail.append(node('small',dollars(unit)+(p.group==='Seed mats'?' per 3 mats':' each')));
@@ -394,13 +395,20 @@ if(starterEntry){
   preview.append(...kits.filter(p=>!preview.dataset.kitPreviews || p.id===preview.dataset.kitPreviews).map(kitCard));
 }else{
   const kitGrid=find('[data-store-kits]');kitGrid.className='purchase-grid';kitGrid.append(...kits.filter(p=>!p.held).map(shopTile));
-  const expansion=node('section');expansion.append(node('h3','Expand your garden'),node('p','These sets use 40 mm rods and cradle rails where shown. Check the fittings on your garden.'));
+  const expansion=node('section');expansion.className='expansions';
+  expansion.append(node('h3','Expand your garden'),node('p','Each pack stands on its own beside any kit. Join it to a free lipped post on Alderwick or an upgraded Starter using the supplied link. Seed mats sold separately.'));
   const grid=node('div');grid.className='purchase-grid';
-  for(const [index,[name,price,parts]] of bundles.entries()){
-    const tile=node('article'),display=createItemPreview(photo,catalogue,catalogue.get(Object.keys(parts)[0]));
-    const contents=Object.fromEntries(Object.entries(parts).map(([id,n])=>[id+'::chalk',n]));
-    display.update(contents);
-    tile.append(display.box,node('h3',name),node('p',Object.entries(parts).map(([id,n])=>n+' × '+catalogue.get(id).name).join(' · ')),node('strong',dollars(price)+' per set'+(expansionSaving(index)?' · Save '+dollars(expansionSaving(index))+' vs loose parts':'')),button('Add to cart',()=>{const sku=bundleSku(index,contents);if(mutate(()=>add(sku)))addedMix();}));grid.append(tile);
+  for(const p of expansionPacks){
+    const tile=node('article'),cost=node('div'),save=p.loose-p.price;
+    tile.dataset.packId=p.id;
+    const picture=Object.assign(node('img'),{src:p.image,loading:'lazy',alt:p.name+' assembled with '+p.positions+' growing positions'});
+    cost.className='pack-price';
+    cost.append(node('strong',dollars(p.price)),node('small',dollars(p.loose)+' separately'),node('span','Save '+Math.round(100*save/p.loose)+'%'));
+    const detail=contents(p);
+    detail.append(node('p','Each shelf uses two rails and one holder. Fit the rods before adding the shelf. '+(p.heights.length>1?'Use one link between the bases and one to extend your garden.':'Use the link to extend your garden or keep it for later.')));
+    tile.append(picture,node('small',p.positions+(p.positions===1?' tray':' trays')+' · '+p.pieces+' pieces · '+p.heights.join(' / ')+' mm supports'),node('h3',p.name),node('p',p.description),detail,cost,
+      button('Add to cart',()=>{if(mutate(()=>add(p.id)))addedMix(p.name+' added. ');}));
+    grid.append(tile);
   }
   expansion.append(grid);
   const enterParts=partsBrowser({section:find('#parts'),shopTile,node,button,packs:expansion});
@@ -424,6 +432,8 @@ if(starterEntry){
   const nav=find('.journey-steps');
   function showDepartment(event){
     let requested=location.hash.slice(1);
+    const showPacks=requested==='expansions';
+    if(showPacks)requested='parts';
     const hasKit=!!find('[data-included] fieldset');
     const needsKit=['expand','kit-parts','kit-mats'].includes(requested)&&!hasKit;
     if(needsKit){
@@ -439,6 +449,7 @@ if(starterEntry){
     if(active==='parts'){
       const chosen=Array.from(find('[data-included]').querySelectorAll('fieldset'),el=>catalogue.get(el.dataset.kitLine)).at(-1);
       enterParts(isKitParts,chosen?.kitId||chosen?.id||'');
+      if(showPacks)find('[data-scope="packs"]').click();
     }
     for(const a of find('#parts').querySelectorAll('.journey-next')){a.href=isKitParts?'#kit-mats':'#refills';a.textContent='Next →';a.setAttribute('aria-label',isKitParts?'Next: choose included kit mats':'Next: optional refills');}
     find('#parts > a').href=isKitParts?'#expand':'#start';

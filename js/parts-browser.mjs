@@ -24,7 +24,11 @@ export function partsBrowser({section,shopTile,node,button,packs}){
   section.append(tools,grid,packs);
   let scope='';
   for(const [id,label] of [['','All parts'],['all','Fits every kit'],['shared','Shared by kits'],['specific','Kit-specific'],['packs','Expansion packs']]){
-    const b=button(label,()=>{scope=id;render();});b.dataset.scope=id;filters.append(b);
+    const b=button(label,()=>{
+      scope=id;
+      if(['#parts','#expansions'].includes(location.hash))history.replaceState(history.state,'',id==='packs'?'#expansions':'#parts');
+      render();
+    });b.dataset.scope=id;filters.append(b);
   }
   const cache=new Map();
   function card(p){
@@ -66,7 +70,7 @@ export function partsBrowser({section,shopTile,node,button,packs}){
   let route;
   return function enter(isKit,selected){
     const key=isKit?'kit:'+selected:'individual';
-    if(key===route)return;
+    if(key===route&&!(scope==='packs'&&location.hash==='#parts'))return;
     route=key;scope=search.value=sort.value=category.value='';
     kit.value=isKit&&kits.has(selected)?selected:'';
     render();

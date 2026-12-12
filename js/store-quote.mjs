@@ -1,3 +1,4 @@
+import {expansionPacks} from './expansion-packs.mjs';
 import {designComponents} from './garden-components.mjs';
 import {products,partIds as coloured} from './store-products.mjs';
 import {currentParts} from './current-parts.mjs';
@@ -37,7 +38,7 @@ class Catalogue extends Map{
    return {id,name,price,parts,contents,variant:'',group:'Expansion parts',status:'Awaiting validation',stock:null};
  }
 }
-export const catalogue=new Catalogue(products.map(p=>[p.id,p]));
+export const catalogue=new Catalogue([...products,...expansionPacks].map(p=>[p.id,p]));
 for(const base of coloured)for(const colour of finishes){
  const p=catalogue.get(base),id=base+'::'+colour;
  catalogue.set(id,{...p,id,base,variant:colour});
