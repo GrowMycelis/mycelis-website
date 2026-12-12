@@ -1,7 +1,7 @@
 // Customer catalogue from the design packing lists. Prices in NZ cents.
 import {unitPrices,kitPrices,familyOf} from './retail.mjs';
-import {currentParts} from './current-parts.mjs';
-import {gardenKits} from './garden-kits.mjs?v=orca56';
+import {currentParts} from './current-parts.mjs?v=panels1';
+import {gardenKits} from './garden-kits.mjs?v=panels1';
 export const products = [
   {
     "id": "starter",

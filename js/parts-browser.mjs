@@ -1,6 +1,6 @@
-import {currentParts} from './current-parts.mjs';
-import {gardenKits} from './garden-kits.mjs';
-import {catalogue} from './store-quote.mjs';
+import {currentParts} from './current-parts.mjs?v=panels1';
+import {gardenKits} from './garden-kits.mjs?v=panels1';
+import {catalogue} from './store-quote.mjs?v=panels1';
 
 export function partsBrowser({section,shopTile,node,button,packs}){
   const kits=new Map(gardenKits.map(p=>[p.id,p.name]));
