@@ -1,6 +1,6 @@
 import {expansionPacks} from './expansion-packs.mjs?v=clips1';
 import {designComponents} from './garden-components.mjs';
-import {products,partIds as coloured} from './store-products.mjs?v=starter249';
+import {products,partIds as coloured} from './store-products.mjs?v=spray1';
 import {currentParts} from './current-parts.mjs?v=starter249';
 const currentByName=new Map(currentParts.map(p=>[p.name,p.id]));
 import {packPolicy,packQuote} from './pack-pricing.mjs?v=harvest2';
@@ -47,7 +47,7 @@ for(const base of coloured)for(const colour of finishes){
 export const stockKey=id=>id.endsWith('::chalk')?id.slice(0,-7):id;
 const record=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 export function quoteStore(input){
-  if(!record(input)||Object.keys(input).some(k=>!['items','gardens','gifts','owned','rural'].includes(k)))throw Error('Unexpected cart fields');
+  if(!record(input)||Object.keys(input).some(k=>!['items','gardens','gifts','owned','rural','skipSprayers'].includes(k)))throw Error('Unexpected cart fields');
   const {rural=false}=input;
   if(typeof rural!=='boolean')throw Error('Invalid delivery option');
   const ruralAmount=rural?commerce.ruralSurcharge:0;
@@ -87,11 +87,22 @@ export function quoteStore(input){
     lines.push(line);
   }
 
+  const {skipSprayers=0}=input;
+  const eligible=lines.filter(({id})=>{
+    const p=catalogue.get(id);
+    return p.group==='Growing kits'&&!p.held;
+  });
+  const kits=eligible.reduce((sum,line)=>sum+line.n,0);
+  if(!Number.isSafeInteger(skipSprayers)||skipSprayers<0||skipSprayers>kits)throw Error('Invalid sprayer quantity');
+  const sprayers={kits,skipped:skipSprayers,included:kits-skipSprayers,credit:200};
+  sprayers.savings=sprayers.skipped*sprayers.credit;
+  subtotal-=sprayers.savings;
   const refill=packQuote(packs,hardware);
   subtotal+=refill.cents;
   const allocation={};
   const addStock=(sku,n)=>{sku=stockKey(sku);allocation[sku]=(allocation[sku]||0)+n;};
   const bom={'Growing tray':'removable-growing-tray','Tray holder':'retaining-tray-holder','Shelf rail':'shelf-rail','Support rod':'universal-support-rod'};
+  if(sprayers.included)addStock('spray-bottle',sprayers.included);
   for(const {id,n} of lines){
     const p=catalogue.get(id);
     if(p.parts){
@@ -129,6 +140,7 @@ export function quoteStore(input){
     else count(p.name,p.variant,n*(p.group==='Seed mats'?packPolicy.mats:1));
   }
   for(const [id,n] of Object.entries(additional))count(id==='universal-support-rod'?'Universal support rod':catalogue.get(id).name,catalogue.get(id).variant||'Custom garden estimate',n);
+  if(sprayers.included)count(catalogue.get('spray-bottle').name,'',sprayers.included);
   const estimate=Object.entries(additional).reduce((sum,[id,n])=>sum+catalogue.get(id).price*n,0);
-  return {unknownBase,held,rural,ruralAmount,standardDelivery:commerce.delivery,delivery:commerce.delivery+ruralAmount,tax,additional,allocation,componentEstimate:estimate,required,packing:[...packing].map(([key,n])=>[...JSON.parse(key),n]),lines,designs,refill,subtotal:pending?null:subtotal,orderable:false};
+  return {sprayers,unknownBase,held,rural,ruralAmount,standardDelivery:commerce.delivery,delivery:commerce.delivery+ruralAmount,tax,additional,allocation,componentEstimate:estimate,required,packing:[...packing].map(([key,n])=>[...JSON.parse(key),n]),lines,designs,refill,subtotal:pending?null:subtotal,orderable:false};
 }

@@ -1,4 +1,4 @@
-import {quoteStore} from './store-quote.mjs';
+import {quoteStore} from './store-quote.mjs?v=spray1';
 const key='mycelis-store-cart-v1';
 const empty=()=>({items:{},gardens:[]});
 export function cart(){
@@ -19,6 +19,11 @@ export function change(update){
   const value=cart(), units=c=>Object.values(c.items||{}).reduce((sum,n)=>sum+n,0),before=units(value),designs=value.gardens.length;
   const previous={...value.items};
   update(value);
+  if(value.skipSprayers){
+    const {kits}=quoteStore({...value,skipSprayers:0}).sprayers;
+    if(kits)value.skipSprayers=Math.min(value.skipSprayers,kits);
+    else delete value.skipSprayers;
+  }
   if(!units(value)&&!value.gardens.length)delete value.rural;
   quoteStore(value);localStorage.setItem(key,JSON.stringify(value));
   if(typeof window!=='undefined'){

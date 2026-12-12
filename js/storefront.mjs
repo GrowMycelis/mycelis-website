@@ -1,8 +1,8 @@
 import {partsBrowser} from './parts-browser.mjs?v=clips1';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
-import {products} from './store-products.mjs?v=starter249';
-import {catalogue,quoteStore,kitSku,varieties} from './store-quote.mjs?v=clips1';
-import {add,cart,change} from './store-cart.mjs';
+import {products} from './store-products.mjs?v=spray1';
+import {catalogue,quoteStore,kitSku,varieties} from './store-quote.mjs?v=spray1';
+import {add,cart,change} from './store-cart.mjs?v=spray1';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=harvest2';
 import {commerce} from './retail.mjs';
@@ -162,6 +162,7 @@ function contents(p){
   const details=node('details');details.append(node('summary',p.heights?'Inside the pack · '+p.pieces+' pieces':'Included in this kit'));
   const list=node('ul');
   for(const [part,variant,n] of p.contents)list.append(node('li',n+' × '+part+' · '+variant));
+  if(p.group==='Growing kits'&&!p.held)list.append(node('li','1 × 120 ml mini trigger sprayer · optional at checkout'));
   details.append(list);
   if(p.heights)details.append(node('p',(p.heights.length>1?'Join the two bases with one link. ':'')+'Use the short link on an expandable Alderwick terrace. For other kits, fit both side clips around the outer corner sockets with the dots towards the expansion. Clip fit is still being tested. Seed mats sold separately.'));
   return details;
@@ -285,6 +286,7 @@ function renderCart(){
   if(sessionStorage.getItem('mycelis-retired-set')){notice('A discontinued item was removed. Your other selections are still in your cart.');sessionStorage.removeItem('mycelis-retired-set');}
   const q=quoteStore(c);
   const order={items:c.items||{},rural:q.rural};
+  if(q.sprayers.skipped)order.skipSprayers=q.sprayers.skipped;
   const bill=q.designs.length?quoteStore(order):q;
   renderSeedStep(c,q);
   target.replaceChildren();
@@ -441,7 +443,7 @@ function renderCart(){
     }
   }
   let bottleOffer;
-  if(!c.items['spray-bottle']){
+  if(!garden&&!c.items['spray-bottle']){
     const bottle=catalogue.get('spray-bottle'),offer=node('aside');offer.className='spray-offer';
     offer.append(node('strong','Did you also need a spray bottle?'),button('Add spray bottle · '+dollars(bottle.price),()=>{
       update(c=>{if(!c.items[bottle.id])c.items[bottle.id]=1;});
@@ -450,8 +452,29 @@ function renderCart(){
   }
   if(bottleOffer)target.append(bottleOffer);
   summary.append(node('h3','Order summary'));
+  const {sprayers}=bill;
+  if(sprayers.kits){
+    const box=node('div'),label=node('label');
+    box.className='sprayer-choice';
+    box.append(node('strong','120 ml mini trigger sprayer'));
+    const single=sprayers.kits===1;
+    const choice=single?Object.assign(node('input'),{type:'checkbox',checked:!!sprayers.skipped}):quantity(sprayers.skipped,'Sprayers to skip',0);
+    choice.id='skip-sprayers';
+    if(!single)choice.max=sprayers.kits;
+    const saving=dollars(sprayers.credit);
+    label.append(choice,node('span',single?'Skip the sprayer and save '+saving:'Sprayers to skip · save '+saving+' each'));
+    choice.onchange=()=>{
+      if(!choice.reportValidity())return;
+      const n=single?Number(choice.checked):choice.valueAsNumber;
+      update(c=>{if(n)c.skipSprayers=n;else delete c.skipSprayers;});
+      find('#skip-sprayers')?.focus({preventScroll:true});
+    };
+    box.append(label,node('small',sprayers.included+' of '+sprayers.kits+' kit sprayers included'));
+    summary.append(box);
+  }
   const amount=bill.subtotal;
-  moneyRow(summary,'Subtotal',amount===null?'Unavailable':dollars(amount+bill.refill.savings));
+  moneyRow(summary,'Subtotal',amount===null?'Unavailable':dollars(amount+bill.refill.savings+sprayers.savings));
+  if(sprayers.savings)moneyRow(summary,'Sprayers skipped × '+sprayers.skipped,'−'+dollars(sprayers.savings));
   if(bill.refill.savings)moneyRow(summary,'Harvest Rewards','−'+dollars(bill.refill.savings));
   if(bill.refill.packs && bill.refill.next)summary.append(link(rewardHint(bill.refill)+' →','refills.html#bundle'));
   moneyRow(summary,'NZ delivery',dollars(bill.standardDelivery));

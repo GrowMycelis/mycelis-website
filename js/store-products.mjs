@@ -983,7 +983,7 @@ export const products = [
   }
 ];
 
-products.push({id:'spray-bottle',group:'Accessories',name:'Spray bottle',variant:'',unit:'1 bottle',description:'A spray bottle for misting your seed mats.',price:500,stock:null,status:'Awaiting validation'});
+products.push({id:'spray-bottle',group:'Accessories',name:'Spray bottle',variant:'',unit:'1 bottle',description:'Replacement 120 ml mini trigger sprayer. One is included with each complete garden unless you skip it at checkout.',price:500,stock:null,status:'Awaiting validation'});
 for(const p of products)p.price=unitPrices[familyOf(p.id)]??kitPrices[p.id]??p.price;
 
 // Keep retired IDs readable in saved carts, with checkout held.
