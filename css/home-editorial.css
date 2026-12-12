@@ -15,6 +15,16 @@
 .assembly-stage>*{grid-area:1/1;width:100%}
 .assembly-stage img{display:block;width:100%;height:auto;filter:drop-shadow(0 9px 6px #32452515)}
 .assembly-parts{position:relative}
+.assembly.motion>:is(input,label),.assembly.motion .assembly-built{display:none}
+.assembly.motion .assembly-parts{display:block!important;pointer-events:none}
+.assembly.motion .assembly-parts img{visibility:hidden}
+.assembly canvas{filter:drop-shadow(0 9px 6px #32452515)}
+.assembly-controls{grid-column:1/-1;justify-self:center;display:flex;background:#fafbf5;border-radius:3rem;padding:4px;gap:2px}
+.assembly-controls button{color:#263a31;background:transparent;border:0;border-radius:3rem;font:inherit;font-size:.94rem;font-weight:600;min-height:44px;padding:0 clamp(.6rem,2vw,1.3rem);cursor:pointer}
+.assembly-controls button:hover{background:#e5ebdc}
+.assembly-controls button[aria-pressed=true]{background:#2b4837;color:white}
+.assembly-controls button:focus-visible{outline:3px solid #65784f;outline-offset:2px}
+.assembly-controls button:last-child{display:grid;place-items:center;width:44px;padding:0;background:#e5ebdc}
 .assembly-parts svg{position:absolute;inset:0;width:100%;height:100%;stroke:#395339;stroke-width:1.8;fill:#fcfcf6}
 .assembly-parts span{position:absolute;transform:translateY(-50%);font-size:clamp(.8rem,3.4cqw,1.08rem);font-weight:600}
 .assembly-parts span:nth-of-type(odd){right:80%}
