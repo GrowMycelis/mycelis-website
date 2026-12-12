@@ -3,6 +3,8 @@
 .mat-intro h1{font-size:clamp(3rem,5vw,5rem);margin:.3rem 0 1rem}
 .mat-intro p{max-width:50ch}
 .mat-intro a{display:inline-block;margin-top:.8rem;text-underline-offset:4px}
+.mat-intro .mat-launch{display:block;margin-top:.8rem}
+.mat-intro .mat-launch a{margin-top:0;text-decoration:underline}
 .mat-deals{min-width:0;font-variant-numeric:tabular-nums}
 .mat-count,.mat-price{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;padding:.65rem 0}
 .harvest-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin:.75rem 0;text-align:center}

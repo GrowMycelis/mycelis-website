@@ -81,7 +81,10 @@ export function quoteStore(input){
     if(['Parts','Bases','Growing kits','Replacement parts','Expansion parts'].includes(p.group)||p.name==='Variety tag'){
       hardware=true;
     }
-    lines.push({id,n,unit,name:[p.name,p.variant].filter(Boolean).join(' · '),total:unit===null?null:n*unit});
+    const line={id,n,unit,name:[p.name,p.variant].filter(Boolean).join(' · '),total:unit===null?null:n*unit};
+    if(refill)line.matCount=n*packPolicy.mats;
+    if(p.codes)line.includedMats=p.contents.filter(([part])=>part==='Seed mat').map(([,variant,count])=>count+' × '+variant).join(', ');
+    lines.push(line);
   }
 
   const refill=packQuote(packs,hardware);

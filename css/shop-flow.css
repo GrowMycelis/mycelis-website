@@ -4,6 +4,13 @@
 .shop .go-cart:hover,.shop #product .product-controls>button:hover{background:#41644b}
 .shop .parts-filters a{display:inline-flex;align-items:center;padding:.55rem .8rem;text-underline-offset:4px}
 .shop #kit-mats .go-cart{margin:1rem 0;position:sticky;bottom:1rem}
+.shop .kit-pack summary{scroll-margin-block:7rem 6rem}
+.shop .kit-pack summary strong{white-space:nowrap}
+.shop .mix-suggestion{color:#254532;background:#e8efde;border:0;border-radius:.5rem;min-height:44px;padding:.65rem .9rem;margin:.5rem 0}
+.shop .mix-suggestion:hover{background:#dae7cd}
+.shop .shop-preview{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.3rem 1rem;padding:.7rem 1rem;border-radius:.65rem;background:#e8efde;color:#254532;font-size:.94rem;margin:0 0 1rem}
+.shop .shop-preview a{font-weight:600}
+.shop[data-screen=cart] .shop-preview{display:none}
 .shop #kits .product-controls a{width:100%}
 .shop [data-notice]:not(:empty){display:flex;align-items:center;justify-content:space-between;gap:.5rem;border-radius:.6rem}
 .shop [data-notice] a{white-space:nowrap;font-weight:600}

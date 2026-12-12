@@ -1,7 +1,7 @@
-import {partsBrowser} from './parts-browser.mjs?v=packfit';
+import {partsBrowser} from './parts-browser.mjs?v=journeys1';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
 import {products} from './store-products.mjs';
-import {catalogue,quoteStore,kitSku,varieties} from './store-quote.mjs?v=harvest1';
+import {catalogue,quoteStore,kitSku,varieties} from './store-quote.mjs?v=journeys1';
 import {add,cart,change} from './store-cart.mjs';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=harvest1';
@@ -112,11 +112,11 @@ function chooseKit(p){
   return link('View kit →',url(p));
 }
 function quantity(start,label,min=1){
-  const input=Object.assign(node('input'),{type:'number',min,max:1000,step:1,value:start});
+  const input=Object.assign(node('input'),{type:'number',min,max:1000,step:1,value:start,required:true});
   input.setAttribute('aria-label',label);return input;
 }
 function matStepper(p,packs,max,adjust){
-  const wrap=node('div'),output=node('output',String(packs*packPolicy.mats));
+  const wrap=node('div'),output=node('output',packs*packPolicy.mats+' mats');
   wrap.className='pack-stepper cart-stepper';wrap.setAttribute('role','group');wrap.setAttribute('aria-label',p.variant+' mat quantity');
   const down=button('−',()=>adjust(-1)),up=button('+',()=>adjust(1));
   down.setAttribute('aria-label','Remove three '+p.variant+' mats');up.setAttribute('aria-label','Add three '+p.variant+' mats');
@@ -243,20 +243,35 @@ function renderSeedStep(c,q){
  for(const {id,n} of q.lines){
    const kit=catalogue.get(id);if(kit.group!=='Growing kits')continue;
    const finish=kit.finish||'chalk',codes=kit.codes||Array(kit.mats/3).fill('br'),box=node('fieldset');
-   box.append(node('legend',kit.name+' · '+kit.mats+' mats included per kit'),node('p',n>1?'These flavour choices apply to each of your '+n+' matching kits.':'Each pack has three mats of one variety. Included in your kit price.'));
+   box.append(node('legend',kit.name+' · '+kit.mats+' mats included per kit'));
+   if(n>1)box.append(node('p','These flavour choices apply to each of your '+n+' matching kits.'));
    if(!kit.kitId)box.append(node('small','Previously saved kit. Select a flavour to confirm the included mix.'));
    // Checkout groups identical mixes. Keep the shopper's numbered pack order separately.
    let ordered=codes;try{const saved=JSON.parse(localStorage.getItem('mycelis-pack-order:'+id));if(Array.isArray(saved)&&saved.every(k=>Object.hasOwn(varieties,k))&&saved.slice().sort().join('.')===codes.slice().sort().join('.'))ordered=saved;}catch{}
+   function saveMix(next,i){
+     const key=kitSku(kit.kitId||id,finish,next);
+     if(!mutate(()=>change(c=>{delete c.items[id];c.items[key]=(c.items[key]||0)+n;})))return;
+     try{localStorage.setItem('mycelis-pack-order:'+key,JSON.stringify(next));}catch{}
+     renderCart();
+     const group=Array.from(container.children).find(el=>el.dataset.kitLine===key);
+     const summary=group?.querySelectorAll('summary')[i];
+     summary?.focus({preventScroll:true});
+     summary?.scrollIntoView({block:'nearest',behavior:'instant'});
+   }
+   if(new Set(ordered).size<ordered.length){
+     const pick=button('Give each pack a different variety',()=>{
+       const spare=Object.keys(varieties).filter(k=>!ordered.includes(k));
+       saveMix(ordered.map((k,i)=>ordered.indexOf(k)===i?k:spare.shift()),0);
+     });
+     pick.className='mix-suggestion';
+     box.append(pick);
+   }
    ordered.forEach((code,i)=>{
      const group=node('details'),summary=node('summary'),grid=node('div');group.className='kit-pack';grid.className='kit-varieties';
      const selected=catalogue.get(varieties[code]);if(kit.kitId)summary.append(photo(selected));summary.append(node('strong','Pack '+(i+1)),node('span',kit.kitId?selected.variant:'Choose a variety'),node('small',kit.kitId?'Change':'Choose'));
      group.append(summary,grid);box.append(group);
      for(const [k,sku] of Object.entries(varieties)){const p=catalogue.get(sku),tile=button('',()=>{
-       const next=[...ordered];next[i]=k;const key=kitSku(kit.kitId||id,finish,next);
-       if(mutate(()=>change(c=>{delete c.items[id];c.items[key]=(c.items[key]||0)+n;}))){
-         localStorage.setItem('mycelis-pack-order:'+key,JSON.stringify(next));renderCart();
-         Array.from(container.children).find(el=>el.dataset.kitLine===key)?.querySelectorAll('summary')[i]?.focus({preventScroll:true});
-       }
+       const next=[...ordered];next[i]=k;saveMix(next,i);
      });tile.append(photo(p),node('span',p.variant));tile.setAttribute('aria-pressed',String(!!kit.kitId&&code===k));grid.append(tile);}
    });box.dataset.kitLine=id;container.append(box);
  }
@@ -286,13 +301,14 @@ function renderCart(){
   function update(fn){
     if(mutate(()=>change(fn)))renderCart();
   }
-  for(const {id,n,unit,total} of q.lines){
+  for(const {id,n,unit,total,includedMats} of q.lines){
     const p=catalogue.get(id),row=node('article');row.className='cart-line';
     const display=createItemPreview(photo,catalogue,p);
     display.update(p.parts&&!p.heights?Object.fromEntries(Object.entries(p.parts).map(([sku,qty])=>[sku,qty*n])):{[id]:n*(p.group==='Seed mats'?packPolicy.mats:1)});
     row.append(display.box);
     const detail=node('div');detail.append(p.heights?link(p.name,'#expansions'):p.parts?node('strong',p.name):link(name(p),url(p)));
-    if(unit!=null)detail.append(node('small',dollars(unit)+(p.group==='Seed mats'?' per 3 mats':' each')));
+    if(unit!=null)detail.append(node('small',p.group==='Seed mats'?n+(n===1?' pack':' packs')+' · '+dollars(unit)+' per pack':dollars(unit)+' each'));
+    if(includedMats)detail.append(node('small',(n>1?'Mats per kit · ':'Included mats · ')+includedMats));
     if(p.contents)detail.append(contents(p));
     if(p.group==='Growing kits')detail.append(link('Edit included mats','#kit-mats'));
     const step=p.group==='Seed mats'?3:1;
@@ -353,15 +369,21 @@ function renderCart(){
     }
     designs.append(details);
     const estimate=priced?designs:summary;
-    estimate.append(node('h3','Parts estimate'));
+    estimate.append(node('h3',q.unknownBase?'Parts estimate without custom bases':'Parts estimate'));
+    if(q.unknownBase){
+      const warning=node('p','You’ll need to supply a custom base for this layout. The parts below won’t make a complete garden on their own. ');
+      warning.className='base-warning';
+      warning.append(link('Browse complete kits →','storefront.html#kits'));
+      estimate.append(warning);
+    }
     for(const [id,n] of Object.entries(q.additional)){
       const p=catalogue.get(id);
       moneyRow(estimate,n+' × '+name(p),dollars(p.price*n));
     }
     moneyRow(estimate,'Parts subtotal',dollars(q.componentEstimate),true);
-    estimate.append(node('small',q.unknownBase?'Custom bases are excluded. You’ll need to supply them separately.':'Includes any grid bases still needed.'));
+    if(!q.unknownBase)estimate.append(node('small','Includes any grid bases still needed.'));
     if(q.componentEstimate){
-      const transfer=button('Add parts to cart',()=>update(c=>{
+      const transfer=button(q.unknownBase?'Add parts without custom bases':'Add parts to cart',()=>update(c=>{
         for(const [id,n] of Object.entries(q.additional))c.items[id]=(c.items[id]||0)+n;
         c.gardens=[];c.owned={};
       }));
@@ -400,7 +422,7 @@ function renderCart(){
   summary.append(label);
   if(bill.rural)moneyRow(summary,'Rural surcharge',dollars(bill.ruralAmount));
   moneyRow(summary,'Total',amount===null?'Unavailable':dollars(amount+bill.delivery),true);
-  const checkout=button('Continue to checkout →',()=>{
+  const checkout=button('Continue to test checkout →',()=>{
     const url=new URL('https://mycelis-virelis-private-store.growmycelis.workers.dev/store/modular-checkout.html');
     url.hash=new URLSearchParams({cart:JSON.stringify(order)}).toString();
     window.dispatchEvent(new CustomEvent('mycelis:discovery',{detail:{event:'test_checkout_start'}}));
@@ -409,7 +431,7 @@ function renderCart(){
   checkout.className='cart-action';
   checkout.disabled=!!bill.held.length||!amount;
   if(checkout.disabled)summary.append(node('p','Remove unavailable items to continue.'));
-  summary.append(checkout,node('small','Password-protected test checkout. No payment or shipment.'));
+  summary.append(node('small','Testers need a password. No payment or shipment.'),checkout,link('Join the launch waitlist →','index.html#waitlist'));
 }
 if(find('.shop')){
   const kitGrid=find('[data-store-kits]');kitGrid.className='purchase-grid';kitGrid.append(...kits.filter(p=>!p.held).map(shopTile));

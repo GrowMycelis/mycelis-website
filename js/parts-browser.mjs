@@ -83,6 +83,11 @@ export function partsBrowser({section,shopTile,node,button,packs}){
       return terms.every(word=>text.includes(word));
     });
     if(sort.value)rows.sort((a,b)=>sort.value==='name'?a.name.localeCompare(b.name):(a.price-b.price)*(sort.value==='low'?1:-1));
+    else if(search.value.trim()){
+      // Product names take precedence over mentions in compatibility notes.
+      const rank=p=>terms.filter(term=>clean(p.name).includes(term)).length;
+      rows.sort((a,b)=>rank(b)-rank(a));
+    }
     count.textContent=rows.length?rows.length+(rows.length===1?' part':' parts')+(kit.value?' for '+kits.get(kit.value):''):'No matches. Try another kit or clear filters.';
     reset.hidden=!(kit.value||category.value||sort.value||scope||search.value);
     grid.replaceChildren(...rows.map(card));

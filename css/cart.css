@@ -29,6 +29,10 @@
 #cart .cart-stepper :is(button,input,output){border:0;background:transparent;color:#1d3926;text-align:center;padding:0;width:2.6rem;min-width:0;margin:0;min-height:2.7rem;line-height:2.7rem;appearance:textfield}
 #cart input::-webkit-inner-spin-button{appearance:none}
 #cart .cart-stepper button:disabled{opacity:.35}
+#cart .pack-stepper output{width:auto;min-width:4.5rem;padding-inline:.3rem;white-space:nowrap}
+#cart .order-summary>a:last-child{display:block;text-align:center;padding:.35rem}
+#cart .base-warning{padding:.9rem;background:#f6ebd5;border-radius:.6rem;color:#50391d;font-size:.95rem;line-height:1.5}
+#cart .base-warning a{display:inline-block;text-decoration:underline}
 #cart :is(.cart-line,.design-line)>button{grid-column:-2/-1;justify-self:end;text-decoration:underline;text-underline-offset:.22em;border:none;background:none;color:#526151;min-height:2rem;font-size:.87rem;padding:.2rem 0}
 #cart :is(.cart-line,.design-line) a:first-child{font-weight:650;text-decoration:none}
 #cart a:hover{text-decoration:underline}
