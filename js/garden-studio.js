@@ -1,3 +1,4 @@
+import {orbit} from './garden-orbit.js?v=orbit1';
 const root=document.querySelector('[data-mini-studio]')||document.querySelector('#builder');
 const mini=root.hasAttribute('data-mini-studio');
 const asset=(key,i=0)=>new URL('../assets/garden-studio/'+key+i+'.webp',import.meta.url).href;
@@ -97,22 +98,68 @@ function change(h,half=false){
  const step=half?1:2;
  return Math.min(limit[family],(family&&!h?1:h)+step);
 }
+const kitTurn=orbit(stage,angle,()=>draw());
+const frames=new Map(),turnCanvas=document.createElement('canvas');
+turnCanvas.style.cssText='width:100%;height:100%;pointer-events:none;display:block';
+function frameFor(k,index){
+ const src=asset(k,((index%4)+4)%4);
+ if(!frames.has(src)){
+  const image=new Image();image.src=src;frames.set(src,image);
+ }
+ return frames.get(src);
+}
 function draw(){
  if(studio.hidden)return;
  const board=boards[family], pitch=family?200:100;
- const t=Math.atan(.36)+angle*Math.PI/2,c=Math.cos(t),s=Math.sin(t);
+ const view=kitTurn.position;
+ const t=Math.atan(.36)+view*Math.PI/2,c=Math.cos(t),s=Math.sin(t);
  const proj=(x,y)=>[(x-1.5)*c-(y-1.5)*s,((x-1.5)*s+(y-1.5)*c)*.418];
- const span=4*(Math.abs(c)+Math.abs(s));
+ const span=4*(Math.abs(c)+Math.abs(s)), envelope=4*Math.SQRT2;
  const rise=Math.max(family?315:200,...board.map((h,i)=>{
   const preview=board.slice();
   preview[i]=Math.min(limit[family],Math.max(h,change(h)));
-  return extent(preview,i)+14+(proj(i%4,i>>2)[1]-span*.209)*pitch;
+  return extent(preview,i)+14+(Math.hypot(i%4-1.5,(i>>2)-1.5)*.418-envelope*.209)*pitch;
  }))/pitch;
- const scale=Math.min((scene.clientWidth-26)/(span+.2),(scene.clientHeight-32)/(span*.418+rise));
+ const scale=Math.min((scene.clientWidth-26)/(envelope+.2),(scene.clientHeight-32)/(envelope*.418+rise));
  const px=scale/pitch;
  const point=(x,y)=>{const [u,v]=proj(x,y);return [scene.clientWidth/2+u*scale,scene.clientHeight/2+(v+rise/2)*scale]};
  const pos=(x,y)=>{const [u,v]=point(x,y);return 'left:'+u+'px;top:'+v+'px;'};
  const diamond=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(([x,y])=>{const [a,b]=proj(x+1.5,y+1.5);return (50+100*a/(span/4))+'% '+(50+100*b/(span*.418/4))+'%'}).join(',');
+ if(kitTurn.active){
+  // Reuse one drawing surface throughout the turn. Restore interactive targets at rest.
+  if(turnCanvas.parentNode!==stage)stage.replaceChildren(turnCanvas);
+  const dpr=Math.min(devicePixelRatio,2),w=scene.clientWidth,h=scene.clientHeight;
+  if(turnCanvas.width!==Math.round(w*dpr)||turnCanvas.height!==Math.round(h*dpr)){
+   turnCanvas.width=Math.round(w*dpr);turnCanvas.height=Math.round(h*dpr);
+  }
+  const ctx=turnCanvas.getContext('2d');
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+  function square(x,y,r,offset,fill){
+   ctx.beginPath();
+   for(const [dx,dy] of [[-r,-r],[r,-r],[r,r],[-r,r]]){
+    const [u,v]=point(x+dx,y+dy);ctx.lineTo(u,v+offset);
+   }
+   ctx.closePath();ctx.fillStyle=fill;ctx.fill();
+  }
+  square(1.5,1.5,2+3/(scale*span/4),3,'#a5b094');
+  board.forEach((n,i)=>square(i%4,i>>2,.5-.8/(scale*span/4),0,n?'#cbd4ae':'#d9dfc3'));
+  const models=parts(board).sort((a,b)=>proj(a.x,a.y)[1]-proj(b.x,b.y)[1]);
+  for(const {x,y,k,z=0,turn=0} of models){
+   const [u,v]=point(x,y),a=Math.floor(view),mix=view-a;
+   const first=frameFor(k,a+turn),second=frameFor(k,a+turn+1);
+   const paint=(img,opacity)=>{
+    if(!img.naturalWidth||opacity<=0)return;
+    ctx.globalAlpha=opacity;
+    ctx.drawImage(img,u-100*px,v-(331.8+z*.909)*px,200*px,400*px);
+   };
+   if(first.naturalWidth&&second.naturalWidth){
+    const fade=Math.max(0,Math.min(1,(mix-.22)/.56));
+    paint(first,1-fade);paint(second,fade);
+   }else paint(first.naturalWidth?first:second,1);
+  }
+  ctx.globalAlpha=1;
+  return;
+ }
  stage.replaceChildren();
 
  function tile(x,y,sz){
@@ -134,6 +181,9 @@ function draw(){
   }));
  }
  paint(board);
+ for(const {k,turn=0} of parts(board)){
+  for(let i=0;i<4;i++)frameFor(k,i);
+ }
  const title=mode==='remove'?'Remove a piece':'Tap to build';
  const idle=()=>{hint.textContent=title;paint(board)};
  if(!mini)find('.studio-tip span').textContent=mode==='remove'?'Tap a stack to lower it.':'Tap low for half a storey, high for a full one, or outside to rotate.';
@@ -192,9 +242,10 @@ function draw(){
  root.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
  find('[data-undo]').disabled=!past[family].length;
 }
-function update(){
+function update(turn=false,home=false){
  try{sessionStorage.setItem('studio-grid-v3',JSON.stringify({family,boards,angle}))}catch{}
- draw();
+ if(turn)kitTurn.move(angle,home);
+ else {kitTurn.reset(angle);draw()}
 }
 let backgroundPress=null;
 stage.tabIndex=0;
@@ -205,7 +256,7 @@ stage.addEventListener('pointerdown',e=>{
 stage.addEventListener('pointercancel',()=>{backgroundPress=null});
 function turnPlate(){
  angle=(angle+1)%4;
- update();
+ update(true);
  hint.textContent=angle?'View rotated '+angle*90+'°':'Home position';
 }
 stage.addEventListener('click',e=>{
@@ -222,7 +273,7 @@ find('.studio-bar').onclick=e=>{
  const d=e.target.closest('button')?.dataset;if(!d)return;
  if('family' in d){family=+d.family;mode='full'}
  if('mode' in d)mode=d.mode;
- if('turn' in d)angle=0;
+ if('turn' in d){angle=0;update(true,true);return}
  if('undo' in d&&past[family].length)boards[family]=past[family].pop();
  update();
 };
@@ -236,7 +287,7 @@ window.addEventListener('pageshow',event=>{
     boards[i]=saved.boards[i];past[i]=[];
    }
   });
-  family=saved.family;angle=saved.angle||0;draw();
+  family=saved.family;angle=saved.angle||0;kitTurn.reset(angle);draw();
  }catch{}
 });
 new ResizeObserver(draw).observe(scene);
@@ -260,7 +311,7 @@ function showClassic(active){
  if(active){
   if(!started){
    started=true;
-   import('./bench-builder.js?v=homeview1').catch(error=>{
+   import('./bench-builder.js?v=orbit1').catch(error=>{
     console.error(error);showClassic(false);
    });
   }

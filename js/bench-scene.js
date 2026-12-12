@@ -66,7 +66,8 @@ function drawShoot(ctx, plant, profile){
 
 export function drawTray(context, top, crop, palette, index, finish, foliage, rotation=0) {
   const random = randomSource(401 + index * 79);
-  const [ax, ay] = project(1, 0, 0, top), [bx, by] = project(0, 1, 0, top);
+  const r=rotation*Math.PI/2, c=Math.cos(r), s=Math.sin(r);
+  const [ax,ay]=project(c,s,0,top), [bx,by]=project(-s,c,0,top);
   function surface(size, z, colour) {
     context.save();
     const [x, y] = project(0, 0, z, top);
@@ -121,10 +122,10 @@ export function drawTray(context, top, crop, palette, index, finish, foliage, ro
     const jitter=foliage ? .55 : .60,spacing=foliage ? .17 : .82/rows;
     let x=(col-(rows-1)/2+(random()-.5)*jitter)*spacing;
     let y=(row-(rows-1)/2+(random()-.5)*jitter)*spacing;
-    for(let turn=0;turn<rotation;turn++)[x,y]=[-y,x];
+    [x,y]=[c*x-s*y,s*x+c*y];
     const [u,v]=project(x,y,foliage ? .148 : .15,top);
     if(foliage){
-      shoots.push({u,v});
+      shoots.push({u,v,seed:shoots.length});
     }else{
       const [height,size]=profile;
       shoots.push({u,v,height:height*(.65+random()*.52),size:size*(.78+random()*.43),
@@ -135,8 +136,10 @@ export function drawTray(context, top, crop, palette, index, finish, foliage, ro
   for(const plant of shoots){
     if(!foliage){drawShoot(context,plant,palette);continue;}
     const {u,v}=plant,[image]=foliage;
-    const width=22+random()*7,height=width*image.height/image.width*palette.height;
-    context.save();context.translate(u,v);if(random()<.5)context.scale(-1,1);
+    // Keep the same tuft on each stem as depth order changes.
+    const tuft=randomSource(401+index*79+plant.seed*7919);
+    const width=22+tuft()*7,height=width*image.height/image.width*palette.height;
+    context.save();context.translate(u,v);if(tuft()<.5)context.scale(-1,1);
     context.drawImage(image,-width/2,-height,width,height);context.restore();
   }
 }

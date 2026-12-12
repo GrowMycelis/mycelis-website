@@ -1,5 +1,6 @@
+import {orbit} from './garden-orbit.js?v=orbit1';
 import { solve as assemble, unsupported as missing, size as side, height } from './tray-structure.js?v=studio6';
-import { drawTray, finishes } from './bench-scene.js?v=9';
+import { drawTray, finishes } from './bench-scene.js?v=orbit1';
 import {addGarden} from './store-cart.mjs';
 import { sharedGarden } from './garden-store.mjs?v=15';
 import { revision,crops } from './modular-catalog.mjs?v=15';
@@ -190,13 +191,18 @@ function travel(from,to){
 find('[data-undo]')?.addEventListener('click',()=>travel(previous,next));
 quickUndo?.addEventListener('click',()=>travel(previous,next));
 find('[data-redo]')?.addEventListener('click',()=>{if(next.length){travel(next,previous);showQuickUndo();}});
-function setView(value){
+const cameraTurn=orbit(world,rotation,(_,finished)=>{
+  if(finished)refresh();
+  else draw();
+});
+function setView(value,home=false){
   rotation=value;
+  preview=null;
   if(embedded)save();
-  refresh();
+  cameraTurn.move(value,home);
   find('[data-bench-status]').textContent=rotation?'View rotated '+rotation*90+' degrees.':'Home position.';
 }
-find('[data-turn]').onclick=()=>setView(0);
+find('[data-turn]').onclick=()=>setView(0,true);
 for(const b of builder.querySelectorAll('[data-tool]')) b.onclick=e=>{
   const from=b.dataset.tool==='build' && showHand()?guideCentre(b.querySelector('[data-add-hand]')):null;
   resetPlacement();tool=b.dataset.tool;choosing=intro&&tool==='build';refresh();
@@ -234,7 +240,27 @@ function foliage(slug){
   }
   return photographs.get(slug);
 }
+const movingSprites=new Map();
 function sprite(t,i){
+  if(cameraTurn.active){
+    const key=[t.crop,t.finish,i%2].join('/');
+    let item=movingSprites.get(key);
+    if(!item){
+      const canvas=document.createElement('canvas');
+      canvas.width=canvas.height=240;
+      item={canvas,brush:canvas.getContext('2d')};
+      if(movingSprites.size>=40)movingSprites.delete(movingSprites.keys().next().value);
+      movingSprites.set(key,item);
+    }
+    if(item.turn!==cameraTurn.position){
+      const brush=item.brush;
+      brush.setTransform(1.5,0,0,1.5,120,127.2);
+      brush.clearRect(-80,-85,160,161);
+      drawTray(brush,false,Boolean(t.crop),cropById.get(t.crop),i%2,finishes[t.finish],foliage(t.crop),cameraTurn.position);
+      item.turn=cameraTurn.position;
+    }
+    return item.canvas;
+  }
   const id=[t.crop,t.finish,i%2,rotation].join('/');
   if(!sprites.has(id)){
     const c=document.createElement('canvas');c.width=c.height=400;
@@ -247,8 +273,8 @@ function sprite(t,i){
 }
 function rotated(x,y){
   x-=(columns-1)/2;y-=(rows-1)/2;
-  for(let i=0;i<rotation;i++) [x,y]=[-y,x];
-  return [x,y];
+  const r=cameraTurn.position*Math.PI/2,c=Math.cos(r),s=Math.sin(r);
+  return [c*x-s*y,s*x+c*y];
 }
 const ca=Math.cos(-.48), sa=Math.sin(-.48);
 function projection(x,y,z){
@@ -339,7 +365,7 @@ function dropAt(x,y,z,source){
 }
 const note=find('[data-snap]');
 function startDrag(e){
-  if(drag || !e.isPrimary || e.button!==0)return;
+  if(cameraTurn.active || drag || !e.isPrimary || e.button!==0)return;
   swallowedClick=null;
   const owner=e.target.closest('.tray-handle,[data-tool="build"]');
   if(!owner || owner.hidden)return;
@@ -525,14 +551,14 @@ function draw(){
   if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);}
   ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
   const outline=[[-.58,-.58],[columns-.42,-.58],[columns-.42,rows-.42],[-.58,rows-.42]].map(([x,y])=>projection(x,y,0));
-  const extentX=Math.max(...outline.map(([x])=>Math.abs(x)));
-  const extentY=Math.max(...outline.map(([,y])=>Math.abs(y)));
-  const points=assembly.pieces.map(p=>projection(p.x,p.y,p.z));
-  const left=Math.min(-extentX,...points.map(p=>p[0]-76)),right=Math.max(extentX,...points.map(p=>p[0]+76));
-  const top=Math.min(-extentY,...points.map(p=>p[1]-64),...available.map(m=>m.v-52));
+  // Frame the full sweep so the plate does not pulse in size at the cardinal axes.
+  const radius=Math.hypot(columns+.16,rows+.16)/2;
+  const extentX=radius*113,extentY=radius*63;
+  const upper=p=>Math.hypot(p.x-(columns-1)/2,p.y-(rows-1)/2)*63+p.z*82;
+  const top=-Math.max(extentY,...assembly.pieces.map(p=>upper(p)+64),...available.map(p=>upper(p)+52));
   const bottom=extentY+14;
-  const scale=Math.min(w*.94/(right-left),h*.93/(bottom-top),2.6);
-  const ox=(w-(right+left)*scale)/2, oy=(h-(top+bottom)*scale)/2;
+  const scale=Math.min(w*.94/(2*extentX),h*.93/(bottom-top),2.6);
+  const ox=w/2, oy=(h-(top+bottom)*scale)/2;
   const placing=drag?.active || (intro && choosing);
   camera={ox,oy,scale};
   ctx.translate(ox,oy);ctx.scale(scale,scale);
@@ -779,7 +805,7 @@ function snapAt(aim,mounts,prior,tray){
   return nearest;
 }
 function targetFor(e){
-  if(!camera || drag?.active || (tool!=='build'&&!moveFrom))return null;
+  if(cameraTurn.active || !camera || drag?.active || (tool!=='build'&&!moveFrom))return null;
   return snapAt(aimAt(e),available,preview,moveFrom?null:e.target.closest('[data-pos]'));
 }
 let hoverFrame=0;
@@ -828,6 +854,11 @@ if(!intro){
     press=null;
     if(!start||Math.hypot(e.clientX-start[0],e.clientY-start[1])>7){
       e.stopPropagation();return;
+    }
+    if(cameraTurn.active){
+      e.stopPropagation();
+      if(!e.target.closest('button'))setView((rotation+1)%4);
+      return;
     }
     if(e.target.closest('button')&&tool!=='build'&&!moveFrom)return;
     e.stopPropagation();
@@ -983,7 +1014,7 @@ if(embedded){
   builder.addEventListener('studio-refresh',()=>{resetPlacement();tool='build';refresh();});
   window.addEventListener('pageshow',e=>{
     if(!e.persisted)return;
-    garden=readGarden();restoreAngle();previous.length=next.length=0;
+    garden=readGarden();restoreAngle();cameraTurn.reset(rotation);previous.length=next.length=0;
     resetPlacement();tool='build';refresh();
   });
 }
