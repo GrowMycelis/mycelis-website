@@ -148,14 +148,13 @@ function productControls(p,detail,display){
   if(!find('.shop') || location.hash==='#product')for(const n of options)label.append(button(String(n),()=>{qty.value=n;showQuantity(n);}));
   panel.append(node('p',price),label,button('Add to cart',()=>{
     if(!qty.reportValidity())return;
-    if(mutate(()=>add(p.id,Number(qty.value)/step)))addedMix(name(p)+' added. ');
+    if(mutate(()=>add(p.id,Number(qty.value)/step)))addedMix();
   }));
   return panel;
 }
-function addedMix(message){
+function addedMix(){
   renderCart();
-  notice(typeof message==='string'?message:'Added to cart. ');
-  find('[data-notice]').append(link('View cart →','#cart'));
+  notice('');
 }
 function contents(p){
   const details=node('details');details.append(node('summary',p.heights?'Inside the pack · '+p.pieces+' pieces':'Included in this kit'));
@@ -383,7 +382,7 @@ if(find('.shop')){
     const detail=contents(p);
     detail.append(node('p','Fit the rods before adding the shelf. Each shelf uses two rails and one holder.'));
     tile.append(picture,node('small',p.positions+(p.positions===1?' tray':' trays')+' · '+p.pieces+' pieces · '+p.heights.join(' / ')+' mm supports'),node('h3',p.name),node('p',p.description),detail,cost,
-      button('Add to cart',()=>{if(mutate(()=>add(p.id)))addedMix(p.name+' added. ');}));
+      button('Add to cart',()=>{if(mutate(()=>add(p.id)))addedMix();}));
     grid.append(tile);
   }
   expansion.append(grid);

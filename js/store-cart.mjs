@@ -17,8 +17,13 @@ export function cart(){
 }
 export function change(update){
   const value=cart(), units=c=>Object.values(c.items||{}).reduce((sum,n)=>sum+n,0),before=units(value),designs=value.gardens.length;
+  const previous={...value.items};
   update(value);quoteStore(value);localStorage.setItem(key,JSON.stringify(value));
-  if(typeof window!=='undefined')window.dispatchEvent(new Event('mycelis:cart-changed'));
+  if(typeof window!=='undefined'){
+    const added=units(value)>before?Object.entries(value.items)
+      .map(([id,n])=>[id,n-(previous[id]||0)]).filter(([,n])=>n>0):[];
+    window.dispatchEvent(new CustomEvent('mycelis:cart-changed',{detail:{added}}));
+  }
   if(typeof window!=='undefined' && units(value)>before)window.dispatchEvent(new CustomEvent('mycelis:discovery',{detail:{event:'add_to_cart',quantity:units(value)-before}}));
   if(typeof window!=='undefined' && value.gardens.length>designs)window.dispatchEvent(new CustomEvent('mycelis:discovery',{detail:{event:'design_review'}}));
 }
@@ -27,5 +32,6 @@ export function add(id,n=1){
 }
 export function addGarden(layout){
   change(c=>c.gardens.push(layout));
+  try{sessionStorage.setItem('mycelis-design-added',String(Date.now()));}catch{}
   location.assign('storefront.html#cart');
 }
