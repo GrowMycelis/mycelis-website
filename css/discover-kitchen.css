@@ -1,0 +1,67 @@
+.page-discover{background:#faf9f4;color:#243c32}
+.page-discover .site-header .header-cart{color:#243c32}
+.page-discover .site-header .header-cart:is(:hover,:focus-visible){color:white}
+.page-discover .site-footer{background:inherit}
+.page-discover .footer-directory>div{display:grid;align-content:start;gap:.65rem}
+@media(min-width:60rem){
+  .page-discover .footer-directory{grid-template-columns:repeat(3,1fr)}
+}
+.discover{max-width:none;--pad:clamp(1.25rem,5vw,5rem);--gap:clamp(3rem,6vw,6rem)}
+.discover [hidden]{display:none}
+.discover :is(h1,h2,h3){font-weight:560;color:inherit;line-height:1.04}
+.discover h1{font-size:clamp(3.4rem,7.6vw,7.6rem);letter-spacing:-.062em;max-width:10ch}
+.discover h2{font-size:clamp(2.1rem,4.5vw,4.1rem)}
+.discover p{max-width:46ch;line-height:1.55}
+.discover .kicker{font-size:.75rem;text-transform:uppercase;font-weight:700;letter-spacing:.16em;margin-bottom:.9rem}
+.discover a{color:inherit;text-decoration:underline;text-underline-offset:.28em;text-decoration-thickness:1px}
+.discover a:hover{text-decoration-thickness:2px}
+.discover .taste-link{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.taste-intro,.kitchen,.first-copy,.garden-pair{max-width:89rem;margin:auto;padding:var(--gap) var(--pad)}
+#flavours{background:#f4e5df;color:#502036}
+#flavours[data-selected="1"]{background:#e7eddb;color:#28452c}
+#flavours[data-selected="2"]{background:#f1ecd4;color:#384722}
+.taste-intro{display:grid;grid-template-columns:1fr 1.1fr;gap:4vw;align-items:center;padding-block:clamp(2.8rem,4.7vw,5rem)}
+.taste-switch{display:flex;gap:.45rem;flex-wrap:wrap;margin:1.65rem 0}
+.taste-switch button{border-radius:2rem;color:inherit;border:1px solid currentColor;padding:.45rem 1.22rem;cursor:pointer;background:transparent;min-height:44px}
+.taste-switch button[aria-pressed=true]{background:#502036;color:white;border-color:transparent}
+[data-selected] .taste-switch button[aria-pressed=true]{background:#28452c}
+[data-selected="0"] .taste-switch button[aria-pressed=true]{background:#502036}
+.taste-switch button:hover{box-shadow:inset 0 0 0 1px}
+.taste-copy h2{font-size:clamp(1.6rem,2.3vw,2.15rem);margin-bottom:.6rem}
+.taste-copy [data-note] p{font-size:clamp(1rem,1.25vw,1.13rem);min-height:4.65em}
+.botanical{display:grid;place-items:center}
+.botanical img{width:100%;height:clamp(20rem,35vw,33rem);object-fit:contain;filter:drop-shadow(0 15px 15px #50203612)}
+.meal-heading{display:flex;align-items:end;justify-content:space-between;gap:.75rem 2rem;flex-wrap:wrap;margin-bottom:2rem}
+.dishes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3rem clamp(1.2rem,2.4vw,2.4rem)}
+.dishes article{display:flex;flex-direction:column;align-items:start}
+.dishes img{width:100%;height:auto;aspect-ratio:1.55;object-fit:cover;border-radius:.6rem}
+.dishes h3{margin:1.1rem 0 .65rem;font-size:clamp(1.5rem,2.25vw,2.1rem)}
+.dishes p{font-size:1rem;margin-bottom:1rem;color:#415348}
+.pairings{display:flex;gap:0 1rem;flex-wrap:wrap;margin-top:auto;border-top:1px solid #cbd4c5;width:100%}
+.pairings .taste-link{font-size:.9rem;text-decoration:none}
+.pairings .taste-link:hover{text-decoration:underline}
+.discover small{display:block;margin-top:1.3rem;font-size:.82rem}
+#first-leaves{background:#243c32;color:#faf9f4}
+.first-copy,.garden-pair{display:grid;grid-template-columns:1fr 1fr;gap:5vw;align-items:center}
+.first-copy p,.garden-pair p{margin-bottom:.9rem}
+.first-copy small{color:#d2dfcb}
+.first-copy a:focus-visible{outline-color:white}
+.garden-pair img{width:100%;height:auto;border-radius:.6rem}
+.garden-pair h2{margin-bottom:1rem}
+.garden-links{display:flex;gap:.3rem 1.5rem;flex-wrap:wrap}
+@media(max-width:970px){.dishes{grid-template-columns:repeat(2,minmax(0,1fr))}.taste-switch button{padding-inline:.8rem}}
+@media(max-width:740px){
+ .taste-intro,.first-copy,.garden-pair{grid-template-columns:minmax(0,1fr);gap:1.25rem}
+ .taste-intro{padding-block:2rem;max-width:34rem;gap:.85rem}
+ .taste-copy{display:contents}
+ .taste-copy .kicker{margin:0}
+ .discover h1{max-width:none;font-size:clamp(2.25rem,10.8vw,3.7rem)}
+ .botanical{grid-row:3}
+ .botanical img{height:clamp(10rem,53vw,16rem)}
+ .taste-switch{margin:.2rem 0;display:grid;grid-template-columns:repeat(3,1fr)}
+ .taste-switch button{padding:.35rem;font-size:.95rem}
+ .taste-copy [data-note] p{min-height:0}
+ .meal-heading{margin-bottom:1rem;gap:.35rem}
+ .garden-pair img{order:2}
+}
+@media(max-width:620px){.dishes{grid-template-columns:1fr;gap:1.9rem}.dishes p{max-width:none}.pairings{gap:0 .8rem}}
