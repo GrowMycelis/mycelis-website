@@ -26,6 +26,16 @@
 .studio-foot{margin:15px 0;gap:10px;flex-wrap:wrap}
 .studio-foot a{color:#324e39;text-decoration:underline;text-underline-offset:4px}
 .studio-actions button[data-mode]{font-weight:600}
+[data-mini-studio]{width:min(100%,40rem);min-width:0;justify-self:end}
+[data-mini-studio] .studio{border:0;border-radius:10px;background:radial-gradient(ellipse at 38% 30%,#fff9ed,#e9e1cd)}
+[data-mini-studio] .studio-scene{height:auto;aspect-ratio:1.23}
+[data-mini-studio] .studio-bar{flex-direction:row;padding:5px 14px;background:#f7f6ee;border-top:1px solid #263a3117;font-size:14px}
+[data-mini-studio] .studio-actions button{padding:8px 10px;font-size:14px}
+@media(max-width:900px){
+ [data-mini-studio] .studio-bar{padding:4px 8px;font-size:12px}
+ [data-mini-studio] .studio-actions button{padding:7px;font-size:12px}
+ [data-mini-studio] .studio-scene{aspect-ratio:1}
+}
 @media(max-width:800px){
 .studio-bar{flex-direction:column;padding:10px 4px 0}
 .studio-bar button{font-size:13px;padding:10px 7px}

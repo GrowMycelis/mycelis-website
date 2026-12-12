@@ -1,4 +1,5 @@
-const root=document.querySelector('#builder');
+const root=document.querySelector('[data-mini-studio]')||document.querySelector('#builder');
+const mini=root.hasAttribute('data-mini-studio');
 const asset=(key,i=0)=>new URL('../assets/garden-studio/'+key+i+'.webp',import.meta.url).href;
 const names={low:'Low shelf',mid:'High shelf',arch:'Garden arch',bower:'Tall bower',plain:'Terrace',orchard:'Orchard roof',gate:'Cloister',window:'Bay window',hall:'Seed hall',spire:'Crown spire'};
 const heights={low:108,mid:136,arch:190,bower:180,plain:64,orchard:154,gate:154,window:154,hall:213,spire:305};
@@ -13,6 +14,7 @@ try{
  const current=JSON.parse(sessionStorage.getItem('studio-grid-v3'));
  const old=JSON.parse(sessionStorage.getItem('studio-grid-v2'));
  const saved=current||old;
+ if(Number.isInteger(saved?.angle)&&saved.angle>=0&&saved.angle<4)angle=saved.angle;
  if(saved?.family===1)family=1;
  boards.forEach((board,f)=>{
   const values=saved?.boards?.[f];
@@ -21,7 +23,10 @@ try{
   }
  });
 }catch{}
-root.innerHTML=`<header class="bench-heading"><p class="bench-label">Mycelis · The Microgreen Company</p><h1 id="builder-title">Grow <em>your way.</em></h1></header>
+root.innerHTML=mini?`<section class="studio" aria-label="Try the garden builder">
+<div class="studio-scene"><div class="studio-row"></div></div>
+<div class="studio-bar"><strong role="status"></strong><div class="studio-actions"><button data-turn>↻ Rotate</button><button data-undo>↶ Undo</button></div></div>
+</section>`:`<header class="bench-heading"><p class="bench-label">Mycelis · The Microgreen Company</p><h1 id="builder-title">Grow <em>your way.</em></h1></header>
 <section class="studio" aria-label="Garden designer">
 <div class="studio-bar"><div class="studio-tabs"><button data-family="0">Skyline Bench</button><button data-family="1">Alderwick Village</button></div>
 <div class="studio-actions"><button data-mode="full" aria-label="Add a full storey">＋1</button><button data-mode="half" aria-label="Add a half storey">＋½</button><button data-mode="remove">− Remove</button><button data-turn>↻ Rotate</button><button data-undo>↶ Undo</button></div></div>
@@ -29,7 +34,7 @@ root.innerHTML=`<header class="bench-heading"><p class="bench-label">Mycelis · 
 <div class="studio-tip"><strong role="status"></strong><span></span></div></section>
 <div class="studio-foot"><span>Design preview · <a href="builder.html?editor=trays#builder">Plan individual trays and prices</a></span><a href="storefront.html#kits">Shop growing kits →</a></div>`;
 const find=s=>root.querySelector(s), scene=find('.studio-scene'), stage=find('.studio-row');
-const hint=find('.studio-tip strong');
+const hint=find('[role="status"]');
 function assembly(board,i){
  const h=board[i], x=i%4, y=i>>2;
  if(!h)return [];
@@ -74,6 +79,7 @@ function heightLabel(h){
  return (n>=2?Math.floor(n/2):'')+(n%2?'½':'')+(n<=2?' storey':' storeys');
 }
 function change(h){
+ if(mini)return h+1;
  if(mode==='remove')return h-1;
  if(family&&!h)return mode==='half'?2:3;
  return h+(mode==='half'?1:2);
@@ -107,22 +113,22 @@ function draw(){
  function paint(values,changed=-1){
   const models=parts(values).sort((a,b)=>proj(a.x,a.y)[1]-proj(b.x,b.y)[1]);
   layer.replaceChildren(...models.map(({x,y,k,i,turn=0,z=0})=>{
-   const img=new Image();img.alt='';img.src=asset(k,(angle+turn)%4);
+   const img=new Image();img.alt='';if(mini)img.loading='lazy';img.src=asset(k,(angle+turn)%4);
    img.dataset.owner=i;img.style.cssText=pos(x,y)+'margin-top:'+(-z*.909*px)+'px;'+'width:'+200*px+'px;height:'+400*px+'px';
    if(i===changed)img.className='iso-ghost';
    return img;
   }));
  }
  paint(board);
- const title={full:'Add a full storey',half:'Add a half storey',remove:'Remove half a storey'}[mode];
+ const title=mini?'Tap to build':{full:'Add a full storey',half:'Add a half storey',remove:'Remove half a storey'}[mode];
  const idle=()=>{hint.textContent=title;paint(board)};
- find('.studio-tip span').textContent=mode==='remove'?'Tap a stack to lower it.':mode==='full'&&board.includes(limit[family]-1)?'Switch to +½ for stacks with half a storey left.':'Tap a tile or build on an existing piece.';
+ if(!mini)find('.studio-tip span').textContent=mode==='remove'?'Tap a stack to lower it.':mode==='full'&&board.includes(limit[family]-1)?'Switch to +½ for stacks with half a storey left.':'Tap a tile or build on an existing piece.';
  hint.textContent=title;
  board.forEach((h,i)=>{
   const x=i%4,y=i>>2;
   const next=board.slice();next[i]=change(h);
   const valid=next[i]>=0&&next[i]<=limit[family];
-  const label=valid?(next[i]?heightLabel(next[i])+' · '+names[assembly(next,i).at(-1).k]:'Clear tile'):!h?'Empty':h===limit[family]?'Full height':'Choose +½ to finish';
+  const label=valid?(next[i]?(mini?'':heightLabel(next[i])+' · ')+names[assembly(next,i).at(-1).k]:'Clear tile'):!h?'Empty':h===limit[family]?'Full height':'Choose +½ to finish';
   const cell=tile(x,y,span*scale/4-1.6);
   cell.classList.toggle('filled',!!h);
   const controls=[cell];
@@ -162,7 +168,7 @@ function draw(){
  find('[data-undo]').disabled=!past[family].length;
 }
 function update(){
- try{sessionStorage.setItem('studio-grid-v3',JSON.stringify({family,boards}))}catch{}
+ try{sessionStorage.setItem('studio-grid-v3',JSON.stringify({family,boards,angle}))}catch{}
  draw();
 }
 find('.studio-bar').onclick=e=>{
@@ -173,4 +179,17 @@ find('.studio-bar').onclick=e=>{
  if('undo' in d&&past[family].length)boards[family]=past[family].pop();
  update();
 };
+window.addEventListener('pageshow',event=>{
+ if(!event.persisted)return;
+ try{
+  const saved=JSON.parse(sessionStorage.getItem('studio-grid-v3'));
+  if(!saved)return;
+  boards.forEach((board,i)=>{
+   if(JSON.stringify(board)!==JSON.stringify(saved.boards[i])){
+    boards[i]=saved.boards[i];past[i]=[];
+   }
+  });
+  family=saved.family;angle=saved.angle||0;draw();
+ }catch{}
+});
 new ResizeObserver(draw).observe(scene);draw();
