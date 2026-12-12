@@ -1,6 +1,6 @@
-import {orbit} from './garden-orbit.js?v=orbit1';
+import {orbit} from './garden-orbit.js?v=drag1';
 import { solve as assemble, unsupported as missing, size as side, height } from './tray-structure.js?v=studio6';
-import { drawTray, finishes } from './bench-scene.js?v=orbit1';
+import { drawTray, finishes } from './bench-scene.js?v=drag1';
 import {addGarden} from './store-cart.mjs';
 import { sharedGarden } from './garden-store.mjs?v=15';
 import { revision,crops } from './modular-catalog.mjs?v=15';
@@ -52,10 +52,16 @@ let garden = setup && Object.hasOwn(presets,setup) ? new Map(presets[setup]) : r
 const shared=embedded?null:sharedGarden();
 if(shared){columns=shared.columns;rows=shared.rows;garden=new Map(shared.trays);}
 const view=Number(new URLSearchParams(location.search).get('view'));
-let rotation=shared && Number.isInteger(view) && view>=0 && view<4 ? view : 0;
+let elevation=0;
+let rotation=shared && Number.isFinite(view) && view>=0 && view<4 ? view : 0;
 function restoreAngle(){
- try{const n=JSON.parse(sessionStorage.getItem(storage))?.rotation;if(Number.isInteger(n)&&n>=0&&n<4)rotation=n;}catch{}
+ try{
+  const saved=JSON.parse(sessionStorage.getItem(storage));
+  if(Number.isFinite(saved?.rotation)&&saved.rotation>=0&&saved.rotation<4)rotation=saved.rotation;
+  elevation=Number.isFinite(saved?.elevation)?saved.elevation:0;
+ }catch{}
 }
+if(shared)elevation=Math.max(-.25,Math.min(.62,Number(new URLSearchParams(location.search).get('tilt'))||0));
 if(embedded)restoreAngle();
 let tool='build', colour='sage', choosing=false, preview=null;
 let pendingTray=null;
@@ -140,7 +146,7 @@ function remember(){
   previous.push(snapshot()); if(previous.length>60) previous.shift();
   next.length=0;showQuickUndo();
 }
-function save(){try{sessionStorage.setItem(storage,JSON.stringify({columns,rows,rotation,trays:[...garden]}));}catch{}}
+function save(){try{sessionStorage.setItem(storage,JSON.stringify({columns,rows,rotation,elevation,trays:[...garden]}));}catch{}}
 let motion=null,frame;
 function resetPlacement(){
   choosing=false;moveFrom=null;preview=null;carried=null;carryMotion=null;pendingTray=null;
@@ -191,18 +197,16 @@ function travel(from,to){
 find('[data-undo]')?.addEventListener('click',()=>travel(previous,next));
 quickUndo?.addEventListener('click',()=>travel(previous,next));
 find('[data-redo]')?.addEventListener('click',()=>{if(next.length){travel(next,previous);showQuickUndo();}});
-const cameraTurn=orbit(world,rotation,(_,finished)=>{
-  if(finished)refresh();
-  else draw();
-});
-function setView(value,home=false){
-  rotation=value;
+const cameraTurn=orbit(world,rotation,elevation,finished=>{
   preview=null;
+  if(finished)refresh();else draw();
+},(yaw,tilt)=>{
+  rotation=yaw;elevation=tilt;
   if(embedded)save();
-  cameraTurn.move(value,home);
-  find('[data-bench-status]').textContent=rotation?'View rotated '+rotation*90+' degrees.':'Home position.';
-}
-find('[data-turn]').onclick=()=>setView(0,true);
+},e=>!e.target.closest('button')&&!drag);
+function depth(){return Math.sin(Math.asin(63/113)+cameraTurn.tilt)/(63/113)}
+function lift(){return Math.cos(Math.asin(63/113)+cameraTurn.tilt)/Math.cos(Math.asin(63/113))}
+find('[data-turn]').onclick=()=>cameraTurn.home();
 for(const b of builder.querySelectorAll('[data-tool]')) b.onclick=e=>{
   const from=b.dataset.tool==='build' && showHand()?guideCentre(b.querySelector('[data-add-hand]')):null;
   resetPlacement();tool=b.dataset.tool;choosing=intro&&tool==='build';refresh();
@@ -252,20 +256,20 @@ function sprite(t,i){
       if(movingSprites.size>=40)movingSprites.delete(movingSprites.keys().next().value);
       movingSprites.set(key,item);
     }
-    if(item.turn!==cameraTurn.position){
+    if(item.turn!==cameraTurn.position||item.tilt!==cameraTurn.tilt){
       const brush=item.brush;
       brush.setTransform(1.5,0,0,1.5,120,127.2);
       brush.clearRect(-80,-85,160,161);
-      drawTray(brush,false,Boolean(t.crop),cropById.get(t.crop),i%2,finishes[t.finish],foliage(t.crop),cameraTurn.position);
-      item.turn=cameraTurn.position;
+      drawTray(brush,false,Boolean(t.crop),cropById.get(t.crop),i%2,finishes[t.finish],foliage(t.crop),cameraTurn.position,depth(),lift());
+      item.turn=cameraTurn.position;item.tilt=cameraTurn.tilt;
     }
     return item.canvas;
   }
-  const id=[t.crop,t.finish,i%2,rotation].join('/');
+  const id=[t.crop,t.finish,i%2,rotation,elevation].join('/');
   if(!sprites.has(id)){
     const c=document.createElement('canvas');c.width=c.height=400;
     const brush=c.getContext('2d');brush.setTransform(2.5,0,0,2.5,200,212);
-    drawTray(brush,false,Boolean(t.crop),cropById.get(t.crop),i%2,finishes[t.finish],foliage(t.crop),rotation);
+    drawTray(brush,false,Boolean(t.crop),cropById.get(t.crop),i%2,finishes[t.finish],foliage(t.crop),rotation,depth(),lift());
     if(sprites.size>40)sprites.delete(sprites.keys().next().value);
     sprites.set(id,c);
   }
@@ -279,7 +283,7 @@ function rotated(x,y){
 const ca=Math.cos(-.48), sa=Math.sin(-.48);
 function projection(x,y,z){
   const [a,b]=rotated(x,y);
-  return [(ca*a-sa*b)*113,(sa*a+ca*b)*63-z*82];
+  return [(ca*a-sa*b)*113,(sa*a+ca*b)*63*depth()-z*82*lift()];
 }
 let assembly, transitions=new Map();
 function allowed(candidate){
@@ -553,8 +557,8 @@ function draw(){
   const outline=[[-.58,-.58],[columns-.42,-.58],[columns-.42,rows-.42],[-.58,rows-.42]].map(([x,y])=>projection(x,y,0));
   // Frame the full sweep so the plate does not pulse in size at the cardinal axes.
   const radius=Math.hypot(columns+.16,rows+.16)/2;
-  const extentX=radius*113,extentY=radius*63;
-  const upper=p=>Math.hypot(p.x-(columns-1)/2,p.y-(rows-1)/2)*63+p.z*82;
+  const extentX=radius*113,extentY=radius*63*depth();
+  const upper=p=>Math.hypot(p.x-(columns-1)/2,p.y-(rows-1)/2)*63*depth()+p.z*82*lift();
   const top=-Math.max(extentY,...assembly.pieces.map(p=>upper(p)+64),...available.map(p=>upper(p)+52));
   const bottom=extentY+14;
   const scale=Math.min(w*.94/(2*extentX),h*.93/(bottom-top),2.6);
@@ -715,7 +719,7 @@ function draw(){
     const [cx,cy]=projection(x,y,z);
     if(button.matches('.tray-handle,.remove-target')){
       button.style.setProperty('--tray-width',110*scale+'px');
-      button.style.setProperty('--tray-height',75*scale+'px');
+      button.style.setProperty('--tray-height',(24+51*depth())*scale+'px');
     }
     button.style.left=(ox+cx*scale)+'px'; button.style.top=(oy+cy*scale)+'px';
   }
@@ -818,7 +822,7 @@ function showTarget(m){
 if(!intro){
   let press=null;
   world.tabIndex=0;
-  world.setAttribute('aria-label','Garden. Tap the background or press R to rotate. Use arrow keys to browse open spots and Enter to plant.');
+  world.setAttribute('aria-label','Garden. Drag to orbit, or use W A S D. Home resets the view. Use arrow keys to browse open spots and Enter to plant.');
   world.addEventListener('pointermove',e=>{
     if(!e.buttons && e.pointerType!=='touch')showTarget(targetFor(e));
   });
@@ -830,9 +834,6 @@ if(!intro){
   world.addEventListener('pointercancel',()=>{press=null;showTarget(null)});
   world.addEventListener('blur',()=>showTarget(null));
   world.addEventListener('keydown',e=>{
-    if(e.target===world&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&e.key.toLowerCase()==='r'){
-      e.preventDefault();setView((rotation+1)%4);return;
-    }
     if(e.target!==world||!available.length||(tool!=='build'&&!moveFrom))return;
     if(e.key==='Escape'){showTarget(null);return}
     if(e.key==='Enter'||e.key===' '){
@@ -855,16 +856,12 @@ if(!intro){
     if(!start||Math.hypot(e.clientX-start[0],e.clientY-start[1])>7){
       e.stopPropagation();return;
     }
-    if(cameraTurn.active){
-      e.stopPropagation();
-      if(!e.target.closest('button'))setView((rotation+1)%4);
-      return;
-    }
+    if(cameraTurn.active){e.stopPropagation();return}
     if(e.target.closest('button')&&tool!=='build'&&!moveFrom)return;
     e.stopPropagation();
     const m=targetFor(e);
     if(m)dropAt(m.x,m.y,m.z,moveFrom);
-    else if(!e.target.closest('button'))setView((rotation+1)%4);
+
   },true);
 }else{
   world.addEventListener('click',e=>{
@@ -952,7 +949,7 @@ function refresh(){
   preview=null;
   note.hidden=true;
   if(choosing)hideQuickUndo();
-  const hints={carry:'Tap a tray to lift out its reservoir and greens together.',build:'Tap to plant. Tap the background to rotate.',move:'Drag a tray, or tap it and pick a new spot.',plant:'Pick a seed mat, then tap a tray.',paint:'Pick a colour, then tap a tray.',remove:'Tap a tray to remove it. Remove dependent trays first.'};
+  const hints={carry:'Tap a tray to lift out its reservoir and greens together.',build:'Tap to plant. Drag the background to orbit.',move:'Drag a tray, or tap it and pick a new spot.',plant:'Pick a seed mat, then tap a tray.',paint:'Pick a colour, then tap a tray.',remove:'Tap a tray to remove it. Remove dependent trays first.'};
   find('[data-hint]').textContent=choosing?(available.length?'Tap a spot to place your tray.':'There’s no open spot for this tray.'):hints[tool];
   if(intro){
     const pointToTool=showHand() && !choosing && tool==='build' && available.length>0;
@@ -978,7 +975,7 @@ function refresh(){
   updateCropPhoto();updatePlanting();
 
   if(embedded){
-    find('[data-hint]').textContent=tool==='remove'?'Tap a tray to remove it. Shared supports stay in place.':'Tap beside a post for a half shelf. Tap the background to rotate.';
+    find('[data-hint]').textContent=tool==='remove'?'Tap a tray to remove it. Shared supports stay in place.':'Tap beside a post for a half shelf. Drag the background to orbit.';
     const editor=!builder.hidden && document.querySelector('.studio-foot a');
     if(editor){
       const fits=[...garden.keys()].every(k=>+k.split(',')[2]<height);
@@ -987,7 +984,7 @@ function refresh(){
       if(fits && garden.size){
         const url=new URL('builder.html',location.href);
         url.searchParams.set('garden',btoa(JSON.stringify({version:1,revision,columns,rows,frame:'minimal',trays:[...garden]})));
-        url.searchParams.set('view',String(rotation));editor.href=url.href;
+        url.searchParams.set('view',String(rotation));url.searchParams.set('tilt',String(elevation));editor.href=url.href;
       }
     }
   }
@@ -995,7 +992,7 @@ function refresh(){
   if(continuation){
     const url=new URL('builder.html',location.href);
     url.searchParams.set('garden',btoa(JSON.stringify({version:1,revision,columns,rows,frame:shared?.frame || 'minimal',trays:[...garden]})));
-    url.searchParams.set('view',String(rotation));
+    url.searchParams.set('view',String(rotation));url.searchParams.set('tilt',String(elevation));
     continuation.href=url.href;
   }
 
@@ -1014,7 +1011,7 @@ if(embedded){
   builder.addEventListener('studio-refresh',()=>{resetPlacement();tool='build';refresh();});
   window.addEventListener('pageshow',e=>{
     if(!e.persisted)return;
-    garden=readGarden();restoreAngle();cameraTurn.reset(rotation);previous.length=next.length=0;
+    garden=readGarden();restoreAngle();cameraTurn.reset(rotation,elevation);previous.length=next.length=0;
     resetPlacement();tool='build';refresh();
   });
 }

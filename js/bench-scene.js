@@ -64,14 +64,14 @@ function drawShoot(ctx, plant, profile){
   ctx.restore();
 }
 
-export function drawTray(context, top, crop, palette, index, finish, foliage, rotation=0) {
+export function drawTray(context, top, crop, palette, index, finish, foliage, rotation=0, depth=1, lift=1) {
   const random = randomSource(401 + index * 79);
   const r=rotation*Math.PI/2, c=Math.cos(r), s=Math.sin(r);
   const [ax,ay]=project(c,s,0,top), [bx,by]=project(-s,c,0,top);
   function surface(size, z, colour) {
     context.save();
     const [x, y] = project(0, 0, z, top);
-    context.transform(ax, ay, bx, by, x, y);
+    context.transform(ax, ay*depth, bx, by*depth, x, y*lift);
     context.fillStyle = colour;
     context.beginPath();
     context.roundRect(-size/2, -size/2, size, size, .068);
@@ -123,7 +123,8 @@ export function drawTray(context, top, crop, palette, index, finish, foliage, ro
     let x=(col-(rows-1)/2+(random()-.5)*jitter)*spacing;
     let y=(row-(rows-1)/2+(random()-.5)*jitter)*spacing;
     [x,y]=[c*x-s*y,s*x+c*y];
-    const [u,v]=project(x,y,foliage ? .148 : .15,top);
+    const [u,ground]=project(x,y,0,top);
+    const v=ground*depth-(foliage?.148:.15)*85*lift;
     if(foliage){
       shoots.push({u,v,seed:shoots.length});
     }else{

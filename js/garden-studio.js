@@ -1,4 +1,5 @@
-import {orbit} from './garden-orbit.js?v=orbit1';
+import {kitRenderer} from './kit-mesh.js?v=drag1';
+import {orbit} from './garden-orbit.js?v=drag1';
 const root=document.querySelector('[data-mini-studio]')||document.querySelector('#builder');
 const mini=root.hasAttribute('data-mini-studio');
 const asset=(key,i=0)=>new URL('../assets/garden-studio/'+key+i+'.webp',import.meta.url).href;
@@ -10,12 +11,13 @@ const boards=[Array(16).fill(0),Array(16).fill(0)];
 boards[0].splice(4,4,3,1,2,3);
 boards[1].splice(4,3,3,6,4);boards[1][8]=3;
 const past=[[],[]];
-let family=0, angle=0, mode='full';
+let family=0, angle=0, elevation=0, mode='full';
 try{
  const current=JSON.parse(sessionStorage.getItem('studio-grid-v3'));
  const old=JSON.parse(sessionStorage.getItem('studio-grid-v2'));
  const saved=current||old;
- if(Number.isInteger(saved?.angle)&&saved.angle>=0&&saved.angle<4)angle=saved.angle;
+ if(Number.isFinite(saved?.elevation))elevation=saved.elevation;
+ if(Number.isFinite(saved?.angle)&&saved.angle>=0&&saved.angle<4)angle=saved.angle;
  if(saved?.family===1)family=1;
  boards.forEach((board,f)=>{
   const values=saved?.boards?.[f];
@@ -98,95 +100,56 @@ function change(h,half=false){
  const step=half?1:2;
  return Math.min(limit[family],(family&&!h?1:h)+step);
 }
-const kitTurn=orbit(stage,angle,()=>draw());
-const frames=new Map(),turnCanvas=document.createElement('canvas');
-turnCanvas.style.cssText='width:100%;height:100%;pointer-events:none;display:block';
-function frameFor(k,index){
- const src=asset(k,((index%4)+4)%4);
- if(!frames.has(src)){
-  const image=new Image();image.src=src;frames.set(src,image);
- }
- return frames.get(src);
-}
+const mesh=kitRenderer(()=>draw());
+const kitTurn=orbit(stage,angle,elevation,()=>draw(),(yaw,tilt)=>{
+ angle=yaw;elevation=tilt;saveView();
+},()=>true);
 function draw(){
  if(studio.hidden)return;
  const board=boards[family], pitch=family?200:100;
  const view=kitTurn.position;
+ const pitchAngle=Math.asin(.418)+kitTurn.tilt;
+ const depth=Math.sin(pitchAngle),lift=Math.cos(pitchAngle);
  const t=Math.atan(.36)+view*Math.PI/2,c=Math.cos(t),s=Math.sin(t);
- const proj=(x,y)=>[(x-1.5)*c-(y-1.5)*s,((x-1.5)*s+(y-1.5)*c)*.418];
+ const proj=(x,y)=>[(x-1.5)*c-(y-1.5)*s,((x-1.5)*s+(y-1.5)*c)*depth];
  const span=4*(Math.abs(c)+Math.abs(s)), envelope=4*Math.SQRT2;
  const rise=Math.max(family?315:200,...board.map((h,i)=>{
   const preview=board.slice();
   preview[i]=Math.min(limit[family],Math.max(h,change(h)));
-  return extent(preview,i)+14+(Math.hypot(i%4-1.5,(i>>2)-1.5)*.418-envelope*.209)*pitch;
+  return extent(preview,i)+14+(Math.hypot(i%4-1.5,(i>>2)-1.5)*depth-envelope*depth/2)*pitch;
  }))/pitch;
- const scale=Math.min((scene.clientWidth-26)/(envelope+.2),(scene.clientHeight-32)/(envelope*.418+rise));
+ const scale=Math.min((scene.clientWidth-26)/(envelope+.2),(scene.clientHeight-32)/(envelope*depth+rise));
  const px=scale/pitch;
  const point=(x,y)=>{const [u,v]=proj(x,y);return [scene.clientWidth/2+u*scale,scene.clientHeight/2+(v+rise/2)*scale]};
  const pos=(x,y)=>{const [u,v]=point(x,y);return 'left:'+u+'px;top:'+v+'px;'};
- const diamond=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(([x,y])=>{const [a,b]=proj(x+1.5,y+1.5);return (50+100*a/(span/4))+'% '+(50+100*b/(span*.418/4))+'%'}).join(',');
- if(kitTurn.active){
-  // Reuse one drawing surface throughout the turn. Restore interactive targets at rest.
-  if(turnCanvas.parentNode!==stage)stage.replaceChildren(turnCanvas);
-  const dpr=Math.min(devicePixelRatio,2),w=scene.clientWidth,h=scene.clientHeight;
-  if(turnCanvas.width!==Math.round(w*dpr)||turnCanvas.height!==Math.round(h*dpr)){
-   turnCanvas.width=Math.round(w*dpr);turnCanvas.height=Math.round(h*dpr);
-  }
-  const ctx=turnCanvas.getContext('2d');
-  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
-  function square(x,y,r,offset,fill){
-   ctx.beginPath();
-   for(const [dx,dy] of [[-r,-r],[r,-r],[r,r],[-r,r]]){
-    const [u,v]=point(x+dx,y+dy);ctx.lineTo(u,v+offset);
-   }
-   ctx.closePath();ctx.fillStyle=fill;ctx.fill();
-  }
-  square(1.5,1.5,2+3/(scale*span/4),3,'#a5b094');
-  board.forEach((n,i)=>square(i%4,i>>2,.5-.8/(scale*span/4),0,n?'#cbd4ae':'#d9dfc3'));
-  const models=parts(board).sort((a,b)=>proj(a.x,a.y)[1]-proj(b.x,b.y)[1]);
-  for(const {x,y,k,z=0,turn=0} of models){
-   const [u,v]=point(x,y),a=Math.floor(view),mix=view-a;
-   const first=frameFor(k,a+turn),second=frameFor(k,a+turn+1);
-   const paint=(img,opacity)=>{
-    if(!img.naturalWidth||opacity<=0)return;
-    ctx.globalAlpha=opacity;
-    ctx.drawImage(img,u-100*px,v-(331.8+z*.909)*px,200*px,400*px);
-   };
-   if(first.naturalWidth&&second.naturalWidth){
-    const fade=Math.max(0,Math.min(1,(mix-.22)/.56));
-    paint(first,1-fade);paint(second,fade);
-   }else paint(first.naturalWidth?first:second,1);
-  }
-  ctx.globalAlpha=1;
-  return;
- }
+ const diamond=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(([x,y])=>{const [a,b]=proj(x+1.5,y+1.5);return (50+100*a/(span/4))+'% '+(50+100*b/(span*depth/4))+'%'}).join(',');
+ const params={w:scene.clientWidth,h:scene.clientHeight,px,pitch,c,s,depth,lift,offset:rise*scale/2};
+ const previousLayer=stage.querySelector('.iso-models');
+ if(previousLayer)previousLayer.remove();
  stage.replaceChildren();
-
  function tile(x,y,sz){
   const b=document.createElement('button');
   b.className='iso-cell';
-  b.style.cssText=pos(x,y)+'width:'+sz+'px;height:'+sz*.418+'px;clip-path:polygon('+diamond+')';
+  b.style.cssText=pos(x,y)+'width:'+sz+'px;height:'+sz*depth+'px;clip-path:polygon('+diamond+')';
   return b;
  }
  const pad=tile(1.5,1.5,span*scale+6);
  pad.disabled=true;pad.classList.add('iso-pad');stage.append(pad);
- const layer=document.createElement('div');layer.className='iso-models';stage.append(layer);
+ const layer=previousLayer||document.createElement('div');layer.className='iso-models';stage.append(layer);
  function paint(values,changed=-1){
   const models=parts(values).sort((a,b)=>proj(a.x,a.y)[1]-proj(b.x,b.y)[1]);
+  if(mesh(layer,family,models,params,changed))return;
   layer.replaceChildren(...models.map(({x,y,k,i,turn=0,z=0})=>{
-   const img=new Image();img.alt='';if(mini)img.loading='lazy';img.src=asset(k,(angle+turn)%4);
-   img.dataset.owner=i;img.style.cssText=pos(x,y)+'margin-top:'+(-z*.909*px)+'px;'+'width:'+200*px+'px;height:'+400*px+'px';
+   const img=new Image();img.alt='';if(mini)img.loading='lazy';img.src=asset(k,((Math.round(view)+turn)%4+4)%4);
+   img.dataset.owner=i;img.style.cssText=pos(x,y)+'margin-top:'+(-z*lift*px)+'px;'+'width:'+200*px+'px;height:'+400*px+'px';
    if(i===changed)img.className='iso-ghost';
    return img;
   }));
  }
  paint(board);
- for(const {k,turn=0} of parts(board)){
-  for(let i=0;i<4;i++)frameFor(k,i);
- }
- const title=mode==='remove'?'Remove a piece':'Tap to build';
+  const title=mode==='remove'?'Remove a piece':'Tap to build';
  const idle=()=>{hint.textContent=title;paint(board)};
- if(!mini)find('.studio-tip span').textContent=mode==='remove'?'Tap a stack to lower it.':'Tap low for half a storey, high for a full one, or outside to rotate.';
+ if(!mini)find('.studio-tip span').textContent=mode==='remove'?'Tap a stack to lower it.':'Tap low for half a storey, high for a full one, or drag to orbit.';
  hint.textContent=title;
  board.forEach((h,i)=>{
   const x=i%4,y=i>>2;
@@ -214,7 +177,7 @@ function draw(){
     next[i]=change(h,half);
    };
    const preview=e=>{
-    if(!valid)return;
+    if(!valid||kitTurn.active)return;
     pick(e);
     if(shown===next[i])return;
     shown=next[i];
@@ -224,12 +187,12 @@ function draw(){
     else layer.querySelectorAll('img').forEach(img=>{if(img.dataset.owner===String(i))img.classList.add('iso-ghost')});
    };
    const leave=()=>{shown=null;cell.classList.remove('aim');idle()};
-   b.onpointermove=e=>{if(e.pointerType!=='touch')preview(e)};
+   b.onpointermove=e=>{if(!e.buttons&&!kitTurn.active&&e.pointerType!=='touch')preview(e)};
    b.onpointerleave=leave;
    b.onfocus=()=>{if(b.matches(':focus-visible'))preview()};
    b.onblur=leave;
    b.onclick=e=>{
-    if(!valid)return;
+    if(!valid||kitTurn.active)return;
     pick(e.detail?e:null);
     past[family].push(board);if(past[family].length>60)past[family].shift();
     boards[family]=next;update();hint.textContent=describe();
@@ -242,38 +205,17 @@ function draw(){
  root.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
  find('[data-undo]').disabled=!past[family].length;
 }
-function update(turn=false,home=false){
- try{sessionStorage.setItem('studio-grid-v3',JSON.stringify({family,boards,angle}))}catch{}
- if(turn)kitTurn.move(angle,home);
- else {kitTurn.reset(angle);draw()}
+function saveView(){
+ try{sessionStorage.setItem('studio-grid-v3',JSON.stringify({family,boards,angle,elevation}))}catch{}
 }
-let backgroundPress=null;
+function update(){saveView();draw()}
 stage.tabIndex=0;
-stage.setAttribute('aria-label','Tap the background or press R to rotate the plate.');
-stage.addEventListener('pointerdown',e=>{
- backgroundPress=e.target===stage&&e.isPrimary&&e.button===0?[e.clientX,e.clientY]:null;
-});
-stage.addEventListener('pointercancel',()=>{backgroundPress=null});
-function turnPlate(){
- angle=(angle+1)%4;
- update(true);
- hint.textContent=angle?'View rotated '+angle*90+'°':'Home position';
-}
-stage.addEventListener('click',e=>{
- const start=backgroundPress;
- backgroundPress=null;
- if(e.target===stage&&start&&Math.hypot(e.clientX-start[0],e.clientY-start[1])<=7)turnPlate();
-});
-stage.addEventListener('keydown',e=>{
- if(e.target===stage&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&e.key.toLowerCase()==='r'){
-  e.preventDefault();turnPlate();
- }
-});
+stage.setAttribute('aria-label','Drag to orbit, or use W A S D. Home resets the view.');
 find('.studio-bar').onclick=e=>{
  const d=e.target.closest('button')?.dataset;if(!d)return;
  if('family' in d){family=+d.family;mode='full'}
  if('mode' in d)mode=d.mode;
- if('turn' in d){angle=0;update(true,true);return}
+ if('turn' in d){kitTurn.home();return}
  if('undo' in d&&past[family].length)boards[family]=past[family].pop();
  update();
 };
@@ -287,7 +229,7 @@ window.addEventListener('pageshow',event=>{
     boards[i]=saved.boards[i];past[i]=[];
    }
   });
-  family=saved.family;angle=saved.angle||0;kitTurn.reset(angle);draw();
+  family=saved.family;angle=saved.angle||0;elevation=saved.elevation||0;kitTurn.reset(angle,elevation);draw();
  }catch{}
 });
 new ResizeObserver(draw).observe(scene);
@@ -311,7 +253,7 @@ function showClassic(active){
  if(active){
   if(!started){
    started=true;
-   import('./bench-builder.js?v=orbit1').catch(error=>{
+   import('./bench-builder.js?v=drag1').catch(error=>{
     console.error(error);showClassic(false);
    });
   }
