@@ -4,7 +4,11 @@
 .mat-intro p{max-width:50ch}
 .mat-intro a{display:inline-block;margin-top:.8rem;text-underline-offset:4px}
 .mat-deals{min-width:0;font-variant-numeric:tabular-nums}
-.mat-count,.mat-quote>div{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;padding:.65rem 0}
+.mat-count,.mat-price{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;padding:.65rem 0}
+.harvest-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin:.75rem 0;text-align:center}
+.harvest-steps span{border-top:4px solid #bac9ab;padding:.5rem .1rem;background:#f7f9f1;border-radius:.2rem .2rem .5rem .5rem}
+.harvest-steps .earned{background:#294936;color:white;border-color:#294936}
+.harvest-steps .earned small:first-of-type{color:#e8f5d2}
 .mat-count{border-bottom:1px solid #bdcbb5;font-weight:600}
 .mat-count>div{display:flex;align-items:center;border-radius:2rem;background:#fffef8}
 .mat-count button,.mat-count input{background:transparent;border:0;color:inherit;font:inherit;text-align:center;min-height:44px;padding:0}

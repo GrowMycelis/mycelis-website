@@ -1,6 +1,6 @@
 import {cart,change} from './store-cart.mjs';
-import {catalogue,quoteStore,varieties} from './store-quote.mjs';
-import {dollars,packPolicy,packQuote} from './pack-pricing.mjs';
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=harvest1';
+import {dollars,packPolicy,packQuote,rewardHint} from './pack-pricing.mjs?v=harvest1';
 
 const el=(tag,value)=>Object.assign(document.createElement(tag),{textContent:value});
 const {tiers,mats,maxPacks}=packPolicy;
@@ -13,15 +13,17 @@ const input=preview.querySelector('input'),result=preview.querySelector('.mat-qu
 const [less,more]=preview.querySelectorAll('button');
 input.max=maxPacks;
 preview.hidden=false;
-function nextSaving(quote){
-  for(let n=quote.packs+1;n<=maxPacks;n++){
-    const next=packQuote(n);
-    if(next.savings>quote.savings){
-      const gap=n-quote.packs;
-      return gap+' more pack'+(gap===1?'':'s')+' to save '+dollars(next.savings)+' in total';
-    }
+function milestones(n){
+  const row=el('div','');
+  row.className='harvest-steps';
+  const start=Math.floor((n-1)/packPolicy.cycle)*packPolicy.cycle;
+  for(const {packs,percent} of packPolicy.rewards){
+    const goal=start+packs,step=el('span','');
+    step.classList.toggle('earned',goal<=n);
+    step.append(el('small',(goal<=n?'✓ ':'')+'Pack '+goal),el('b',percent===100?'Free':percent+'% off'));
+    row.append(step);
   }
-  return quote.packs===maxPacks?'Pack limit reached':'';
+  return row;
 }
 function showPrice(n){
   less.disabled=n<=1;
@@ -31,8 +33,9 @@ function showPrice(n){
     return;
   }
   const q=packQuote(n),line=el('div','');
+  line.className='mat-price';
   line.append(el('span',n+(n===1?' pack':' packs')+' · '+q.mats+' mats'),el('strong',dollars(q.cents)));
-  result.replaceChildren(line,el('small',dollars(Math.round(q.unit))+' per mat'+(q.savings?' · You save '+dollars(q.savings):'')),el('small',nextSaving(q)));
+  result.replaceChildren(line,el('small',dollars(Math.round(q.unit))+' per mat'+(q.savings?' · You save '+dollars(q.savings):'')),milestones(n),el('small',rewardHint(q)));
 }
 function setPreview(n){
   input.value=n;
@@ -55,7 +58,7 @@ for(const card of document.querySelectorAll('.field-cards article')){
   if(!id)continue;
   const wrap=el('div',''),minus=el('button','−'),plus=el('button',''),qty=el('output','');
   wrap.className='mat-buy';
-  wrap.append(el('small',dollars(tiers[0].cents)+' per pack of '+mats),minus,qty,plus);
+  wrap.append(el('small',dollars(tiers[0].cents)+' per pack before rewards'),minus,qty,plus);
   for(const [button,by] of [[minus,-1],[plus,1]]){
     button.type='button';
     button.setAttribute('aria-label',(by>0?'Add':'Remove')+' '+mats+' '+name+' mats');
@@ -87,7 +90,7 @@ function sync(){
     total.hidden=!refill.packs;
     status.replaceChildren(el('strong',refill.mats+' seed mats · '+dollars(refill.cents)));
     if(refill.savings)status.append(el('small','You save '+dollars(refill.savings)));
-    if(refill.packs)status.append(el('small',nextSaving(refill)));
+    if(refill.packs)status.append(el('small',rewardHint(refill)));
   }catch{error();}
 }
 for(const type of ['pageshow','storage','mycelis:cart-changed'])window.addEventListener(type,sync);

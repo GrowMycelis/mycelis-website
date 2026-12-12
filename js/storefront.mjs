@@ -1,10 +1,10 @@
 import {partsBrowser} from './parts-browser.mjs?v=packfit';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
 import {products} from './store-products.mjs';
-import {catalogue,quoteStore,kitSku,varieties} from './store-quote.mjs';
+import {catalogue,quoteStore,kitSku,varieties} from './store-quote.mjs?v=harvest1';
 import {add,cart,change} from './store-cart.mjs';
 import {crops} from './modular-catalog.mjs?v=15';
-import {dollars,packPolicy} from './pack-pricing.mjs';
+import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=harvest1';
 import {commerce} from './retail.mjs';
 import {alternatives} from './alternate-builds.mjs';
 
@@ -385,7 +385,8 @@ function renderCart(){
   summary.append(node('h3','Order summary'));
   const amount=bill.subtotal;
   moneyRow(summary,'Subtotal',amount===null?'Unavailable':dollars(amount+bill.refill.savings));
-  if(bill.refill.savings)moneyRow(summary,'Refill discount','−'+dollars(bill.refill.savings));
+  if(bill.refill.savings)moneyRow(summary,'Harvest Rewards','−'+dollars(bill.refill.savings));
+  if(bill.refill.packs && bill.refill.next)summary.append(link(rewardHint(bill.refill)+' →','refills.html#bundle'));
   moneyRow(summary,'NZ delivery',dollars(bill.standardDelivery));
   const rural=Object.assign(node('input'),{id:'rural-delivery',type:'checkbox',checked:bill.rural});
   const label=node('label');label.className='rural-option';

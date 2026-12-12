@@ -1,17 +1,32 @@
-import {commerce} from './retail.mjs';
+import {commerce} from './retail.mjs?v=harvest1';
+const {matPack,rewardInterval,packDiscounts}=commerce;
+const cycle=rewardInterval*packDiscounts.length;
+const rewards=packDiscounts.map((percent,i)=>({
+  packs:(i+1)*rewardInterval,percent,saving:Math.round(matPack*percent/100)
+}));
+function savingsFor(packs){
+  return rewards.reduce((sum,r)=>sum+r.saving*Math.floor((packs+cycle-r.packs)/cycle),0);
+}
 export const packPolicy = {
   mats: 3, sizeMm: 80, maxPacks: 300,
-  tiers: commerce.matTiers
+  cycle,rewards,
+  tiers:[{packs:1,cents:matPack},...rewards.map(({packs})=>({packs,cents:packs*matPack-savingsFor(packs)}))]
 };
 export const dollars = cents => 'NZ$'+(cents/100).toFixed(2);
+export function rewardHint({packs,next}){
+  if(!next)return 'Pack limit reached';
+  const gap=next.packs-packs;
+  const benefit=next.percent===100?'free':next.percent+'% off';
+  return gap===1?'Your next pack is '+benefit:'Pack '+next.packs+' is '+benefit+' · '+gap+' packs to go';
+}
 export function packQuote(packs,hardware=false,limit=packPolicy.maxPacks){
-  const {mats,tiers}=packPolicy;
+  const {mats}=packPolicy;
   if(!Number.isSafeInteger(packs)||packs<0||packs>limit)throw Error('Invalid pack quantity.');
-  const cents=exact(packs,tiers),next=tiers.find(t=>t.packs>packs);
-  return {packs,mats:packs*mats,cents,savings:packs*tiers[0].cents-cents,
+  const savings=savingsFor(packs),cents=packs*matPack-savings;
+  const reward=rewards.find(r=>r.packs>packs%cycle);
+  const target=packs-packs%cycle+reward.packs;
+  const next=target<=limit?{packs:target,percent:reward.percent,cents:target*matPack-savingsFor(target)}:undefined;
+  return {packs,mats:packs*mats,cents,savings,
     unit:packs?cents/(packs*mats):0,next,
     shortfall:0};
 }
-
-
-function exact(packs,tiers){const best=[0];for(let n=1;n<=packs;n++)best[n]=Math.min(...tiers.filter(t=>t.packs<=n).map(t=>best[n-t.packs]+t.cents));return best[packs];}
