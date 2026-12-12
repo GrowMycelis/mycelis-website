@@ -14,6 +14,24 @@ export function partsBrowser({section,shopTile,node,button,packs}){
     return menu;
   }
   const kit=select('Filter by kit',[['','All kits'],...kits]);
+  const fitBox=node('div'),fitLabel=node('label','Which garden do you have?');
+  const garden=select('Expansion pack fit',[['','Compare kits'],...kits,['solo','No kit yet']]);
+  const advice=node('p');advice.setAttribute('role','status');
+  fitBox.className='pack-fit';fitLabel.append(garden);fitBox.append(fitLabel,advice);packs.append(fitBox);
+  garden.onchange=()=>{kit.value=garden.value==='solo'?'':garden.value;render();};
+  function showFit(){
+    garden.value=kit.value||(garden.value==='solo'?'solo':'');
+    if(kit.value==='alderwick-village'){
+      advice.textContent='On an expandable 1×1 terrace, line up two free posts with raised lips at the same height. Press the short link over both posts. Older smooth edges need an expandable terrace.';
+    }else if(kit.value==='half-landing'){
+      advice.textContent='Clip the link onto the outer post of the Starter expansion panel. If your two-panel Starter has a plain end, replace panel 2 first. ';
+      const panel=node('a','View the replacement panel →');panel.href='storefront.html?product=part-starter-end#product';advice.append(panel);
+    }else if(kit.value){
+      advice.textContent='Place the pack beside '+kits.get(kit.value)+'. Its standard base has no confirmed short-link connection. The pack supports its own trays.';
+    }else if(garden.value==='solo'){
+      advice.textContent='Build the pack on its own base. For two bases, join them with one link. Keep the spare link for a future garden.';
+    }else advice.textContent='Clip onto an expandable Alderwick Village terrace or a Starter with an expansion panel. For other kits, place the pack alongside the garden.';
+  }
   const category=select('Part type',[['','All types'],...[...new Set(currentParts.map(p=>p.category))].map(c=>[c,c])]);
   const sort=select('Sort by',[['','Featured'],['name','Name A–Z'],['low','Price ↑'],['high','Price ↓']]);
   const search=Object.assign(node('input'),{type:'search',placeholder:'Search parts or kits'});
@@ -46,6 +64,7 @@ export function partsBrowser({section,shopTile,node,button,packs}){
   function render(){
     const sets=scope==='packs';
     const params=new URLSearchParams();
+    if(sets&&garden.value==='solo'&&!kit.value)params.set('setup','solo');
     for(const [key,value] of Object.entries({kit:kit.value,type:category.value,sort:sort.value,search:search.value,scope:sets?'':scope})){
       if(value)params.set(key,value);
     }
@@ -54,7 +73,7 @@ export function partsBrowser({section,shopTile,node,button,packs}){
     }
     grid.hidden=sets;packs.hidden=!sets;inputs.hidden=status.hidden=sets;
     for(const b of filters.children)b.setAttribute('aria-pressed',String(scope===b.dataset.scope));
-    if(sets)return;
+    if(sets){showFit();return;}
     const terms=clean(search.value).split(/\s+/);
     const rows=currentParts.filter(p=>{
       const n=p.fits.length;
@@ -77,6 +96,7 @@ export function partsBrowser({section,shopTile,node,button,packs}){
   search.oninput=kit.onchange=sort.onchange=category.onchange=render;
   return function enter(){
     const params=new URLSearchParams(location.search);
+    garden.value=params.get('setup')==='solo'?'solo':'';
     for(const [key,menu] of [['kit',kit],['type',category],['sort',sort]]){
       const value=params.get(key);
       menu.value=[...menu.options].some(o=>o.value===value)?value:'';

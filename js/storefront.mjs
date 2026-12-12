@@ -1,4 +1,4 @@
-import {partsBrowser} from './parts-browser.mjs?v=shop2';
+import {partsBrowser} from './parts-browser.mjs?v=packfit';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
 import {products} from './store-products.mjs';
 import {catalogue,quoteStore,kitSku,varieties} from './store-quote.mjs';
@@ -161,7 +161,9 @@ function contents(p){
   const details=node('details');details.append(node('summary',p.heights?'Inside the pack · '+p.pieces+' pieces':'Included in this kit'));
   const list=node('ul');
   for(const [part,variant,n] of p.contents)list.append(node('li',n+' × '+part+' · '+variant));
-  details.append(list);return details;
+  details.append(list);
+  if(p.heights)details.append(node('p',(p.heights.length>1?'Join the two bases with one link. ':'')+'Use the short link for a compatible garden, or set it aside when using the pack separately. Seed mats sold separately.'));
+  return details;
 }
 function productPage(p){
   const page=find('#product'),section=node('div');
@@ -179,7 +181,10 @@ function productPage(p){
 
   if(p.contents)section.append(contents(p));
   section.append(productControls(p,true,display));
-  if(p.group==='Growing kits')section.append(link('Find parts for '+p.name+' →','storefront.html?kit='+encodeURIComponent(p.kitId||p.id)+'#parts'));
+  if(p.group==='Growing kits'){
+    const base='storefront.html?kit='+encodeURIComponent(p.kitId||p.id);
+    section.append(link('Find parts for '+p.name+' →',base+'#parts'),link('Check expansion pack fit →',base+'#expansions'));
+  }
 }
 function shopTile(product){
   const tile=node('article');
@@ -367,7 +372,7 @@ function renderCart(){
 if(find('.shop')){
   const kitGrid=find('[data-store-kits]');kitGrid.className='purchase-grid';kitGrid.append(...kits.filter(p=>!p.held).map(shopTile));
   const expansion=node('section');expansion.className='expansions';
-  expansion.append(node('h3','Expand your garden'),node('p','Each pack stands on its own beside any kit. Join it to a free lipped post on Alderwick or an upgraded Starter using the supplied link. Seed mats sold separately.'));
+  expansion.append(node('h3','Expand your garden'),node('p','Add one to four trays to your garden. Each pack includes a short link for compatible bases and its own supports, so it can also stand separately. Seed mats sold separately.'));
   const grid=node('div');grid.className='purchase-grid';
   for(const p of expansionPacks){
     const tile=node('article'),cost=node('div'),save=p.loose-p.price;
@@ -376,7 +381,7 @@ if(find('.shop')){
     cost.className='pack-price';
     cost.append(node('strong',dollars(p.price)),node('small',dollars(p.loose)+' separately'),node('span','Save '+Math.round(100*save/p.loose)+'%'));
     const detail=contents(p);
-    detail.append(node('p','Each shelf uses two rails and one holder. Fit the rods before adding the shelf. '+(p.heights.length>1?'Use one link between the bases and one to extend your garden.':'Use the link to extend your garden or keep it for later.')));
+    detail.append(node('p','Fit the rods before adding the shelf. Each shelf uses two rails and one holder.'));
     tile.append(picture,node('small',p.positions+(p.positions===1?' tray':' trays')+' · '+p.pieces+' pieces · '+p.heights.join(' / ')+' mm supports'),node('h3',p.name),node('p',p.description),detail,cost,
       button('Add to cart',()=>{if(mutate(()=>add(p.id)))addedMix(p.name+' added. ');}));
     grid.append(tile);
