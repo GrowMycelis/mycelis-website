@@ -190,7 +190,13 @@ function travel(from,to){
 find('[data-undo]')?.addEventListener('click',()=>travel(previous,next));
 quickUndo?.addEventListener('click',()=>travel(previous,next));
 find('[data-redo]')?.addEventListener('click',()=>{if(next.length){travel(next,previous);showQuickUndo();}});
-find('[data-turn]').onclick=()=>{rotation=(rotation+1)%4;if(embedded)save(); refresh();};
+function setView(value){
+  rotation=value;
+  if(embedded)save();
+  refresh();
+  find('[data-bench-status]').textContent=rotation?'View rotated '+rotation*90+' degrees.':'Home position.';
+}
+find('[data-turn]').onclick=()=>setView(0);
 for(const b of builder.querySelectorAll('[data-tool]')) b.onclick=e=>{
   const from=b.dataset.tool==='build' && showHand()?guideCentre(b.querySelector('[data-add-hand]')):null;
   resetPlacement();tool=b.dataset.tool;choosing=intro&&tool==='build';refresh();
@@ -784,18 +790,23 @@ function showTarget(m){
   hoverFrame=requestAnimationFrame(draw);
 }
 if(!intro){
+  let press=null;
   world.tabIndex=0;
-  world.setAttribute('aria-label','Garden. Use arrow keys to browse open spots and Enter to plant.');
+  world.setAttribute('aria-label','Garden. Tap the background or press R to rotate. Use arrow keys to browse open spots and Enter to plant.');
   world.addEventListener('pointermove',e=>{
     if(!e.buttons && e.pointerType!=='touch')showTarget(targetFor(e));
   });
   world.addEventListener('pointerdown',e=>{
+    press=e.isPrimary&&e.button===0?[e.clientX,e.clientY]:null;
     if(e.isPrimary&&e.pointerType==='touch')showTarget(targetFor(e));
   });
   world.addEventListener('pointerleave',()=>showTarget(null));
-  world.addEventListener('pointercancel',()=>showTarget(null));
+  world.addEventListener('pointercancel',()=>{press=null;showTarget(null)});
   world.addEventListener('blur',()=>showTarget(null));
   world.addEventListener('keydown',e=>{
+    if(e.target===world&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&e.key.toLowerCase()==='r'){
+      e.preventDefault();setView((rotation+1)%4);return;
+    }
     if(e.target!==world||!available.length||(tool!=='build'&&!moveFrom))return;
     if(e.key==='Escape'){showTarget(null);return}
     if(e.key==='Enter'||e.key===' '){
@@ -812,10 +823,17 @@ if(!intro){
     find('[data-bench-status]').textContent=mountName(m.z)+', column '+(m.x+1)+', row '+(m.y+1);
   });
   world.addEventListener('click',e=>{
-    if(!e.detail||e.button!==0||(tool!=='build'&&!moveFrom))return;
+    if(!e.detail||e.button!==0)return;
+    const start=press;
+    press=null;
+    if(!start||Math.hypot(e.clientX-start[0],e.clientY-start[1])>7){
+      e.stopPropagation();return;
+    }
+    if(e.target.closest('button')&&tool!=='build'&&!moveFrom)return;
     e.stopPropagation();
     const m=targetFor(e);
     if(m)dropAt(m.x,m.y,m.z,moveFrom);
+    else if(!e.target.closest('button'))setView((rotation+1)%4);
   },true);
 }else{
   world.addEventListener('click',e=>{
@@ -903,7 +921,7 @@ function refresh(){
   preview=null;
   note.hidden=true;
   if(choosing)hideQuickUndo();
-  const hints={carry:'Tap a tray to lift out its reservoir and greens together.',build:'Tap to plant, or tap beside a post for a half-height shelf.',move:'Drag a tray, or tap it and pick a new spot.',plant:'Pick a seed mat, then tap a tray.',paint:'Pick a colour, then tap a tray.',remove:'Tap a tray to remove it. Remove dependent trays first.'};
+  const hints={carry:'Tap a tray to lift out its reservoir and greens together.',build:'Tap to plant. Tap the background to rotate.',move:'Drag a tray, or tap it and pick a new spot.',plant:'Pick a seed mat, then tap a tray.',paint:'Pick a colour, then tap a tray.',remove:'Tap a tray to remove it. Remove dependent trays first.'};
   find('[data-hint]').textContent=choosing?(available.length?'Tap a spot to place your tray.':'There’s no open spot for this tray.'):hints[tool];
   if(intro){
     const pointToTool=showHand() && !choosing && tool==='build' && available.length>0;
@@ -929,7 +947,7 @@ function refresh(){
   updateCropPhoto();updatePlanting();
 
   if(embedded){
-    find('[data-hint]').textContent=tool==='remove'?'Tap a tray to remove it. Shared supports stay in place.':'Tap to build. Aim beside a post for a half-height shelf.';
+    find('[data-hint]').textContent=tool==='remove'?'Tap a tray to remove it. Shared supports stay in place.':'Tap beside a post for a half shelf. Tap the background to rotate.';
     const editor=!builder.hidden && document.querySelector('.studio-foot a');
     if(editor){
       const fits=[...garden.keys()].every(k=>+k.split(',')[2]<height);

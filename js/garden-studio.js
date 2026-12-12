@@ -25,11 +25,11 @@ try{
 }catch{}
 root.innerHTML=mini?`<section class="studio" aria-label="Try the garden builder">
 <div class="studio-scene"><div class="studio-row"></div></div>
-<div class="studio-bar"><strong role="status"></strong><div class="studio-actions"><button data-turn>↻ Rotate</button><button data-undo>↶ Undo</button></div></div>
+<div class="studio-bar"><strong role="status"></strong><div class="studio-actions"><button data-turn>Home position</button><button data-undo>↶ Undo</button></div></div>
 </section>`:`<header class="bench-heading"><p class="bench-label">Mycelis · The Microgreen Company</p><h1 id="builder-title">Grow <em>your way.</em></h1></header>
 <section class="studio" aria-label="Garden designer">
 <div class="studio-bar"><div class="studio-tabs"><button data-family="0">Skyline Bench</button><button data-family="1">Alderwick Village</button></div>
-<div class="studio-actions"><button data-mode="full">＋ Add</button><button data-mode="remove">− Remove</button><button data-turn>↻ Rotate</button><button data-undo>↶ Undo</button></div></div>
+<div class="studio-actions"><button data-mode="full">＋ Add</button><button data-mode="remove">− Remove</button><button data-turn>Home position</button><button data-undo>↶ Undo</button></div></div>
 <div class="studio-scene"><div class="studio-row"></div></div>
 <div class="studio-tip"><strong role="status"></strong><span></span></div></section>
 <div class="studio-foot"><span>Design preview · <a href="builder.html?editor=trays#builder">Plan individual trays and prices</a></span><a href="storefront.html#kits">Shop growing kits →</a></div>`;
@@ -40,7 +40,7 @@ classic.innerHTML=`<div class="classic-panel" hidden>
 <div class="classic-actions">
 <button data-tool="build">＋ Add tray</button>
 ${mini?'':'<button data-tool="remove">− Remove</button>'}
-<button data-turn>↻ Rotate</button><button data-undo>↶ Undo</button>
+<button data-turn>Home position</button><button data-undo>↶ Undo</button>
 </div>
 <div class="play-world" role="group" aria-label="Garden and tray positions"><canvas aria-hidden="true"></canvas><div class="play-targets"></div>
 <output class="snap-note" hidden data-snap></output></div>
@@ -136,7 +136,7 @@ function draw(){
  paint(board);
  const title=mode==='remove'?'Remove a piece':'Tap to build';
  const idle=()=>{hint.textContent=title;paint(board)};
- if(!mini)find('.studio-tip span').textContent=mode==='remove'?'Tap a stack to lower it.':'Tap lower for a half storey or higher for a full storey.';
+ if(!mini)find('.studio-tip span').textContent=mode==='remove'?'Tap a stack to lower it.':'Tap low for half a storey, high for a full one, or outside to rotate.';
  hint.textContent=title;
  board.forEach((h,i)=>{
   const x=i%4,y=i>>2;
@@ -196,11 +196,33 @@ function update(){
  try{sessionStorage.setItem('studio-grid-v3',JSON.stringify({family,boards,angle}))}catch{}
  draw();
 }
+let backgroundPress=null;
+stage.tabIndex=0;
+stage.setAttribute('aria-label','Tap the background or press R to rotate the plate.');
+stage.addEventListener('pointerdown',e=>{
+ backgroundPress=e.target===stage&&e.isPrimary&&e.button===0?[e.clientX,e.clientY]:null;
+});
+stage.addEventListener('pointercancel',()=>{backgroundPress=null});
+function turnPlate(){
+ angle=(angle+1)%4;
+ update();
+ hint.textContent=angle?'View rotated '+angle*90+'°':'Home position';
+}
+stage.addEventListener('click',e=>{
+ const start=backgroundPress;
+ backgroundPress=null;
+ if(e.target===stage&&start&&Math.hypot(e.clientX-start[0],e.clientY-start[1])<=7)turnPlate();
+});
+stage.addEventListener('keydown',e=>{
+ if(e.target===stage&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&e.key.toLowerCase()==='r'){
+  e.preventDefault();turnPlate();
+ }
+});
 find('.studio-bar').onclick=e=>{
  const d=e.target.closest('button')?.dataset;if(!d)return;
  if('family' in d){family=+d.family;mode='full'}
  if('mode' in d)mode=d.mode;
- if('turn' in d)angle=(angle+1)%4;
+ if('turn' in d)angle=0;
  if('undo' in d&&past[family].length)boards[family]=past[family].pop();
  update();
 };
@@ -238,7 +260,7 @@ function showClassic(active){
  if(active){
   if(!started){
    started=true;
-   import('./bench-builder.js?v=snap1').catch(error=>{
+   import('./bench-builder.js?v=homeview1').catch(error=>{
     console.error(error);showClassic(false);
    });
   }
