@@ -1,6 +1,6 @@
 import {createVarietyPhoto} from './variety-photo.js?v=library-toggle';
 import {signal} from './discovery-events.mjs';
-import './mat-shop.mjs';
+import './mat-shop.mjs?v=preview1';
 const form=document.querySelector('.field-filter'),search=form.querySelector('input'),filter=form.querySelector('select');
 const cards=[...document.querySelectorAll('.field-cards article')],status=document.querySelector('.field-count');
 const month=Number(new Intl.DateTimeFormat('en-NZ',{month:'numeric',timeZone:'Pacific/Auckland'}).format(new Date()));

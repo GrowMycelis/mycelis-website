@@ -1,6 +1,6 @@
 import {cart,change} from './store-cart.mjs';
 import {catalogue,quoteStore,varieties} from './store-quote.mjs';
-import {dollars,packPolicy} from './pack-pricing.mjs';
+import {dollars,packPolicy,packQuote} from './pack-pricing.mjs';
 
 const el=(tag,value)=>Object.assign(document.createElement(tag),{textContent:value});
 const {tiers,mats,maxPacks}=packPolicy;
@@ -8,13 +8,44 @@ const total=document.querySelector('.mat-total');
 const status=total.querySelector('[role=status]');
 const entries=new Map(Object.values(varieties).map(id=>[catalogue.get(id).variant,id]));
 const controls=[];
-for(const tier of tiers){
-  const saving=tier.packs*tiers[0].cents-tier.cents;
-  if(tier!==tiers[0]&&!saving)continue;
-  const row=el('div','');
-  row.append(el('span',tier.packs*mats+' mats'),el('strong',dollars(tier.cents)),el('small',saving?'Save '+dollars(saving):'1 pack'));
-  document.querySelector('.mat-deals').append(row);
+const preview=document.querySelector('.mat-deals');
+const input=preview.querySelector('input'),result=preview.querySelector('.mat-quote');
+const [less,more]=preview.querySelectorAll('button');
+input.max=maxPacks;
+preview.hidden=false;
+function nextSaving(quote){
+  for(let n=quote.packs+1;n<=maxPacks;n++){
+    const next=packQuote(n);
+    if(next.savings>quote.savings){
+      const gap=n-quote.packs;
+      return gap+' more pack'+(gap===1?'':'s')+' to save '+dollars(next.savings)+' in total';
+    }
+  }
+  return quote.packs===maxPacks?'Pack limit reached':'';
 }
+function showPrice(n){
+  less.disabled=n<=1;
+  more.disabled=n>=maxPacks;
+  if(!Number.isInteger(n)||n<1||n>maxPacks){
+    result.textContent='Enter a whole number of packs from 1 to '+maxPacks+'.';
+    return;
+  }
+  const q=packQuote(n),line=el('div','');
+  line.append(el('span',n+(n===1?' pack':' packs')+' · '+q.mats+' mats'),el('strong',dollars(q.cents)));
+  result.replaceChildren(line,el('small',dollars(Math.round(q.unit))+' per mat'+(q.savings?' · You save '+dollars(q.savings):'')),el('small',nextSaving(q)));
+}
+function setPreview(n){
+  input.value=n;
+  showPrice(n);
+}
+input.oninput=()=>showPrice(input.valueAsNumber);
+for(const [button,by] of [[less,-1],[more,1]]){
+  button.onclick=()=>{
+    const n=input.valueAsNumber;
+    setPreview(Math.min(maxPacks,Math.max(1,Number.isInteger(n)?n+by:1)));
+  };
+}
+setPreview(1);
 function error(){
   total.hidden=false;
   status.textContent='Unable to update your cart. Check browser storage or review your cart.';
@@ -45,6 +76,7 @@ for(const card of document.querySelectorAll('.field-cards article')){
 function sync(){
   try{
     const c=cart(),{refill}=quoteStore(c);
+    setPreview(refill.packs||1);
     for(const {id,minus,plus,qty} of controls){
       const n=c.items[id]||0;
       qty.textContent=n*mats+' mats';
@@ -55,7 +87,7 @@ function sync(){
     total.hidden=!refill.packs;
     status.replaceChildren(el('strong',refill.mats+' seed mats · '+dollars(refill.cents)));
     if(refill.savings)status.append(el('small','You save '+dollars(refill.savings)));
-    else if(refill.packs)status.append(el('small','Seed mat subtotal'));
+    if(refill.packs)status.append(el('small',nextSaving(refill)));
   }catch{error();}
 }
 for(const type of ['pageshow','storage','mycelis:cart-changed'])window.addEventListener(type,sync);
