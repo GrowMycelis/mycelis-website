@@ -16,7 +16,7 @@ preview.hidden=false;
 function milestones(n){
   const row=el('div','');
   row.className='harvest-steps';
-  const start=Math.floor((n-1)/packPolicy.cycle)*packPolicy.cycle;
+  const start=Math.floor(Math.max(0,n-1)/packPolicy.cycle)*packPolicy.cycle;
   for(const {packs,percent} of packPolicy.rewards){
     const goal=start+packs,step=el('span','');
     step.classList.toggle('earned',goal<=n);
@@ -35,7 +35,7 @@ function showPrice(n){
   const q=packQuote(n),line=el('div','');
   line.className='mat-price';
   line.append(el('span',n+(n===1?' pack':' packs')+' · '+q.mats+' mats'),el('strong',dollars(q.cents)));
-  result.replaceChildren(line,el('small',dollars(Math.round(q.unit))+' per mat'+(q.savings?' · You save '+dollars(q.savings):'')),milestones(n),el('small',rewardHint(q)));
+  result.replaceChildren(line,el('small',dollars(Math.round(q.unit))+' per mat'+(q.savings?' · You save '+dollars(q.savings):'')));
 }
 function setPreview(n){
   input.value=n;
@@ -74,17 +74,21 @@ for(const card of document.querySelectorAll('.field-cards article')){
     };
   }
   controls.push({id,minus,plus,qty});
-  card.append(wrap);
+  const info=card.querySelector('details');
+  if(info)info.before(wrap);else card.append(wrap);
 }
 function sync(){
   try{
     const c=cart(),{refill}=quoteStore(c);
-    setPreview(refill.packs||1);
+    const n=refill.packs;
+    const line=el('div','');line.className='mat-price';
+    line.append(el('span',n+(n===1?' pack':' packs')+' · '+refill.mats+' mats'),el('strong',dollars(refill.cents)));
+    preview.querySelector('.mat-progress').replaceChildren(el('strong','Refills in your cart'),line,milestones(n),el('small',rewardHint(refill)));
     for(const {id,minus,plus,qty} of controls){
       const n=c.items[id]||0;
       qty.textContent=n*mats+' mats';
       qty.hidden=minus.hidden=!n;
-      plus.textContent=n?'+':'Add '+mats+' mats';
+      plus.textContent=n?'+':'Add 1 pack · '+mats+' mats';
       plus.disabled=refill.packs>=maxPacks;
     }
     total.hidden=!refill.packs;

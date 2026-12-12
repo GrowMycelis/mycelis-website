@@ -35,7 +35,7 @@ root.innerHTML=mini?`<section class="studio" aria-label="Try the garden builder"
 <div class="studio-actions"><button data-mode="full">＋ Add</button><button data-mode="remove">− Remove</button><button data-turn>Home position</button><button data-undo>↶ Undo</button></div></div>
 <div class="studio-scene"><div class="studio-row"></div></div>
 <div class="studio-tip"><strong role="status"></strong><span></span></div></section>
-<div class="studio-foot"><span>Design preview · <a href="builder.html?editor=trays#builder">Plan individual trays and prices</a></span><a href="storefront.html#kits">Shop growing kits →</a></div>`;
+<div class="studio-foot"><span><a href="builder.html?editor=trays#builder">Open separate tray planner →</a></span><a href="storefront.html#kits">Shop growing kits →</a></div>`;
 const studio=root.querySelector('.studio');
 const classic=document.createElement('div');
 classic.dataset.classic='';
@@ -253,14 +253,14 @@ function showClassic(active){
  if(active){
   if(!started){
    started=true;
-   import('./bench-builder.js?v=scroll1').catch(error=>{
+   import('./bench-builder.js?v=layout1').catch(error=>{
     console.error(error);showClassic(false);
    });
   }
   else classic.dispatchEvent(new Event('studio-refresh'));
  }else{
   const editor=root.querySelector('.studio-foot a');
-  if(editor){editor.href='builder.html?editor=trays#builder';editor.textContent='Plan individual trays and prices'}
+  if(editor){editor.href='builder.html?editor=trays#builder';editor.textContent='Open separate tray planner →'}
   draw();
  }
 }

@@ -17,7 +17,7 @@ export function partsBrowser({section,shopTile,node,button,packs}){
   const fitBox=node('div'),fitLabel=node('label','Which garden do you have?');
   const garden=select('Expansion pack fit',[['','Compare kits'],...kits,['solo','No kit yet']]);
   const advice=node('p');advice.setAttribute('role','status');
-  fitBox.className='pack-fit';fitLabel.append(garden);fitBox.append(fitLabel,advice);packs.append(fitBox);
+  fitBox.className='pack-fit';fitLabel.append(garden);fitBox.append(fitLabel,advice);packs.lastElementChild.before(fitBox);
   garden.onchange=()=>{kit.value=garden.value==='solo'?'':garden.value;render();};
   function showFit(){
     garden.value=kit.value||(garden.value==='solo'?'solo':'');
@@ -32,17 +32,26 @@ export function partsBrowser({section,shopTile,node,button,packs}){
   }
   const category=select('Part type',[['','All types'],...[...new Set(currentParts.map(p=>p.category))].map(c=>[c,c])]);
   const sort=select('Sort by',[['','Featured'],['name','Name A–Z'],['low','Price ↑'],['high','Price ↓']]);
-  const search=Object.assign(node('input'),{type:'search',placeholder:'Search parts or kits'});
+  const search=Object.assign(node('input'),{type:'search',placeholder:'Search parts'});
   search.setAttribute('aria-label','Search parts or kits');
   const reset=button('Clear filters',()=>{kit.value=category.value=sort.value=search.value=scope='';render();});
   const status=node('div');status.className='part-status';count.setAttribute('role','status');status.append(count,reset);
-  inputs.append(search,kit,category,sort);tools.append(filters,inputs,status);
-  section.append(tools,grid,packs);
+  const more=node('details'),options=node('div'),pager=node('nav');
+  options.className='part-inputs';options.append(category,sort);
+  more.append(node('summary','Compatibility, type & sorting'),filters,options);
+  inputs.append(search,kit);tools.append(inputs,more,status);
+  pager.className='parts-pages';pager.setAttribute('aria-label','Part results');
+  let page=1;
+  const size=12;
+  function jump(n){
+    page=n;render(true);
+    count.tabIndex=-1;count.focus({preventScroll:true});tools.scrollIntoView({block:'start'});
+  }
+  section.append(tools,grid,pager,packs);
   let scope='';
-  for(const [id,label] of [['','All parts'],['all','Fits every kit'],['shared','Shared by kits'],['specific','Kit-specific'],['packs','Expansion packs']]){
+  for(const [id,label] of [['','Any fit'],['all','Fits every kit'],['shared','Shared by kits'],['specific','Kit-specific']]){
     const b=button(label,()=>{
       scope=id;
-      if(['#parts','#expansions'].includes(location.hash))history.replaceState(history.state,'',id==='packs'?'#expansions':'#parts');
       render();
     });b.dataset.scope=id;filters.append(b);
   }
@@ -59,19 +68,22 @@ export function partsBrowser({section,shopTile,node,button,packs}){
     return cache.get(p.id);
   }
   const clean=s=>s.toLowerCase().replaceAll('cresent','crescent').replace(/[-·×]/g,' ').trim();
-  function render(){
+  function render(keepPage){
+    if(keepPage!==true)page=1;
     const sets=scope==='packs';
     const params=new URLSearchParams();
     if(sets&&garden.value==='solo'&&!kit.value)params.set('setup','solo');
     for(const [key,value] of Object.entries({kit:kit.value,type:category.value,sort:sort.value,search:search.value,scope:sets?'':scope})){
       if(value)params.set(key,value);
     }
-    if(['#parts','#expansions'].includes(location.hash)){
-      history.replaceState(history.state,'',location.pathname+(params.size?'?'+params:'')+location.hash);
+    function saveFilters(){
+      if(['#parts','#expansions'].includes(location.hash)){
+        history.replaceState(history.state,'',location.pathname+(params.size?'?'+params:'')+location.hash);
+      }
     }
-    grid.hidden=sets;packs.hidden=!sets;inputs.hidden=status.hidden=sets;
+    grid.hidden=sets;packs.hidden=!sets;tools.hidden=pager.hidden=sets;
     for(const b of filters.children)b.setAttribute('aria-pressed',String(scope===b.dataset.scope));
-    if(sets){showFit();return;}
+    if(sets){saveFilters();showFit();return;}
     const terms=clean(search.value).split(/\s+/);
     const rows=currentParts.filter(p=>{
       const n=p.fits.length;
@@ -86,9 +98,18 @@ export function partsBrowser({section,shopTile,node,button,packs}){
       const rank=p=>terms.filter(term=>clean(p.name).includes(term)).length;
       rows.sort((a,b)=>rank(b)-rank(a));
     }
-    count.textContent=rows.length?rows.length+(rows.length===1?' part':' parts')+(kit.value?' for '+kits.get(kit.value):''):'No matches. Try another kit or clear filters.';
+    const pages=Math.ceil(rows.length/size);
+    if(page>pages)page=1;
+    if(page>1)params.set('page',page);
+    saveFilters();
+    const offset=(page-1)*size;
+    pager.hidden=pages<=1;
+    const prev=button('← Previous',()=>jump(page-1)),next=button('Next →',()=>jump(page+1));
+    prev.disabled=page<=1;next.disabled=page>=pages;
+    pager.replaceChildren(prev,node('span',page+' / '+pages),next);
+    count.textContent=rows.length?(pages>1?(offset+1)+'–'+Math.min(offset+size,rows.length)+' of ':'')+rows.length+(rows.length===1?' part':' parts')+(kit.value?' for '+kits.get(kit.value):''):'No matches. Try another kit or clear filters.';
     reset.hidden=!(kit.value||category.value||sort.value||scope||search.value);
-    grid.replaceChildren(...rows.map(card));
+    grid.replaceChildren(...rows.slice(offset,offset+size).map(card));
     for(const a of grid.querySelectorAll('a[href*="?product="]')){
       const u=new URL(a.href);
       u.search=new URLSearchParams({product:u.searchParams.get('product')});
@@ -97,7 +118,7 @@ export function partsBrowser({section,shopTile,node,button,packs}){
     }
   }
   search.oninput=kit.onchange=sort.onchange=category.onchange=render;
-  return function enter(){
+  return function enter(sets){
     const params=new URLSearchParams(location.search);
     garden.value=params.get('setup')==='solo'?'solo':'';
     for(const [key,menu] of [['kit',kit],['type',category],['sort',sort]]){
@@ -106,6 +127,9 @@ export function partsBrowser({section,shopTile,node,button,packs}){
     }
     search.value=params.get('search')||'';
     scope=['all','shared','specific'].includes(params.get('scope'))?params.get('scope'):'';
-    render();
+    if(sets){scope='packs';category.value=sort.value=search.value='';}
+    more.open=!sets&&!!(scope||category.value||sort.value);
+    page=Math.max(1,parseInt(params.get('page'),10)||1);
+    render(true);
   };
 }

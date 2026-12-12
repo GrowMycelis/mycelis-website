@@ -1,4 +1,4 @@
-import {partsBrowser} from './parts-browser.mjs?v=clips1';
+import {partsBrowser} from './parts-browser.mjs?v=layout1';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
 import {products} from './store-products.mjs?v=spray1';
 import {catalogue,quoteStore,kitSku,varieties} from './store-quote.mjs?v=spray1';
@@ -19,11 +19,13 @@ const button=(label,fn)=>{
 };
 const kits=products.filter(p=>p.group==='Growing kits');
 
-const name=p=>p.variant?p.name+' · '+p.variant:p.name;
+const bottleNames={'spray-bottle':'120 ml trigger sprayer','watering-bottle':'Squeeze watering bottle'};
+const name=p=>bottleNames[p.id]||(p.variant?p.name+' · '+p.variant:p.name);
 const url=p=>p.group==='Seed mats'?'refills.html?q='+encodeURIComponent(p.variant)+'#bundle':'storefront.html?product='+encodeURIComponent(p.kitId||p.id)+'#product';
 function partIcon(id){
   const shapes = {
     cart:'M8 14h7l6 26h26l7-19H18 M23 48a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M41 48a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
+    spray:'M14 10h24l10 5v5H36v6H25v-8H14z M24 18l-4 10 M25 26h11l6 9v21H19V35z M6 10h3 M5 16l4-1 M6 22l4-3',
     bottle:'M25 8h12v7H25z M28 15v8l-8 8v22h24V31l-9-8v-8',
     rod:'M18 47l26-35 5 4-26 35z',
     rail:'M8 37l41-16 6 5-41 16z M15 40v5l39-16v-4',
@@ -34,7 +36,7 @@ function partIcon(id){
     tray:'M6 29l24-13 27 12-25 16z M6 29l5 13 21 10 21-14 4-10 M32 44v8',
     garden:'M5 36l17-9 17 8-17 10z M29 20l14-8 16 7-16 10z M33 23v11 M53 23v17 M43 29v15'
   };
-  const kind=id==='cart'?'cart':id.includes('bottle')?'bottle':id.includes('rod')?'rod':id.includes('rail')?'rail':id.includes('tag')?'tag':id.includes('connector')?'connector':id.includes('holder')?'holder':id.includes('tray')?'tray':id==='garden'?'garden':'base';
+  const kind=id==='cart'?'cart':id==='spray-bottle'?'spray':id.includes('bottle')?'bottle':id.includes('rod')?'rod':id.includes('rail')?'rail':id.includes('tag')?'tag':id.includes('connector')?'connector':id.includes('holder')?'holder':id.includes('tray')?'tray':id==='garden'?'garden':'base';
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','0 0 64 64');svg.setAttribute('aria-hidden','true');svg.classList.add('part-icon');
   const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',shapes[kind]);svg.append(path);return svg;
@@ -199,7 +201,7 @@ function productPage(p){
   const [label,dest]=p.group==='Growing kits'?['All gardens','kits']:p.group==='Accessories'?['Accessories','accessories']:p.heights?['Expansion packs','expansions']:['Parts & expansions','parts'];
   const back=new URL('storefront.html#'+dest,location.href);
   if(dest==='parts')for(const [key,value] of new URLSearchParams(location.search)){
-    if(['kit','type','search','sort','scope'].includes(key))back.searchParams.set(key,value);
+    if(['kit','type','search','sort','scope','page'].includes(key))back.searchParams.set(key,value);
   }
   page.append(link('← '+label,back.href));
   document.title=name(p)+' | Mycelis storefront';
@@ -207,10 +209,11 @@ function productPage(p){
   if(p.imageCaption&&p.group!=='Growing kits')section.append(node('small',p.imageCaption));
   section.append(node('h2',name(p)),node('p',gardenNotes[p.id]||p.description));
   if(p.group==='Growing kits')layoutSwitcher(p,display.box);
-  if(p.group==='Growing kits')section.append(node('strong',p.positions+' trays · '+p.mats+' seed mats'),node('p','Grow in a bright indoor spot and water your trays by hand.'),link('How to grow your first tray','guides.html#mats'));
+  if(p.group==='Growing kits')section.append(node('strong',p.positions+' trays · '+p.mats+' seed mats'));
+  section.append(productControls(p,true,display));
+  if(p.group==='Growing kits')section.append(node('p','Grow in a bright indoor spot and water your trays by hand.'),link('How to grow your first tray','guides.html#mats'));
 
   if(p.contents)section.append(contents(p));
-  section.append(productControls(p,true,display));
   if(p.group==='Growing kits'){
     const base='storefront.html?kit='+encodeURIComponent(p.kitId||p.id);
     section.append(link('Find parts for '+p.name+' →',base+'#parts'),link('Check expansion pack fit →',base+'#expansions'));
@@ -221,6 +224,7 @@ function shopTile(product){
   const title=node('h3');
   title.append(link(product.name==='Variety tag'?'Variety labels':product.group==='Seed mats'?product.variant:name(product),url(product)));
   const display=createItemPreview(photo,catalogue,product);tile.append(display.box,title);
+  if(bottleNames[product.id])tile.append(node('small',product.description));
   if(product.group==='Growing kits')tile.append(link('Second build · '+alternatives[product.id].title,url(product).replace('#product','&layout=alternate#product')));
   else if(product.imageCaption)tile.append(node('small',product.imageCaption));
   if(product.group==='Growing kits')tile.append(node('p',gardenNotes[product.id]||product.description),node('small',product.positions+' trays · '+product.mats+' seed mats'));
@@ -311,7 +315,14 @@ function renderCart(){
     row.append(display.box);
     const detail=node('div');detail.append(p.heights?link(p.name,'#expansions'):p.parts?node('strong',p.name):link(name(p),url(p)));
     if(unit!=null)detail.append(node('small',p.group==='Seed mats'?n+(n===1?' pack':' packs')+' · '+dollars(unit)+' per pack':dollars(unit)+' each'));
-    if(includedMats)detail.append(node('small',(n>1?'Mats per kit · ':'Included mats · ')+includedMats));
+    if(includedMats){
+      const caption=n>1?'Mats per kit':'Included mats';
+      if(includedMats.length>55){
+        const mix=node('details');
+        mix.append(node('summary',caption+' · '+p.mats),node('small',includedMats));
+        detail.append(mix);
+      }else detail.append(node('small',caption+' · '+includedMats));
+    }
     if(p.contents)detail.append(contents(p));
     if(p.group==='Growing kits')detail.append(link('Edit included mats','#kit-mats'));
     const step=p.group==='Seed mats'?3:1;
@@ -439,13 +450,13 @@ function renderCart(){
     if(extras.childElementCount){
       const heading=node('h4',repair?'One delivery for parts and refills':'Optional extras');
       extras.prepend(heading,node('p','Add to this order without paying another delivery fee.'));
-      list.append(extras);
+      target.append(extras);
     }
   }
   let bottleOffer;
   if(!garden&&!c.items['spray-bottle']){
     const bottle=catalogue.get('spray-bottle'),offer=node('aside');offer.className='spray-offer';
-    offer.append(node('strong','Did you also need a spray bottle?'),button('Add spray bottle · '+dollars(bottle.price),()=>{
+    offer.append(node('strong','Need a 120 ml trigger sprayer?'),button('Add sprayer · '+dollars(bottle.price),()=>{
       update(c=>{if(!c.items[bottle.id])c.items[bottle.id]=1;});
       target.querySelector('[data-item="spray-bottle"]')?.focus({preventScroll:true});
     }));bottleOffer=offer;
@@ -469,7 +480,8 @@ function renderCart(){
       update(c=>{if(n)c.skipSprayers=n;else delete c.skipSprayers;});
       find('#skip-sprayers')?.focus({preventScroll:true});
     };
-    box.append(label,node('small',sprayers.included+' of '+sprayers.kits+' kit sprayers included'));
+    box.append(label);
+    if(!single)box.append(node('small',sprayers.included+' of '+sprayers.kits+' kit sprayers included'));
     summary.append(box);
   }
   const amount=bill.subtotal;
@@ -504,7 +516,7 @@ function renderCart(){
 if(find('.shop')){
   const kitGrid=find('[data-store-kits]');kitGrid.className='purchase-grid';kitGrid.append(...kits.filter(p=>!p.held).map(shopTile));
   const expansion=node('section');expansion.className='expansions';
-  expansion.append(node('h3','Expand your garden'),node('p','Add one to four trays to your garden. Each pack stands on its own and includes a short link plus two prototype side clips. Choose your kit to see how it connects. Seed mats sold separately.'));
+  expansion.append(node('p','Add 1–4 trays. Each pack works on its own and includes a short link and two prototype side clips. Seed mats sold separately.'));
   const grid=node('div');grid.className='purchase-grid';
   for(const p of expansionPacks){
     const tile=node('article'),cost=node('div'),save=p.loose-p.price;
@@ -522,8 +534,7 @@ if(find('.shop')){
   const enterParts=partsBrowser({section:find('#parts'),shopTile,node,button,packs:expansion});
   const labels=products.filter(p=>p.name==='Variety tag');
   department('accessories',products.filter(p=>p.group==='Accessories'&&(p.name!=='Variety tag'||p===labels[0])));
-  const accessoryLink=link('Accessories','#accessories');
-  find('.parts-filters').append(accessoryLink);
+  const departments=find('.departments');
   const requestedId=new URL(location.href).searchParams.get('product');
   const id=requestedId==='starter'?'half-landing':requestedId;
   const product=catalogue.get(id);
@@ -548,18 +559,17 @@ if(find('.shop')){
     if(event)notice('');
     find('.shop').dataset.screen=active;
     for(const section of document.querySelectorAll('.shop > section'))section.hidden=section.id!==active;
+    departments.hidden=!['parts','accessories'].includes(active);
+    for(const a of departments.children){
+      if(a.hash==='#'+(dest==='expansions'?dest:active))a.setAttribute('aria-current','page');
+      else a.removeAttribute('aria-current');
+    }
     if(active==='parts'){
-      enterParts();
-      if(dest==='expansions')find('[data-scope="packs"]').click();
+      find('#parts h2').textContent=dest==='expansions'?'Expansion packs':'Individual parts';
+      enterParts(dest==='expansions');
     }
     const section=document.getElementById(active);
-    if(active==='cart'){
-      const back=find('.cart-head a');
-      try{
-        const previous=new URL(sessionStorage.getItem('mycelis-return')||'storefront.html#kits',location.href);
-        if(previous.origin===location.origin&&/\/(storefront|refills|discover|builder|index)\.html$/.test(previous.pathname)&&previous.hash!=='#cart')back.href=previous.href;
-      }catch{}
-    }
+    if(active==='cart')find('.cart-head a').href='storefront.html#kits';
     const navDest=active==='cart'?null:active==='kits'||active==='kit-mats'||active==='product'&&product.group==='Growing kits'?'kits':'parts';
     for(const a of document.querySelectorAll('.primary-nav a')){
       if(a.hash==='#'+navDest)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');

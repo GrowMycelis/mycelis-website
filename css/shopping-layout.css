@@ -1,0 +1,72 @@
+.ownership-feature,.ownership-feature :is(h2,.prose,p,a){color:#213e31!important}
+.ownership-feature{background:#e7ece2}
+.shop #kit-mats .go-cart{position:static;width:100%;box-sizing:border-box}
+#cart [data-cart]>.garden-extras{grid-column:1;margin-top:0;min-width:0}
+.shop .departments:not([hidden]),.shop .parts-pages:not([hidden]){
+ display:flex;align-items:center;justify-content:center;gap:.35rem;margin:1rem 0
+}
+.shop .departments:not([hidden]){justify-content:flex-start;border-bottom:1px solid #c5cfc0}
+.shop .departments a{padding:.8rem clamp(.3rem,1.5vw,1.2rem);color:#34513e;text-decoration:none;border-bottom:3px solid transparent}
+.shop .departments a:is([aria-current],:hover){border-color:#294936;font-weight:650}
+#parts .part-tools{scroll-margin-top:6rem;gap:.55rem}
+#parts .part-inputs{grid-template-columns:repeat(2,minmax(0,1fr))}
+#parts .part-tools summary,.mat-deals summary{cursor:pointer;padding:.7rem 0;font-weight:600}
+#parts .parts-filters{margin:.25rem 0 .75rem}
+#parts .parts-pages{gap:1rem;margin:1.5rem auto}
+#parts .parts-pages button{min-height:44px;padding:.6rem .9rem}
+#parts .parts-pages button:disabled{opacity:.55}
+#parts .parts-pages button:enabled{color:white;background:#294936}
+.mat-progress{display:grid;gap:.6rem}
+.mat-deals details{border-top:1px solid #bdcbb6;margin-top:.7rem}
+.mat-deals details p{font-size:.95rem;margin:0 0 1rem}
+#bundle{scroll-margin-top:5.5rem}
+#bundle.direct-pick :is(.field-filter,.field-count,[data-library-toggle]){display:none!important}
+#bundle.direct-pick .field-cards{display:block;max-width:32rem;margin:auto}
+#bundle.direct-pick .all-varieties{display:block;width:100%;max-width:32rem;text-align:left;padding:.7rem 0;background:none;border:0;color:#294936;cursor:pointer;margin:auto;font:inherit}
+#bundle.direct-pick article .mat-buy{margin-top:.8rem}
+.studio-foot span a,#builder button[data-review]{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:.7rem 1rem;background:#294936;color:white;border-radius:.5rem;font-size:1rem;text-decoration:none;font-weight:650}
+.studio-foot span a:hover,#builder button[data-review]:hover{background:#41644b}
+@media(max-width:839px){
+ .shop #product:not([hidden]),.shop #product>div,.shop #product .kit-layouts{gap:.65rem}
+ .shop #product .kit-layouts:has(>img[hidden])>p{display:none}
+ .shop #product>div:not(.kit-layouts)>:is(h2,strong,.product-controls){order:-1}
+ .shop #product .product-controls{gap:.45rem}
+ .shop #product .product-controls>button{margin:0}
+ .shop #product .product-controls>p{font-size:1.2rem}
+ .shop #product .kit-layouts:has(>img:not([hidden])){display:contents}
+ .shop #product .kit-layouts :is(details,p){order:2}
+ .shop .departments:not([hidden]){justify-content:space-between;font-size:clamp(.8rem,3.7vw,1rem);gap:0}
+ #parts .part-inputs :is(input,select){padding:0 .35rem;font-size:1rem}
+ #parts .part-status{gap:.5rem}
+ .studio-foot span,.studio-foot span a{width:100%;box-sizing:border-box}
+}
+.mat-progress .harvest-steps span{display:grid;gap:.15rem;align-content:center}
+.mat-progress .harvest-steps{margin:0}
+.mat-deals .mat-progress .mat-price{margin:0}
+#bundle.direct-pick{scroll-margin-top:0}
+#main.shop .departments a{background:transparent;box-shadow:none;border-radius:0;border-bottom:3px solid transparent}
+#main.shop .departments a:is([aria-current],:hover){border-color:#294936}
+#main.shop .departments a[aria-current]{color:#254932}
+#main.shop .departments{border-top:0;padding:0}
+#builder>.bench-heading{margin-top:.5rem}
+@media(max-width:700px){
+ #main.shop .shop-preview{padding:.5rem .7rem;font-size:.84rem;line-height:1.4;gap:.25rem .75rem}
+ #main.shop[data-screen=cart]{padding-top:1rem}
+ #main.shop #cart{padding-top:0}
+ #cart .cart-head,#cart h3{margin-bottom:.6rem}
+ #cart [data-cart]{gap:1rem}
+ #cart .sprayer-choice{margin:.55rem 0;padding:.5rem .75rem}
+ #cart .sprayer-choice label{margin:0}
+ #cart .money-row{padding:.3rem 0}
+ #cart .total-row{padding:.5rem 0;margin-top:.4rem}
+ #parts .part-tools .part-inputs:first-child{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+ #parts .part-tools .part-inputs :is(input,select){width:100%;grid-column:auto}
+ #main.shop .departments a{padding:.7rem .18rem;font-size:clamp(.78rem,3.8vw,.98rem)}
+ #main.shop .departments{margin:.65rem 0 0}
+ .mat-deals .mat-progress{margin-top:.8rem}
+}
+
+@media(max-width:540px){
+ .shop #product .product-controls:has(>label>input[type=number]){grid-template-columns:1fr auto;align-items:center}
+ .shop #product .product-controls>button{grid-column:1/-1}
+}

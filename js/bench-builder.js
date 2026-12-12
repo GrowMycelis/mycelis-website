@@ -979,7 +979,7 @@ function refresh(){
     const editor=!builder.hidden && document.querySelector('.studio-foot a');
     if(editor){
       const fits=[...garden.keys()].every(k=>+k.split(',')[2]<height);
-      editor.textContent=fits?'Edit trays and prices':'Open separate tray editor';
+      editor.textContent=fits?'Edit & price this design →':'Open separate tray editor';
       editor.href='builder.html?editor=trays#builder';
       if(fits && garden.size){
         const url=new URL('builder.html',location.href);

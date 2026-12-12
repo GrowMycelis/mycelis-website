@@ -1,6 +1,6 @@
 import {createVarietyPhoto} from './variety-photo.js?v=library-toggle';
 import {signal} from './discovery-events.mjs';
-import './mat-shop.mjs?v=spray1';
+import './mat-shop.mjs?v=layout1';
 const form=document.querySelector('.field-filter'),search=form.querySelector('input'),filter=form.querySelector('select');
 const cards=[...document.querySelectorAll('.field-cards article')],status=document.querySelector('.field-count');
 const month=Number(new Intl.DateTimeFormat('en-NZ',{month:'numeric',timeZone:'Pacific/Auckland'}).format(new Date()));
@@ -32,3 +32,18 @@ toggle.addEventListener('click',()=>{
  label.textContent=serving?'Show all greens':'Show all serving ideas';
  setters.forEach(set=>set(serving));
 });
+
+const direct=cards.find(card=>!card.hidden&&card.dataset.name.toLowerCase()===search.value.trim().toLowerCase());
+if(direct&&location.hash==='#bundle'){
+  const bundle=document.querySelector('#bundle'),back=document.createElement('button');
+  back.textContent='← All varieties';
+  back.className='all-varieties';
+  bundle.prepend(back);
+  bundle.classList.add('direct-pick');
+  for(const card of cards)card.hidden=card!==direct;
+  back.onclick=()=>{
+    bundle.classList.remove('direct-pick');back.remove();form.reset();
+    search.focus({preventScroll:true});bundle.scrollIntoView();
+  };
+  requestAnimationFrame(()=>bundle.scrollIntoView({behavior:'instant'}));
+}
