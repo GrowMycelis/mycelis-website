@@ -10,3 +10,14 @@
   .cart-flash{transform:translateY(-9px);transition:opacity .16s,transform .18s,visibility 0s .18s}
   .cart-flash.shown{transition-delay:0s;transform:translateY(0)}
 }
+
+.harvest-pop{position:fixed;z-index:46;pointer-events:none;user-select:none;display:flex;align-items:center;gap:.5rem;padding:8px 13px;white-space:nowrap;background:#214735;color:#fff;border:1px solid #e6efce;border-radius:2rem;font:650 14px/20px system-ui;box-shadow:0 4px 14px #13302430;animation:harvest-bounce var(--time) both}
+.harvest-pop span{height:20px;overflow:hidden;color:#eff4ad;font-variant-numeric:tabular-nums}
+.harvest-pop br{display:none}.harvest-pop b{display:block;animation:harvest-roll .32s .1s both}
+.harvest-pop i{position:absolute;left:50%;top:50%;width:8px;height:13px;background:#93b56e;border-radius:90% 0 90% 0;animation:harvest-leaf var(--time) both}
+.harvest-pop i:nth-child(even){background:#578458}
+.harvest-pop i.star{background:#ecb542;width:12px;height:12px;clip-path:polygon(50% 0,62% 37%,100% 50%,62% 63%,50% 100%,38% 63%,0 50%,38% 37%);border-radius:0}
+@keyframes harvest-bounce{0%{opacity:0;transform:translate(-50%,-25%) scale(.72)}20%{opacity:1;transform:translate(-50%,-50%) scale(1.06)}35%,78%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(-50%,-72%)}}
+@keyframes harvest-roll{to{margin-top:-20px}}
+@keyframes harvest-leaf{0%{opacity:0;transform:scale(0)}36%{opacity:1;transform:translate(var(--x),var(--y)) rotate(var(--spin))}85%,100%{opacity:0;transform:translate(var(--x),calc(var(--y) + 18px)) rotate(calc(var(--spin) + 65deg))}}
+@media(prefers-reduced-motion:reduce){.harvest-pop{display:none}}
