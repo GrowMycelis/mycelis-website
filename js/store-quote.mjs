@@ -1,9 +1,11 @@
 import {designComponents} from './garden-components.mjs';
-import {products} from './store-products.mjs';
+import {products,partIds as coloured} from './store-products.mjs';
+import {currentParts} from './current-parts.mjs';
+const currentByName=new Map(currentParts.map(p=>[p.name,p.id]));
 import {packPolicy,packQuote} from './pack-pricing.mjs';
 import {validate,finishes} from './modular-catalog.mjs?v=15';
 
-import {coloured,bundles,tax,commerce} from './retail.mjs';
+import {bundles,tax,commerce} from './retail.mjs';
 export function bundleSku(index,items){
  const groups=bundles[index][2];
  return 'shelf-'+index+'-'+Object.keys(groups).map(base=>finishes.map(f=>items[base+'::'+f]||0).join('.')).join('-');
@@ -89,6 +91,7 @@ export function quoteStore(input){
     else if(p.contents)for(const [name,variant,qty] of p.contents){
       if(p.kitId&&name==='Seed mat'){addStock(varieties[p.codes.find(k=>catalogue.get(varieties[k]).variant===variant)],n*qty/3);continue;}
       if(p.kitId&&name==='Growing tray'){addStock(bom[name]+'::'+(p.darkImage?variant:p.finish),n*qty);continue;}
+      if(currentByName.has(name)){addStock(currentByName.get(name)+'::'+variant,n*qty);continue;}
       addStock(name==='Grid base'?'grid-base-'+variant.replaceAll(' × ','-x-'):name==='Small base connector'?'small-base-connector':bom[name]??name+'::'+variant,n*qty);
     }else addStock(id,n);
   }
@@ -115,7 +118,7 @@ export function quoteStore(input){
     if(p.contents)for(const [part,variant,q] of p.contents)count(part,variant,n*q);
     else count(p.name,p.variant,n*(p.group==='Seed mats'?packPolicy.mats:1));
   }
-  for(const [id,n] of Object.entries(additional))count(catalogue.get(id).name,catalogue.get(id).variant||'Custom garden estimate',n);
+  for(const [id,n] of Object.entries(additional))count(id==='universal-support-rod'?'Universal support rod':catalogue.get(id).name,catalogue.get(id).variant||'Custom garden estimate',n);
   const estimate=Object.entries(additional).reduce((sum,[id,n])=>sum+catalogue.get(id).price*n,0);
   const minimum=commerce.merchandiseMinimum;
   const remaining=Math.max(0,minimum-subtotal);

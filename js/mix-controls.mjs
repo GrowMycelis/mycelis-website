@@ -1,4 +1,5 @@
-import {coloured,bundles,expansionSaving} from './retail.mjs';
+import {partIds as coloured} from './store-products.mjs';
+import {bundles,expansionSaving} from './retail.mjs';
 import {bundleSku,catalogue,quoteStore} from './store-quote.mjs';
 import {change} from './store-cart.mjs';
 import {finishes} from './modular-catalog.mjs?v=15';

@@ -1,5 +1,6 @@
 // Customer catalogue from the design packing lists. Prices in NZ cents.
 import {unitPrices,kitPrices,familyOf} from './retail.mjs';
+import {currentParts} from './current-parts.mjs';
 import {gardenKits} from './garden-kits.mjs';
 export const products = [
   {
@@ -990,3 +991,9 @@ for(const product of products) if(product.group==='Growing kits') product.held=t
 const legacyOrder=Object.keys(kitPrices);
 products.sort((a,b)=>(legacyOrder.includes(a.id)?legacyOrder.indexOf(a.id):99)-(legacyOrder.includes(b.id)?legacyOrder.indexOf(b.id):99));
 products.unshift(...gardenKits);
+for(const part of currentParts){
+  const existing=products.find(p=>p.id===part.id);
+  if(existing)Object.assign(existing,part);
+  else products.push({...part,group:'Parts',variant:'',unit:'1 piece',stock:null,status:'Awaiting validation'});
+}
+export const partIds=currentParts.map(p=>p.id);

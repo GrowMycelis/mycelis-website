@@ -13,29 +13,34 @@ export const gardenKits = [
     "darkImage": "assets/garden-layouts/half-landing-dark.webp",
     "contents": [
       [
-        "Inlet",
+        "Left base panel · 1",
         "sage",
-        2
+        1
       ],
       [
-        "End",
+        "Starter right panel · 2",
+        "sage",
+        1
+      ],
+      [
+        "Cradle shelf rail",
         "sage",
         4
       ],
       [
-        "Edge",
+        "Raised tray holder",
         "sage",
         2
       ],
       [
-        "Cradle",
-        "sage",
+        "40 mm support rod",
+        "driftwood",
+        2
+      ],
+      [
+        "80 mm support rod",
+        "driftwood",
         4
-      ],
-      [
-        "Holder",
-        "sage",
-        2
       ],
       [
         "Growing tray",
@@ -46,16 +51,6 @@ export const gardenKits = [
         "Growing tray",
         "sage",
         1
-      ],
-      [
-        "Short rod",
-        "driftwood",
-        2
-      ],
-      [
-        "Tall rod",
-        "driftwood",
-        4
       ],
       [
         "Seed mat",
@@ -80,43 +75,43 @@ export const gardenKits = [
     "darkImage": "assets/garden-layouts/corner-nook-dark.webp",
     "contents": [
       [
-        "Bank",
-        "charcoal",
-        2
-      ],
-      [
-        "Inlet",
-        "charcoal",
+        "Corner Nook · Panel 1 · elbow",
+        "sage",
         1
       ],
       [
-        "End",
-        "charcoal",
-        5
-      ],
-      [
-        "Fork",
-        "charcoal",
+        "Corner Nook · Panel 2 · lower",
+        "sage",
         1
       ],
       [
-        "Edge",
-        "charcoal",
+        "Corner Nook · Panel 3 · right",
+        "sage",
+        1
+      ],
+      [
+        "Hooked crossbar",
+        "sage",
+        1
+      ],
+      [
+        "Cradle shelf rail",
+        "sage",
         2
+      ],
+      [
+        "Raised tray holder",
+        "sage",
+        1
+      ],
+      [
+        "80 mm support rod",
+        "driftwood",
+        4
       ],
       [
         "Growing tray",
         "black",
-        1
-      ],
-      [
-        "Cradle",
-        "charcoal",
-        2
-      ],
-      [
-        "Holder",
-        "charcoal",
         1
       ],
       [
@@ -128,21 +123,6 @@ export const gardenKits = [
         "Growing tray",
         "sage",
         1
-      ],
-      [
-        "Rod dock",
-        "charcoal",
-        2
-      ],
-      [
-        "Drape",
-        "charcoal",
-        1
-      ],
-      [
-        "Tall rod",
-        "driftwood",
-        4
       ],
       [
         "Seed mat",
@@ -167,13 +147,58 @@ export const gardenKits = [
     "darkImage": "assets/garden-layouts/lantern-spire-dark.webp",
     "contents": [
       [
-        "Tower Base",
-        "sage",
+        "Tower base",
+        "charcoal",
         1
       ],
       [
-        "Landing Base",
-        "sage",
+        "Landing base",
+        "charcoal",
+        1
+      ],
+      [
+        "Middle stem shelf",
+        "charcoal",
+        1
+      ],
+      [
+        "Cradle shelf rail",
+        "charcoal",
+        3
+      ],
+      [
+        "Fern balcony",
+        "charcoal",
+        3
+      ],
+      [
+        "Upper stem shelf",
+        "charcoal",
+        1
+      ],
+      [
+        "Branch shelf",
+        "charcoal",
+        1
+      ],
+      [
+        "80 mm support rod",
+        "driftwood",
+        12
+      ],
+      [
+        "40 mm support rod",
+        "driftwood",
+        2
+      ],
+      [
+        "Small lantern pod",
+        "chalk",
+        1
+      ],
+      [
+        "Large lantern pod",
+        "chalk",
         1
       ],
       [
@@ -182,58 +207,13 @@ export const gardenKits = [
         2
       ],
       [
-        "Middle Stem Shelf",
-        "sage",
-        1
-      ],
-      [
-        "Cradle",
-        "sage",
-        3
-      ],
-      [
-        "Fern Balcony",
-        "sage",
-        3
-      ],
-      [
         "Growing tray",
-        "sage",
-        1
-      ],
-      [
-        "Upper Stem Shelf",
         "sage",
         1
       ],
       [
         "Growing tray",
         "grey",
-        1
-      ],
-      [
-        "Branch Shelf",
-        "sage",
-        1
-      ],
-      [
-        "Tall rod",
-        "driftwood",
-        12
-      ],
-      [
-        "Short rod",
-        "driftwood",
-        2
-      ],
-      [
-        "Pod Small",
-        "chalk",
-        1
-      ],
-      [
-        "Pod Large",
-        "chalk",
         1
       ],
       [
@@ -259,87 +239,57 @@ export const gardenKits = [
     "darkImage": "assets/garden-layouts/skyline-bench-dark.webp",
     "contents": [
       [
-        "Wing Bay",
-        "charcoal",
-        4
-      ],
-      [
-        "Inlet Shoe",
-        "charcoal",
-        4
-      ],
-      [
-        "End Socket",
+        "Left base panel · 1",
         "charcoal",
         1
       ],
       [
-        "Inlet Shoe Back",
-        "charcoal",
-        4
-      ],
-      [
-        "End Socket Back",
+        "Skyline Bench · Panel 2 · inner left",
         "charcoal",
         1
       ],
       [
-        "Outlet Shoe",
+        "Skyline Bench · Panel 3 · inner right",
+        "charcoal",
+        1
+      ],
+      [
+        "Skyline Bench · Panel 4 · right",
+        "charcoal",
+        1
+      ],
+      [
+        "Eave branch shelf",
+        "charcoal",
+        2
+      ],
+      [
+        "Cradle shelf rail",
         "charcoal",
         4
       ],
       [
-        "Outlet Shoe Back",
+        "Shell balcony",
         "charcoal",
         4
       ],
       [
-        "Growing tray",
-        "black",
-        2
-      ],
-      [
-        "Eave Branch Shelf",
+        "Branch shelf",
         "charcoal",
         2
       ],
       [
-        "Cradle",
-        "charcoal",
-        4
-      ],
-      [
-        "Shell Balcony",
-        "charcoal",
-        4
-      ],
-      [
-        "Growing tray",
-        "sage",
-        2
-      ],
-      [
-        "Branch Shelf",
-        "charcoal",
-        2
-      ],
-      [
-        "Growing tray",
-        "grey",
-        2
-      ],
-      [
-        "Tall rod",
+        "80 mm support rod",
         "driftwood",
         10
       ],
       [
-        "Short rod",
+        "40 mm support rod",
         "driftwood",
         8
       ],
       [
-        "Low platform bench",
+        "Low bench · 40 mm",
         "driftwood",
         1
       ],
@@ -349,9 +299,24 @@ export const gardenKits = [
         4
       ],
       [
-        "High platform bench",
+        "High bench · 80 mm",
         "driftwood",
         1
+      ],
+      [
+        "Growing tray",
+        "black",
+        2
+      ],
+      [
+        "Growing tray",
+        "sage",
+        2
+      ],
+      [
+        "Growing tray",
+        "grey",
+        2
       ],
       [
         "Seed mat",
@@ -376,82 +341,77 @@ export const gardenKits = [
     "darkImage": "assets/garden-layouts/moon-court-dark.webp",
     "contents": [
       [
-        "Inlet",
-        "sage",
-        4
-      ],
-      [
-        "Seat",
-        "sage",
-        3
-      ],
-      [
-        "End",
-        "sage",
-        6
-      ],
-      [
-        "Edge",
-        "sage",
-        8
-      ],
-      [
-        "Fork",
-        "sage",
-        2
-      ],
-      [
-        "Eave Branch Shelf",
+        "Moon Court · Panel 1 · front left",
         "sage",
         1
       ],
       [
-        "Cradle",
+        "Moon Court · Panel 2 · middle left",
+        "sage",
+        1
+      ],
+      [
+        "Moon Court · Panel 3 · back left",
+        "sage",
+        1
+      ],
+      [
+        "Moon Court · Panel 4 · back centre",
+        "sage",
+        1
+      ],
+      [
+        "Moon Court · Panel 5 · back right",
+        "sage",
+        1
+      ],
+      [
+        "Moon Court · Panel 6 · middle right",
+        "sage",
+        1
+      ],
+      [
+        "Moon Court · Panel 7 · front right",
+        "sage",
+        1
+      ],
+      [
+        "Eave branch shelf",
+        "sage",
+        1
+      ],
+      [
+        "Cradle shelf rail",
         "sage",
         5
       ],
       [
-        "Shell Balcony",
+        "Shell balcony",
         "sage",
         2
       ],
       [
-        "Growing tray",
-        "chalk",
-        4
-      ],
-      [
-        "Eave Cradle",
+        "Eave cradle",
         "sage",
         1
       ],
       [
-        "Holder",
+        "Raised tray holder",
         "sage",
         3
       ],
       [
-        "Growing tray",
-        "sage",
-        2
-      ],
-      [
-        "Growing tray",
-        "grey",
-        1
-      ],
-      [
-        "Branch Shelf",
+        "Branch shelf",
         "sage",
         1
       ],
       [
-        "Tall rod",
+        "80 mm support rod",
         "driftwood",
         16
       ],
       [
-        "Short rod",
+        "40 mm support rod",
         "driftwood",
         8
       ],
@@ -461,27 +421,27 @@ export const gardenKits = [
         6
       ],
       [
-        "Moon Gate",
+        "Moon crescent gate",
         "ochre",
         1
       ],
       [
-        "Crown Front",
+        "Front crown rail",
         "sage",
         1
       ],
       [
-        "Crown Rear",
+        "Rear crown rail",
         "sage",
         1
       ],
       [
-        "Lower Anchor Front",
+        "Front lower anchor",
         "sage",
         1
       ],
       [
-        "Lower Anchor Rear",
+        "Rear lower anchor",
         "sage",
         1
       ],
@@ -491,13 +451,28 @@ export const gardenKits = [
         2
       ],
       [
-        "Bower Lunar 80",
+        "Moon screen · 80 mm",
         "chalk",
         1
       ],
       [
-        "Bower Lunar 40",
+        "Moon screen · 40 mm",
         "chalk",
+        1
+      ],
+      [
+        "Growing tray",
+        "chalk",
+        4
+      ],
+      [
+        "Growing tray",
+        "sage",
+        2
+      ],
+      [
+        "Growing tray",
+        "grey",
         1
       ],
       [
@@ -524,64 +499,94 @@ export const gardenKits = [
     "imageCaption": "Crown of the Alder · 10-tray design preview",
     "contents": [
       [
-        "Seat",
+        "Expandable 1×1 terrace",
+        "charcoal",
+        10
+      ],
+      [
+        "Alderwick orchard roof",
         "charcoal",
         3
       ],
       [
-        "Inlet",
+        "Cloister vault",
         "charcoal",
-        5
+        4
       ],
       [
-        "End",
+        "Branch gallery",
         "charcoal",
-        13
+        4
       ],
       [
-        "Edge",
-        "charcoal",
-        8
-      ],
-      [
-        "Fork",
+        "Crown grille",
         "charcoal",
         1
       ],
       [
-        "Eave Branch Shelf",
+        "Spiral turret",
+        "charcoal",
+        1
+      ],
+      [
+        "Stair landing",
         "charcoal",
         2
       ],
       [
-        "Cradle",
+        "Covered way",
         "charcoal",
-        7
+        2
       ],
       [
-        "Fern Balcony",
+        "Arcade bridge",
         "charcoal",
+        3
+      ],
+      [
+        "Moss path",
+        "charcoal",
+        2
+      ],
+      [
+        "Root vault",
+        "driftwood",
         4
+      ],
+      [
+        "Seed hall",
+        "driftwood",
+        1
+      ],
+      [
+        "Round oriel",
+        "driftwood",
+        1
+      ],
+      [
+        "Crown column",
+        "driftwood",
+        4
+      ],
+      [
+        "Fern staircase",
+        "driftwood",
+        1
+      ],
+      [
+        "Bud spire",
+        "driftwood",
+        1
+      ],
+      [
+        "Gate lantern",
+        "driftwood",
+        2
       ],
       [
         "Growing tray",
         "black",
         6
-      ],
-      [
-        "Eave Cradle",
-        "charcoal",
-        5
-      ],
-      [
-        "Holder",
-        "charcoal",
-        6
-      ],
-      [
-        "Branch Shelf",
-        "charcoal",
-        2
       ],
       [
         "Growing tray",
@@ -592,71 +597,6 @@ export const gardenKits = [
         "Growing tray",
         "grey",
         2
-      ],
-      [
-        "Tall rod",
-        "driftwood",
-        32
-      ],
-      [
-        "Short rod",
-        "driftwood",
-        16
-      ],
-      [
-        "Rod dock",
-        "charcoal",
-        18
-      ],
-      [
-        "Willow Crossing",
-        "charcoal",
-        2
-      ],
-      [
-        "Crown Front",
-        "charcoal",
-        2
-      ],
-      [
-        "Crown Rear",
-        "charcoal",
-        2
-      ],
-      [
-        "Lower Anchor Front",
-        "charcoal",
-        2
-      ],
-      [
-        "Lower Anchor Rear",
-        "charcoal",
-        2
-      ],
-      [
-        "Arcade",
-        "charcoal",
-        4
-      ],
-      [
-        "Bower 80",
-        "driftwood",
-        1
-      ],
-      [
-        "Rook Tower wall",
-        "mulberry",
-        1
-      ],
-      [
-        "Bower 40",
-        "driftwood",
-        4
-      ],
-      [
-        "Needle Spire wall",
-        "pine",
-        1
       ],
       [
         "Seed mat",

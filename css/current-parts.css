@@ -1,0 +1,21 @@
+#parts .part-tools{display:grid;gap:.85rem;margin:1.25rem 0 .6rem}
+#parts .parts-filters{display:flex;flex-wrap:wrap;gap:.4rem;margin:0}
+#parts .parts-filters button{border-radius:2rem;min-height:2.65rem;padding:.55rem 1rem;font-size:.94rem}
+#parts .part-inputs{display:grid;grid-template-columns:1.6fr repeat(3,1fr);gap:.6rem}
+#parts .part-inputs :is(select,input){box-sizing:border-box;width:100%;min-width:0;font:inherit;color:#263e30;background-color:#fffef8;border:1px solid #bdc9b4;border-radius:.55rem;height:2.9rem;padding:0 .7rem}
+#parts .part-status{display:flex;align-items:center;justify-content:space-between;min-height:2rem;font-size:.94rem}
+#parts .part-status button{color:#304f3c;text-decoration:underline;background:none;border:0;padding:.35rem}
+#parts [hidden]{display:none!important}
+#parts .current-grid{gap:1rem}
+#parts .current-grid article{padding:.8rem;display:flex;flex-direction:column;gap:.45rem;border-radius:1rem}
+#parts .current-grid h3{font-size:1.1rem;margin:.25rem 0 0;line-height:1.25}
+#parts .current-grid h3 a{text-decoration:none;color:inherit}
+#parts .current-grid h3 a:hover{text-decoration:underline}
+#parts .part-fit{font-size:.84rem;line-height:1.4;color:#47634d;margin:0 0 .4rem}
+#parts .current-grid .product-controls{margin-top:auto}
+#parts .current-grid .product-controls>p{margin:0;font-weight:650}
+#parts .current-grid .item-preview{height:clamp(10rem,14vw,14rem);background:linear-gradient(155deg,#f6f5ec,#e8ecdf);border-radius:.75rem}
+.shop .item-preview>span{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+.shop .item-preview>span>img[src*="parts-current"]{object-fit:contain;min-height:0;align-self:center;filter:drop-shadow(0 4px 3px #253e2620)}
+@media(max-width:850px){#parts .part-inputs{grid-template-columns:1fr 1fr}#parts .parts-filters button{font-size:.86rem;padding:.45rem .7rem}}
+@media(max-width:520px){#parts .part-inputs{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.4rem}#parts .part-inputs input{grid-column:span 2}#parts .part-inputs select:last-child{grid-column:span 2}#parts .part-tools{gap:.55rem}#parts .current-grid .item-preview{height:10rem}}
