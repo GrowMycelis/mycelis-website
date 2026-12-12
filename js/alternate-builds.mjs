@@ -58,7 +58,7 @@ export const alternatives = {
     "notes": [
       "Move the spire to the market hall and build a single street between two lookout towers.",
       "Place the five terrace centres 200 mm apart. Join the street with a moss path, two covered ways and a moss path. Build the spiral tower at the left and stack the two gallery pairs at the right.",
-      "This layout uses the ten trays in the 56-piece assembly. Keep any extra tray as a spare. Allow about one metre of width and leave the rear of the spiral tower accessible."
+      "Both layouts use all ten growing trays in the 56-piece kit. Allow about one metre of width and leave the rear of the spiral tower accessible."
     ]
   }
 };

@@ -491,12 +491,12 @@ export const gardenKits = [
     "variant": "",
     "unit": "1 complete kit",
     "price": 17900,
-    "positions": 11,
+    "positions": 10,
     "mats": 24,
     "description": "Timber arches, rooftop gardens and turreted walls form a connected treehouse village.",
     "image": "assets/garden-layouts/alderwick-crown-light.webp",
     "darkImage": "assets/garden-layouts/alderwick-crown-dark.webp",
-    "imageCaption": "Crown of the Alder · 10-tray design preview",
+    "imageCaption": "Crown of the Alder · 56 pieces",
     "contents": [
       [
         "Expandable 1×1 terrace",
@@ -586,7 +586,7 @@ export const gardenKits = [
       [
         "Growing tray",
         "black",
-        6
+        5
       ],
       [
         "Growing tray",

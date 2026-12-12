@@ -1,4 +1,4 @@
-import {gardenKits} from './garden-kits.mjs';
+import {gardenKits} from './garden-kits.mjs?v=orca56';
 const money = cents => 'NZ$'+(cents/100).toFixed(2);
 document.querySelector('[data-start-price]').textContent='Garden kits from '+money(Math.min(...gardenKits.map(kit=>kit.price)))+'.';
 const picks=document.querySelector('#garden-picks');
