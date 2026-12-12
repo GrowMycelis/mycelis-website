@@ -6,6 +6,7 @@ import {add,cart,change} from './store-cart.mjs';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy} from './pack-pricing.mjs';
 import {commerce} from './retail.mjs';
+import {alternatives} from './alternate-builds.mjs';
 
 import {mixControls,coloured} from './mix-controls.mjs?v=shop2';
 import {expansionPacks} from './expansion-packs.mjs';
@@ -165,6 +166,33 @@ function contents(p){
   if(p.heights)details.append(node('p',(p.heights.length>1?'Join the two bases with one link. ':'')+'Use the short link for a compatible garden, or set it aside when using the pack separately. Seed mats sold separately.'));
   return details;
 }
+function layoutSwitcher(p,box){
+  const alt=alternatives[p.kitId||p.id];
+  if(!alt)return;
+  const panel=node('div'),choices=node('div'),note=node('p'),guide=node('details'),list=node('ol');
+  panel.className='kit-layouts';box.replaceWith(panel);
+  const image=Object.assign(node('img'),{src:alt.image,alt:p.name+' assembled as '+alt.title,hidden:true});
+  const original=button('Original',()=>select(false)),alternate=button(alt.title,()=>select(true));
+  choices.setAttribute('role','group');choices.setAttribute('aria-label','Compare two builds of '+p.name);
+  choices.append(original,alternate);
+  note.setAttribute('aria-live','polite');
+  for(const text of alt.notes.slice(1))list.append(node('li',text));
+  guide.append(node('summary','How to build '+alt.title),list);
+  if(p.id==='alderwick-village')guide.append(link('Full Promenade build guide →','alderwick-promenade.html'));
+  else guide.append(node('small','Short rods are 40 mm and tall rods are 80 mm. Heights refer to rod stations. Test stability and tray access before adding water.'));
+  panel.append(box,image,choices,note,guide);
+  function select(second){
+    const description=box.closest('#product').querySelector('h2 + p');
+    if(description)description.textContent=second?'Build '+alt.title+' with the parts in this kit.':p.description;
+    box.hidden=second;image.hidden=!second;guide.hidden=!second;
+    original.setAttribute('aria-pressed',String(!second));alternate.setAttribute('aria-pressed',String(second));
+    note.textContent=second?alt.notes[0]:'Two layouts in one kit. Select '+alt.title+' to see the alternate build.';
+    const url=new URL(location.href);
+    if(second)url.searchParams.set('layout','alternate');else url.searchParams.delete('layout');
+    history.replaceState(history.state,'',url);
+  }
+  select(new URLSearchParams(location.search).get('layout')==='alternate');
+}
 function productPage(p){
   const page=find('#product'),section=node('div');
   const [label,dest]=p.group==='Growing kits'?['All gardens','kits']:p.group==='Accessories'?['Accessories','accessories']:p.heights?['Expansion packs','expansions']:['Parts & expansions','parts'];
@@ -175,8 +203,9 @@ function productPage(p){
   page.append(link('← '+label,back.href));
   document.title=name(p)+' | Mycelis storefront';
   const display=createItemPreview(photo,catalogue,p);page.append(display.box,section);
-  if(p.imageCaption)section.append(node('small',p.imageCaption));
+  if(p.imageCaption&&p.group!=='Growing kits')section.append(node('small',p.imageCaption));
   section.append(node('h2',name(p)),node('p',gardenNotes[p.id]||p.description));
+  if(p.group==='Growing kits')layoutSwitcher(p,display.box);
   if(p.group==='Growing kits')section.append(node('strong',p.positions+' trays · '+p.mats+' seed mats'),node('p','Grow in a bright indoor spot and water your trays by hand.'),link('How to grow your first tray','guides.html#mats'));
 
   if(p.contents)section.append(contents(p));
@@ -191,7 +220,8 @@ function shopTile(product){
   const title=node('h3');
   title.append(link(product.name==='Variety tag'?'Variety labels':product.group==='Seed mats'?product.variant:name(product),url(product)));
   const display=createItemPreview(photo,catalogue,product);tile.append(display.box,title);
-  if(product.imageCaption)tile.append(node('small',product.imageCaption));
+  if(product.group==='Growing kits')tile.append(link('Second build · '+alternatives[product.id].title,url(product).replace('#product','&layout=alternate#product')));
+  else if(product.imageCaption)tile.append(node('small',product.imageCaption));
   if(product.group==='Growing kits')tile.append(node('p',gardenNotes[product.id]||product.description),node('small',product.positions+' trays · '+product.mats+' seed mats'));
   tile.append(productControls(product,false,display));
   return tile;

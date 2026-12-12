@@ -17,6 +17,16 @@
 .shop #product>div>*{margin:0}
 .shop #product>.item-preview{max-width:none;height:clamp(12rem,32vw,32rem)}
 .shop #product h2{font-size:clamp(2rem,4vw,3.4rem)}
+.shop #product .kit-layouts{display:grid;gap:.85rem;max-width:none}
+.shop .kit-layouts [hidden]{display:none!important}
+.shop #product .kit-layouts :is(figure.item-preview,img){width:100%;max-width:none;height:auto;aspect-ratio:1.6;object-fit:contain;border-radius:.8rem;background:#efeee5}
+.shop .kit-layouts [role=group]{display:flex;flex-wrap:wrap;gap:.5rem}
+.shop .kit-layouts button{padding:.55rem .9rem;min-height:44px;border-radius:2rem}
+.shop .kit-layouts button[aria-pressed=true]{background:#294936;color:white}
+.shop .kit-layouts summary{font-weight:650;cursor:pointer;padding:.6rem 0}
+.shop .kit-layouts ol{padding-left:1.25rem}
+.shop .kit-layouts li{padding-bottom:.6rem}
+.shop .kit-layouts p,.shop .kit-layouts ol{font-size:.96rem}
 .shop #product .product-controls{display:grid;gap:.7rem}
 .shop #product .product-controls>p{font-size:1.35rem;font-weight:650;margin:0}
 .shop .order-summary .rural-option{display:flex;align-items:center;gap:.65rem;min-height:44px;padding:.6rem .75rem;background:#e9efe2;border-radius:.55rem;cursor:pointer;font-size:.94rem}

@@ -413,7 +413,7 @@ export const gardenKits = [
       [
         "40 mm support rod",
         "driftwood",
-        8
+        9
       ],
       [
         "Rod dock",
