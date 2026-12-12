@@ -1,4 +1,4 @@
-import {quoteStore} from './store-quote.mjs?v=spray1';
+import {quoteStore} from './store-quote.mjs?v=accessories1';
 const key='mycelis-store-cart-v1';
 const empty=()=>({items:{},gardens:[]});
 export function cart(){
@@ -7,7 +7,7 @@ export function cart(){
   const value=JSON.parse(saved);
   let changed=false;
   if(Object.hasOwn(value,'gifts')){delete value.gifts;changed=true;}
-  for(const id of Object.keys(value.items||{}))if(['greenhouse','conservatory'].includes(id)||/^exp-[0-5]-/.test(id)){delete value.items[id];changed=true;sessionStorage.setItem('mycelis-retired-set','1');}
+  for(const id of Object.keys(value.items||{}))if(['greenhouse','conservatory','watering-bottle'].includes(id)||/^exp-[0-5]-/.test(id)){delete value.items[id];changed=true;sessionStorage.setItem('mycelis-retired-set','1');}
   if(value.owned?.['retaining-tray-holder']){
     const {required}=quoteStore({...value,owned:{}}),id='retaining-tray-holder';
     if(value.owned[id]>(required[id]||0)){if(required[id])value.owned[id]=required[id];else delete value.owned[id];changed=true;}

@@ -5,3 +5,5 @@
 .shop #product>.item-preview{max-width:25rem;height:13rem}
 .shop .cart-line>figure.item-preview{grid-row:auto;width:100%;height:5rem}
 .shop [data-pack] .item-preview img{object-fit:cover}
+
+.shop #accessories figure.item-preview{height:auto;aspect-ratio:5/3}

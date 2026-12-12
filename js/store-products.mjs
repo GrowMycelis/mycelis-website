@@ -730,17 +730,6 @@ export const products = [
     "stock": null
   },
   {
-    "id": "watering-bottle",
-    "group": "Accessories",
-    "name": "Watering bottle",
-    "variant": "",
-    "unit": "1 bottle",
-    "description": "A squeeze bottle for hand-watering your seed mats.",
-    "price": 300,
-    "status": "Awaiting validation",
-    "stock": null
-  },
-  {
     "id": "microgreen-seed-mats-broccoli-for-micros",
     "group": "Seed mats",
     "name": "Microgreen seed mats",

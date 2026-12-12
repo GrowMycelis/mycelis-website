@@ -1,8 +1,8 @@
 import {partsBrowser} from './parts-browser.mjs?v=layout1';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
-import {products} from './store-products.mjs?v=spray1';
-import {catalogue,quoteStore,kitSku,varieties} from './store-quote.mjs?v=spray1';
-import {add,cart,change} from './store-cart.mjs?v=spray1';
+import {products} from './store-products.mjs?v=accessories1';
+import {catalogue,quoteStore,kitSku,varieties} from './store-quote.mjs?v=accessories1';
+import {add,cart,change} from './store-cart.mjs?v=accessories1';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=harvest2';
 import {commerce} from './retail.mjs';
@@ -19,7 +19,7 @@ const button=(label,fn)=>{
 };
 const kits=products.filter(p=>p.group==='Growing kits');
 
-const bottleNames={'spray-bottle':'120 ml trigger sprayer','watering-bottle':'Squeeze watering bottle'};
+const bottleNames={'spray-bottle':'120 ml trigger sprayer'};
 const name=p=>bottleNames[p.id]||(p.variant?p.name+' · '+p.variant:p.name);
 const url=p=>p.group==='Seed mats'?'refills.html?q='+encodeURIComponent(p.variant)+'#bundle':'storefront.html?product='+encodeURIComponent(p.kitId||p.id)+'#product';
 function partIcon(id){
@@ -78,6 +78,7 @@ const cadParts=new Set([
   "variety-tag-tasty-tendrils-pea"
 ]);
 function photo(p){
+  if(p.id==='spray-bottle')return Object.assign(node('img'),{src:'assets/accessories/trigger-120.webp',alt:'Illustration of a clear 120 ml bottle with a mini trigger',loading:'lazy'});
   if(p.darkImage){
     const frame=node('span');frame.className='kit-finish-picture';
     const light=Object.assign(node('img'),{src:p.image,alt:p.imageCaption||p.name+' garden layout',loading:'lazy'});
@@ -554,7 +555,7 @@ if(find('.shop')){
     if(dest==='expand')dest='kit-mats';
     if(dest==='kit-parts')dest='parts';
     if(dest==='kit-mats'&&!find('[data-included] fieldset'))dest='kits';
-    if(dest==='product'&&(!product||product.held))dest='kits';
+    if(dest==='product'&&(!product||product.held))dest=id==='watering-bottle'?'accessories':'kits';
     const active=dest==='expansions'?'parts':['kits','parts','accessories','product','kit-mats','cart'].includes(dest)?dest:'kits';
     if(event)notice('');
     find('.shop').dataset.screen=active;
