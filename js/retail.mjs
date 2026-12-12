@@ -18,4 +18,4 @@ export const expansionSaving=index=>{
 };
 export const familyOf=id=>id.startsWith('variety-tag-')?'label':id.split('::')[0];
 
-export const commerce={merchandiseMinimum:1990,delivery:600,matTiers:[{packs:1,cents:600},{packs:3,cents:1800},{packs:5,cents:2900},{packs:8,cents:4500}]};
+export const commerce={delivery:600,matTiers:[{packs:1,cents:600},{packs:3,cents:1800},{packs:5,cents:2900},{packs:8,cents:4500}]};

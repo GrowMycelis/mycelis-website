@@ -120,7 +120,5 @@ export function quoteStore(input){
   }
   for(const [id,n] of Object.entries(additional))count(id==='universal-support-rod'?'Universal support rod':catalogue.get(id).name,catalogue.get(id).variant||'Custom garden estimate',n);
   const estimate=Object.entries(additional).reduce((sum,[id,n])=>sum+catalogue.get(id).price*n,0);
-  const minimum=commerce.merchandiseMinimum;
-  const remaining=Math.max(0,minimum-subtotal);
-  return {unknownBase,held,minimum,remaining,delivery:commerce.delivery,tax,additional,allocation,componentEstimate:estimate,required,packing:[...packing].map(([key,n])=>[...JSON.parse(key),n]),lines,designs,refill,subtotal:pending?null:subtotal,orderable:false};
+  return {unknownBase,held,delivery:commerce.delivery,tax,additional,allocation,componentEstimate:estimate,required,packing:[...packing].map(([key,n])=>[...JSON.parse(key),n]),lines,designs,refill,subtotal:pending?null:subtotal,orderable:false};
 }

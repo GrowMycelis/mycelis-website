@@ -1,9 +1,9 @@
 import {packPolicy,packQuote,dollars} from './pack-pricing.mjs?v=2';
 import {createVarietyPhoto} from './variety-photo.js?v=20261208-greens';
 import {signal} from './discovery-events.mjs';
-import {cart,change} from './store-cart.mjs';
+import {change} from './store-cart.mjs';
 import {products} from './store-products.mjs';
-import {quoteStore} from './store-quote.mjs';
+
 const planner=document.querySelector('.bundle-layout'), rows=[...planner.querySelectorAll('[data-name]')];
 const filter=document.querySelector('#flavour'),counts=new Map();
 const find=s=>document.querySelector(s);
@@ -30,7 +30,7 @@ for(const tier of packPolicy.tiers){
   find('[data-pack-tiers]').append(item);
 }
 const top=packPolicy.tiers.at(-1);
-find('[data-pack-minimum]').textContent='NZ$19.90 merchandise minimum for all online orders.';
+
 let lastStage=0;
 function refresh(){
   const q=packQuote([...counts.values()].reduce((a,b)=>a+b,0));
@@ -48,9 +48,7 @@ function refresh(){
   meter.setAttribute('aria-valuemax',target);meter.setAttribute('aria-valuenow',Math.min(target,q.packs));meter.firstElementChild.style.transform='scaleX('+Math.min(1,q.packs/target)+')';
   const summary=q.packs+' pack'+(q.packs===1?'':'s')+' · '+q.mats+' mats';
   set('[data-mix-total]',summary);set('[data-mobile-count]',summary+' · '+dollars(q.cents));set('[data-mix-price]',dollars(q.cents));set('[data-savings]',dollars(q.savings));
-  set('[data-unit-price]',q.packs?dollars(q.unit)+' per mat · ':'');let remaining=0;
-  try{const saved=cart(),items={...saved.items};for(const [name,n] of counts){const id=products.find(p=>p.group==='Seed mats'&&p.variant===name).id;items[id]=(items[id]||0)+n;}remaining=quoteStore({...saved,items}).remaining;}catch{remaining=Math.max(0,1990-q.cents);}
-  set('[data-shortfall]',q.packs&&remaining?'Another '+dollars(remaining)+' in merchandise to reach the online minimum.':'');
+  set('[data-unit-price]',q.packs?dollars(q.unit)+' per mat · ':'');
   find('[data-mix-lines]').replaceChildren(...[...counts].map(([name,n])=>{const li=document.createElement('li');li.textContent=n+' × '+name+' pack';return li;}));
   if(q.packs&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
     find('[data-mix-price]').animate([{opacity:.45},{opacity:1}],200);
