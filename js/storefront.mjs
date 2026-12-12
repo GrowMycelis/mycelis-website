@@ -278,6 +278,7 @@ function renderSeedStep(c,q){
 }
 function renderCart(){
   const target=find('[data-cart]');
+  const selectedExtras=new Map([...target.querySelectorAll('.garden-extras select')].map(el=>[el.getAttribute('aria-label'),el.value]));
   const expanded=target.querySelector('[data-expansion]')?.open;
   let c;
   try{c=cart();}catch{target.replaceChildren(node('p','Your saved cart could not be opened.'),button('Start a new cart',()=>{localStorage.removeItem('mycelis-store-cart-v1');renderCart();}));return;}
@@ -395,6 +396,50 @@ function renderCart(){
     row.append(node('span',title),node('strong',amount));parent.append(row);
   }
   if(!priced)return;
+  const ordered=q.lines.map(line=>catalogue.get(line.id));
+  const garden=ordered.some(p=>p.group==='Growing kits'&&!p.held);
+  const extra=ordered.some(p=>p.heights);
+  const repair=ordered.some(p=>p.model||p.name==='Variety tag')&&!garden&&!extra;
+  if((garden||extra||repair)&&bill.subtotal!==null){
+    const extras=node('section');extras.className='garden-extras';
+    const offer=(title,choices,copy)=>{
+      const card=node('article'),select=node('select'),picture=node('div'),hint=node('small');
+      select.setAttribute('aria-label',title);
+      for(const p of choices)select.add(new Option(p.heights?p.name+' · '+p.positions+(p.positions===1?' tray':' trays'):p.variant,p.id));
+      if(choices.some(p=>p.id===selectedExtras.get(title)))select.value=selectedExtras.get(title);
+      const addOne=button('',()=>{
+        const id=select.value;
+        if(!mutate(()=>add(id)))return;
+        renderCart();
+        const field=target.querySelector('[data-item="'+id+'"],[data-mat-line="'+id+'"] button:not(:disabled)');
+        field?.focus({preventScroll:true});
+      });
+      select.onchange=()=>{
+        const p=catalogue.get(select.value);
+        picture.replaceChildren(photo(p));
+        hint.textContent=copy(p);
+        addOne.textContent=(p.heights?'Add expansion':'Add 3 mats')+' · '+dollars(p.heights?p.price:commerce.matPack);
+      };
+      select.onchange();
+      card.append(picture,node('strong',title),select,hint,addOne);
+      extras.append(card);
+    };
+    if(!bill.refill.packs){
+      const included=new Set(ordered.flatMap(p=>p.codes||[]));
+      const seeds=Object.entries(varieties).sort(([a],[b])=>Number(included.has(a))-Number(included.has(b))).map(([,id])=>catalogue.get(id));
+      offer('Your next harvest',seeds,()=>garden?'One extra pack, separate from your included mats.':'One pack of three seed mats for your trays.');
+    }
+    if(garden&&!extra){
+      const alder=ordered.some(p=>(p.kitId||p.id)==='alderwick-village');
+      const starter=ordered.some(p=>(p.kitId||p.id)==='half-landing');
+      offer('More growing space',expansionPacks,()=>alder?'Stands alone or links to an expandable Alderwick terrace. Mats sold separately.':starter?'Stands beside Starter. Linking requires an expansion end panel. Mats sold separately.':'Stands beside your garden on its own base. Mats sold separately.');
+    }
+    if(extras.childElementCount){
+      const heading=node('h4',repair?'One delivery for parts and refills':'Optional extras');
+      extras.prepend(heading,node('p','Add to this order without paying another delivery fee.'));
+      list.append(extras);
+    }
+  }
   let bottleOffer;
   if(!c.items['spray-bottle']){
     const bottle=catalogue.get('spray-bottle'),offer=node('aside');offer.className='spray-offer';
