@@ -45,6 +45,13 @@ export function partsBrowser({section,shopTile,node,button,packs}){
   const clean=s=>s.toLowerCase().replaceAll('cresent','crescent').replace(/[-·×]/g,' ').trim();
   function render(){
     const sets=scope==='packs';
+    const params=new URLSearchParams();
+    for(const [key,value] of Object.entries({kit:kit.value,type:category.value,sort:sort.value,search:search.value,scope:sets?'':scope})){
+      if(value)params.set(key,value);
+    }
+    if(['#parts','#expansions'].includes(location.hash)){
+      history.replaceState(history.state,'',location.pathname+(params.size?'?'+params:'')+location.hash);
+    }
     grid.hidden=sets;packs.hidden=!sets;inputs.hidden=status.hidden=sets;
     for(const b of filters.children)b.setAttribute('aria-pressed',String(scope===b.dataset.scope));
     if(sets)return;
@@ -62,17 +69,20 @@ export function partsBrowser({section,shopTile,node,button,packs}){
     grid.replaceChildren(...rows.map(card));
     for(const a of grid.querySelectorAll('a[href*="?product="]')){
       const u=new URL(a.href);
-      if(location.hash==='#kit-parts')u.searchParams.set('from','kit-parts');else u.searchParams.delete('from');
+      u.search=new URLSearchParams({product:u.searchParams.get('product')});
+      for(const [key,value] of params)u.searchParams.set(key,value);
       a.href=u.href;
     }
   }
   search.oninput=kit.onchange=sort.onchange=category.onchange=render;
-  let route;
-  return function enter(isKit,selected){
-    const key=isKit?'kit:'+selected:'individual';
-    if(key===route&&!(scope==='packs'&&location.hash==='#parts'))return;
-    route=key;scope=search.value=sort.value=category.value='';
-    kit.value=isKit&&kits.has(selected)?selected:'';
+  return function enter(){
+    const params=new URLSearchParams(location.search);
+    for(const [key,menu] of [['kit',kit],['type',category],['sort',sort]]){
+      const value=params.get(key);
+      menu.value=[...menu.options].some(o=>o.value===value)?value:'';
+    }
+    search.value=params.get('search')||'';
+    scope=['all','shared','specific'].includes(params.get('scope'))?params.get('scope'):'';
     render();
   };
 }

@@ -1,5 +1,8 @@
 const menuButton = document.querySelector("[data-menu-button]");
 const menu = document.querySelector("[data-menu]");
+if(menu)for(const a of menu.querySelectorAll('a')){
+  if(a.pathname===location.pathname&&!a.hash)a.setAttribute('aria-current','page');
+}
 
 function closeMenu() {
   if (!menuButton || !menu) return;
@@ -93,4 +96,13 @@ if(cartLink){
  function syncCartCount(){let count=0;try{const saved=JSON.parse(localStorage.getItem('mycelis-store-cart-v1')||'{}');count=Object.values(saved.items||{}).filter(n=>Number.isInteger(n)&&n>0).length+(Array.isArray(saved.gardens)?saved.gardens.length:0);}catch{}
  badge.hidden=count===0;badge.textContent=count>99?'99+':String(count);cartLink.setAttribute('aria-label',count?'Cart, '+count+' saved '+(count===1?'selection':'selections'):'Cart');}
  syncCartCount();window.addEventListener('mycelis:cart-changed',syncCartCount);window.addEventListener('pageshow',syncCartCount);window.addEventListener('storage',syncCartCount);
+ document.addEventListener('click',event=>{
+   const link=event.target.closest('a');
+   if(link?.hash!=='#cart'||location.hash==='#cart')return;
+   try{
+     const from=new URL(location.href);
+     if(from.pathname.endsWith('/'))from.pathname+='index.html';
+     sessionStorage.setItem('mycelis-return',from.href);
+   }catch{}
+ });
 }

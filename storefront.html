@@ -21,7 +21,7 @@
     <meta name="twitter:title" content="Kitchen gardens, seed mats and refills | Mycelis">
     <meta name="twitter:description" content="Start with a ready-made garden, choose a new flavour or expand a garden you already own. NZ prices and test checkout.">
     <meta name="twitter:image" content="https://mycelis.co.nz/assets/virelis/trays-wide.webp">
-    <script src="js/main.js" defer></script><script src="js/product-availability.js" defer></script><script src="js/garden.js?v=20261207-range" defer></script><link rel="stylesheet" href="css/styles.css?v=20261207-sunday">
+    <script src="js/main.js?v=shop2" defer></script><script src="js/product-availability.js" defer></script><script src="js/garden.js?v=20261207-range" defer></script><link rel="stylesheet" href="css/styles.css?v=20261207-sunday">
 <link rel="stylesheet" href="css/brand.css?v=20261207-sunday">
 <link rel="stylesheet" href="css/starter-kit.css?v=20261207-sunday">
 <link rel="stylesheet" href="css/discovery.css?v=20261207-range">
@@ -29,11 +29,11 @@
 <link rel="stylesheet" href="css/bench-builder.css?v=14">
 <link rel="stylesheet" href="css/modular-store.css?v=5">
 
-<script type="module" src="js/storefront.mjs?v=expansion-1"></script>
+<script type="module" src="js/storefront.mjs?v=shop2"></script>
 <link rel="stylesheet" href="css/shop-visual.css?v=4">
 <link rel="stylesheet" href="css/header-cart.css">
 <link rel="stylesheet" href="css/kitchen.css?v=2">
-<script type="module" src="js/discovery-events.mjs"></script><link rel="stylesheet" href="css/shop-journey.css?v=inline-next"><link rel="stylesheet" href="css/site-clarity.css?v=refill-link"><link rel="stylesheet" href="css/balanced-grid.css"><script src="js/balanced-grid.js" defer></script><link rel="stylesheet" href="css/item-preview.css"><link rel="stylesheet" href="css/kit-finishes.css"><link rel="stylesheet" href="css/current-parts.css?v=packs"><link rel="stylesheet" href="css/cart.css"></head>
+<script type="module" src="js/discovery-events.mjs"></script><link rel="stylesheet" href="css/shop-journey.css?v=inline-next"><link rel="stylesheet" href="css/site-clarity.css?v=refill-link"><link rel="stylesheet" href="css/balanced-grid.css"><script src="js/balanced-grid.js" defer></script><link rel="stylesheet" href="css/item-preview.css"><link rel="stylesheet" href="css/kit-finishes.css"><link rel="stylesheet" href="css/current-parts.css?v=packs"><link rel="stylesheet" href="css/cart.css"><link rel="stylesheet" href="css/shop-flow.css"><link rel="stylesheet" href="css/navigation.css"></head>
   <body class="page-home">
     <a class="skip-link" href="#main">Skip to content</a>
 
@@ -50,25 +50,21 @@
     </header>
 
     <main id="main" class="modular-store shop">
-      <header><h1>Shop Mycelis</h1><p>Test checkout only</p></header>
-      <nav class="journey-steps" aria-label="Shopping steps"></nav><p data-kit-step-hint hidden>Choose a kit to unlock Optional parts and Included mats.</p>
+      <h1 class="shop-title">Shop Mycelis</h1>
       <p role="status" data-notice></p><noscript>Enable JavaScript to customise products and save a cart. You can still explore the <a href="refills.html">seed mat library</a>.</noscript>
-      <section id="start"><h2>How would you like to start?</h2><div class="journey-choices"><a href="#kits"><span class="kit-finish-picture"><img src="assets/garden-layouts/half-landing.webp" alt=""><img loading="lazy" alt="" src="assets/garden-layouts/half-landing-dark.webp"></span><span><strong>Start with a kit →</strong><small>Choose a garden, add parts if you like, then pick your included seeds.</small></span></a><a href="#parts"><img src="assets/parts-current/Tray-sage.webp" alt=""><span><strong>Shop individual items →</strong><small>Choose parts, colours and quantities for your own setup.</small></span></a></div><a class="refill-shortcut" href="#refills"><img src="assets/virelis/varieties/greens/broccoli.webp" width="60" height="52" alt=""><span><small>Already growing?</small><strong>Shop seed mats &amp; extras</strong></span><b aria-hidden="true">→</b></a></section>
       <section id="product" hidden></section>
-      <section id="kits" hidden><a href="#start">← Change starting point</a><h2>Choose your garden</h2><p>Each kit comes with trays and seed mats. Choose a kit to start your order.</p><div class="kit-grid" data-store-kits></div></section>
-      <section id="expand" hidden><h2>Would you like to expand your kit?</h2><p>Your kit is complete as it is.</p><div class="journey-choices"><a href="#kit-parts"><img alt="" src="assets/parts-current/Cradle-sage.webp"><span><strong>Browse individual parts →</strong></span></a><a href="#kit-mats"><img alt="" src="assets/virelis/varieties/greens/broccoli.webp"><span><strong>Skip parts &amp; choose kit mats →</strong></span></a></div></section>
-      <section id="kit-mats" hidden><a href="#expand">← Optional parts</a><h2>Choose the mats for your kit</h2><p>Pick a flavour for each pack of three. These mats are already included in the kit price.</p><div data-included></div><a class="journey-next" href="#refills" aria-label="Next: optional refills">Next →</a></section>
-      <section id="parts" hidden><a href="#start">← Change starting point</a><h2>Choose individual items</h2><p>Find parts for your kit, then choose colours and quantities.</p><a class="journey-next" href="#refills">Continue to seed mats &amp; extras →</a></section>
-      <section id="refills" hidden><h2>Extra seed mats</h2><p>Tap + to add three mats or − to remove three. Leave them at zero to skip.</p><div class="refill-prices"><h3>Mix varieties and save</h3><p>Every paid refill counts towards the same bundle. We apply the lowest price automatically.</p><ul data-refill-prices></ul></div><a href="refills.html">Explore flavours</a><a class="journey-next" href="#cart" aria-label="Review your cart">Review cart →</a><div data-pack-summary role="status"></div><div data-optional-mats></div></section>
-      <section id="accessories" hidden><h2>Accessories</h2></section>
-      <section id="cart" hidden tabindex="-1"><div class="cart-head"><h2>Your cart</h2><a href="#start">Continue shopping</a></div><div data-cart></div></section>
+      <section id="kits" hidden><h2>Choose your garden</h2><p>Each kit comes with trays and seed mats. Choose a garden, then pick the varieties included in its price.</p><div class="kit-grid" data-store-kits></div></section>
+      <section id="kit-mats" hidden><h2>Choose your included mats</h2><p>Each pack has three mats of one variety. Choose your mix below. Changes save to your cart automatically.</p><div data-included></div><a class="go-cart" href="#cart">Review cart →</a></section>
+      <section id="parts" hidden><h2>Parts &amp; expansions</h2><p>Filter by garden to find compatible pieces, or add a complete expansion pack.</p></section>
+      <section id="accessories" hidden><a href="#parts">← Parts &amp; expansions</a><h2>Accessories</h2></section>
+      <section id="cart" hidden tabindex="-1"><div class="cart-head"><h2>Your cart</h2><a href="#kits">Continue shopping</a></div><div data-cart></div></section>
     </main>
     <footer class="site-footer">
       <div class="footer-primary">
         <div>
 <a class="footer-mark" href="index.html" aria-label="Mycelis home"><img src="assets/branding/dome-symbol.svg" alt="" width="28" height="28"><span class="wordmark-text">Mycelis</span></a><p class="brand-footer-note">The Microgreen Company</p>
 </div>
-        <nav class="footer-directory" aria-label="Footer navigation"><div><strong>Shop</strong><a href="storefront.html#kits">Growing kits</a><a href="storefront.html#parts">Parts &amp; expansions</a><a href="storefront.html#refills">Seed mat refills</a></div><div><strong>Explore</strong><a href="discover.html">Discover microgreens</a><a href="refills.html">Seed library</a><a href="builder.html">Garden editor</a><a href="guides.html">Growing guides</a></div><div><strong>Help</strong><a href="shopping-info.html">Delivery &amp; ordering</a><a href="contact.html">Contact</a><a href="about.html">About Mycelis</a><a href="privacy.html">Privacy</a></div></nav>
+        <nav class="footer-directory" aria-label="Footer navigation"><div><strong>Shop</strong><a href="storefront.html#kits">Growing kits</a><a href="storefront.html#parts">Parts &amp; expansions</a><a href="refills.html">Seed mats</a><a href="storefront.html#accessories">Accessories</a></div><div><strong>Explore</strong><a href="discover.html">Discover microgreens</a><a href="discover.html#meals">Meal ideas</a><a href="builder.html">Garden editor</a><a href="guides.html">Growing guides</a></div><div><strong>Help</strong><a href="shopping-info.html">Delivery &amp; ordering</a><a href="contact.html">Contact</a><a href="about.html">About Mycelis</a><a href="privacy.html">Privacy</a></div></nav>
       </div>
       <div class="footer-meta">
 <span>Designed in Christchurch, New Zealand</span><span>© 2026</span>

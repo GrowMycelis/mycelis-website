@@ -1,0 +1,10 @@
+/* Match the garden homepage across editorial and shopping pages. */
+body .site-header[data-header],body .site-header[data-header] .primary-nav.is-open{background:#f5f1e8;border-color:#deded2;color:#2e4635}
+body .site-header[data-header] :is(.wordmark,.header-cart,.menu-button,.primary-nav a){color:#2e4635}
+body .site-header[data-header] .wordmark img{filter:none}
+body .site-header[data-header] .primary-nav a:is(:hover,[aria-current="page"]){color:#1e3525;text-decoration:underline;text-underline-offset:.45em}
+body .site-header[data-header] .header-cart:is(:hover,:focus-visible){background:#e2e8dc;color:#203c2b}
+body .site-header[data-header] .cart-count{background:#294936;color:#fff}
+body .site-header[data-header] .cart-count[hidden]{display:none}
+body .site-footer .footer-directory>div{display:grid;align-content:start;gap:.6rem}
+@media(min-width:60rem){body .site-footer .footer-directory{grid-template-columns:repeat(3,minmax(0,1fr))}}

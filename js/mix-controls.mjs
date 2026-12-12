@@ -7,7 +7,7 @@ import {dollars} from './pack-pricing.mjs';
 const el=(tag,text)=>Object.assign(document.createElement(tag),text==null?{}:{textContent:text});
 const button=(label,action)=>Object.assign(el('button',label),{type:'button',onclick:action});
 const title=s=>s[0].toUpperCase()+s.slice(1);
-export function mixControls(groups,after,index=null,onSelection=()=>{}){
+export function mixControls(groups,after,index=null,onSelection=()=>{},selectedId){
   const box=el('div');box.className='mix-controls';
   const rows=[];
   const summary=el('output');summary.setAttribute('aria-live','polite');
@@ -36,7 +36,7 @@ export function mixControls(groups,after,index=null,onSelection=()=>{}){
   }
   for(const [base,initial] of Object.entries(groups)){
     const labels=base==='labels',all=labels?[...catalogue.values()].filter(p=>p.name==='Variety tag'):finishes.map(f=>catalogue.get(base+'::'+f));
-    const first=labels?all.find(p=>p.id===initial)||all[0]:all[0];
+    const first=all.find(p=>p.id===(labels?initial:selectedId))||all[0];
     const details=el('details'),head=el('summary',labels?'Choose varieties':Object.keys(groups).length>1?catalogue.get(base).name+' colours':'Choose colours');
     details.append(head);box.append(details);
     for(const p of all){
