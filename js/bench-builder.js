@@ -117,20 +117,6 @@ function showQuickUndo(){
     hideTimer=setTimeout(hideQuickUndo,800);
   },3000);
 }
-let precise=false;
-const heightInput=find('[data-height]') || document.createElement('select');
-for(let z=0;z<=levels-1;z+=.5){
-  const label=Number.isInteger(z)?String(z+1):String(Math.floor(z)+1)+'½';
-  heightInput.add(new Option('Level '+label+' · '+mountNameForHeight(z),String(z)));
-}
-function mountNameForHeight(z){
-  if(!z)return 'baseplate';
-  return Number.isInteger(z)?'frame':'post clip';
-}
-for(const b of builder.querySelectorAll('[data-mode]'))b.onclick=()=>{
-  precise=b.dataset.mode==='precise';refresh();
-};
-heightInput.onchange=()=>refresh();
 const previous=[], next=[];
 let carried=null,carryMotion=null;
 let moveFrom=null, drag=null, camera=null;
@@ -177,14 +163,14 @@ function apply(x,y,z,keyboard){
     draw();
     return;
   }
-  if(embedded && tool==='build' && !keyboard){
-    if(z+1<levels && validDrop(x,y,z+1,null))dropAt(x,y,z+1,null);
-    else find('[data-hint]').textContent='Drag to move this tray or choose another spot.';
+  if(!intro && tool==='build'){
+    const m=available.find(m=>m.x===x&&m.y===y&&m.z===z+1);
+    if(m)dropAt(m.x,m.y,m.z,null);
     return;
   }
-  if(tool==='move' || tool==='build'||tool==='half'){
+  if(tool==='move' || tool==='build'){
     resetPlacement();moveFrom=pos;choosing=true;refresh();
-    if(keyboard)focusDestination();
+    if(keyboard)world.focus({preventScroll:true});
     return;
   }
   if(!old || (tool==='remove' && !canRemove(pos)))return;
@@ -207,7 +193,8 @@ find('[data-redo]')?.addEventListener('click',()=>{if(next.length){travel(next,p
 find('[data-turn]').onclick=()=>{rotation=(rotation+1)%4;if(embedded)save(); refresh();};
 for(const b of builder.querySelectorAll('[data-tool]')) b.onclick=e=>{
   const from=b.dataset.tool==='build' && showHand()?guideCentre(b.querySelector('[data-add-hand]')):null;
-  resetPlacement();tool=b.dataset.tool;choosing=tool==='build'||tool==='half';refresh();
+  resetPlacement();tool=b.dataset.tool;choosing=intro&&tool==='build';refresh();
+  if(!intro && tool==='build' && !e.detail)world.focus({preventScroll:true});
   if(!choosing)return;
   if(!e.detail)focusDestination();
   else world.scrollIntoView({block:'nearest'});
@@ -342,13 +329,13 @@ function dropAt(x,y,z,source){
   save();refresh();
 
   find('[data-bench-status]').textContent='Tray '+(source?'moved':'placed')+' · '+mountName(z)+', column '+(x+1)+', row '+(y+1)+'.';
-  if(taught&&choosing)focusDestination();else targets.querySelector('[data-pos="'+pos+'"]')?.focus({preventScroll:true});
+  if(taught&&choosing)focusDestination();else if(intro)targets.querySelector('[data-pos="'+pos+'"]')?.focus({preventScroll:true});
 }
 const note=find('[data-snap]');
 function startDrag(e){
   if(drag || !e.isPrimary || e.button!==0)return;
   swallowedClick=null;
-  const owner=e.target.closest('.tray-handle,[data-tool="build"],[data-tool="half"]');
+  const owner=e.target.closest('.tray-handle,[data-tool="build"]');
   if(!owner || owner.hidden)return;
   drag={owner,id:e.pointerId,source:owner.dataset.pos || null,startX:e.clientX,startY:e.clientY,active:false};
   owner.setPointerCapture(e.pointerId);
@@ -356,8 +343,8 @@ function startDrag(e){
 function dragMounts(source){
   const mounts=[];
   for(let z=0;z<=levels-1;z+=.5)for(let y=0;y<rows;y++)for(let x=0;x<columns;x++){
-    if(embedded && tool==='half' && Number.isInteger(z))continue;
-    if(precise && z!==Number(heightInput.value))continue;
+
+
     if(!validDrop(x,y,z,source))continue;
     const [u,v]=projection(x,y,z);
     mounts.push({x,y,z,u,v});
@@ -397,7 +384,7 @@ function trackDrag(e){
     world.classList.add('is-dragging');preview=null;
   }
   Object.assign(drag,aimAt(e));
-  drag.snap=inferMount(drag,drag.mounts,drag.snap);
+  drag.snap=snapAt(drag,drag.mounts,drag.snap,null);
   const snap=drag.snap;
   const message=snap?'Release · '+mountName(snap.z):
     drag.mounts.length?'Move towards a mount':'No supported move for this tray';
@@ -540,7 +527,7 @@ function draw(){
   const bottom=extentY+14;
   const scale=Math.min(w*.94/(right-left),h*.93/(bottom-top),2.6);
   const ox=(w-(right+left)*scale)/2, oy=(h-(top+bottom)*scale)/2;
-  const placing=drag?.active || choosing;
+  const placing=drag?.active || (intro && choosing);
   camera={ox,oy,scale};
   ctx.translate(ox,oy);ctx.scale(scale,scale);
   {
@@ -701,6 +688,22 @@ function draw(){
     button.style.left=(ox+cx*scale)+'px'; button.style.top=(oy+cy*scale)+'px';
   }
   if(drag?.active)drawPlacement(ctx,drag);
+  else if(!intro && preview){
+    ctx.save();
+    ctx.globalAlpha=.44;
+    ctx.drawImage(sprite(garden.get(moveFrom)||newTray(),preview.x+preview.y),preview.u-80,preview.v-84.8,160,160);
+    ctx.globalAlpha=.85;
+    ctx.lineWidth=1.5/scale;
+    ctx.strokeStyle='#335f43';
+    const {x,y,z,u,v}=preview;
+    if(z){
+      ctx.beginPath();ctx.setLineDash([3/scale,4/scale]);ctx.moveTo(u,v);ctx.lineTo(...projection(x,y,0));ctx.stroke();ctx.setLineDash([]);
+    }
+    ctx.beginPath();
+    for(const [dx,dy] of [[-.48,-.48],[.48,-.48],[.48,.48],[-.48,.48]])ctx.lineTo(...projection(x+dx,y+dy,z));
+    ctx.closePath();ctx.stroke();
+    ctx.restore();
+  }
   else if(choosing && preview){
     drawPlacement(ctx,{snap:preview,mounts:[],inside:true,tray:garden.get(moveFrom) || newTray(),shafts:previewShafts});
   }
@@ -738,25 +741,89 @@ let previewShafts;
 function focusDestination(){
   (targets.querySelector('.guided-spot') || targets.querySelector('button') || find('[data-tool="build"]')).focus({preventScroll:true});
 }
-function chooseSpot(m){
-  if(!m || !choosing || lessonActive())return;
-  preview=m;renderTargets();draw();
-}
-find('[data-other-spot]').onclick=()=>chooseSpot(available[(available.indexOf(preview)+1)%available.length]);
-find('[data-stop-placement]').onclick=cancelPlacement;
-world.addEventListener('click',e=>{
-  if(!e.detail)return;
-  if(embedded&&!choosing&&tool==='build'){
-    const aim=aimAt(e);
-    const floor=available.filter(m=>m.z===0);
-    const m=inferMount(aim,floor,null);
-    if(m)dropAt(m.x,m.y,m.z,null);
-    return;
+// A single hit test drives the ghost, direct placement and touch taps.
+function snapAt(aim,mounts,prior,tray){
+  if(!aim.inside)return null;
+  const distance=m=>Math.hypot(aim.u-m.u,(aim.v-m.v)*1.18);
+  let nearest=null, best=49;
+  for(const m of mounts){
+    const d=distance(m);
+    if(d<best){best=d;nearest=m}
   }
-  if(!choosing)return;
-  const mount=inferMount(aimAt(e),available,preview);
-  if(mount && (embedded||intro && !showHand()))dropAt(mount.x,mount.y,mount.z,moveFrom);else if(mount)chooseSpot(mount);
-});
+  if(best<9)return nearest;
+  // The same clip can be reached via the shelf centre or the post that carries it.
+  let clip=null,reach=Math.min(15,Math.max(8,10/camera.scale));
+  for(const m of mounts){
+    if(Number.isInteger(m.z))continue;
+    for(const dx of [0,1])for(const dy of [0,1]){
+      if(!assembly.shafts[m.z]?.has([m.x+dx,m.y+dy].join(',')))continue;
+      const [u,v]=projection(m.x+dx-.5,m.y+dy-.5,m.z);
+      const d=Math.hypot(aim.u-u,aim.v-v)+distance(m)*.025;
+      if(d<reach){reach=d;clip=m}
+    }
+  }
+  if(clip)return clip;
+  if(tray){
+    const [x,y,z]=tray.dataset.pos.split(',').map(Number);
+    const [u,v]=projection(x,y,z);
+    if(Math.hypot(aim.u-u,aim.v-v)<19||best>18)
+      return mounts.find(m=>m.x===x&&m.y===y&&m.z===z+1)||null;
+  }
+  if(prior&&distance(prior)<Math.min(49,best+3/camera.scale))return prior;
+  return nearest;
+}
+function targetFor(e){
+  if(!camera || drag?.active || (tool!=='build'&&!moveFrom))return null;
+  return snapAt(aimAt(e),available,preview,moveFrom?null:e.target.closest('[data-pos]'));
+}
+let hoverFrame=0;
+function showTarget(m){
+  if(preview===m)return;
+  preview=m;
+  cancelAnimationFrame(hoverFrame);
+  hoverFrame=requestAnimationFrame(draw);
+}
+if(!intro){
+  world.tabIndex=0;
+  world.setAttribute('aria-label','Garden. Use arrow keys to browse open spots and Enter to plant.');
+  world.addEventListener('pointermove',e=>{
+    if(!e.buttons && e.pointerType!=='touch')showTarget(targetFor(e));
+  });
+  world.addEventListener('pointerdown',e=>{
+    if(e.isPrimary&&e.pointerType==='touch')showTarget(targetFor(e));
+  });
+  world.addEventListener('pointerleave',()=>showTarget(null));
+  world.addEventListener('pointercancel',()=>showTarget(null));
+  world.addEventListener('blur',()=>showTarget(null));
+  world.addEventListener('keydown',e=>{
+    if(e.target!==world||!available.length||(tool!=='build'&&!moveFrom))return;
+    if(e.key==='Escape'){showTarget(null);return}
+    if(e.key==='Enter'||e.key===' '){
+      e.preventDefault();
+      if(preview)dropAt(preview.x,preview.y,preview.z,moveFrom);
+      return;
+    }
+    if(!e.key.startsWith('Arrow'))return;
+    e.preventDefault();
+    const delta=['ArrowUp','ArrowLeft'].includes(e.key)?-1:1;
+    const i=preview?available.indexOf(preview)+delta:0;
+    const m=available[(i+available.length)%available.length];
+    showTarget(m);
+    find('[data-bench-status]').textContent=mountName(m.z)+', column '+(m.x+1)+', row '+(m.y+1);
+  });
+  world.addEventListener('click',e=>{
+    if(!e.detail||e.button!==0||(tool!=='build'&&!moveFrom))return;
+    e.stopPropagation();
+    const m=targetFor(e);
+    if(m)dropAt(m.x,m.y,m.z,moveFrom);
+  },true);
+}else{
+  world.addEventListener('click',e=>{
+    if(!choosing||!e.detail||showHand())return;
+    const m=inferMount(aimAt(e),available,preview);
+    if(m)dropAt(m.x,m.y,m.z,moveFrom);
+  });
+}
 function trayPaintOrder(a,b){
   return projection(a.x,a.y,0)[1]-projection(b.x,b.y,0)[1] || a.z-b.z;
 }
@@ -788,11 +855,12 @@ function renderTargets(){
     const button=document.createElement('button');button.type='button';button.className='play-point';
     buttons.push({x,y,z,button});targets.append(button);return button;
   };
+  if(choosing&&!intro)return;
   if(choosing){
     const m=lessonActive()?lessonSpot():preview||suggestedSpot();if(!m)return;
     preview=m;
     const {x,y,z}=m,b=add(x,y,z);
-    b.classList.add('mount','place-preview');b.dataset.mount=key(x,y,z);b.textContent=intro&&!showHand()?'✓':'Place here';
+    b.classList.add('mount','place-preview');b.dataset.mount=key(x,y,z);b.textContent='+';
     b.setAttribute('aria-label','Place tray · '+mountName(z)+', column '+(x+1)+', row '+(y+1));
     if(showHand()&&!moveFrom)attachGuide(b,x+y);
     b.onclick=e=>{e.stopPropagation();dropAt(x,y,z,moveFrom);};
@@ -803,12 +871,12 @@ function renderTargets(){
       const b=add(x,y,z), movable=tool==='build'||tool==='move';
       b.dataset.pos=pos;b.classList.toggle('tray-handle',movable);
       b.classList.toggle('remove-target',tool==='remove');
-      b.textContent=movable?'↔':tool==='remove'?'−':'●';
+      b.textContent=movable?(tool==='build'?'+':'↔'):tool==='remove'?'−':'●';
       const name=(cropById.get(t.crop)?.name || 'Empty tray')+', '+mountName(z)+', column '+(x+1)+', row '+(y+1);
-      b.setAttribute('aria-label',(movable?'Move':tool)+' · '+name);
+      b.setAttribute('aria-label',(tool==='build'?'Stack above or drag':tool)+' · '+name);
       b.disabled=tool==='remove' && !canRemove(pos);
       if(tool==='carry')b.setAttribute('aria-pressed',String(carried===pos));
-      b.title=b.disabled?'Remove the trays this frame supports first':name;
+      if(b.disabled)b.title='Remove the trays this frame supports first';
       b.onclick=e=>{e.stopPropagation();apply(x,y,z,!e.detail);};
     }
 
@@ -835,7 +903,7 @@ function refresh(){
   preview=null;
   note.hidden=true;
   if(choosing)hideQuickUndo();
-  const hints={carry:'Tap a tray to lift out its reservoir and greens together.',build:'Drag Add tray into the garden, or tap it and pick a spot.',move:'Drag a tray, or tap it and pick a new spot.',plant:'Pick a seed mat, then tap a tray.',paint:'Pick a colour, then tap a tray.',remove:'Tap a tray to remove it. Remove dependent trays first.'};
+  const hints={carry:'Tap a tray to lift out its reservoir and greens together.',build:'Tap to plant, or tap beside a post for a half-height shelf.',move:'Drag a tray, or tap it and pick a new spot.',plant:'Pick a seed mat, then tap a tray.',paint:'Pick a colour, then tap a tray.',remove:'Tap a tray to remove it. Remove dependent trays first.'};
   find('[data-hint]').textContent=choosing?(available.length?'Tap a spot to place your tray.':'There’s no open spot for this tray.'):hints[tool];
   if(intro){
     const pointToTool=showHand() && !choosing && tool==='build' && available.length>0;
@@ -843,17 +911,6 @@ function refresh(){
     if(tool==='build' && !choosing)find('[data-hint]').textContent=!available.length?'Your garden is full. Remove a tray to make space.':pointToTool?'First, select Add tray.':'Select Add tray to place another tray.';
   }
   if(intro && choosing && available.length)find('[data-hint]').textContent=moveFrom?'Choose a new spot for this tray.':'Now select an open spot to place your tray.';
-  if(!intro && choosing && available.some(m=>m.z>0) && !precise)
-    find('[data-hint]').textContent+=' Snap beside a raised tray to share its frame.';
-  if(find('[data-height-control]'))find('[data-height-control]').hidden=!precise;
-  for(const b of builder.querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String((b.dataset.mode==='precise')===precise));
-  if(precise && (choosing || tool==='build' || tool==='move')){
-    find('[data-hint]').textContent=available.length?(choosing?'Tap + to place at this level.':'Choose a level, then add or move a tray.'):'No supported spots at this level. Try another height or build the frame below.';
-  }
-  find('[data-spot-controls]').hidden=!choosing;
-  find('[data-other-spot]').hidden=lessonActive();
-  find('[data-other-spot]').disabled=available.length<2;
-  if(choosing && available.length)find('[data-hint]').textContent=lessonActive()?'Place tray '+(lessonStep+1)+' of 3.':intro?'Tap a spot to place your tray.':'Select Place here, or try another spot.';
   find('.play-label').textContent=choosing?(available.length?'Pick a spot':'No open mounts'):'Your garden';
   if(find('[data-undo]'))find('[data-undo]').disabled=!previous.length;
   if(find('[data-redo]'))find('[data-redo]').disabled=!next.length;
@@ -872,9 +929,7 @@ function refresh(){
   updateCropPhoto();updatePlanting();
 
   if(embedded){
-    find('[data-hint]').textContent=choosing
-      ? !available.length?'Add a raised tray first so the clips have posts to grip.':'Tap a spot or use Next to cycle through placements.'
-      : tool==='remove'?'Tap a tray to remove it. Shared supports stay in place.':'Tap to build or drag a tray to move it.';
+    find('[data-hint]').textContent=tool==='remove'?'Tap a tray to remove it. Shared supports stay in place.':'Tap to build. Aim beside a post for a half-height shelf.';
     const editor=!builder.hidden && document.querySelector('.studio-foot a');
     if(editor){
       const fits=[...garden.keys()].every(k=>+k.split(',')[2]<height);

@@ -29,7 +29,7 @@ root.innerHTML=mini?`<section class="studio" aria-label="Try the garden builder"
 </section>`:`<header class="bench-heading"><p class="bench-label">Mycelis · The Microgreen Company</p><h1 id="builder-title">Grow <em>your way.</em></h1></header>
 <section class="studio" aria-label="Garden designer">
 <div class="studio-bar"><div class="studio-tabs"><button data-family="0">Skyline Bench</button><button data-family="1">Alderwick Village</button></div>
-<div class="studio-actions"><button data-mode="full" aria-label="Add a full storey">＋1</button><button data-mode="half" aria-label="Add a half storey">＋½</button><button data-mode="remove">− Remove</button><button data-turn>↻ Rotate</button><button data-undo>↶ Undo</button></div></div>
+<div class="studio-actions"><button data-mode="full">＋ Add</button><button data-mode="remove">− Remove</button><button data-turn>↻ Rotate</button><button data-undo>↶ Undo</button></div></div>
 <div class="studio-scene"><div class="studio-row"></div></div>
 <div class="studio-tip"><strong role="status"></strong><span></span></div></section>
 <div class="studio-foot"><span>Design preview · <a href="builder.html?editor=trays#builder">Plan individual trays and prices</a></span><a href="storefront.html#kits">Shop growing kits →</a></div>`;
@@ -39,12 +39,11 @@ classic.dataset.classic='';
 classic.innerHTML=`<div class="classic-panel" hidden>
 <div class="classic-actions">
 <button data-tool="build">＋ Add tray</button>
-${mini?'':'<button data-tool="half">½ Clip</button><button data-tool="remove">− Remove</button>'}
+${mini?'':'<button data-tool="remove">− Remove</button>'}
 <button data-turn>↻ Rotate</button><button data-undo>↶ Undo</button>
 </div>
 <div class="play-world" role="group" aria-label="Garden and tray positions"><canvas aria-hidden="true"></canvas><div class="play-targets"></div>
 <output class="snap-note" hidden data-snap></output></div>
-<div data-spot-controls hidden><button data-other-spot>Next spot</button><button data-stop-placement>Cancel</button></div>
 <div class="classic-info"><span data-hint></span><span><strong data-inventory></strong>${mini?'':'<span data-structure></span>'}</span></div>
 <span class="play-label" hidden></span><span data-bench-status class="visually-hidden" role="status"></span></div>`;
 classic.querySelector('.classic-panel').classList.add('playground');
@@ -93,11 +92,10 @@ function heightLabel(h){
  const n=h-family;
  return (n>=2?Math.floor(n/2):'')+(n%2?'½':'')+(n<=2?' storey':' storeys');
 }
-function change(h){
- if(mini)return h+1;
+function change(h,half=false){
  if(mode==='remove')return h-1;
- if(family&&!h)return mode==='half'?2:3;
- return h+(mode==='half'?1:2);
+ const step=half?1:2;
+ return Math.min(limit[family],(family&&!h?1:h)+step);
 }
 function draw(){
  if(studio.hidden)return;
@@ -136,15 +134,16 @@ function draw(){
   }));
  }
  paint(board);
- const title=mini?'Tap to build':{full:'Add a full storey',half:'Add a half storey',remove:'Remove half a storey'}[mode];
+ const title=mode==='remove'?'Remove a piece':'Tap to build';
  const idle=()=>{hint.textContent=title;paint(board)};
- if(!mini)find('.studio-tip span').textContent=mode==='remove'?'Tap a stack to lower it.':mode==='full'&&board.includes(limit[family]-1)?'Switch to +½ for stacks with half a storey left.':'Tap a tile or build on an existing piece.';
+ if(!mini)find('.studio-tip span').textContent=mode==='remove'?'Tap a stack to lower it.':'Tap lower for a half storey or higher for a full storey.';
  hint.textContent=title;
  board.forEach((h,i)=>{
   const x=i%4,y=i>>2;
   const next=board.slice();next[i]=change(h);
-  const valid=next[i]>=0&&next[i]<=limit[family];
-  const label=valid?(next[i]?(mini?'':heightLabel(next[i])+' · ')+names[assembly(next,i).at(-1).k]:'Clear tile'):!h?'Empty':h===limit[family]?'Full height':'Choose +½ to finish';
+  const valid=next[i]>=0&&next[i]!==h;
+  const describe=()=>next[i]?(mini?'':heightLabel(next[i])+' · ')+names[assembly(next,i).at(-1).k]:'Clear tile';
+  const label=valid?describe():!h?'Empty':'Full height';
   const cell=tile(x,y,span*scale/4-1.6);
   cell.classList.toggle('filled',!!h);
   const controls=[cell];
@@ -158,22 +157,32 @@ function draw(){
    b.dataset.cell=i;b.dataset.height=h;
    b.setAttribute('aria-label',label+' at '+String.fromCharCode(65+x)+(y+1));
    b.disabled=!valid;
-   const preview=()=>{
+   let shown=null;
+   const pick=e=>{
+    const bounds=b.getBoundingClientRect();
+    const half=e && e.clientY>bounds.top+bounds.height*.5;
+    next[i]=change(h,half);
+   };
+   const preview=e=>{
     if(!valid)return;
-    hint.textContent=label;
+    pick(e);
+    if(shown===next[i])return;
+    shown=next[i];
+    hint.textContent=describe();
     cell.classList.add('aim');
     if(mode!=='remove')paint(next,i);
     else layer.querySelectorAll('img').forEach(img=>{if(img.dataset.owner===String(i))img.classList.add('iso-ghost')});
    };
-   const leave=()=>{cell.classList.remove('aim');idle()};
-   b.onpointerenter=e=>{if(e.pointerType==='mouse')preview()};
+   const leave=()=>{shown=null;cell.classList.remove('aim');idle()};
+   b.onpointermove=e=>{if(e.pointerType!=='touch')preview(e)};
    b.onpointerleave=leave;
    b.onfocus=()=>{if(b.matches(':focus-visible'))preview()};
    b.onblur=leave;
    b.onclick=e=>{
     if(!valid)return;
+    pick(e.detail?e:null);
     past[family].push(board);if(past[family].length>60)past[family].shift();
-    boards[family]=next;update();hint.textContent=label;
+    boards[family]=next;update();hint.textContent=describe();
     if(!e.detail)find('[data-cell="'+i+'"]:not([aria-hidden])')?.focus({preventScroll:true});
    };
    stage.append(b);
@@ -229,7 +238,7 @@ function showClassic(active){
  if(active){
   if(!started){
    started=true;
-   import('./bench-builder.js?v=classic1').catch(error=>{
+   import('./bench-builder.js?v=snap1').catch(error=>{
     console.error(error);showClassic(false);
    });
   }
