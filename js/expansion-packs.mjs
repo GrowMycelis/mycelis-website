@@ -19,7 +19,11 @@ function pack(slug,name,price,heights,description){
     loose+=n*p.price;
     pieces+=n;
   }
-  return {id:'expand-'+slug,name,price,heights,description,loose,pieces,parts,contents,
+  // Pack-only hardware has no loose price. Keep it out of the retail comparison.
+  const includedClips=2;
+  contents.push(['Side clip adapter','sage',includedClips]);
+  pieces+=includedClips;
+  return {includedClips,id:'expand-'+slug,name,price,heights,description,loose,pieces,parts,contents,
     positions:counts.Tray,image:'assets/expansions/'+slug+'.webp',
     group:'Expansion parts',variant:'',stock:null,status:'Awaiting validation'};
 }

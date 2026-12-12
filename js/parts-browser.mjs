@@ -23,14 +23,12 @@ export function partsBrowser({section,shopTile,node,button,packs}){
     garden.value=kit.value||(garden.value==='solo'?'solo':'');
     if(kit.value==='alderwick-village'){
       advice.textContent='On an expandable 1×1 terrace, line up two free posts with raised lips at the same height. Press the short link over both posts. Older smooth edges need an expandable terrace.';
-    }else if(kit.value==='half-landing'){
-      advice.textContent='Clip the link onto the outer post of the Starter expansion panel. If your two-panel Starter has a plain end, replace panel 2 first. ';
-      const panel=node('a','View the replacement panel →');panel.href='storefront.html?product=part-starter-end#product';advice.append(panel);
     }else if(kit.value){
-      advice.textContent='Place the pack beside '+kits.get(kit.value)+'. Its standard base has no confirmed short-link connection. The pack supports its own trays.';
+      const edge={'half-landing':'the outside edge of panel 2','corner-nook':'the far end of panel 3','lantern-spire':'a clear outer edge of the tower base','skyline-bench':'the outside edge of panel 4','moon-court':'the open end of panel 1'};
+      advice.textContent='For '+kits.get(kit.value)+', use both included side clips on '+edge[kit.value]+'. Slide the plain ends around the two outer sockets just below the rods. Face the dots towards the expansion and press the bases together. Fit testing is underway. You can also use the pack separately.';
     }else if(garden.value==='solo'){
       advice.textContent='Build the pack on its own base. For two bases, join them with one link. Keep the spare link for a future garden.';
-    }else advice.textContent='Clip onto an expandable Alderwick Village terrace or a Starter with an expansion panel. For other kits, place the pack alongside the garden.';
+    }else advice.textContent='Use the short link for expandable Alderwick terraces or the two prototype side clips for other kits. No replacement base needed.';
   }
   const category=select('Part type',[['','All types'],...[...new Set(currentParts.map(p=>p.category))].map(c=>[c,c])]);
   const sort=select('Sort by',[['','Featured'],['name','Name A–Z'],['low','Price ↑'],['high','Price ↓']]);

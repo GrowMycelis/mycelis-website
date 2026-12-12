@@ -1,4 +1,4 @@
-import {expansionPacks} from './expansion-packs.mjs';
+import {expansionPacks} from './expansion-packs.mjs?v=clips1';
 import {designComponents} from './garden-components.mjs';
 import {products,partIds as coloured} from './store-products.mjs?v=starter249';
 import {currentParts} from './current-parts.mjs?v=starter249';
@@ -94,7 +94,10 @@ export function quoteStore(input){
   const bom={'Growing tray':'removable-growing-tray','Tray holder':'retaining-tray-holder','Shelf rail':'shelf-rail','Support rod':'universal-support-rod'};
   for(const {id,n} of lines){
     const p=catalogue.get(id);
-    if(p.parts)for(const [sku,qty] of Object.entries(p.parts))addStock(sku,n*qty);
+    if(p.parts){
+      for(const [sku,qty] of Object.entries(p.parts))addStock(sku,n*qty);
+      if(p.includedClips)addStock('side-clip-adapter::sage',n*p.includedClips);
+    }
     else if(p.contents)for(const [name,variant,qty] of p.contents){
       if(p.kitId&&name==='Seed mat'){addStock(varieties[p.codes.find(k=>catalogue.get(varieties[k]).variant===variant)],n*qty/3);continue;}
       if(p.kitId&&name==='Growing tray'){addStock(bom[name]+'::'+(p.darkImage?variant:p.finish),n*qty);continue;}

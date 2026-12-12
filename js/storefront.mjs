@@ -1,7 +1,7 @@
-import {partsBrowser} from './parts-browser.mjs?v=starter249';
+import {partsBrowser} from './parts-browser.mjs?v=clips1';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
 import {products} from './store-products.mjs?v=starter249';
-import {catalogue,quoteStore,kitSku,varieties} from './store-quote.mjs?v=starter249';
+import {catalogue,quoteStore,kitSku,varieties} from './store-quote.mjs?v=clips1';
 import {add,cart,change} from './store-cart.mjs';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=harvest2';
@@ -9,7 +9,7 @@ import {commerce} from './retail.mjs';
 import {alternatives} from './alternate-builds.mjs?v=orca56';
 
 import {mixControls,coloured} from './mix-controls.mjs?v=starter249';
-import {expansionPacks} from './expansion-packs.mjs';
+import {expansionPacks} from './expansion-packs.mjs?v=clips1';
 import {matchedKit} from './kit-layouts.mjs';
 const find=s=>document.querySelector(s);
 const node=(tag,text)=>Object.assign(document.createElement(tag),text==null?{}:{textContent:text});
@@ -163,7 +163,7 @@ function contents(p){
   const list=node('ul');
   for(const [part,variant,n] of p.contents)list.append(node('li',n+' × '+part+' · '+variant));
   details.append(list);
-  if(p.heights)details.append(node('p',(p.heights.length>1?'Join the two bases with one link. ':'')+'Use the short link for a compatible garden, or set it aside when using the pack separately. Seed mats sold separately.'));
+  if(p.heights)details.append(node('p',(p.heights.length>1?'Join the two bases with one link. ':'')+'Use the short link on an expandable Alderwick terrace. For other kits, fit both side clips around the outer corner sockets with the dots towards the expansion. Clip fit is still being tested. Seed mats sold separately.'));
   return details;
 }
 function layoutSwitcher(p,box){
@@ -431,8 +431,8 @@ function renderCart(){
     }
     if(garden&&!extra){
       const alder=ordered.some(p=>(p.kitId||p.id)==='alderwick-village');
-      const starter=ordered.some(p=>(p.kitId||p.id)==='half-landing');
-      offer('More growing space',expansionPacks,()=>alder?'Stands alone or links to an expandable Alderwick terrace. Mats sold separately.':starter?'Stands beside Starter. Linking requires an expansion end panel. Mats sold separately.':'Stands beside your garden on its own base. Mats sold separately.');
+
+      offer('More growing space',expansionPacks,()=>alder?'Includes a short link for Alderwick and two side clips. Mats sold separately.':'Includes two side clips for your existing base. Fit testing underway. Mats sold separately.');
     }
     if(extras.childElementCount){
       const heading=node('h4',repair?'One delivery for parts and refills':'Optional extras');
@@ -481,14 +481,14 @@ function renderCart(){
 if(find('.shop')){
   const kitGrid=find('[data-store-kits]');kitGrid.className='purchase-grid';kitGrid.append(...kits.filter(p=>!p.held).map(shopTile));
   const expansion=node('section');expansion.className='expansions';
-  expansion.append(node('h3','Expand your garden'),node('p','Add one to four trays to your garden. Each pack includes a short link for compatible bases and its own supports, so it can also stand separately. Seed mats sold separately.'));
+  expansion.append(node('h3','Expand your garden'),node('p','Add one to four trays to your garden. Each pack stands on its own and includes a short link plus two prototype side clips. Choose your kit to see how it connects. Seed mats sold separately.'));
   const grid=node('div');grid.className='purchase-grid';
   for(const p of expansionPacks){
     const tile=node('article'),cost=node('div'),save=p.loose-p.price;
     tile.dataset.packId=p.id;
     const picture=Object.assign(node('img'),{src:p.image,loading:'lazy',alt:p.name+' assembled with '+p.positions+' growing positions'});
     cost.className='pack-price';
-    cost.append(node('strong',dollars(p.price)),node('small',dollars(p.loose)+' separately'),node('span','Save '+Math.round(100*save/p.loose)+'%'));
+    cost.append(node('strong',dollars(p.price)),node('small',dollars(p.loose)+' separately, excluding clips'),node('span','Save '+Math.round(100*save/p.loose)+'%'));
     const detail=contents(p);
     detail.append(node('p','Fit the rods before adding the shelf. Each shelf uses two rails and one holder.'));
     tile.append(picture,node('small',p.positions+(p.positions===1?' tray':' trays')+' · '+p.pieces+' pieces · '+p.heights.join(' / ')+' mm supports'),node('h3',p.name),node('p',p.description),detail,cost,
