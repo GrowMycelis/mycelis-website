@@ -49,7 +49,7 @@
 .editorial p{line-height:1.5;max-width:52ch}
 .editorial a:not(.cta){color:inherit;text-underline-offset:.28em}
 .editorial small{font-size:.79rem;letter-spacing:.04em}
-.world{display:grid;background:#f1eee5}
+.world{display:grid;background:#f1eee5;padding-inline:max(0px,calc((100% - 120rem) / 2))}
 .world-image{display:block;width:100%;align-self:center}
 .world-image img{aspect-ratio:1340/790}
 .world-copy{padding:.75rem var(--gutter) 2rem;display:grid;gap:.8rem;justify-items:start}
