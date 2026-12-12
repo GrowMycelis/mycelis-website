@@ -38,7 +38,7 @@ if(['garden','setup','editor','view','review'].some(key=>query.has(key))){
   document.querySelector('.garden-routes').insertAdjacentHTML('afterbegin','<a href="builder.html">Back to studio</a>');
   await import('./js/bench-builder.js?v=homeview1');
 }else{
-  await import('./js/garden-studio.js?v=homeview1');
+  await import('./js/garden-studio.js?v=tagline1');
 }
 </script>
 
@@ -63,7 +63,7 @@ if(['garden','setup','editor','view','review'].some(key=>query.has(key))){
     <main id="main">
       <section class="bench-builder" id="builder" aria-labelledby="builder-title">
         <header class="bench-heading">
-          <p class="bench-label">Mycelis · The Microgreen Company</p>
+          <p class="bench-label">Mycelis · Modular Microgreens</p>
           <h1 id="builder-title">Grow <em>your way.</em></h1>
           <p data-editor-intro>Arrange your trays, then try different crops and colours.</p>
         </header>
@@ -105,7 +105,7 @@ if(['garden','setup','editor','view','review'].some(key=>query.has(key))){
     <footer class="site-footer">
       <div class="footer-primary">
         <div>
-<a class="footer-mark" href="index.html" aria-label="Mycelis home"><img src="assets/branding/dome-symbol.svg" alt="" width="28" height="28"><span class="wordmark-text">Mycelis</span></a><p class="brand-footer-note">The Microgreen Company</p>
+<a class="footer-mark" href="index.html" aria-label="Mycelis home"><img src="assets/branding/dome-symbol.svg" alt="" width="28" height="28"><span class="wordmark-text">Mycelis</span></a><p class="brand-footer-note">Modular Microgreens</p>
 </div>
         <nav class="footer-directory" aria-label="Footer navigation"><div><strong>Shop</strong><a href="storefront.html#kits">Growing kits</a><a href="storefront.html#parts">Parts &amp; expansions</a><a href="refills.html">Seed mats</a><a href="storefront.html#accessories">Accessories</a></div><div><strong>Explore</strong><a href="discover.html">Discover microgreens</a><a href="discover.html#meals">Meal ideas</a><a href="builder.html" aria-current="page">Garden editor</a><a href="guides.html">Growing guides</a></div><div><strong>Help</strong><a href="shopping-info.html">Delivery &amp; ordering</a><a href="contact.html">Contact</a><a href="about.html">About Mycelis</a><a href="privacy.html">Privacy</a></div></nav>
       </div>
