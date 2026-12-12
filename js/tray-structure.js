@@ -5,7 +5,7 @@ const corners=[[0,0],[1,0],[0,1],[1,1]];
 const sides=[[1,0],[-1,0],[0,1],[0,-1]];
 // Level 2 can bear on the bench. Higher levels need a laterally tied node
 // under every corner at each intervening level. Never use an invalid tray as a tie.
-function bearingsFor(garden){
+function bearingsFor(garden,height=4){
   const missing=new Set();
   const tied=[], shafts={};
   let lower=new Set();
@@ -38,11 +38,11 @@ function bearingsFor(garden){
   }
   return {missing,shafts};
 }
-export const unsupported=garden=>bearingsFor(garden).missing;
+export const unsupported=(garden,levels=height)=>bearingsFor(garden,levels).missing;
 
 // Choose an open side for a level withdrawal. A branch must come off away
 // from its host. An unobstructed top tray can also be lifted vertically.
-function serviceRoute(garden,x,y,z,host){
+function serviceRoute(garden,x,y,z,host,height){
   const options=host?[host.map(n=>-n)]:sides;
   for(const [dx,dy] of options){
     let u=x+dx,v=y+dy;
@@ -54,8 +54,8 @@ function serviceRoute(garden,x,y,z,host){
   return [0,0,1];
 }
 
-export function solve(garden){
-  const {missing:invalid,shafts}=bearingsFor(garden);
+export function solve(garden,height=4){
+  const {missing:invalid,shafts}=bearingsFor(garden,height);
   const pieces=[], covered=[], parts=new Map();
   function part(type,a,b){
     const key=type+':'+a.join(',')+'/'+b.join(',');
@@ -76,7 +76,7 @@ export function solve(garden){
         const neighbour=id(x+dx,y+dy,z+.5);
         return garden.has(neighbour) && !invalid.has(neighbour);
       });
-      piece.exit=serviceRoute(garden,x,y,z,host);
+      piece.exit=serviceRoute(garden,x,y,z,host,height);
       if(!z)continue;
       // Two fixed side guides leave the withdrawal end open. Host-side guides
       // are cantilevered and locked to the taller posts at their inner ends.

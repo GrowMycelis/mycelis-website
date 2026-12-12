@@ -1,10 +1,13 @@
-import { solve, unsupported, size as side, height as levels } from './tray-structure.js?v=5';
+import { solve as assemble, unsupported as missing, size as side, height } from './tray-structure.js?v=studio6';
 import { drawTray, finishes } from './bench-scene.js?v=9';
 import {addGarden} from './store-cart.mjs';
 import { sharedGarden } from './garden-store.mjs?v=15';
 import { revision,crops } from './modular-catalog.mjs?v=15';
 
-const builder = document.querySelector('#builder');
+const embedded=document.querySelector('[data-classic]');
+const builder=embedded || document.querySelector('#builder');
+const levels=embedded?6:height;
+const solve=g=>assemble(g,levels), unsupported=g=>missing(g,levels);
 const find = selector => builder.querySelector(selector);
 const intro = builder.dataset.builder === 'intro';
 const randomItem = values => values[Math.floor(Math.random()*values.length)];
@@ -20,20 +23,20 @@ const presets = {
   trays:[tile(1,1,0,''),tile(2,1,0,'')],
   playground:[tile(1,1,0,'broccoli'),tile(1,2,0,'radish-rambo','clay'),tile(2,1,1,'tasty-tendrils-pea','sage')]
 };
-const storage = 'mycelis-baseplate-1';
+const storage = embedded?'studio-classic-v1':'mycelis-baseplate-1';
 const defaultSize=4;
 let columns=intro?3:defaultSize, rows=intro?3:defaultSize;
 const cropById = new Map(crops.map(c=>[c.slug,c]));
 function readGarden() {
   try {
-    const snapshot=JSON.parse(sessionStorage.getItem(storage));
+    const snapshot=JSON.parse(sessionStorage.getItem(storage)) || (embedded&&JSON.parse(sessionStorage.getItem('mycelis-baseplate-1')));
     const saved=snapshot?snapshot.trays:JSON.parse(sessionStorage.getItem('mycelis-playground-1'));
     const w=snapshot?snapshot.columns:defaultSize, h=snapshot?snapshot.rows:defaultSize;
     if([w,h].every(n=>Number.isInteger(n) && n>=1 && n<=side) && Array.isArray(saved) &&
       saved.length<=w*h*(2*levels-1) && saved.every(([pos,t])=>{
-        if(!/^[0-4],[0-4],(?:[0-3]|[0-2]\.5)$/.test(pos))return false;
+        if(!/^[0-4],[0-4],(?:[0-5]|[0-4]\.5)$/.test(pos))return false;
         const [x,y]=pos.split(',').map(Number);
-        return x<w && y<h && Object.hasOwn(finishes,t.finish) && (!t.crop || cropById.has(t.crop));
+        return +pos.split(',')[2]<=levels-1 && x<w && y<h && Object.hasOwn(finishes,t.finish) && (!t.crop || cropById.has(t.crop));
       })){
       columns=w;rows=h;return new Map(saved);
     }
@@ -45,10 +48,14 @@ function readGarden() {
 }
 const setup = new URLSearchParams(location.search).get('setup');
 let garden = setup && Object.hasOwn(presets,setup) ? new Map(presets[setup]) : readGarden();
-const shared=sharedGarden();
+const shared=embedded?null:sharedGarden();
 if(shared){columns=shared.columns;rows=shared.rows;garden=new Map(shared.trays);}
 const view=Number(new URLSearchParams(location.search).get('view'));
 let rotation=shared && Number.isInteger(view) && view>=0 && view<4 ? view : 0;
+function restoreAngle(){
+ try{const n=JSON.parse(sessionStorage.getItem(storage))?.rotation;if(Number.isInteger(n)&&n>=0&&n<4)rotation=n;}catch{}
+}
+if(embedded)restoreAngle();
 let tool='build', colour='sage', choosing=false, preview=null;
 let pendingTray=null;
 const lessonSpots=['0,2,0','0,1,0','2,2,0'];
@@ -91,7 +98,7 @@ function glideGuide(from,destination){
 }
 reducedGuideMotion.addEventListener('change',stopGuideFlight);
 window.addEventListener('resize',stopGuideFlight);
-function newTray(){return intro?(pendingTray ||= randomTray()):{crop:select.value,finish:colour};}
+function newTray(){return (intro||embedded)?(pendingTray ||= randomTray()):{crop:select.value,finish:colour};}
 const quickUndo=find('[data-quick-undo]');
 let fadeTimer, hideTimer;
 function hideQuickUndo(){
@@ -128,7 +135,7 @@ const previous=[], next=[];
 let carried=null,carryMotion=null;
 let moveFrom=null, drag=null, camera=null;
 const mountNames=['Baseplate','Lower post clip','Raised frame','Middle post clip','Frame extension','Upper post clip','Top frame'];
-const mountName=z=>mountNames[z*2];
+const mountName=z=>mountNames[z*2] || 'Level '+(z+1);
 const canvas=find('canvas'), ctx=canvas.getContext('2d'), world=find('.play-world');
 const targets=find('.play-targets'), select=find('[data-crop]') || document.createElement('select');
 select.add(new Option('Empty tray',''));
@@ -146,7 +153,7 @@ function remember(){
   previous.push(snapshot()); if(previous.length>60) previous.shift();
   next.length=0;showQuickUndo();
 }
-function save(){try{sessionStorage.setItem(storage,JSON.stringify({columns,rows,trays:[...garden]}));}catch{}}
+function save(){try{sessionStorage.setItem(storage,JSON.stringify({columns,rows,rotation,trays:[...garden]}));}catch{}}
 let motion=null,frame;
 function resetPlacement(){
   choosing=false;moveFrom=null;preview=null;carried=null;carryMotion=null;pendingTray=null;
@@ -170,7 +177,12 @@ function apply(x,y,z,keyboard){
     draw();
     return;
   }
-  if(tool==='move' || tool==='build'){
+  if(embedded && tool==='build' && !keyboard){
+    if(z+1<levels && validDrop(x,y,z+1,null))dropAt(x,y,z+1,null);
+    else find('[data-hint]').textContent='Drag to move this tray or choose another spot.';
+    return;
+  }
+  if(tool==='move' || tool==='build'||tool==='half'){
     resetPlacement();moveFrom=pos;choosing=true;refresh();
     if(keyboard)focusDestination();
     return;
@@ -192,16 +204,17 @@ function travel(from,to){
 find('[data-undo]')?.addEventListener('click',()=>travel(previous,next));
 quickUndo?.addEventListener('click',()=>travel(previous,next));
 find('[data-redo]')?.addEventListener('click',()=>{if(next.length){travel(next,previous);showQuickUndo();}});
-find('[data-turn]').onclick=()=>{rotation=(rotation+1)%4; refresh();};
+find('[data-turn]').onclick=()=>{rotation=(rotation+1)%4;if(embedded)save(); refresh();};
 for(const b of builder.querySelectorAll('[data-tool]')) b.onclick=e=>{
   const from=b.dataset.tool==='build' && showHand()?guideCentre(b.querySelector('[data-add-hand]')):null;
-  resetPlacement();tool=b.dataset.tool;choosing=tool==='build';refresh();
+  resetPlacement();tool=b.dataset.tool;choosing=tool==='build'||tool==='half';refresh();
   if(!choosing)return;
   if(!e.detail)focusDestination();
   else world.scrollIntoView({block:'nearest'});
   if(from)glideGuide(guideCentre(b),targets.querySelector('.demo-hand'));
 };
 function cancelPlacement(){
+  if(embedded)tool="build";
   const source=moveFrom;
   resetPlacement();refresh();
   (targets.querySelector('[data-pos="'+source+'"]') || find('[data-tool="build"]')).focus({preventScroll:true});
@@ -316,6 +329,7 @@ function validDrop(x,y,z,source){
 }
 function dropAt(x,y,z,source){
   if(!validDrop(x,y,z,source))return;
+  if(embedded)tool='build';
   const pos=key(x,y,z), tray=source?garden.get(source):newTray();
   remember();
   if(source)garden.delete(source);
@@ -334,7 +348,7 @@ const note=find('[data-snap]');
 function startDrag(e){
   if(drag || !e.isPrimary || e.button!==0)return;
   swallowedClick=null;
-  const owner=e.target.closest('.tray-handle,[data-tool="build"]');
+  const owner=e.target.closest('.tray-handle,[data-tool="build"],[data-tool="half"]');
   if(!owner || owner.hidden)return;
   drag={owner,id:e.pointerId,source:owner.dataset.pos || null,startX:e.clientX,startY:e.clientY,active:false};
   owner.setPointerCapture(e.pointerId);
@@ -342,6 +356,7 @@ function startDrag(e){
 function dragMounts(source){
   const mounts=[];
   for(let z=0;z<=levels-1;z+=.5)for(let y=0;y<rows;y++)for(let x=0;x<columns;x++){
+    if(embedded && tool==='half' && Number.isInteger(z))continue;
     if(precise && z!==Number(heightInput.value))continue;
     if(!validDrop(x,y,z,source))continue;
     const [u,v]=projection(x,y,z);
@@ -730,9 +745,17 @@ function chooseSpot(m){
 find('[data-other-spot]').onclick=()=>chooseSpot(available[(available.indexOf(preview)+1)%available.length]);
 find('[data-stop-placement]').onclick=cancelPlacement;
 world.addEventListener('click',e=>{
-  if(!choosing || !e.detail)return;
+  if(!e.detail)return;
+  if(embedded&&!choosing&&tool==='build'){
+    const aim=aimAt(e);
+    const floor=available.filter(m=>m.z===0);
+    const m=inferMount(aim,floor,null);
+    if(m)dropAt(m.x,m.y,m.z,null);
+    return;
+  }
+  if(!choosing)return;
   const mount=inferMount(aimAt(e),available,preview);
-  if(mount && intro && !showHand())dropAt(mount.x,mount.y,mount.z,moveFrom);else if(mount)chooseSpot(mount);
+  if(mount && (embedded||intro && !showHand()))dropAt(mount.x,mount.y,mount.z,moveFrom);else if(mount)chooseSpot(mount);
 });
 function trayPaintOrder(a,b){
   return projection(a.x,a.y,0)[1]-projection(b.x,b.y,0)[1] || a.z-b.z;
@@ -848,6 +871,22 @@ function refresh(){
   if(assembly.invalid.size)find('[data-hint]').textContent='This saved garden needs support. Add a frame beneath the unsupported trays or move them.';
   updateCropPhoto();updatePlanting();
 
+  if(embedded){
+    find('[data-hint]').textContent=choosing
+      ? !available.length?'Add a raised tray first so the clips have posts to grip.':'Tap a spot or use Next to cycle through placements.'
+      : tool==='remove'?'Tap a tray to remove it. Shared supports stay in place.':'Tap to build or drag a tray to move it.';
+    const editor=!builder.hidden && document.querySelector('.studio-foot a');
+    if(editor){
+      const fits=[...garden.keys()].every(k=>+k.split(',')[2]<height);
+      editor.textContent=fits?'Edit trays and prices':'Open separate tray editor';
+      editor.href='builder.html?editor=trays#builder';
+      if(fits && garden.size){
+        const url=new URL('builder.html',location.href);
+        url.searchParams.set('garden',btoa(JSON.stringify({version:1,revision,columns,rows,frame:'minimal',trays:[...garden]})));
+        url.searchParams.set('view',String(rotation));editor.href=url.href;
+      }
+    }
+  }
   const continuation=find('[data-continue]');
   if(continuation){
     const url=new URL('builder.html',location.href);
@@ -867,6 +906,14 @@ if(setup && Object.hasOwn(presets,setup)){
 find('.playground').hidden=false;
 refresh(); new ResizeObserver(draw).observe(world);
 if(intro)save();
+if(embedded){
+  builder.addEventListener('studio-refresh',()=>{resetPlacement();tool='build';refresh();});
+  window.addEventListener('pageshow',e=>{
+    if(!e.persisted)return;
+    garden=readGarden();restoreAngle();previous.length=next.length=0;
+    resetPlacement();tool='build';refresh();
+  });
+}
 find('[data-review]')?.addEventListener('click',()=>{carried=null;carryMotion=null;draw();},true);
 find('[data-review]')?.addEventListener('click',()=>{if(!garden.size){find('[data-hint]').textContent='Place a tray to take your garden to the storefront.';return;}try{addGarden({version:1,revision,columns,rows,frame:shared?.frame || 'minimal',trays:[...garden]});}catch{find('[data-hint]').textContent='Could not save this garden. Check browser storage or remove a saved garden.';}});
 if(shared){

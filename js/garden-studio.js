@@ -33,7 +33,22 @@ root.innerHTML=mini?`<section class="studio" aria-label="Try the garden builder"
 <div class="studio-scene"><div class="studio-row"></div></div>
 <div class="studio-tip"><strong role="status"></strong><span></span></div></section>
 <div class="studio-foot"><span>Design preview · <a href="builder.html?editor=trays#builder">Plan individual trays and prices</a></span><a href="storefront.html#kits">Shop growing kits →</a></div>`;
-const find=s=>root.querySelector(s), scene=find('.studio-scene'), stage=find('.studio-row');
+const studio=root.querySelector('.studio');
+const classic=document.createElement('div');
+classic.dataset.classic='';
+classic.innerHTML=`<div class="classic-panel" hidden>
+<div class="classic-actions">
+<button data-tool="build">＋ Add tray</button>
+${mini?'':'<button data-tool="half">½ Clip</button><button data-tool="remove">− Remove</button>'}
+<button data-turn>↻ Rotate</button><button data-undo>↶ Undo</button>
+</div>
+<div class="play-world" role="group" aria-label="Garden and tray positions"><canvas aria-hidden="true"></canvas><div class="play-targets"></div>
+<output class="snap-note" hidden data-snap></output></div>
+<div data-spot-controls hidden><button data-other-spot>Next spot</button><button data-stop-placement>Cancel</button></div>
+<div class="classic-info"><span data-hint></span><span><strong data-inventory></strong>${mini?'':'<span data-structure></span>'}</span></div>
+<span class="play-label" hidden></span><span data-bench-status class="visually-hidden" role="status"></span></div>`;
+classic.querySelector('.classic-panel').classList.add('playground');
+const find=s=>studio.querySelector(s), scene=find('.studio-scene'), stage=find('.studio-row');
 const hint=find('[role="status"]');
 function assembly(board,i){
  const h=board[i], x=i%4, y=i>>2;
@@ -85,6 +100,7 @@ function change(h){
  return h+(mode==='half'?1:2);
 }
 function draw(){
+ if(studio.hidden)return;
  const board=boards[family], pitch=family?200:100;
  const t=Math.atan(.36)+angle*Math.PI/2,c=Math.cos(t),s=Math.sin(t);
  const proj=(x,y)=>[(x-1.5)*c-(y-1.5)*s,((x-1.5)*s+(y-1.5)*c)*.418];
@@ -163,7 +179,7 @@ function draw(){
    stage.append(b);
   }
  });
- root.querySelectorAll('[data-family]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.family===family)));
+ studio.querySelectorAll('[data-family]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.family===family)));
  root.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
  find('[data-undo]').disabled=!past[family].length;
 }
@@ -192,4 +208,47 @@ window.addEventListener('pageshow',event=>{
   family=saved.family;angle=saved.angle||0;draw();
  }catch{}
 });
-new ResizeObserver(draw).observe(scene);draw();
+new ResizeObserver(draw).observe(scene);
+const shell=document.createElement('div');
+shell.className='studio-switch';
+studio.before(shell);
+const tabs=find('.studio-tabs');
+if(tabs){
+ tabs.insertAdjacentHTML('afterbegin','<button data-classic-tab>Classic</button>');
+ shell.append(tabs);
+}
+shell.append(classic,studio);
+let started=false;
+function showClassic(active){
+ classic.hidden=!active;studio.hidden=active;
+ if(tabs){
+  tabs.querySelector('[data-classic-tab]').setAttribute('aria-pressed',String(active));
+  tabs.querySelectorAll('[data-family]').forEach(b=>b.setAttribute('aria-pressed',String(!active&&+b.dataset.family===family)));
+ }
+ try{sessionStorage.setItem('studio-view-v1',active?'classic':'kits')}catch{}
+ if(active){
+  if(!started){
+   started=true;
+   import('./bench-builder.js?v=classic1').catch(error=>{
+    console.error(error);showClassic(false);
+   });
+  }
+  else classic.dispatchEvent(new Event('studio-refresh'));
+ }else{
+  const editor=root.querySelector('.studio-foot a');
+  if(editor){editor.href='builder.html?editor=trays#builder';editor.textContent='Plan individual trays and prices'}
+  draw();
+ }
+}
+tabs?.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.hasAttribute('data-family')){family=+b.dataset.family;mode='full';update()}
+ showClassic(b.hasAttribute('data-classic-tab'));
+});
+function restoreView(){
+ let active=true;
+ try{active=sessionStorage.getItem('studio-view-v1')!=='kits'}catch{}
+ showClassic(active);
+}
+restoreView();
+window.addEventListener('pageshow',e=>{if(e.persisted)restoreView()});
