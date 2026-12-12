@@ -18,7 +18,9 @@ export function cart(){
 export function change(update){
   const value=cart(), units=c=>Object.values(c.items||{}).reduce((sum,n)=>sum+n,0),before=units(value),designs=value.gardens.length;
   const previous={...value.items};
-  update(value);quoteStore(value);localStorage.setItem(key,JSON.stringify(value));
+  update(value);
+  if(!units(value)&&!value.gardens.length)delete value.rural;
+  quoteStore(value);localStorage.setItem(key,JSON.stringify(value));
   if(typeof window!=='undefined'){
     const added=units(value)>before?Object.entries(value.items)
       .map(([id,n])=>[id,n-(previous[id]||0)]).filter(([,n])=>n>0):[];

@@ -5,6 +5,7 @@ import {catalogue,quoteStore,kitSku,varieties} from './store-quote.mjs';
 import {add,cart,change} from './store-cart.mjs';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy} from './pack-pricing.mjs';
+import {commerce} from './retail.mjs';
 
 import {mixControls,coloured} from './mix-controls.mjs?v=shop2';
 import {expansionPacks} from './expansion-packs.mjs';
@@ -237,7 +238,7 @@ function renderCart(){
   try{c=cart();}catch{target.replaceChildren(node('p','Your saved cart could not be opened.'),button('Start a new cart',()=>{localStorage.removeItem('mycelis-store-cart-v1');renderCart();}));return;}
   if(sessionStorage.getItem('mycelis-retired-set')){notice('A discontinued item was removed. Your other selections are still in your cart.');sessionStorage.removeItem('mycelis-retired-set');}
   const q=quoteStore(c);
-  const order={items:c.items||{}};
+  const order={items:c.items||{},rural:q.rural};
   const bill=q.designs.length?quoteStore(order):q;
   renderSeedStep(c,q);
   target.replaceChildren();
@@ -355,7 +356,18 @@ function renderCart(){
   const amount=bill.subtotal;
   moneyRow(summary,'Subtotal',amount===null?'Unavailable':dollars(amount+bill.refill.savings));
   if(bill.refill.savings)moneyRow(summary,'Refill discount','−'+dollars(bill.refill.savings));
-  moneyRow(summary,'NZ delivery',dollars(bill.delivery));
+  moneyRow(summary,'NZ delivery',dollars(bill.standardDelivery));
+  const rural=Object.assign(node('input'),{id:'rural-delivery',type:'checkbox',checked:bill.rural});
+  const label=node('label');label.className='rural-option';
+  label.append(rural,node('span','Rural delivery (+'+dollars(commerce.ruralSurcharge)+')'));
+  rural.onchange=()=>{
+    const selected=rural.checked;
+    if(!mutate(()=>change(c=>{c.rural=selected;}))){rural.checked=!selected;return;}
+    renderCart();
+    find('#rural-delivery').focus({preventScroll:true});
+  };
+  summary.append(label);
+  if(bill.rural)moneyRow(summary,'Rural surcharge',dollars(bill.ruralAmount));
   moneyRow(summary,'Total',amount===null?'Unavailable':dollars(amount+bill.delivery),true);
   const checkout=button('Continue to checkout →',()=>{
     const url=new URL('https://mycelis-virelis-private-store.growmycelis.workers.dev/store/modular-checkout.html');

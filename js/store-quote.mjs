@@ -47,7 +47,10 @@ for(const base of coloured)for(const colour of finishes){
 export const stockKey=id=>id.endsWith('::chalk')?id.slice(0,-7):id;
 const record=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 export function quoteStore(input){
-  if(!record(input)||Object.keys(input).some(k=>!['items','gardens','gifts','owned'].includes(k)))throw Error('Unexpected cart fields');
+  if(!record(input)||Object.keys(input).some(k=>!['items','gardens','gifts','owned','rural'].includes(k)))throw Error('Unexpected cart fields');
+  const {rural=false}=input;
+  if(typeof rural!=='boolean')throw Error('Invalid delivery option');
+  const ruralAmount=rural?commerce.ruralSurcharge:0;
   const {items={},gardens=[],gifts={},owned={}}=input;
   if(!record(items)||!record(gifts)||Object.keys(gifts).length||!record(owned))throw Error('Invalid selections');
   if(!Array.isArray(gardens)||gardens.length>20)throw Error('Invalid garden count');
@@ -121,5 +124,5 @@ export function quoteStore(input){
   }
   for(const [id,n] of Object.entries(additional))count(id==='universal-support-rod'?'Universal support rod':catalogue.get(id).name,catalogue.get(id).variant||'Custom garden estimate',n);
   const estimate=Object.entries(additional).reduce((sum,[id,n])=>sum+catalogue.get(id).price*n,0);
-  return {unknownBase,held,delivery:commerce.delivery,tax,additional,allocation,componentEstimate:estimate,required,packing:[...packing].map(([key,n])=>[...JSON.parse(key),n]),lines,designs,refill,subtotal:pending?null:subtotal,orderable:false};
+  return {unknownBase,held,rural,ruralAmount,standardDelivery:commerce.delivery,delivery:commerce.delivery+ruralAmount,tax,additional,allocation,componentEstimate:estimate,required,packing:[...packing].map(([key,n])=>[...JSON.parse(key),n]),lines,designs,refill,subtotal:pending?null:subtotal,orderable:false};
 }
