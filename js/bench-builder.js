@@ -1,4 +1,4 @@
-import {orbit} from './garden-orbit.js?v=drag1';
+import {orbit} from './garden-orbit.js?v=scroll1';
 import { solve as assemble, unsupported as missing, size as side, height } from './tray-structure.js?v=studio6';
 import { drawTray, finishes } from './bench-scene.js?v=drag1';
 import {addGarden} from './store-cart.mjs';
@@ -822,7 +822,7 @@ function showTarget(m){
 if(!intro){
   let press=null;
   world.tabIndex=0;
-  world.setAttribute('aria-label','Garden. Drag to orbit, or use W A S D. Home resets the view. Use arrow keys to browse open spots and Enter to plant.');
+  world.setAttribute('aria-label','Garden. Drag sideways to rotate, or use W A S D. Home resets the view. Use arrow keys to browse open spots and Enter to plant.');
   world.addEventListener('pointermove',e=>{
     if(!e.buttons && e.pointerType!=='touch')showTarget(targetFor(e));
   });
@@ -949,7 +949,7 @@ function refresh(){
   preview=null;
   note.hidden=true;
   if(choosing)hideQuickUndo();
-  const hints={carry:'Tap a tray to lift out its reservoir and greens together.',build:'Tap to plant. Drag the background to orbit.',move:'Drag a tray, or tap it and pick a new spot.',plant:'Pick a seed mat, then tap a tray.',paint:'Pick a colour, then tap a tray.',remove:'Tap a tray to remove it. Remove dependent trays first.'};
+  const hints={carry:'Tap a tray to lift out its reservoir and greens together.',build:'Tap to plant. Drag sideways to rotate. Swipe up or down to scroll.',move:'Drag a tray, or tap it and pick a new spot.',plant:'Pick a seed mat, then tap a tray.',paint:'Pick a colour, then tap a tray.',remove:'Tap a tray to remove it. Remove dependent trays first.'};
   find('[data-hint]').textContent=choosing?(available.length?'Tap a spot to place your tray.':'There’s no open spot for this tray.'):hints[tool];
   if(intro){
     const pointToTool=showHand() && !choosing && tool==='build' && available.length>0;
@@ -975,7 +975,7 @@ function refresh(){
   updateCropPhoto();updatePlanting();
 
   if(embedded){
-    find('[data-hint]').textContent=tool==='remove'?'Tap a tray to remove it. Shared supports stay in place.':'Tap beside a post for a half shelf. Drag the background to orbit.';
+    find('[data-hint]').textContent=tool==='remove'?'Tap a tray to remove it. Shared supports stay in place.':'Tap beside a post for a half shelf. Drag sideways to rotate. Swipe up or down to scroll.';
     const editor=!builder.hidden && document.querySelector('.studio-foot a');
     if(editor){
       const fits=[...garden.keys()].every(k=>+k.split(',')[2]<height);

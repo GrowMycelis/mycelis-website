@@ -4,7 +4,8 @@ export function orbit(surface,initial,elevation,render,save,canStart){
  const wrap=n=>((n%4)+4)%4;
  let position=initial,tilt=elevation,frame=0,gesture=null,active=false,suppress=false;
  const limit=t=>Math.min(.62,Math.max(-.25,t));
- surface.style.touchAction='none';
+ // Let the browser own vertical scrolling from the start of a touch.
+ surface.style.touchAction='pan-y pinch-zoom';
  function reset(yaw,pitch=0){
   cancelAnimationFrame(frame);frame=0;
   active=false;gesture=null;
@@ -44,7 +45,11 @@ export function orbit(surface,initial,elevation,render,save,canStart){
   if(!gesture||e.pointerId!==gesture.id)return;
   const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
   if(!active){
-   if(Math.hypot(dx,dy)<5)return;
+   if(e.pointerType==='touch'){
+    if(Math.hypot(dx,dy)<10)return;
+    // Once a swipe starts vertically, don't pick it up as an orbit on drift.
+    if(Math.abs(dx)<=Math.abs(dy)){gesture=null;return}
+   }else if(Math.hypot(dx,dy)<5)return;
    active=suppress=true;
    surface.dataset.turning='true';
    surface.setPointerCapture(e.pointerId);

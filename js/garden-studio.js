@@ -1,5 +1,5 @@
 import {kitRenderer} from './kit-mesh.js?v=drag1';
-import {orbit} from './garden-orbit.js?v=drag1';
+import {orbit} from './garden-orbit.js?v=scroll1';
 const root=document.querySelector('[data-mini-studio]')||document.querySelector('#builder');
 const mini=root.hasAttribute('data-mini-studio');
 const asset=(key,i=0)=>new URL('../assets/garden-studio/'+key+i+'.webp',import.meta.url).href;
@@ -149,7 +149,7 @@ function draw(){
  paint(board);
   const title=mode==='remove'?'Remove a piece':'Tap to build';
  const idle=()=>{hint.textContent=title;paint(board)};
- if(!mini)find('.studio-tip span').textContent=mode==='remove'?'Tap a stack to lower it.':'Tap low for half a storey, high for a full one, or drag to orbit.';
+ if(!mini)find('.studio-tip span').textContent=mode==='remove'?'Tap a stack to lower it.':'Tap low for half a storey, high for a full one, or drag sideways to rotate.';
  hint.textContent=title;
  board.forEach((h,i)=>{
   const x=i%4,y=i>>2;
@@ -210,7 +210,7 @@ function saveView(){
 }
 function update(){saveView();draw()}
 stage.tabIndex=0;
-stage.setAttribute('aria-label','Drag to orbit, or use W A S D. Home resets the view.');
+stage.setAttribute('aria-label','Drag sideways to rotate, or use W A S D. Home resets the view.');
 find('.studio-bar').onclick=e=>{
  const d=e.target.closest('button')?.dataset;if(!d)return;
  if('family' in d){family=+d.family;mode='full'}
@@ -253,7 +253,7 @@ function showClassic(active){
  if(active){
   if(!started){
    started=true;
-   import('./bench-builder.js?v=drag1').catch(error=>{
+   import('./bench-builder.js?v=scroll1').catch(error=>{
     console.error(error);showClassic(false);
    });
   }
