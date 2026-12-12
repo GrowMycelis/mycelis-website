@@ -1,6 +1,6 @@
-import {partIds as coloured} from './store-products.mjs?v=panels1';
+import {partIds as coloured} from './store-products.mjs?v=starter249';
 import {bundles,expansionSaving} from './retail.mjs';
-import {bundleSku,catalogue,quoteStore} from './store-quote.mjs?v=panels1';
+import {bundleSku,catalogue,quoteStore} from './store-quote.mjs?v=starter249';
 import {change} from './store-cart.mjs';
 import {finishes} from './modular-catalog.mjs?v=15';
 import {dollars} from './pack-pricing.mjs';

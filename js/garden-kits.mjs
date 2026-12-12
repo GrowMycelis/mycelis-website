@@ -5,7 +5,7 @@ export const gardenKits = [
     "group": "Growing kits",
     "variant": "",
     "unit": "1 complete kit",
-    "price": 1990,
+    "price": 2490,
     "positions": 2,
     "mats": 3,
     "description": "A compact two-tray garden with a half-height landing.",

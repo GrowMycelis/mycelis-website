@@ -1,14 +1,14 @@
-import {partsBrowser} from './parts-browser.mjs?v=panels1';
+import {partsBrowser} from './parts-browser.mjs?v=starter249';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
-import {products} from './store-products.mjs?v=panels1';
-import {catalogue,quoteStore,kitSku,varieties} from './store-quote.mjs?v=panels1';
+import {products} from './store-products.mjs?v=starter249';
+import {catalogue,quoteStore,kitSku,varieties} from './store-quote.mjs?v=starter249';
 import {add,cart,change} from './store-cart.mjs';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=harvest2';
 import {commerce} from './retail.mjs';
 import {alternatives} from './alternate-builds.mjs?v=orca56';
 
-import {mixControls,coloured} from './mix-controls.mjs?v=panels1';
+import {mixControls,coloured} from './mix-controls.mjs?v=starter249';
 import {expansionPacks} from './expansion-packs.mjs';
 import {matchedKit} from './kit-layouts.mjs';
 const find=s=>document.querySelector(s);
