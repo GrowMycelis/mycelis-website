@@ -119,10 +119,10 @@ function quantity(start,label,min=1){
   input.setAttribute('aria-label',label);return input;
 }
 function matStepper(p,packs,max,adjust){
-  const wrap=node('div'),output=node('output',packs*packPolicy.mats+' mats');
-  wrap.className='pack-stepper cart-stepper';wrap.setAttribute('role','group');wrap.setAttribute('aria-label',p.variant+' mat quantity');
+  const wrap=node('div'),output=node('output',packs+(packs===1?' pack':' packs'));
+  wrap.className='pack-stepper cart-stepper';wrap.setAttribute('role','group');wrap.setAttribute('aria-label',p.variant+' pack quantity');
   const down=button('−',()=>adjust(-1)),up=button('+',()=>adjust(1));
-  down.setAttribute('aria-label','Remove three '+p.variant+' mats');up.setAttribute('aria-label','Add three '+p.variant+' mats');
+  down.setAttribute('aria-label','Remove one pack of '+p.variant);up.setAttribute('aria-label','Add one pack of '+p.variant);
   down.disabled=packs<=1;up.disabled=packs>=max;wrap.append(down,output,up);return wrap;
 }
 function productControls(p,detail,display){
@@ -309,13 +309,21 @@ function renderCart(){
   function update(fn){
     if(mutate(()=>change(fn)))renderCart();
   }
-  for(const {id,n,unit,total,includedMats} of q.lines){
+  const mixedRefills=q.lines.filter(line=>line.matCount).length>1;
+  function refillPrice(total,savings){
+    const price=node('strong');
+    price.className='refill-price';
+    if(savings)price.append(node('del',dollars(total)));
+    price.append(node('span',dollars(total-savings)));
+    return price;
+  }
+  for(const {id,n,unit,total,includedMats,matCount} of q.lines){
     const p=catalogue.get(id),row=node('article');row.className='cart-line';
     const display=createItemPreview(photo,catalogue,p);
     display.update(p.parts&&!p.heights?Object.fromEntries(Object.entries(p.parts).map(([sku,qty])=>[sku,qty*n])):{[id]:n*(p.group==='Seed mats'?packPolicy.mats:1)});
     row.append(display.box);
     const detail=node('div');detail.append(p.heights?link(p.name,'#expansions'):p.parts?node('strong',p.name):link(name(p),url(p)));
-    if(unit!=null)detail.append(node('small',p.group==='Seed mats'?n+(n===1?' pack':' packs')+' · '+dollars(unit)+' per pack':dollars(unit)+' each'));
+    if(unit!=null)detail.append(node('small',matCount?packPolicy.mats+' seed mats per pack · '+dollars(unit)+' per pack':dollars(unit)+' each'));
     if(includedMats){
       const caption=n>1?'Mats per kit':'Included mats';
       if(includedMats.length>55){
@@ -326,13 +334,15 @@ function renderCart(){
     }
     if(p.contents)detail.append(contents(p));
     if(p.group==='Growing kits')detail.append(link('Edit included mats','#kit-mats'));
-    const step=p.group==='Seed mats'?3:1;
-    if(step===3){
+    if(matCount){
+      // Rewards are shared across varieties. Show a mixed discount once, below the lines.
+      const savings=mixedRefills?0:q.refill.savings;
+      if(n>1)detail.append(node('small',matCount+' seed mats'+(savings?' · You save '+dollars(savings):'')));
       const picker=matStepper(p,n,n+packPolicy.maxPacks-q.refill.packs,by=>{update(c=>{c.items[id]+=by;});const controls=target.querySelector('[data-mat-line="'+id+'"]')?.querySelectorAll('button');if(controls){const b=controls[by>0?1:0];(b.disabled?controls[by>0?0:1]:b).focus({preventScroll:true});}});
-      picker.dataset.matLine=id;row.append(detail,picker,node('strong',dollars(total)),button('Remove',()=>update(c=>delete c.items[id])));list.append(row);continue;
+      picker.dataset.matLine=id;row.append(detail,picker,refillPrice(total,savings),button('Remove',()=>update(c=>delete c.items[id])));list.append(row);continue;
     }
-    const input=quantity(n*step,name(p)+' cart quantity',step);input.step=step;input.max=step*1000;
-    input.onchange=()=>{if(input.reportValidity())update(c=>{c.items[id]=Number(input.value)/step;});};
+    const input=quantity(n,name(p)+' cart quantity');
+    input.onchange=()=>{if(input.reportValidity())update(c=>{c.items[id]=Number(input.value);});};
     const label=node('div');label.className='cart-stepper';
     const adjust=(symbol,delta)=>{
       const b=button(symbol,()=>{input.value=Number(input.value)+delta;input.onchange();target.querySelector('[data-item="'+id+'"]')?.focus({preventScroll:true});});
@@ -340,9 +350,18 @@ function renderCart(){
       b.disabled=delta<0?n===1:n>=1000;return b;
     };
     input.dataset.item=id;
-    label.append(adjust('−',-step),input,adjust('+',step));
+    label.append(adjust('−',-1),input,adjust('+',1));
 
     row.append(detail,label,node('strong',unit===null?'Price pending':dollars(total)),button('Remove',()=>update(c=>delete c.items[id])));list.append(row);
+  }
+  if(mixedRefills){
+    const {packs,mats,cents,savings}=q.refill;
+    const combined=node('div'),info=node('div');
+    combined.className='refill-total';
+    info.append(node('strong','Seed mats · '+packs+' packs · '+mats+' mats'));
+    if(savings)info.append(node('small','You save '+dollars(savings)+' across all varieties'));
+    combined.append(info,refillPrice(cents+savings,savings));
+    list.append(combined);
   }
   q.designs.forEach((d,i)=>{
     const row=node('article');row.className='design-line';
@@ -432,7 +451,7 @@ function renderCart(){
         const p=catalogue.get(select.value);
         picture.replaceChildren(photo(p));
         hint.textContent=copy(p);
-        addOne.textContent=(p.heights?'Add expansion':'Add 3 mats')+' · '+dollars(p.heights?p.price:commerce.matPack);
+        addOne.textContent=(p.heights?'Add expansion':'Add 1 pack')+' · '+dollars(p.heights?p.price:commerce.matPack);
       };
       select.onchange();
       card.append(picture,node('strong',title),select,hint,addOne);
@@ -441,7 +460,7 @@ function renderCart(){
     if(!bill.refill.packs){
       const included=new Set(ordered.flatMap(p=>p.codes||[]));
       const seeds=Object.entries(varieties).sort(([a],[b])=>Number(included.has(a))-Number(included.has(b))).map(([,id])=>catalogue.get(id));
-      offer('Your next harvest',seeds,()=>garden?'One extra pack, separate from your included mats.':'One pack of three seed mats for your trays.');
+      offer('Your next harvest',seeds,()=>garden?'One extra pack of three, separate from your included mats.':'One pack of three seed mats for your trays.');
     }
     if(garden&&!extra){
       const alder=ordered.some(p=>(p.kitId||p.id)==='alderwick-village');
@@ -486,7 +505,7 @@ function renderCart(){
     summary.append(box);
   }
   const amount=bill.subtotal;
-  moneyRow(summary,'Subtotal',amount===null?'Unavailable':dollars(amount+bill.refill.savings+sprayers.savings));
+  moneyRow(summary,bill.refill.savings?'Subtotal before rewards':'Subtotal',amount===null?'Unavailable':dollars(amount+bill.refill.savings+sprayers.savings));
   if(sprayers.savings)moneyRow(summary,'Sprayers skipped × '+sprayers.skipped,'−'+dollars(sprayers.savings));
   if(bill.refill.savings)moneyRow(summary,'Harvest Rewards','−'+dollars(bill.refill.savings));
   if(bill.refill.packs && bill.refill.next)summary.append(link(rewardHint(bill.refill)+' →','refills.html#bundle'));

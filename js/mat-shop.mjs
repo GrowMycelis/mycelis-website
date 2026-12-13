@@ -58,10 +58,11 @@ for(const card of document.querySelectorAll('.field-cards article')){
   if(!id)continue;
   const wrap=el('div',''),minus=el('button','−'),plus=el('button',''),qty=el('output','');
   wrap.className='mat-buy';
-  wrap.append(el('small',dollars(tiers[0].cents)+' per pack before rewards'),minus,qty,plus);
+  const infoLine=el('small','');
+  wrap.append(infoLine,minus,qty,plus);
   for(const [button,by] of [[minus,-1],[plus,1]]){
     button.type='button';
-    button.setAttribute('aria-label',(by>0?'Add':'Remove')+' '+mats+' '+name+' mats');
+    button.setAttribute('aria-label',(by>0?'Add':'Remove')+' one pack of '+name);
     button.onclick=()=>{
       try{
         change(c=>{
@@ -73,7 +74,7 @@ for(const card of document.querySelectorAll('.field-cards article')){
       }catch{error();}
     };
   }
-  controls.push({id,minus,plus,qty});
+  controls.push({id,minus,plus,qty,infoLine});
   const info=card.querySelector('details');
   if(info)info.before(wrap);else card.append(wrap);
 }
@@ -84,9 +85,10 @@ function sync(){
     const line=el('div','');line.className='mat-price';
     line.append(el('span',n+(n===1?' pack':' packs')+' · '+refill.mats+' mats'),el('strong',dollars(refill.cents)));
     preview.querySelector('.mat-progress').replaceChildren(el('strong','Refills in your cart'),line,milestones(n),el('small',rewardHint(refill)));
-    for(const {id,minus,plus,qty} of controls){
+    for(const {id,minus,plus,qty,infoLine} of controls){
       const n=c.items[id]||0;
-      qty.textContent=n*mats+' mats';
+      qty.textContent=n+(n===1?' pack':' packs');
+      infoLine.textContent=dollars(tiers[0].cents)+' per pack · '+(n?n*mats+' mats selected':mats+' mats');
       qty.hidden=minus.hidden=!n;
       plus.textContent=n?'+':'Add 1 pack · '+mats+' mats';
       plus.disabled=refill.packs>=maxPacks;
