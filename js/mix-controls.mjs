@@ -1,7 +1,7 @@
-import {partIds as coloured} from './store-products.mjs?v=starter249';
+import {partIds as coloured} from './store-products.mjs?v=fit26';
 import {bundles,expansionSaving} from './retail.mjs';
-import {bundleSku,catalogue,quoteStore} from './store-quote.mjs?v=starter249';
-import {change} from './store-cart.mjs';
+import {bundleSku,catalogue,quoteStore,partFinishes} from './store-quote.mjs?v=fit26';
+import {change} from './store-cart.mjs?v=fit26';
 import {finishes} from './modular-catalog.mjs?v=15';
 import {dollars} from './pack-pricing.mjs';
 const el=(tag,text)=>Object.assign(document.createElement(tag),text==null?{}:{textContent:text});
@@ -35,7 +35,7 @@ export function mixControls(groups,after,index=null,onSelection=()=>{},selectedI
     }catch(e){summary.textContent=e.message;add.disabled=true;}
   }
   for(const [base,initial] of Object.entries(groups)){
-    const labels=base==='labels',all=labels?[...catalogue.values()].filter(p=>p.name==='Variety tag'):finishes.map(f=>catalogue.get(base+'::'+f));
+    const labels=base==='labels',all=labels?[...catalogue.values()].filter(p=>p.name==='Variety tag'):(index===null?partFinishes(base):finishes).map(f=>catalogue.get(base+'::'+f));
     const first=all.find(p=>p.id===(labels?initial:selectedId))||all[0];
     const details=el('details'),head=el('summary',labels?'Choose varieties':Object.keys(groups).length>1?catalogue.get(base).name+' colours':'Choose colours');
     details.append(head);box.append(details);

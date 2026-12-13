@@ -1,5 +1,7 @@
 import {varieties as crops} from './modular-catalog.mjs?v=15';
-import {quoteStore,catalogue} from './store-quote.mjs?v=accessories1';
+import {quoteStore,catalogue} from './store-quote.mjs?v=fit26';
+import {retiredParts} from './current-parts.mjs?v=fit26';
+const mergedPanels={'part-skyline-bench3':'part-skyline-bench2','part-skyline-bench4':'part-starter2','part-moon-court7':'part-moon-court1'};
 const key='mycelis-store-cart-v1';
 const empty=()=>({items:{},gardens:[]});
 export function cart(){
@@ -9,6 +11,15 @@ export function cart(){
   let changed=false;
   if(Object.hasOwn(value,'gifts')){delete value.gifts;changed=true;}
   for(const id of Object.keys(value.items||{}))if(['greenhouse','conservatory','watering-bottle'].includes(id)||/^exp-[0-5]-/.test(id)){delete value.items[id];changed=true;sessionStorage.setItem('mycelis-retired-set','1');}
+  for(const id of Object.keys(value.items||{})){
+    const base=id.split('::')[0];
+    if(!retiredParts.includes(base))continue;
+    if(mergedPanels[base]){
+      const next=id.replace(base,mergedPanels[base]);
+      value.items[next]=(value.items[next]||0)+value.items[id];
+    }else sessionStorage.setItem('mycelis-retired-set','1');
+    delete value.items[id];changed=true;
+  }
   let revised=false;
   for(const id of Object.keys(value.items||{})){
     if(catalogue.get(id))continue;

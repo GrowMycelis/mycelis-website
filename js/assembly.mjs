@@ -11,7 +11,7 @@ film.width = 1920
 film.height = 1080
 film.preload = 'auto'
 film.muted = film.defaultMuted = film.playsInline = true
-film.setAttribute('aria-label','Low Rise assembly with a base, link, four rods, two rails, holder and removable tray')
+film.setAttribute('aria-label','Earlier Low Rise assembly with an open base, four rods, two rails, holder and removable tray')
 const preload = new IntersectionObserver(([entry]) => {
   if (!entry.isIntersecting) return
   preload.disconnect()

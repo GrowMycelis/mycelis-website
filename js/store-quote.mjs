@@ -1,7 +1,7 @@
-import {expansionPacks} from './expansion-packs.mjs?v=clips1';
+import {expansionPacks} from './expansion-packs.mjs?v=fit26';
 import {designComponents} from './garden-components.mjs';
-import {products,partIds as coloured} from './store-products.mjs?v=accessories1';
-import {currentParts} from './current-parts.mjs?v=starter249';
+import {products,partIds as coloured} from './store-products.mjs?v=fit26';
+import {currentParts} from './current-parts.mjs?v=fit26';
 const currentByName=new Map(currentParts.map(p=>[p.name,p.id]));
 import {packPolicy,packQuote} from './pack-pricing.mjs?v=harvest2';
 import {validate,finishes} from './modular-catalog.mjs?v=15';
@@ -39,9 +39,14 @@ class Catalogue extends Map{
  }
 }
 export const catalogue=new Catalogue([...products,...expansionPacks].map(p=>[p.id,p]));
-for(const base of coloured)for(const colour of finishes){
+export const partFinishes=base=>catalogue.get(base)?.driftwood?[...finishes,'driftwood']:finishes;
+for(const base of coloured)for(const colour of partFinishes(base)){
  const p=catalogue.get(base),id=base+'::'+colour;
  catalogue.set(id,{...p,id,base,variant:colour});
+}
+for(const p of currentParts.filter(p=>p.fixedFinish)){
+ const id=p.id+'::'+p.fixedFinish;
+ catalogue.set(id,{...catalogue.get(p.id),id,base:p.id});
 }
 // Unqualified legacy hardware SKUs share the Chalk stock bin.
 export const stockKey=id=>id.endsWith('::chalk')?id.slice(0,-7):id;
@@ -107,14 +112,13 @@ export function quoteStore(input){
     const p=catalogue.get(id);
     if(p.parts){
       for(const [sku,qty] of Object.entries(p.parts))addStock(sku,n*qty);
-      if(p.includedClips)addStock('side-clip-adapter::sage',n*p.includedClips);
     }
     else if(p.contents)for(const [name,variant,qty] of p.contents){
       if(p.kitId&&name==='Seed mat'){addStock(varieties[p.codes.find(k=>catalogue.get(varieties[k]).variant===variant)],n*qty/3);continue;}
       if(p.kitId&&name==='Growing tray'){addStock(bom[name]+'::'+(p.darkImage?variant:p.finish),n*qty);continue;}
       if(currentByName.has(name)){addStock(currentByName.get(name)+'::'+variant,n*qty);continue;}
       addStock(name==='Grid base'?'grid-base-'+variant.replaceAll(' × ','-x-'):name==='Small base connector'?'small-base-connector':bom[name]??name+'::'+variant,n*qty);
-    }else addStock(id,n);
+    }else addStock(p.fixedFinish?(p.base||id)+'::'+p.fixedFinish:id,n);
   }
   const additional={};
   function need(id,n){if(n)additional[id]=(additional[id]||0)+n;}

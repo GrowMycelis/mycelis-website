@@ -1,15 +1,15 @@
-import {partsBrowser} from './parts-browser.mjs?v=layout1';
+import {partsBrowser,partFit} from './parts-browser.mjs?v=fit26';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
-import {products} from './store-products.mjs?v=accessories1';
-import {catalogue,quoteStore,kitSku,varieties} from './store-quote.mjs?v=accessories1';
-import {add,cart,change} from './store-cart.mjs?v=accessories1';
+import {products} from './store-products.mjs?v=fit26';
+import {catalogue,quoteStore,kitSku,varieties} from './store-quote.mjs?v=fit26';
+import {add,cart,change} from './store-cart.mjs?v=fit26';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=harvest2';
 import {commerce} from './retail.mjs';
 import {alternatives} from './alternate-builds.mjs?v=orca56';
 
-import {mixControls,coloured} from './mix-controls.mjs?v=starter249';
-import {expansionPacks} from './expansion-packs.mjs?v=clips1';
+import {mixControls,coloured} from './mix-controls.mjs?v=fit26';
+import {expansionPacks} from './expansion-packs.mjs?v=fit26';
 import {matchedKit} from './kit-layouts.mjs';
 const find=s=>document.querySelector(s);
 const node=(tag,text)=>Object.assign(document.createElement(tag),text==null?{}:{textContent:text});
@@ -79,7 +79,7 @@ function photo(p){
     const dark=Object.assign(node('img'),{src:p.darkImage,alt:'',loading:'lazy'});
     frame.append(light,dark);return frame;
   }
-  if(p.model)return Object.assign(node('img'),{src:'assets/parts-current/'+p.model+'-'+(p.variant||'chalk')+'.webp',alt:name(p),loading:'lazy'});
+  if(p.model)return Object.assign(node('img'),{src:'assets/parts-fit/'+p.model+'-'+(p.fixedFinish||p.variant||'chalk')+'.webp',alt:name(p),loading:'lazy'});
   if(p.heights)return Object.assign(node('img'),{src:p.image,alt:p.name,loading:'lazy'});
   if(p.parts)return photo(catalogue.get(Object.keys(p.parts)[0]));
   if(cadParts.has(p.base||p.id))return Object.assign(node('img'),{src:'assets/parts-cad/'+(p.base||p.id)+'.webp',alt:'CAD rendering of '+name(p),loading:'lazy'});
@@ -161,7 +161,7 @@ function contents(p){
   for(const [part,variant,n] of p.contents)list.append(node('li',n+' × '+part+' · '+variant));
   if(p.group==='Growing kits'&&!p.held)list.append(node('li','1 × 120 ml mini trigger sprayer · optional at checkout'));
   details.append(list);
-  if(p.heights)details.append(node('p',(p.heights.length>1?'Join the two bases with one link. ':'')+'Use the short link on an expandable Alderwick terrace. For other kits, fit both side clips around the outer corner sockets with the dots towards the expansion. Clip fit is still being tested. Seed mats sold separately.'));
+  if(p.heights)details.append(node('p',(p.heights.length>1?'Press the two D-shaped eyes onto the posts. ':'')+'Use the plugs to cap empty sockets. Two are spares. Seed mats and kit docking panels are sold separately.'));
   return details;
 }
 function layoutSwitcher(p,box){
@@ -193,9 +193,9 @@ function layoutSwitcher(p,box){
 }
 function productPage(p){
   const page=find('#product'),section=node('div');
-  const [label,dest]=p.group==='Growing kits'?['All gardens','kits']:p.group==='Accessories'?['Accessories','accessories']:p.heights?['Expansion packs','expansions']:['Parts & expansions','parts'];
+  const [label,dest]=p.group==='Growing kits'?['All gardens','kits']:p.group==='Accessories'?['Accessories','accessories']:(p.heights||new URLSearchParams(location.search).get('from')==='expansions')?['Expansion packs','expansions']:['Parts & expansions','parts'];
   const back=new URL('storefront.html#'+dest,location.href);
-  if(dest==='parts')for(const [key,value] of new URLSearchParams(location.search)){
+  if(dest==='parts'||dest==='expansions')for(const [key,value] of new URLSearchParams(location.search)){
     if(['kit','type','search','sort','scope','page'].includes(key))back.searchParams.set(key,value);
   }
   page.append(link('← '+label,back.href));
@@ -203,6 +203,7 @@ function productPage(p){
   const display=createItemPreview(photo,catalogue,p);page.append(display.box,section);
   if(p.imageCaption&&p.group!=='Growing kits')section.append(node('small',p.imageCaption));
   section.append(node('h2',name(p)),node('p',gardenNotes[p.id]||p.description));
+  if(p.model)section.append(node('small',partFit(p)));
   if(p.group==='Growing kits')layoutSwitcher(p,display.box);
   if(p.group==='Growing kits')section.append(node('strong',p.positions+' trays · '+p.mats+' seed mats'));
   section.append(productControls(p,true,display));
@@ -461,9 +462,7 @@ function renderCart(){
       offer('Your next harvest',seeds,()=>garden?'One extra pack of three, separate from your included mats.':'One pack of three seed mats for your trays.');
     }
     if(garden&&!extra){
-      const alder=ordered.some(p=>(p.kitId||p.id)==='alderwick-village');
-
-      offer('More growing space',expansionPacks,()=>alder?'Includes a short link for Alderwick and two side clips. Mats sold separately.':'Includes two side clips for your existing base. Fit testing underway. Mats sold separately.');
+      offer('More growing space',expansionPacks,()=> 'Stands alone. Connecting to a kit needs two optional base panels. Mats sold separately.');
     }
     if(extras.childElementCount){
       const heading=node('h4',repair?'One delivery for parts and refills':'Optional extras');
@@ -536,16 +535,17 @@ function renderCart(){
 if(find('.shop')){
   const kitGrid=find('[data-store-kits]');kitGrid.className='purchase-grid';kitGrid.append(...kits.filter(p=>!p.held).map(shopTile));
   const expansion=node('section');expansion.className='expansions';
-  expansion.append(node('p','Add 1–4 trays. Each pack works on its own and includes a short link and two prototype side clips. Seed mats sold separately.'));
+  expansion.append(node('p','Add 1–4 trays. Each pack stands on its own. To join a garden, choose the matching bases below. Seed mats sold separately.'));
   const grid=node('div');grid.className='purchase-grid';
   for(const p of expansionPacks){
     const tile=node('article'),cost=node('div'),save=p.loose-p.price;
     tile.dataset.packId=p.id;
     const picture=Object.assign(node('img'),{src:p.image,loading:'lazy',alt:p.name+' assembled with '+p.positions+' growing positions'});
     cost.className='pack-price';
-    cost.append(node('strong',dollars(p.price)),node('small',dollars(p.loose)+' separately, excluding clips'),node('span','Save '+Math.round(100*save/p.loose)+'%'));
+    cost.append(node('strong',dollars(p.price)),node('small',dollars(p.loose)+' separately'),node('span','Save '+Math.round(100*save/p.loose)+'%'));
     const detail=contents(p);
     detail.append(node('p','Fit the rods before adding the shelf. Each shelf uses two rails and one holder.'));
+    detail.append(link('Browse individual parts for '+p.name+' →','storefront.html?kit='+encodeURIComponent(p.name)+'#parts'));
     tile.append(picture,node('small',p.positions+(p.positions===1?' tray':' trays')+' · '+p.pieces+' pieces · '+p.heights.join(' / ')+' mm supports'),node('h3',p.name),node('p',p.description),detail,cost,
       button('Add to cart',()=>{if(mutate(()=>add(p.id)))addedMix();}));
     grid.append(tile);

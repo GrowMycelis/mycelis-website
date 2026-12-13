@@ -1,7 +1,14 @@
-import {currentParts} from './current-parts.mjs?v=starter249';
-import {gardenKits} from './garden-kits.mjs?v=starter249';
-import {catalogue} from './store-quote.mjs?v=starter249';
+import {currentParts} from './current-parts.mjs?v=fit26';
+import {gardenKits} from './garden-kits.mjs?v=fit26';
+import {catalogue} from './store-quote.mjs?v=fit26';
 
+const kitNames=new Map(gardenKits.map(p=>[p.id,p.name]));
+const packNames=[...new Set(currentParts.flatMap(p=>p.packs))];
+export function partFit(p){
+  const kit=p.locations?.join(' · ')||(p.fits.length===kitNames.size?'All six kits':p.fits.map(id=>kitNames.get(id)).join(' · '));
+  const pack=p.packs.length===packNames.length?'All four packs':p.packs.join(' · ');
+  return [kit,pack,p.custom?'Custom grids':''].filter(Boolean).join(' · ');
+}
 export function partsBrowser({section,shopTile,node,button,packs}){
   const kits=new Map(gardenKits.map(p=>[p.id,p.name]));
   const tools=node('div'), filters=node('div'), grid=node('div'), count=node('span');
@@ -13,22 +20,30 @@ export function partsBrowser({section,shopTile,node,button,packs}){
     for(const [id,text] of options)menu.add(new Option(text,id));
     return menu;
   }
-  const kit=select('Filter by kit',[['','All kits'],...kits]);
+  const kit=select('Filter by kit',[['','All kits & packs'],...kits,...packNames.map(k=>[k,k]),['custom','Custom grids']]);
   const fitBox=node('div'),fitLabel=node('label','Which garden do you have?');
   const garden=select('Expansion pack fit',[['','Compare kits'],...kits,['solo','No kit yet']]);
-  const advice=node('p');advice.setAttribute('role','status');
+  const advice=node('div');advice.setAttribute('role','status');
   fitBox.className='pack-fit';fitLabel.append(garden);fitBox.append(fitLabel,advice);packs.lastElementChild.before(fitBox);
   garden.onchange=()=>{kit.value=garden.value==='solo'?'':garden.value;render();};
   function showFit(){
     garden.value=kit.value||(garden.value==='solo'?'solo':'');
-    if(kit.value==='alderwick-village'){
-      advice.textContent='On an expandable 1×1 terrace, line up two free posts with raised lips at the same height. Press the short link over both posts. Older smooth edges need an expandable terrace.';
-    }else if(kit.value){
-      const edge={'half-landing':'the outside edge of panel 2','corner-nook':'the far end of panel 3','lantern-spire':'a clear outer edge of the tower base','skyline-bench':'the outside edge of panel 4','moon-court':'the open end of panel 1'};
-      advice.textContent='For '+kits.get(kit.value)+', use both included side clips on '+edge[kit.value]+'. Slide the plain ends around the two outer sockets just below the rods. Face the dots towards the expansion and press the bases together. Fit testing is underway. You can also use the pack separately.';
-    }else if(garden.value==='solo'){
-      advice.textContent='Build the pack on its own base. For two bases, join them with one link. Keep the spare link for a future garden.';
-    }else advice.textContent='Use the short link for expandable Alderwick terraces or the two prototype side clips for other kits. No replacement base needed.';
+    if(!kit.value){
+      advice.textContent=garden.value==='solo'?'All bases are included. No extra parts needed.':'Select a kit to find the two optional panels for joining. You can also place the pack alongside your garden.';
+      return;
+    }
+    function product(p){
+      const a=node('a',p.name);
+      a.href='storefront.html?product='+encodeURIComponent(p.id)+'&kit='+kit.value+'&from=expansions#product';
+      return a;
+    }
+    const docks=currentParts.filter(p=>p.category==='Kit docking panels'&&p.fits.includes(kit.value));
+    const grid=model=>product(currentParts.find(p=>p.model===model));
+    const steps=node('ol'),outer=node('li'),base=node('li');
+    outer.append('Swap one outer panel for ',product(docks[0]),' or ',product(docks[1]),'.');
+    base.append('Low Rise or Double Loft — replace Solo with ',grid('GridEye'),'.',node('br'),'Garden Steps or Twin Terraces — replace Post with ',grid('Through'),'.');
+    steps.append(outer,base);
+    advice.replaceChildren(node('strong','To connect to '+kits.get(kit.value)),steps,node('small','Both panels sold separately. D-shaped joints only. Fit testing underway.'));
   }
   const category=select('Part type',[['','All types'],...[...new Set(currentParts.map(p=>p.category))].map(c=>[c,c])]);
   const sort=select('Sort by',[['','Featured'],['name','Name A–Z'],['low','Price ↑'],['high','Price ↓']]);
@@ -60,8 +75,7 @@ export function partsBrowser({section,shopTile,node,button,packs}){
     if(!cache.has(p.id)){
       const tile=shopTile(catalogue.get(p.id));
       tile.dataset.part=p.id;
-      const fit=node('small',p.fits.length===kits.size?'Fits every kit':p.fits.map(id=>kits.get(id)).join(' · '));
-      if(p.model==='Link')fit.textContent='Alderwick Village · Starter with expansion panel';
+      const fit=node('small',partFit(p));
       fit.className='part-fit';tile.querySelector('h3').after(fit);
       cache.set(p.id,tile);
     }
@@ -87,9 +101,10 @@ export function partsBrowser({section,shopTile,node,button,packs}){
     const terms=clean(search.value).split(/\s+/);
     const rows=currentParts.filter(p=>{
       const n=p.fits.length;
+      if(scope==='shared'&&!n)return false;
       if(scope==='specific'&&n!==1||scope==='all'&&n!==kits.size||scope==='shared'&&(n===1||n===kits.size))return false;
-      if(kit.value&&!p.fits.includes(kit.value)||category.value&&category.value!==p.category)return false;
-      const text=clean([p.name,p.category,p.model,p.description,...p.fits.map(k=>kits.get(k))].join(' '));
+      if(kit.value&&!(kit.value==='custom'?p.custom:p.fits.includes(kit.value)||p.packs.includes(kit.value))||category.value&&category.value!==p.category)return false;
+      const text=clean([p.name,p.category,p.model,p.description,partFit(p),...p.fits.map(k=>kits.get(k))].join(' '));
       return terms.every(word=>text.includes(word));
     });
     if(sort.value)rows.sort((a,b)=>sort.value==='name'?a.name.localeCompare(b.name):(a.price-b.price)*(sort.value==='low'?1:-1));
@@ -107,7 +122,7 @@ export function partsBrowser({section,shopTile,node,button,packs}){
     const prev=button('← Previous',()=>jump(page-1)),next=button('Next →',()=>jump(page+1));
     prev.disabled=page<=1;next.disabled=page>=pages;
     pager.replaceChildren(prev,node('span',page+' / '+pages),next);
-    count.textContent=rows.length?(pages>1?(offset+1)+'–'+Math.min(offset+size,rows.length)+' of ':'')+rows.length+(rows.length===1?' part':' parts')+(kit.value?' for '+kits.get(kit.value):''):'No matches. Try another kit or clear filters.';
+    count.textContent=rows.length?(pages>1?(offset+1)+'–'+Math.min(offset+size,rows.length)+' of ':'')+rows.length+(rows.length===1?' part':' parts')+(kit.value?' for '+(kit.selectedOptions[0].text):''):'No matches. Try another kit or clear filters.';
     reset.hidden=!(kit.value||category.value||sort.value||scope||search.value);
     grid.replaceChildren(...rows.slice(offset,offset+size).map(card));
     for(const a of grid.querySelectorAll('a[href*="?product="]')){
@@ -127,6 +142,7 @@ export function partsBrowser({section,shopTile,node,button,packs}){
     }
     search.value=params.get('search')||'';
     scope=['all','shared','specific'].includes(params.get('scope'))?params.get('scope'):'';
+    if(sets&&!kits.has(kit.value))kit.value='';
     if(sets){scope='packs';category.value=sort.value=search.value='';}
     more.open=!sets&&!!(scope||category.value||sort.value);
     page=Math.max(1,parseInt(params.get('page'),10)||1);

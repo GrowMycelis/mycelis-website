@@ -16,7 +16,7 @@
 #parts .current-grid .product-controls>p{margin:0;font-weight:650}
 #parts .current-grid .item-preview{height:clamp(10rem,14vw,14rem);background:linear-gradient(155deg,#f6f5ec,#e8ecdf);border-radius:.75rem}
 .shop .item-preview>span{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
-.shop .item-preview>span>img[src*="parts-current"]{object-fit:contain;min-height:0;align-self:center;filter:drop-shadow(0 4px 3px #253e2620)}
+.shop .item-preview>span>img[src*="parts-fit"]{object-fit:contain;min-height:0;align-self:center;filter:drop-shadow(0 4px 3px #253e2620)}
 @media(max-width:850px){#parts .part-inputs{grid-template-columns:1fr 1fr}#parts .parts-filters button{font-size:.86rem;padding:.45rem .7rem}}
 @media(max-width:520px){#parts .part-inputs{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.4rem}#parts .part-inputs input{grid-column:span 2}#parts .part-inputs select:last-child{grid-column:span 2}#parts .part-tools{gap:.55rem}#parts .current-grid .item-preview{height:10rem}}
 #parts .expansions{margin-top:1rem}
@@ -34,3 +34,5 @@
 #parts .pack-price span{color:#284e31;background:#e3edd8;border-radius:2rem;padding:.3rem .65rem;font-size:.85rem;font-weight:650}
 #parts .expansions article>button{background:#31533c;color:white;border-radius:.55rem;min-height:3rem;font-weight:650}
 #parts .expansions article>button:hover{background:#213d2a}
+
+.shop .swatch.driftwood{background:#d3ac7e}.pack-fit ol{padding-left:1.3em;margin:.5em 0}.pack-fit li+li{margin-top:.5em}.pack-fit [role=status]{line-height:1.5}

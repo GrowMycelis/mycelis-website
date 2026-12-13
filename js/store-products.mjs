@@ -1,7 +1,7 @@
 // Customer catalogue from the design packing lists. Prices in NZ cents.
 import {unitPrices,kitPrices,familyOf} from './retail.mjs?v=starter249';
-import {currentParts} from './current-parts.mjs?v=starter249';
-import {gardenKits} from './garden-kits.mjs?v=starter249';
+import {currentParts} from './current-parts.mjs?v=fit26';
+import {gardenKits} from './garden-kits.mjs?v=fit26';
 export const products = [
   {
     "id": "starter",
@@ -851,6 +851,6 @@ products.unshift(...gardenKits);
 for(const part of currentParts){
   const existing=products.find(p=>p.id===part.id);
   if(existing)Object.assign(existing,part);
-  else products.push({...part,group:'Parts',variant:'',unit:'1 piece',stock:null,status:'Awaiting validation'});
+  else products.push({...part,group:'Parts',variant:part.fixedFinish||'',unit:'1 piece',stock:null,status:'Awaiting validation'});
 }
-export const partIds=currentParts.map(p=>p.id);
+export const partIds=currentParts.filter(p=>!p.fixedFinish).map(p=>p.id);

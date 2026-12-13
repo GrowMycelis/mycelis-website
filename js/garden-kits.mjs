@@ -13,12 +13,12 @@ export const gardenKits = [
     "darkImage": "assets/garden-layouts/half-landing-dark.webp",
     "contents": [
       [
-        "Left base panel · 1",
+        "Left base panel",
         "sage",
         1
       ],
       [
-        "Starter right panel · 2",
+        "Right base panel",
         "sage",
         1
       ],
@@ -33,9 +33,19 @@ export const gardenKits = [
         2
       ],
       [
+        "Removable growing tray",
+        "chalk",
+        1
+      ],
+      [
+        "Removable growing tray",
+        "sage",
+        1
+      ],
+      [
         "40 mm support rod",
         "driftwood",
-        2
+        4
       ],
       [
         "80 mm support rod",
@@ -43,14 +53,9 @@ export const gardenKits = [
         4
       ],
       [
-        "Growing tray",
-        "chalk",
-        1
-      ],
-      [
-        "Growing tray",
-        "sage",
-        1
+        "Timber socket plug",
+        "driftwood",
+        10
       ],
       [
         "Seed mat",
@@ -95,6 +100,11 @@ export const gardenKits = [
         1
       ],
       [
+        "Removable growing tray",
+        "chalk",
+        1
+      ],
+      [
         "Cradle shelf rail",
         "sage",
         2
@@ -105,24 +115,24 @@ export const gardenKits = [
         1
       ],
       [
+        "Removable growing tray",
+        "grey",
+        1
+      ],
+      [
+        "Removable growing tray",
+        "sage",
+        1
+      ],
+      [
         "80 mm support rod",
         "driftwood",
         4
       ],
       [
-        "Growing tray",
-        "black",
-        1
-      ],
-      [
-        "Growing tray",
-        "grey",
-        1
-      ],
-      [
-        "Growing tray",
-        "sage",
-        1
+        "Timber socket plug",
+        "driftwood",
+        6
       ],
       [
         "Seed mat",
@@ -147,38 +157,53 @@ export const gardenKits = [
     "darkImage": "assets/garden-layouts/lantern-spire-dark.webp",
     "contents": [
       [
-        "Tower base",
-        "charcoal",
+        "Left base panel",
+        "sage",
         1
       ],
       [
-        "Landing base",
-        "charcoal",
+        "Right base panel",
+        "sage",
         1
+      ],
+      [
+        "Removable growing tray",
+        "chalk",
+        2
       ],
       [
         "Middle stem shelf",
-        "charcoal",
+        "sage",
         1
       ],
       [
         "Cradle shelf rail",
-        "charcoal",
+        "sage",
         3
       ],
       [
         "Fern balcony",
-        "charcoal",
+        "sage",
         3
       ],
       [
+        "Removable growing tray",
+        "sage",
+        1
+      ],
+      [
         "Upper stem shelf",
-        "charcoal",
+        "sage",
+        1
+      ],
+      [
+        "Removable growing tray",
+        "grey",
         1
       ],
       [
         "Branch shelf",
-        "charcoal",
+        "sage",
         1
       ],
       [
@@ -189,7 +214,7 @@ export const gardenKits = [
       [
         "40 mm support rod",
         "driftwood",
-        2
+        4
       ],
       [
         "Small lantern pod",
@@ -202,19 +227,9 @@ export const gardenKits = [
         1
       ],
       [
-        "Growing tray",
-        "chalk",
-        2
-      ],
-      [
-        "Growing tray",
-        "sage",
-        1
-      ],
-      [
-        "Growing tray",
-        "grey",
-        1
+        "Timber socket plug",
+        "driftwood",
+        10
       ],
       [
         "Seed mat",
@@ -239,54 +254,54 @@ export const gardenKits = [
     "darkImage": "assets/garden-layouts/skyline-bench-dark.webp",
     "contents": [
       [
-        "Left base panel · 1",
-        "charcoal",
+        "Left base panel",
+        "sage",
         1
       ],
       [
-        "Skyline Bench · Panel 2 · inner left",
-        "charcoal",
+        "Skyline Bench · Panels 2 or 3",
+        "sage",
+        2
+      ],
+      [
+        "Right base panel",
+        "sage",
         1
       ],
       [
-        "Skyline Bench · Panel 3 · inner right",
-        "charcoal",
-        1
-      ],
-      [
-        "Skyline Bench · Panel 4 · right",
-        "charcoal",
-        1
+        "Removable growing tray",
+        "chalk",
+        2
       ],
       [
         "Eave branch shelf",
-        "charcoal",
+        "sage",
         2
       ],
       [
         "Cradle shelf rail",
-        "charcoal",
+        "sage",
         4
       ],
       [
         "Shell balcony",
-        "charcoal",
+        "sage",
         4
       ],
       [
-        "Branch shelf",
-        "charcoal",
+        "Removable growing tray",
+        "sage",
         2
       ],
       [
-        "80 mm support rod",
-        "driftwood",
-        10
+        "Branch shelf",
+        "sage",
+        2
       ],
       [
-        "40 mm support rod",
-        "driftwood",
-        8
+        "Removable growing tray",
+        "grey",
+        2
       ],
       [
         "Low bench · 40 mm",
@@ -295,7 +310,7 @@ export const gardenKits = [
       ],
       [
         "Rod dock",
-        "charcoal",
+        "sage",
         4
       ],
       [
@@ -304,19 +319,19 @@ export const gardenKits = [
         1
       ],
       [
-        "Growing tray",
-        "black",
-        2
+        "80 mm support rod",
+        "driftwood",
+        12
       ],
       [
-        "Growing tray",
-        "sage",
-        2
+        "40 mm support rod",
+        "driftwood",
+        12
       ],
       [
-        "Growing tray",
-        "grey",
-        2
+        "Timber socket plug",
+        "driftwood",
+        18
       ],
       [
         "Seed mat",
@@ -341,9 +356,9 @@ export const gardenKits = [
     "darkImage": "assets/garden-layouts/moon-court-dark.webp",
     "contents": [
       [
-        "Moon Court · Panel 1 · front left",
+        "Moon Court · Panels 1 or 7",
         "sage",
-        1
+        2
       ],
       [
         "Moon Court · Panel 2 · middle left",
@@ -371,11 +386,6 @@ export const gardenKits = [
         1
       ],
       [
-        "Moon Court · Panel 7 · front right",
-        "sage",
-        1
-      ],
-      [
         "Eave branch shelf",
         "sage",
         1
@@ -391,6 +401,11 @@ export const gardenKits = [
         2
       ],
       [
+        "Removable growing tray",
+        "chalk",
+        4
+      ],
+      [
         "Eave cradle",
         "sage",
         1
@@ -401,19 +416,39 @@ export const gardenKits = [
         3
       ],
       [
+        "Removable growing tray",
+        "sage",
+        2
+      ],
+      [
+        "Removable growing tray",
+        "grey",
+        1
+      ],
+      [
         "Branch shelf",
         "sage",
         1
       ],
       [
+        "120 mm moon rod",
+        "driftwood",
+        4
+      ],
+      [
+        "160 mm moon rod",
+        "driftwood",
+        4
+      ],
+      [
         "80 mm support rod",
         "driftwood",
-        16
+        4
       ],
       [
         "40 mm support rod",
         "driftwood",
-        9
+        5
       ],
       [
         "Rod dock",
@@ -461,19 +496,9 @@ export const gardenKits = [
         1
       ],
       [
-        "Growing tray",
-        "chalk",
-        4
-      ],
-      [
-        "Growing tray",
-        "sage",
-        2
-      ],
-      [
-        "Growing tray",
-        "grey",
-        1
+        "Timber socket plug",
+        "driftwood",
+        18
       ],
       [
         "Seed mat",
@@ -496,56 +521,96 @@ export const gardenKits = [
     "description": "Timber arches, rooftop gardens and turreted walls form a connected treehouse village.",
     "image": "assets/garden-layouts/alderwick-crown-light.webp",
     "darkImage": "assets/garden-layouts/alderwick-crown-dark.webp",
-    "imageCaption": "Crown of the Alder · 56 pieces",
+    "imageCaption": "Crown of the Alder · 78 pieces including 22 plugs",
     "contents": [
       [
-        "Expandable 1×1 terrace",
-        "charcoal",
-        10
+        "Alderwick · centre terrace",
+        "sage",
+        1
+      ],
+      [
+        "Alderwick · left terrace",
+        "sage",
+        1
+      ],
+      [
+        "Alderwick · right terrace",
+        "sage",
+        1
+      ],
+      [
+        "Alderwick · front left terrace",
+        "sage",
+        1
+      ],
+      [
+        "Alderwick · rear right terrace",
+        "sage",
+        1
+      ],
+      [
+        "Alderwick raised terrace",
+        "sage",
+        5
       ],
       [
         "Alderwick orchard roof",
-        "charcoal",
+        "sage",
         3
       ],
       [
+        "Removable growing tray",
+        "chalk",
+        5
+      ],
+      [
+        "Removable growing tray",
+        "sage",
+        3
+      ],
+      [
+        "Removable growing tray",
+        "grey",
+        2
+      ],
+      [
         "Cloister vault",
-        "charcoal",
+        "sage",
         4
       ],
       [
         "Branch gallery",
-        "charcoal",
+        "sage",
         4
       ],
       [
-        "Crown grille",
-        "charcoal",
+        "Arched crown canopy",
+        "sage",
         1
       ],
       [
         "Spiral turret",
-        "charcoal",
+        "sage",
         1
       ],
       [
         "Stair landing",
-        "charcoal",
+        "sage",
         2
       ],
       [
         "Covered way",
-        "charcoal",
+        "sage",
         2
       ],
       [
         "Arcade bridge",
-        "charcoal",
+        "sage",
         3
       ],
       [
         "Moss path",
-        "charcoal",
+        "sage",
         2
       ],
       [
@@ -584,19 +649,9 @@ export const gardenKits = [
         2
       ],
       [
-        "Growing tray",
-        "black",
-        5
-      ],
-      [
-        "Growing tray",
-        "sage",
-        3
-      ],
-      [
-        "Growing tray",
-        "grey",
-        2
+        "Timber socket plug",
+        "driftwood",
+        22
       ],
       [
         "Seed mat",
