@@ -21,7 +21,8 @@
       const width = g.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
       const min = g.matches('.home-route-tiles') ? 5 : g.matches('.kit-varieties,.crop-gallery,.garden-refill-grid') ? 9 : g.matches('[data-optional-mats],.kit-items,.taste-cycle') ? 11 : 14;
-      const limit = Math.max(1, Math.min(n, n===4 ? 2 : n>=10 ? 4 : 3, Math.floor((width+gap)/(min*rem+gap))));
+      const cap = Number(style.getPropertyValue('--card-limit')) || (n>=10 ? 4 : 3);
+      const limit = Math.max(1, Math.min(n, n===4 ? 2 : cap, Math.floor((width+gap)/(min*rem+gap))));
       const rows = Math.ceil(n/limit), base = Math.floor(n/rows), extra = n%rows;
       const cols = base + Number(extra>0);
       if (!g.classList.contains('balanced-grid')) g.classList.add('balanced-grid');
