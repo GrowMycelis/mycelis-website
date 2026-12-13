@@ -1,7 +1,7 @@
-import {expansionPacks} from './expansion-packs.mjs?v=fit26';
+import {expansionPacks} from './expansion-packs.mjs?v=square1';
 import {designComponents} from './garden-components.mjs';
-import {products,partIds as coloured} from './store-products.mjs?v=fit26';
-import {currentParts} from './current-parts.mjs?v=fit26';
+import {products,partIds as coloured} from './store-products.mjs?v=square1';
+import {currentParts} from './current-parts.mjs?v=square1';
 const currentByName=new Map(currentParts.map(p=>[p.name,p.id]));
 import {packPolicy,packQuote} from './pack-pricing.mjs?v=harvest2';
 import {validate,finishes} from './modular-catalog.mjs?v=15';

@@ -1,4 +1,4 @@
-import {currentParts} from './current-parts.mjs?v=fit26';
+import {currentParts} from './current-parts.mjs?v=square1';
 
 const byModel=new Map(currentParts.map(part=>[part.model,part]));
 const finish={Tray:'chalk',Tall:'driftwood',Short:'driftwood',TimberPlug:'driftwood'};
@@ -20,7 +20,7 @@ function pack(slug,name,price,heights,description){
     pieces+=n;
   }
   return {id:'expand-'+slug,name,price,heights,description,loose,pieces,parts,contents,
-    positions:counts.Tray,image:'assets/parts-fit/'+slug+'.webp',
+    positions:counts.Tray,image:'assets/parts-fit/'+slug+'.webp?v=square1',
     group:'Expansion parts',variant:'',stock:null,status:'Awaiting validation'};
 }
 export const expansionPacks=[

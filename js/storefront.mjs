@@ -1,15 +1,16 @@
-import {partsBrowser,partFit} from './parts-browser.mjs?v=aisles1';
+import {terraceAliases} from './current-parts.mjs?v=square1';
+import {partsBrowser,partFit} from './parts-browser.mjs?v=square1';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
-import {products} from './store-products.mjs?v=fit26';
-import {catalogue,quoteStore,kitSku,varieties} from './store-quote.mjs?v=fit26';
-import {add,cart,change} from './store-cart.mjs?v=fit26';
+import {products} from './store-products.mjs?v=square1';
+import {catalogue,quoteStore,kitSku,varieties} from './store-quote.mjs?v=square1';
+import {add,cart,change} from './store-cart.mjs?v=square1';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=harvest2';
 import {commerce} from './retail.mjs';
 import {alternatives} from './alternate-builds.mjs?v=orca56';
 
-import {mixControls,coloured} from './mix-controls.mjs?v=fit26';
-import {expansionPacks} from './expansion-packs.mjs?v=fit26';
+import {mixControls,coloured} from './mix-controls.mjs?v=square1';
+import {expansionPacks} from './expansion-packs.mjs?v=square1';
 import {matchedKit} from './kit-layouts.mjs';
 const find=s=>document.querySelector(s);
 const node=(tag,text)=>Object.assign(document.createElement(tag),text==null?{}:{textContent:text});
@@ -79,7 +80,7 @@ function photo(p){
     const dark=Object.assign(node('img'),{src:p.darkImage,alt:'',loading:'lazy'});
     frame.append(light,dark);return frame;
   }
-  if(p.model)return Object.assign(node('img'),{src:'assets/parts-fit/'+p.model+'-'+(p.fixedFinish||p.variant||'chalk')+'.webp',alt:name(p),loading:'lazy'});
+  if(p.model)return Object.assign(node('img'),{src:'assets/parts-fit/'+p.model+'-'+(p.fixedFinish||p.variant||'chalk')+'.webp?v=square1',alt:name(p),loading:'lazy'});
   if(p.heights)return Object.assign(node('img'),{src:p.image,alt:p.name,loading:'lazy'});
   if(p.parts)return photo(catalogue.get(Object.keys(p.parts)[0]));
   if(cadParts.has(p.base||p.id))return Object.assign(node('img'),{src:'assets/parts-cad/'+(p.base||p.id)+'.webp',alt:'CAD rendering of '+name(p),loading:'lazy'});
@@ -588,7 +589,7 @@ if(find('.shop')){
     if(a&&a.hash===location.hash){e.preventDefault();visit(a.hash.slice(1));}
   });
   const requestedId=new URL(location.href).searchParams.get('product');
-  const id=requestedId==='starter'?'half-landing':requestedId;
+  const id=requestedId==='starter'?'half-landing':terraceAliases.includes(requestedId?.split('::')[0])?requestedId.replace(/^[^:]+/,'part-garden-terrace'):requestedId;
   const product=catalogue.get(id);
   if(product?.group==='Seed mats'&&location.hash==='#product')location.replace(url(product));
   else if(product&&!product.held&&product.group!=='Seed mats')productPage(product);

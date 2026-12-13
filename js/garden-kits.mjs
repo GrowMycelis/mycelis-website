@@ -524,34 +524,9 @@ export const gardenKits = [
     "imageCaption": "Crown of the Alder · 78 pieces including 22 plugs",
     "contents": [
       [
-        "Alderwick · centre terrace",
+        "Alderwick universal terrace",
         "sage",
-        1
-      ],
-      [
-        "Alderwick · left terrace",
-        "sage",
-        1
-      ],
-      [
-        "Alderwick · right terrace",
-        "sage",
-        1
-      ],
-      [
-        "Alderwick · front left terrace",
-        "sage",
-        1
-      ],
-      [
-        "Alderwick · rear right terrace",
-        "sage",
-        1
-      ],
-      [
-        "Alderwick raised terrace",
-        "sage",
-        5
+        10
       ],
       [
         "Alderwick orchard roof",
