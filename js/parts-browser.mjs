@@ -21,29 +21,35 @@ export function partsBrowser({section,shopTile,node,button,packs}){
     return menu;
   }
   const kit=select('Filter by kit',[['','All kits & packs'],...kits,...packNames.map(k=>[k,k]),['custom','Custom grids']]);
-  const fitBox=node('div'),fitLabel=node('label','Which garden do you have?');
-  const garden=select('Expansion pack fit',[['','Compare kits'],...kits,['solo','No kit yet']]);
+  const fitBox=node('div'),fitLabel=node('label','Connecting to a garden?');
+  const garden=select('Expansion pack fit',[['','Choose a kit'],...kits,['solo','No kit yet']]);
   const advice=node('div');advice.setAttribute('role','status');
   fitBox.className='pack-fit';fitLabel.append(garden);fitBox.append(fitLabel,advice);packs.lastElementChild.before(fitBox);
-  garden.onchange=()=>{kit.value=garden.value==='solo'?'':garden.value;render();};
+  garden.onchange=()=>{
+    const url=new URL(location.href);
+    url.searchParams.set('setup',garden.value);
+    history.replaceState(history.state,'',url.pathname+url.search+'#expansions');
+    showFit();
+  };
   function showFit(){
-    garden.value=kit.value||(garden.value==='solo'?'solo':'');
-    if(!kit.value){
+    const selected=garden.value==='solo'?'':garden.value;
+    advice.hidden=!garden.value;
+    if(!selected){
       advice.textContent=garden.value==='solo'?'All bases are included. No extra parts needed.':'Select a kit to find the two optional panels for joining. You can also place the pack alongside your garden.';
       return;
     }
     function product(p){
       const a=node('a',p.name);
-      a.href='storefront.html?product='+encodeURIComponent(p.id)+'&kit='+kit.value+'&from=expansions#product';
+      a.href='storefront.html?product='+encodeURIComponent(p.id)+'&kit='+selected+'&from=expansions#product';
       return a;
     }
-    const docks=currentParts.filter(p=>p.category==='Kit docking panels'&&p.fits.includes(kit.value));
+    const docks=currentParts.filter(p=>p.category==='Kit docking panels'&&p.fits.includes(selected));
     const grid=model=>product(currentParts.find(p=>p.model===model));
     const steps=node('ol'),outer=node('li'),base=node('li');
     outer.append('Swap one outer panel for ',product(docks[0]),' or ',product(docks[1]),'.');
     base.append('Low Rise or Double Loft — replace Solo with ',grid('GridEye'),'.',node('br'),'Garden Steps or Twin Terraces — replace Post with ',grid('Through'),'.');
     steps.append(outer,base);
-    advice.replaceChildren(node('strong','To connect to '+kits.get(kit.value)),steps,node('small','Both panels sold separately. D-shaped joints only. Fit testing underway.'));
+    advice.replaceChildren(node('strong','To connect to '+kits.get(selected)),steps,node('small','Both panels sold separately. D-shaped joints only. Fit testing underway.'));
   }
   const category=select('Part type',[['','All types'],...[...new Set(currentParts.map(p=>p.category))].map(c=>[c,c])]);
   const sort=select('Sort by',[['','Featured'],['name','Name A–Z'],['low','Price ↑'],['high','Price ↓']]);
@@ -62,7 +68,7 @@ export function partsBrowser({section,shopTile,node,button,packs}){
     page=n;render(true);
     count.tabIndex=-1;count.focus({preventScroll:true});tools.scrollIntoView({block:'start'});
   }
-  section.append(tools,grid,pager,packs);
+  section.append(tools,grid,pager);
   let scope='';
   for(const [id,label] of [['','Any fit'],['all','Fits every kit'],['shared','Shared by kits'],['specific','Kit-specific']]){
     const b=button(label,()=>{
@@ -84,20 +90,20 @@ export function partsBrowser({section,shopTile,node,button,packs}){
   const clean=s=>s.toLowerCase().replaceAll('cresent','crescent').replace(/[-·×]/g,' ').trim();
   function render(keepPage){
     if(keepPage!==true)page=1;
-    const sets=scope==='packs';
+
     const params=new URLSearchParams();
-    if(sets&&garden.value==='solo'&&!kit.value)params.set('setup','solo');
-    for(const [key,value] of Object.entries({kit:kit.value,type:category.value,sort:sort.value,search:search.value,scope:sets?'':scope})){
+    if(garden.value||kit.value)params.set('setup',garden.value);
+    for(const [key,value] of Object.entries({kit:kit.value,type:category.value,sort:sort.value,search:search.value,scope})){
       if(value)params.set(key,value);
     }
     function saveFilters(){
-      if(['#parts','#expansions'].includes(location.hash)){
-        history.replaceState(history.state,'',location.pathname+(params.size?'?'+params:'')+location.hash);
+      if(!entering){
+        history.replaceState(history.state,'',location.pathname+(params.size?'?'+params:'')+'#individual-parts');
       }
     }
-    grid.hidden=sets;packs.hidden=!sets;tools.hidden=pager.hidden=sets;
+
     for(const b of filters.children)b.setAttribute('aria-pressed',String(scope===b.dataset.scope));
-    if(sets){saveFilters();showFit();return;}
+
     const terms=clean(search.value).split(/\s+/);
     const rows=currentParts.filter(p=>{
       const n=p.fits.length;
@@ -133,19 +139,21 @@ export function partsBrowser({section,shopTile,node,button,packs}){
     }
   }
   search.oninput=kit.onchange=sort.onchange=category.onchange=render;
-  return function enter(sets){
+  let entering=false;
+  return function enter(){
+    entering=true;
     const params=new URLSearchParams(location.search);
-    garden.value=params.get('setup')==='solo'?'solo':'';
+    const chosen=params.get('setup')??params.get('kit');
+    garden.value=chosen==='solo'||kits.has(chosen)?chosen:'';
+    showFit();
     for(const [key,menu] of [['kit',kit],['type',category],['sort',sort]]){
       const value=params.get(key);
       menu.value=[...menu.options].some(o=>o.value===value)?value:'';
     }
     search.value=params.get('search')||'';
     scope=['all','shared','specific'].includes(params.get('scope'))?params.get('scope'):'';
-    if(sets&&!kits.has(kit.value))kit.value='';
-    if(sets){scope='packs';category.value=sort.value=search.value='';}
-    more.open=!sets&&!!(scope||category.value||sort.value);
+    more.open=!!(scope||category.value||sort.value);
     page=Math.max(1,parseInt(params.get('page'),10)||1);
-    render(true);
+    render(true);entering=false;
   };
 }

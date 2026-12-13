@@ -30,11 +30,11 @@
 <link rel="stylesheet" href="css/modular-store.css?v=5">
 
     <link rel="stylesheet" href="css/garden-extras.css">
-    <script type="module" src="js/storefront.mjs?v=fit26"></script>
+    <script type="module" src="js/storefront.mjs?v=aisles1"></script>
 <link rel="stylesheet" href="css/shop-visual.css?v=4">
 <link rel="stylesheet" href="css/header-cart.css?v=badge1">
 <link rel="stylesheet" href="css/kitchen.css?v=2">
-<script type="module" src="js/discovery-events.mjs"></script><link rel="stylesheet" href="css/shop-journey.css?v=inline-next"><link rel="stylesheet" href="css/site-clarity.css?v=refill-link"><link rel="stylesheet" href="css/balanced-grid.css"><script src="js/balanced-grid.js" defer></script><link rel="stylesheet" href="css/item-preview.css?v=accessories1"><link rel="stylesheet" href="css/kit-finishes.css"><link rel="stylesheet" href="css/current-parts.css?v=fit26"><link rel="stylesheet" href="css/cart.css?v=packcount1"><link rel="stylesheet" href="css/shop-flow.css?v=journeys1"><link rel="stylesheet" href="css/navigation.css"><link rel="stylesheet" href="css/cart-feedback.css?v=leaf1"><script type="module" src="js/cart-feedback.mjs?v=leaf1"></script><link rel="stylesheet" href="css/shopping-layout.css?v=1"></head>
+<script type="module" src="js/discovery-events.mjs"></script><link rel="stylesheet" href="css/shop-journey.css?v=inline-next"><link rel="stylesheet" href="css/site-clarity.css?v=refill-link"><link rel="stylesheet" href="css/balanced-grid.css"><script src="js/balanced-grid.js" defer></script><link rel="stylesheet" href="css/item-preview.css?v=accessories1"><link rel="stylesheet" href="css/kit-finishes.css"><link rel="stylesheet" href="css/current-parts.css?v=fit26"><link rel="stylesheet" href="css/cart.css?v=packcount1"><link rel="stylesheet" href="css/shop-flow.css?v=journeys1"><link rel="stylesheet" href="css/navigation.css"><link rel="stylesheet" href="css/cart-feedback.css?v=leaf1"><script type="module" src="js/cart-feedback.mjs?v=leaf1"></script><link rel="stylesheet" href="css/shopping-layout.css?v=aisles1"></head>
   <body class="page-home">
     <a class="skip-link" href="#main">Skip to content</a>
 
@@ -57,11 +57,16 @@
       <section id="product" hidden></section>
       <section id="kits" hidden><h2>Choose your garden</h2><p>Each kit comes with trays and seed mats. Choose a garden, then pick the varieties included in its price.</p><div class="kit-grid" data-store-kits></div></section>
       <section id="kit-mats" hidden><h2>Choose your included mats</h2><p>Each pack has three mats of one variety. Choose your mix below. Changes save to your cart automatically.</p><div data-included></div><a class="go-cart" href="#cart">Review cart →</a></section>
-      <nav class="departments" aria-label="Shop departments" hidden>
-        <a href="storefront.html#parts">Parts</a><a href="storefront.html#expansions">Expansion packs</a><a href="storefront.html#accessories">Accessories</a>
-      </nav>
-      <section id="parts" hidden><h2>Individual parts</h2></section>
-      <section id="accessories" hidden><h2>Accessories</h2></section>
+      <section id="parts" hidden aria-label="Parts and expansions">
+        <nav class="departments" aria-label="Shop departments">
+          <a href="#expansions"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3 12h8v3H3z M13 5h8v3h-8z M4 15v5m6-5v5m4-12v12m6-12v12M2 20h20M17 2v3m-2-1h4"/></svg>Expansion packs</a>
+          <a href="#accessories"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M8 3h10v3h-4v3h-4V6H8z M6 4h2m0 5 2-3m0 3h4l2 4v7q0 1-1 1H9q-1 0-1-1v-7z M8 15h8M4 3H3m1 3H3"/></svg>Accessories</a>
+          <a href="#individual-parts"><svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"><path d="M3 7l9-4 9 4-9 4z M3 7v4l9 4 9-4V7M3 15v2l9 4 9-4v-2M12 11v4"/></svg>Individual parts</a>
+        </nav>
+        <section id="expansions" class="expansions"><h2>Expansion packs</h2></section>
+        <section id="accessories"><h2>Accessories</h2><p>Label your crops or pick up a spare sprayer.</p></section>
+        <section id="individual-parts"><h2>Individual parts</h2></section>
+      </section>
       <section id="cart" hidden tabindex="-1"><div class="cart-head"><h2>Your cart</h2><a href="#kits">Continue shopping</a></div><div data-cart></div></section>
     </main>
     <footer class="site-footer">
