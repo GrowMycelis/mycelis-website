@@ -1,3 +1,5 @@
+import { loadVideo } from './video-quality.mjs'
+
 const box = document.querySelector('.assembly')
 const stage = box.querySelector('.assembly-stage')
 const labels = stage.querySelector('.assembly-parts')
@@ -14,7 +16,7 @@ const preload = new IntersectionObserver(([entry]) => {
   if (!entry.isIntersecting) return
   preload.disconnect()
   film.addEventListener('loadedmetadata', start, {once:true})
-  film.src = new URL('../assets/home/low-rise-1080p.mp4', import.meta.url)
+  loadVideo(film, 'low-rise-1080p.mp4', 'low-rise')
 }, {rootMargin:'350px'})
 preload.observe(box)
 
