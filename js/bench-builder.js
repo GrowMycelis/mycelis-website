@@ -22,7 +22,7 @@ const presets = {
   starter:[tile(1,1,0),tile(2,1,0)],
   expanded:[tile(1,1,0),tile(2,1,0),tile(1,2,0,''),tile(2,2,0,'')],
   trays:[tile(1,1,0,''),tile(2,1,0,'')],
-  playground:[tile(1,1,0,'broccoli'),tile(1,2,0,'radish-rambo','clay'),tile(2,1,1,'tasty-tendrils-pea','sage')]
+  playground:[tile(1,1,0,'broccoli'),tile(1,2,0,'radish-rambo','clay'),tile(2,1,1,'cress-moss','sage')]
 };
 const storage = embedded?'studio-classic-v1':'mycelis-baseplate-1';
 const defaultSize=4;
@@ -229,7 +229,7 @@ document.querySelectorAll('[data-preset]').forEach(a=>a.onclick=e=>{
   e.preventDefault();resetPlacement();remember();columns=rows=defaultSize;garden=new Map(presets[a.dataset.preset]);motion=null;save();refresh();builder.scrollIntoView();find('[data-turn]').focus({preventScroll:true});
 });
 const sprites=new Map(), photographs=new Map();
-const seedlingCutouts=new Set(['broccoli','radish-rambo','tasty-tendrils-pea']);
+const seedlingCutouts=new Set(['broccoli','radish-rambo']);
 function foliage(slug){
   if(!seedlingCutouts.has(slug))return null;
   if(!photographs.has(slug)){

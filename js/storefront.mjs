@@ -65,17 +65,11 @@ const cadParts=new Set([
   "treehouse-base-panel-tail-extension",
   "universal-support-rod",
   "variety-tag-amaranth-garnet-red",
-  "variety-tag-basil-sweet-genovese",
   "variety-tag-broccoli-for-micros",
-  "variety-tag-bulls-blood-beet",
-  "variety-tag-coriander-picante",
   "variety-tag-dark-dragon-pak-choi",
   "variety-tag-moss-curled-cress",
   "variety-tag-purple-kohlrabi",
   "variety-tag-radish-rambo",
-  "variety-tag-spinach-santana-f1",
-  "variety-tag-sunflower",
-  "variety-tag-tasty-tendrils-pea"
 ]);
 function photo(p){
   if(p.id==='spray-bottle')return Object.assign(node('img'),{src:'assets/accessories/trigger-120.webp',alt:'Illustration of a clear 120 ml bottle with a mini trigger',loading:'lazy'});
@@ -264,10 +258,10 @@ function renderSeedStep(c,q){
      summary?.focus({preventScroll:true});
      summary?.scrollIntoView({block:'nearest',behavior:'instant'});
    }
-   if(new Set(ordered).size<ordered.length){
-     const pick=button('Give each pack a different variety',()=>{
+   if(new Set(ordered).size<Math.min(ordered.length,Object.keys(varieties).length)){
+     const pick=button(ordered.length>Object.keys(varieties).length?'Try all varieties':'Give each pack a different variety',()=>{
        const spare=Object.keys(varieties).filter(k=>!ordered.includes(k));
-       saveMix(ordered.map((k,i)=>ordered.indexOf(k)===i?k:spare.shift()),0);
+       saveMix(ordered.map((k,i)=>ordered.indexOf(k)===i?k:(spare.shift()??k)),0);
      });
      pick.className='mix-suggestion';
      box.append(pick);
@@ -288,6 +282,10 @@ function renderCart(){
   const expanded=target.querySelector('[data-expansion]')?.open;
   let c;
   try{c=cart();}catch{target.replaceChildren(node('p','Your saved cart could not be opened.'),button('Start a new cart',()=>{localStorage.removeItem('mycelis-store-cart-v1');renderCart();}));return;}
+  if(sessionStorage.getItem('mycelis-mats-changed')){
+    notice('Some saved varieties are unavailable. We removed those mats and labels. Please review your kit choices before checkout.');
+    sessionStorage.removeItem('mycelis-mats-changed');
+  }
   if(sessionStorage.getItem('mycelis-retired-set')){notice('A discontinued item was removed. Your other selections are still in your cart.');sessionStorage.removeItem('mycelis-retired-set');}
   const q=quoteStore(c);
   const order={items:c.items||{},rural:q.rural};
@@ -529,8 +527,10 @@ function renderCart(){
     location.assign(url);
   });
   checkout.className='cart-action';
-  checkout.disabled=!!bill.held.length||!amount;
-  if(checkout.disabled)summary.append(node('p','Remove unavailable items to continue.'));
+  const needsMix=bill.lines.some(({id})=>catalogue.get(id).group==='Growing kits'&&!catalogue.get(id).kitId);
+  checkout.disabled=needsMix||!!bill.held.length||!amount;
+  if(needsMix)summary.append(link('Choose your included seed mats to continue →','#kit-mats'));
+  else if(checkout.disabled)summary.append(node('p','Remove unavailable items to continue.'));
   summary.append(node('small','Testers need a password. No payment or shipment.'),checkout,link('Join the launch waitlist →','index.html#waitlist'));
 }
 if(find('.shop')){

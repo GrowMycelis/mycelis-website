@@ -1,4 +1,5 @@
-import {quoteStore} from './store-quote.mjs?v=accessories1';
+import {varieties as crops} from './modular-catalog.mjs?v=15';
+import {quoteStore,catalogue} from './store-quote.mjs?v=accessories1';
 const key='mycelis-store-cart-v1';
 const empty=()=>({items:{},gardens:[]});
 export function cart(){
@@ -8,6 +9,25 @@ export function cart(){
   let changed=false;
   if(Object.hasOwn(value,'gifts')){delete value.gifts;changed=true;}
   for(const id of Object.keys(value.items||{}))if(['greenhouse','conservatory','watering-bottle'].includes(id)||/^exp-[0-5]-/.test(id)){delete value.items[id];changed=true;sessionStorage.setItem('mycelis-retired-set','1');}
+  let revised=false;
+  for(const id of Object.keys(value.items||{})){
+    if(catalogue.get(id))continue;
+    if(id.startsWith('garden~')){
+      const base=id.split('~')[1];
+      if(catalogue.get(base)?.group!=='Growing kits')continue;
+      value.items[base]=(value.items[base]||0)+value.items[id];
+    }else if(!/^(microgreen-seed-mats|variety-tag)-/.test(id))continue;
+    delete value.items[id];
+    revised=true;
+  }
+  for(const layout of value.gardens||[])for(const [,tray] of layout.trays||[]){
+    if(tray.crop&&!crops.includes(tray.crop)){tray.crop='';revised=true;}
+  }
+  if(revised){
+    changed=true;
+    sessionStorage.setItem('mycelis-mats-changed','1');
+    if(!Object.keys(value.items).length&&!value.gardens?.length)delete value.rural;
+  }
   if(value.owned?.['retaining-tray-holder']){
     const {required}=quoteStore({...value,owned:{}}),id='retaining-tray-holder';
     if(value.owned[id]>(required[id]||0)){if(required[id])value.owned[id]=required[id];else delete value.owned[id];changed=true;}

@@ -13,7 +13,7 @@ export function bundleSku(index,items){
 }
 // Stable codes keep saved carts and checkout links readable across catalogue reordering.
 export const varieties=Object.fromEntries(Object.entries({
- br:'broccoli-for-micros',ra:'radish-rambo',pe:'tasty-tendrils-pea',pa:'dark-dragon-pak-choi',ko:'purple-kohlrabi',cr:'moss-curled-cress',su:'sunflower',co:'coriander-picante',ba:'basil-sweet-genovese',be:'bulls-blood-beet',sp:'spinach-santana-f1',am:'amaranth-garnet-red'
+ br:'broccoli-for-micros',ra:'radish-rambo',pa:'dark-dragon-pak-choi',ko:'purple-kohlrabi',cr:'moss-curled-cress',am:'amaranth-garnet-red'
 }).map(([code,slug])=>[code,'microgreen-seed-mats-'+slug]));
 export const kitSku=(base,finish,codes)=>['garden',base,finish,[...codes].sort().join('.')].join('~');
 class Catalogue extends Map{

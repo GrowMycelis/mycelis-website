@@ -7,15 +7,9 @@ export const finishes=['chalk','sage','clay','ochre','graphite'];
 export const crops = [
   ['Broccoli for Micros','broccoli',88,40,1,1],
   ['Radish Rambo','radish-rambo',315,34,1.15,1,'#b6899d'],
-  ['Tasty Tendrils Pea','tasty-tendrils-pea',90,44,1.5,1.15],
   ['Dark Dragon Pak Choi','micro-pak-choy',101,32,.92,1],
   ['Purple Kohlrabi','kohlrabi-purple',86,33,1.1,.95,'#ae779e'],
   ['Moss Curled Cress','cress-moss',81,48,1,1.28],
-  ['Sunflower','sunflower',87,40,1.3,1.24],
-  ['Coriander Picante','coriander-picante',99,43,1.06,1.35],
-  ['Basil Sweet Genovese','sweet-genovese-basil',96,42,.91,1.1],
-  ['Bull’s Blood Beet','bulls-blood-beet',341,43,1.2,1.5,'#b96378'],
-  ['Spinach Santana F1','santana-spinach',97,43,1.08,1.45],
   ['Amaranth Garnet Red','garnet-red-amaranth',332,56,1.17,1.3,'#ae536e']
 ].map(([name,slug,hue,saturation,height,length,stem='#c4c8a4'])=>({name,slug,hue,saturation,height,length,stem}));
 export const varieties=crops.map(c=>c.slug);
@@ -91,29 +85,29 @@ const design=(columns,rows,trays)=>({version:1,revision,columns,rows,trays,frame
 // Each preset uses the same removable trays and grid as a custom garden.
 const green=(x,y,z)=>seed(x,y,z,'broccoli','chalk');
 const red=(x,y,z)=>seed(x,y,z,'radish-rambo','sage');
-const pea=(x,y,z)=>seed(x,y,z,'tasty-tendrils-pea','chalk');
+const cress=(x,y,z)=>seed(x,y,z,'cress-moss','chalk');
 export const kits=[
   ['starter-layout','Starter',design(2,1,[green(0,0,0),red(1,0,0)])],
-  ['window','Window',design(3,1,[green(0,0,0),red(1,0,0),pea(2,0,0)])],
-  ['long-window','Long Window',design(4,1,[green(0,0,0),red(1,0,0),pea(2,0,0),seed(3,0,0,'radish-rambo','clay')])],
-  ['steps','Steps',design(3,1,[green(0,0,0),red(1,0,.5),pea(2,0,1)])],
+  ['window','Window',design(3,1,[green(0,0,0),red(1,0,0),cress(2,0,0)])],
+  ['long-window','Long Window',design(4,1,[green(0,0,0),red(1,0,0),cress(2,0,0),seed(3,0,0,'radish-rambo','clay')])],
+  ['steps','Steps',design(3,1,[green(0,0,0),red(1,0,.5),cress(2,0,1)])],
   ['terrace','Terrace',design(2,2,[
     green(0,1,0),red(1,1,0),
-    green(0,0,1),pea(1,0,1)
+    green(0,0,1),cress(1,0,1)
   ])],
-  ['tower','Tower',design(1,1,[green(0,0,0),red(0,0,1),pea(0,0,2)])],
+  ['tower','Tower',design(1,1,[green(0,0,0),red(0,0,1),cress(0,0,2)])],
   ['ladder','Ladder',design(3,2,[
     green(0,1,0),red(1,1,0),green(2,1,0),
-    green(0,0,1),red(1,0,1),pea(2,0,1)
+    green(0,0,1),red(1,0,1),cress(2,0,1)
   ])],
   ['canopy','Canopy',design(4,2,[
     green(0,1,0),red(1,1,0),green(2,1,0),red(3,1,0),
-    green(0,0,.5),red(1,0,1),pea(2,0,1)
+    green(0,0,.5),red(1,0,1),cress(2,0,1)
   ])],
   ['treehouse','Treehouse',design(4,2,[
     green(0,1,0),red(1,1,0),green(2,1,0),red(3,1,0),
     green(0,0,1),red(1,0,1),green(2,0,1),
-    pea(0,0,2),red(2,0,2)
+    cress(0,0,2),red(2,0,2)
   ])]
 ].map(([id,name,layout])=>({id,name,layout,view:0,image:'assets/virelis/kits/'+id+'-card-v10.webp'}));
 
@@ -122,10 +116,10 @@ export const retiredKits=[
   ['patch','Patch',design(2,2,[seed(0,0,0),seed(1,0,0),seed(0,1,0,'radish-rambo','clay'),seed(1,1,0,'radish-rambo','clay')])],
   ['courtyard','Courtyard',design(3,3,[
     seed(0,2,0,'broccoli','clay'),seed(0,1,0,'radish-rambo','clay'),
-    seed(0,0,.5,'broccoli','chalk'),seed(1,0,1,'tasty-tendrils-pea','sage'),seed(2,0,.5,'radish-rambo','chalk'),
+    seed(0,0,.5,'broccoli','chalk'),seed(1,0,1,'cress-moss','sage'),seed(2,0,.5,'radish-rambo','chalk'),
     seed(2,1,0,'broccoli','clay'),seed(2,2,0,'radish-rambo','clay')
   ])],
-  ['orchard','Orchard',{...design(3,3,[seed(0,1,0),seed(1,2,0,'radish-rambo','clay'),seed(2,2,0),seed(0,0,.5,'tasty-tendrils-pea'),seed(2,1,.5,'radish-rambo','clay'),seed(1,0,1,'radish-rambo'),seed(2,0,1,'tasty-tendrils-pea')]),frame:'perimeter'}],
+  ['orchard','Orchard',{...design(3,3,[seed(0,1,0),seed(1,2,0,'radish-rambo','clay'),seed(2,2,0),seed(0,0,.5,'cress-moss'),seed(2,1,.5,'radish-rambo','clay'),seed(1,0,1,'radish-rambo'),seed(2,0,1,'cress-moss')]),frame:'perimeter'}],
 ].map(([id,name,layout])=>({id,name,layout}));
 export const community=[]; // Curated records: name, creator, photo, permission, gifted, layout.
 export function validate(d){

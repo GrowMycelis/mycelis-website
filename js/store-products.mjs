@@ -620,17 +620,6 @@ export const products = [
     "stock": null
   },
   {
-    "id": "variety-tag-tasty-tendrils-pea",
-    "group": "Accessories",
-    "name": "Variety tag",
-    "variant": "Tasty Tendrils Pea",
-    "unit": "1 tag",
-    "description": "A removable Tasty Tendrils Pea label for a centre hole on the tray holder.",
-    "price": null,
-    "status": "Awaiting validation",
-    "stock": null
-  },
-  {
     "id": "variety-tag-dark-dragon-pak-choi",
     "group": "Accessories",
     "name": "Variety tag",
@@ -659,61 +648,6 @@ export const products = [
     "variant": "Moss Curled Cress",
     "unit": "1 tag",
     "description": "A removable Moss Curled Cress label for a centre hole on the tray holder.",
-    "price": null,
-    "status": "Awaiting validation",
-    "stock": null
-  },
-  {
-    "id": "variety-tag-sunflower",
-    "group": "Accessories",
-    "name": "Variety tag",
-    "variant": "Sunflower",
-    "unit": "1 tag",
-    "description": "A removable Sunflower label for a centre hole on the tray holder.",
-    "price": null,
-    "status": "Awaiting validation",
-    "stock": null
-  },
-  {
-    "id": "variety-tag-coriander-picante",
-    "group": "Accessories",
-    "name": "Variety tag",
-    "variant": "Coriander Picante",
-    "unit": "1 tag",
-    "description": "A removable Coriander Picante label for a centre hole on the tray holder.",
-    "price": null,
-    "status": "Awaiting validation",
-    "stock": null
-  },
-  {
-    "id": "variety-tag-basil-sweet-genovese",
-    "group": "Accessories",
-    "name": "Variety tag",
-    "variant": "Basil Sweet Genovese",
-    "unit": "1 tag",
-    "description": "A removable Basil Sweet Genovese label for a centre hole on the tray holder.",
-    "price": null,
-    "status": "Awaiting validation",
-    "stock": null
-  },
-  {
-    "id": "variety-tag-bulls-blood-beet",
-    "group": "Accessories",
-    "name": "Variety tag",
-    "variant": "Bull’s Blood Beet",
-    "unit": "1 tag",
-    "description": "A removable Bull’s Blood Beet label for a centre hole on the tray holder.",
-    "price": null,
-    "status": "Awaiting validation",
-    "stock": null
-  },
-  {
-    "id": "variety-tag-spinach-santana-f1",
-    "group": "Accessories",
-    "name": "Variety tag",
-    "variant": "Spinach Santana F1",
-    "unit": "1 tag",
-    "description": "A removable Spinach Santana F1 label for a centre hole on the tray holder.",
     "price": null,
     "status": "Awaiting validation",
     "stock": null
@@ -752,17 +686,6 @@ export const products = [
     "stock": null
   },
   {
-    "id": "microgreen-seed-mats-tasty-tendrils-pea",
-    "group": "Seed mats",
-    "name": "Microgreen seed mats",
-    "variant": "Tasty Tendrils Pea",
-    "unit": "80 × 80 mm mats",
-    "description": "Grow Tasty Tendrils Pea in your removable Mycelis tray. Choose your varieties when ordering refills.",
-    "price": null,
-    "status": "Awaiting validation",
-    "stock": null
-  },
-  {
     "id": "microgreen-seed-mats-dark-dragon-pak-choi",
     "group": "Seed mats",
     "name": "Microgreen seed mats",
@@ -791,61 +714,6 @@ export const products = [
     "variant": "Moss Curled Cress",
     "unit": "80 × 80 mm mats",
     "description": "Grow Moss Curled Cress in your removable Mycelis tray. Choose your varieties when ordering refills.",
-    "price": null,
-    "status": "Awaiting validation",
-    "stock": null
-  },
-  {
-    "id": "microgreen-seed-mats-sunflower",
-    "group": "Seed mats",
-    "name": "Microgreen seed mats",
-    "variant": "Sunflower",
-    "unit": "80 × 80 mm mats",
-    "description": "Grow Sunflower in your removable Mycelis tray. Choose your varieties when ordering refills.",
-    "price": null,
-    "status": "Awaiting validation",
-    "stock": null
-  },
-  {
-    "id": "microgreen-seed-mats-coriander-picante",
-    "group": "Seed mats",
-    "name": "Microgreen seed mats",
-    "variant": "Coriander Picante",
-    "unit": "80 × 80 mm mats",
-    "description": "Grow Coriander Picante in your removable Mycelis tray. Choose your varieties when ordering refills.",
-    "price": null,
-    "status": "Awaiting validation",
-    "stock": null
-  },
-  {
-    "id": "microgreen-seed-mats-basil-sweet-genovese",
-    "group": "Seed mats",
-    "name": "Microgreen seed mats",
-    "variant": "Basil Sweet Genovese",
-    "unit": "80 × 80 mm mats",
-    "description": "Grow Basil Sweet Genovese in your removable Mycelis tray. Choose your varieties when ordering refills.",
-    "price": null,
-    "status": "Awaiting validation",
-    "stock": null
-  },
-  {
-    "id": "microgreen-seed-mats-bulls-blood-beet",
-    "group": "Seed mats",
-    "name": "Microgreen seed mats",
-    "variant": "Bull’s Blood Beet",
-    "unit": "80 × 80 mm mats",
-    "description": "Grow Bull’s Blood Beet in your removable Mycelis tray. Choose your varieties when ordering refills.",
-    "price": null,
-    "status": "Awaiting validation",
-    "stock": null
-  },
-  {
-    "id": "microgreen-seed-mats-spinach-santana-f1",
-    "group": "Seed mats",
-    "name": "Microgreen seed mats",
-    "variant": "Spinach Santana F1",
-    "unit": "80 × 80 mm mats",
-    "description": "Grow Spinach Santana F1 in your removable Mycelis tray. Choose your varieties when ordering refills.",
     "price": null,
     "status": "Awaiting validation",
     "stock": null

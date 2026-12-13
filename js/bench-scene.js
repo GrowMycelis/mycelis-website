@@ -27,11 +27,6 @@ const shootsByVariety = {
   'micro-pak-choy': [13, 6, .72, 0],
   'kohlrabi-purple': [16, 6, .85, .18],
   'cress-moss': [12, 5, .55, .36],
-  sunflower: [20, 10, .46, 0],
-  'coriander-picante': [18, 9, .23, .14],
-  'sweet-genovese-basil': [12, 7.5, .60, 0],
-  'bulls-blood-beet': [20, 8, .38, 0],
-  'santana-spinach': [14, 9, .46, 0],
   'garnet-red-amaranth': [17, 6.5, .24, 0]
 };
 
@@ -47,9 +42,8 @@ function drawShoot(ctx, plant, profile){
   for(const side of [-1,1]){
     ctx.save();ctx.scale(side,1);ctx.rotate(side*.16);
     const length=size*(side===1?1:.85),spread=length*width;
-    const beet=profile.slug==='bulls-blood-beet';
-    const hue=beet && side===1 ? 105 : profile.hue;
-    const color=(light)=>'hsl('+hue+' '+profile.saturation+'% '+(tone+light-(beet?7:0))+'%)';
+    const hue=profile.hue;
+    const color=(light)=>'hsl('+hue+' '+profile.saturation+'% '+(tone+light)+'%)';
     const leaf=ctx.createLinearGradient(0,-spread,length,spread);
     leaf.addColorStop(0,color(16));leaf.addColorStop(.45,color(4));leaf.addColorStop(1,color(-14));
     ctx.beginPath();ctx.moveTo(0,.2);
