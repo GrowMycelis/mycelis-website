@@ -1,9 +1,9 @@
 import {expansionPacks} from './expansion-packs.mjs?v=square1';
 import {designComponents} from './garden-components.mjs';
-import {products,partIds as coloured} from './store-products.mjs?v=square1';
+import {products,partIds as coloured} from './store-products.mjs?v=starter29';
 import {currentParts} from './current-parts.mjs?v=square1';
 const currentByName=new Map(currentParts.map(p=>[p.name,p.id]));
-import {packPolicy,packQuote} from './pack-pricing.mjs?v=harvest2';
+import {packPolicy,packQuote} from './pack-pricing.mjs?v=starter29';
 import {validate,finishes} from './modular-catalog.mjs?v=15';
 
 import {bundles,tax,commerce} from './retail.mjs';

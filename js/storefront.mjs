@@ -1,11 +1,11 @@
 import {terraceAliases} from './current-parts.mjs?v=square1';
 import {partsBrowser,partFit} from './parts-browser.mjs?v=square1';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
-import {products} from './store-products.mjs?v=square1';
+import {products} from './store-products.mjs?v=starter29';
 import {catalogue,quoteStore,kitSku,varieties} from './store-quote.mjs?v=square1';
 import {add,cart,change} from './store-cart.mjs?v=square1';
 import {crops} from './modular-catalog.mjs?v=15';
-import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=harvest2';
+import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=starter29';
 import {commerce} from './retail.mjs';
 import {alternatives} from './alternate-builds.mjs?v=orca56';
 

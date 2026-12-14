@@ -28,7 +28,7 @@ export function nextRewardMessage(paid, { earned, nextPaid, remaining }) {
 }
 
 export function effectiveMatPrice(paid, free) {
-  return 'NZ$' + ((paid * MAT_PRICE) / (paid + free) / 100).toFixed(2);
+  return 'NZ$' + ((paid * MAT_PRICE) / (paid + free) / 100).toFixed(2).replace(/\.00$/,'');
 }
 
 export function trimRewardChoices(counts, allowance) {

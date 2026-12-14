@@ -1,4 +1,4 @@
-import {gardenKits} from './garden-kits.mjs?v=starter249'
+import {gardenKits} from './garden-kits.mjs?v=starter29'
 
 const form = document.querySelector('#launch-form')
 const result = document.querySelector('#launch-result')

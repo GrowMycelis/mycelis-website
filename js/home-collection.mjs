@@ -1,5 +1,5 @@
-import {gardenKits} from './garden-kits.mjs?v=starter249';
-const money = cents => 'NZ$'+(cents/100).toFixed(2);
+import {gardenKits} from './garden-kits.mjs?v=starter29';
+import {dollars as money} from './pack-pricing.mjs?v=starter29';
 document.querySelector('[data-start-price]').textContent='Garden kits from '+money(Math.min(...gardenKits.map(kit=>kit.price)))+'.';
 const picks=document.querySelector('#garden-picks');
 for(const id of ['half-landing','skyline-bench','alderwick-village']){

@@ -1,5 +1,5 @@
 import {currentParts} from './current-parts.mjs?v=square1';
-import {gardenKits} from './garden-kits.mjs?v=square1';
+import {gardenKits} from './garden-kits.mjs?v=starter29';
 import {catalogue} from './store-quote.mjs?v=square1';
 
 const kitNames=new Map(gardenKits.map(p=>[p.id,p.name]));

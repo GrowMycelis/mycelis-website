@@ -1,4 +1,4 @@
-import {partIds as coloured} from './store-products.mjs?v=square1';
+import {partIds as coloured} from './store-products.mjs?v=starter29';
 import {bundles,expansionSaving} from './retail.mjs';
 import {bundleSku,catalogue,quoteStore,partFinishes} from './store-quote.mjs?v=square1';
 import {change} from './store-cart.mjs?v=square1';

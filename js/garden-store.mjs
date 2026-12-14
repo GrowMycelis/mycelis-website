@@ -18,7 +18,7 @@ function componentVariant(c){
   if(c.category==='post')return c.variant==='half'?'short':'standard';
   return c.variant;
 }
-const money=n=>n==null?'Pricing pending':new Intl.NumberFormat('en-NZ',{style:'currency',currency:'NZD'}).format(n/100);
+const money=n=>n==null?'Pricing pending':new Intl.NumberFormat('en-NZ',{style:'currency',currency:'NZD'}).format(n/100).replace(/\.00$/,'');
 function partImage(c){
   if(['mat','pack'].includes(c.category)){const img=el('img');img.src=c.image;img.alt=c.variant+' microgreens';return img;}
   const canvas=el('canvas');canvas.width=250;canvas.height=170;

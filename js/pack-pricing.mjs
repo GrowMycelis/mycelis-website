@@ -12,7 +12,7 @@ export const packPolicy = {
   cycle,rewards,
   tiers:[{packs:1,cents:matPack},...rewards.map(({packs})=>({packs,cents:packs*matPack-savingsFor(packs)}))]
 };
-export const dollars = cents => 'NZ$'+(cents/100).toFixed(2);
+export const dollars = cents => 'NZ$'+(cents/100).toFixed(cents%100===0?0:2);
 export function rewardHint({packs,next}){
   if(!next)return 'Pack limit reached';
   const gap=next.packs-packs;
