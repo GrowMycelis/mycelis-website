@@ -1,4 +1,4 @@
-import { loadVideo } from './video-quality.mjs';
+import { loadVideo } from './video-quality.mjs?v=bloom1';
 
 const stage=document.querySelector('.rebuild');
 const film=stage.querySelector('video'),play=stage.querySelector('.rebuild-frame');
@@ -36,7 +36,7 @@ function fallback(){
   play.disabled=true;play.setAttribute('aria-label','Alderwick Village');replay.hidden=true;
 }
 film.addEventListener('error',fallback);
-loadVideo(film, 'alderwick-rebuild.mp4?v=hd1', 'alderwick-rebuild');
+loadVideo(film, 'alderwick-rebuild.mp4?v=bloom1', 'alderwick-rebuild');
 motion.addEventListener('change',()=>{if(motion.matches){resume=autoplay=false;film.pause();}});
 document.addEventListener('visibilitychange',visibility);
 if(film.error)fallback();

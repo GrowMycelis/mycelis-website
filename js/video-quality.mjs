@@ -12,10 +12,11 @@ function quality() {
 }
 
 export function loadVideo(film, hd, base) {
+  const version = hd.includes('?') ? hd.slice(hd.indexOf('?')) : ''
   let level = quality()
   let timer
   function select() {
-    const file = level === 1080 ? hd : base + '-' + level + 'p.mp4'
+    const file = level === 1080 ? hd : base + '-' + level + 'p.mp4' + version
     film.src = new URL('../assets/home/' + file, import.meta.url)
   }
   function clear() {
