@@ -36,7 +36,7 @@ function fallback(){
   play.disabled=true;play.setAttribute('aria-label','Alderwick Village');replay.hidden=true;
 }
 film.addEventListener('error',fallback);
-loadVideo(film, 'alderwick-rebuild.mp4?v=day1', 'alderwick-rebuild');
+loadVideo(film, 'alderwick-rebuild.mp4?v=white1', 'alderwick-rebuild');
 motion.addEventListener('change',()=>{if(motion.matches){resume=autoplay=false;film.pause();}});
 document.addEventListener('visibilitychange',visibility);
 if(film.error)fallback();

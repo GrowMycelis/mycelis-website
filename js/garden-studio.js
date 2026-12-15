@@ -1,8 +1,8 @@
-import {kitRenderer} from './kit-mesh.js?v=drag1';
+import {kitRenderer} from './kit-mesh.js?v=white1';
 import {orbit} from './garden-orbit.js?v=scroll1';
 const root=document.querySelector('[data-mini-studio]')||document.querySelector('#builder');
 const mini=root.hasAttribute('data-mini-studio');
-const asset=(key,i=0)=>new URL('../assets/garden-studio/'+key+i+'.webp',import.meta.url).href;
+const asset=(key,i=0)=>new URL('../assets/garden-studio/'+key+i+'.webp?v=white1',import.meta.url).href;
 const names={low:'Low shelf',mid:'High shelf',arch:'Garden arch',bower:'Tall bower',plain:'Terrace',orchard:'Orchard roof',gate:'Cloister',window:'Bay window',hall:'Seed hall',spire:'Crown spire'};
 const heights={low:108,mid:136,arch:190,bower:180,plain:64,orchard:154,gate:154,window:154,hall:213,spire:305};
 // Each increment is a half storey. Alderwick starts with a ground terrace.
@@ -253,7 +253,7 @@ function showClassic(active){
  if(active){
   if(!started){
    started=true;
-   import('./bench-builder.js?v=layout1').catch(error=>{
+   import('./bench-builder.js?v=white1').catch(error=>{
     console.error(error);showClassic(false);
    });
   }

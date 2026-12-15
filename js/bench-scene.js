@@ -5,7 +5,7 @@ const unit = 100;
 export const finishes = {
   clay: {base:191, green:-55, blue:-75, rim:'#ecc0a6'},
   ochre: {base:159, green:-30, blue:-77, rim:'#e0c07e'},
-  chalk: {base:199, green:-8, blue:-27, rim:'#f8efda'},
+  chalk: {base:230, green:0, blue:0, rim:'#ffffff'},
   graphite: {base:48, green:3, blue:2, rim:'#777d76'},
   sage: {base:139, green:8, blue:-21, rim:'#d0d8b7'}
 };

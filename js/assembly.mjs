@@ -11,12 +11,12 @@ film.width = 1920
 film.height = 1080
 film.preload = 'auto'
 film.muted = film.defaultMuted = film.playsInline = true
-film.setAttribute('aria-label','Earlier Low Rise assembly with an open base, four rods, two rails, holder and removable tray')
+film.setAttribute('aria-label','Earlier shelf assembly with an open base, four rods, two rails, holder and removable tray')
 const preload = new IntersectionObserver(([entry]) => {
   if (!entry.isIntersecting) return
   preload.disconnect()
   film.addEventListener('loadedmetadata', start, {once:true})
-  loadVideo(film, 'low-rise-1080p.mp4', 'low-rise')
+  loadVideo(film, 'low-rise-1080p.mp4?v=white1', 'low-rise')
 }, {rootMargin:'350px'})
 preload.observe(box)
 

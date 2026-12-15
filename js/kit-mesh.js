@@ -57,7 +57,7 @@ export function kitRenderer(redraw){
  async function load(i){
   if(!gl&&!init())return;
   const file=i?'village':'bench';
-  const r=await fetch(new URL('../assets/garden-studio/'+file+'.bin',import.meta.url));
+  const r=await fetch(new URL('../assets/garden-studio/'+file+'.bin?v=white1',import.meta.url));
   if(!r.ok)throw Error('Missing '+file+' meshes');
   const bytes=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   const offset=4+new DataView(bytes).getUint32(0,true);

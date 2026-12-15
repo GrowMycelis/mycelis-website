@@ -1,6 +1,6 @@
 import {orbit} from './garden-orbit.js?v=scroll1';
 import { solve as assemble, unsupported as missing, size as side, height } from './tray-structure.js?v=studio6';
-import { drawTray, finishes } from './bench-scene.js?v=drag1';
+import { drawTray, finishes } from './bench-scene.js?v=white1';
 import {addGarden} from './store-cart.mjs';
 import { sharedGarden } from './garden-store.mjs?v=15';
 import { revision,crops } from './modular-catalog.mjs?v=15';
@@ -22,7 +22,7 @@ const presets = {
   starter:[tile(1,1,0),tile(2,1,0)],
   expanded:[tile(1,1,0),tile(2,1,0),tile(1,2,0,''),tile(2,2,0,'')],
   trays:[tile(1,1,0,''),tile(2,1,0,'')],
-  playground:[tile(1,1,0,'broccoli'),tile(1,2,0,'radish-rambo','clay'),tile(2,1,1,'cress-moss','sage')]
+  playground:[tile(1,1,0,'broccoli'),tile(1,2,0,'radish-rambo'),tile(2,1,1,'cress-moss')]
 };
 const storage = embedded?'studio-classic-v1':'mycelis-baseplate-1';
 const defaultSize=4;
