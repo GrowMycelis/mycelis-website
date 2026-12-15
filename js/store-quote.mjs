@@ -6,7 +6,7 @@ const currentByName=new Map(currentParts.map(p=>[p.name,p.id]));
 import {packPolicy,packQuote} from './pack-pricing.mjs?v=starter29';
 import {validate,finishes} from './modular-catalog.mjs?v=15';
 
-import {bundles,tax,commerce} from './retail.mjs';
+import {bundles,tax,commerce} from './retail.mjs?v=ship58';
 export function bundleSku(index,items){
  const groups=bundles[index][2];
  return 'shelf-'+index+'-'+Object.keys(groups).map(base=>finishes.map(f=>items[base+'::'+f]||0).join('.')).join('-');
@@ -138,5 +138,7 @@ export function quoteStore(input){
   for(const [id,n] of Object.entries(additional))count(catalogue.get(id).name,catalogue.get(id).variant||'Custom garden estimate',n);
   if(sprayers.included)count(catalogue.get('spray-bottle').name,'',sprayers.included);
   const estimate=Object.entries(additional).reduce((sum,[id,n])=>sum+catalogue.get(id).price*n,0);
-  return {sprayers,unknownBase,held,rural,ruralAmount,standardDelivery:commerce.delivery,delivery:commerce.delivery+ruralAmount,tax,additional,allocation,componentEstimate:estimate,required,packing:[...packing].map(([key,n])=>[...JSON.parse(key),n]),lines,designs,refill,subtotal:pending?null:subtotal,orderable:false};
+  const refillsOnly=designs.length===0 && lines.length>0 && lines.every(line=>line.matCount>0);
+  const standardDelivery=refillsOnly?commerce.refillDelivery:commerce.delivery;
+  return {sprayers,unknownBase,held,rural,ruralAmount,refillsOnly,standardDelivery,delivery:standardDelivery+ruralAmount,tax,additional,allocation,componentEstimate:estimate,required,packing:[...packing].map(([key,n])=>[...JSON.parse(key),n]),lines,designs,refill,subtotal:pending?null:subtotal,orderable:false};
 }

@@ -2,11 +2,11 @@
 import {partsBrowser,partFit} from './parts-browser.mjs?v=r46';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
 import {products} from './store-products.mjs?v=r46';
-import {catalogue,quoteStore,kitSku,varieties} from './store-quote.mjs?v=r46';
+import {catalogue,quoteStore,kitSku,varieties} from './store-quote.mjs?v=ship58';
 import {add,cart,change} from './store-cart.mjs?v=r46';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=starter29';
-import {commerce} from './retail.mjs';
+import {commerce} from './retail.mjs?v=ship58';
 
 
 import {mixControls,coloured} from './mix-controls.mjs?v=r46';
@@ -175,6 +175,7 @@ function productPage(p){
 
   if(p.group==='Growing kits')section.append(node('strong',p.positions+' trays · '+p.covers+' covers · '+p.mats+' seed mats'));
   section.append(productControls(p,true,display));
+    section.append(node('small','NZ$8 standard shipping · Rural +NZ$5. Add seed mats at no extra shipping cost.'));
   if(p.group==='Growing kits')section.append(node('p','Start each tray under its cover off the frame. Lift the cover off before placing the tray on the shelf.'),link('How to grow your first tray','guides.html#mats'));
 
   if(p.contents)section.append(contents(p));
@@ -432,14 +433,14 @@ function renderCart(){
     }
     if(extras.childElementCount){
       const heading=node('h4',repair?'One delivery for parts and refills':'Optional extras');
-      extras.prepend(heading,node('p','Add to this order without paying another delivery fee.'));
+      extras.prepend(heading,node('p',garden&&!bill.refill.packs?'Add seed mats at no extra shipping cost.':'Add to this order without paying another delivery fee.'));
       target.append(extras);
     }
   }
   let bottleOffer;
   if(!garden&&!c.items['spray-bottle']){
     const bottle=catalogue.get('spray-bottle'),offer=node('aside');offer.className='spray-offer';
-    offer.append(node('strong','Need a 120 ml trigger sprayer?'),button('Add sprayer · '+dollars(bottle.price),()=>{
+    offer.append(node('strong',bill.refillsOnly?'Add a sprayer and shipping rises by NZ$3.':'Need a 120 ml trigger sprayer?'),button('Add sprayer · '+dollars(bottle.price),()=>{
       update(c=>{if(!c.items[bottle.id])c.items[bottle.id]=1;});
       target.querySelector('[data-item="spray-bottle"]')?.focus({preventScroll:true});
     }));bottleOffer=offer;
@@ -472,7 +473,7 @@ function renderCart(){
   if(sprayers.savings)moneyRow(summary,'Sprayers skipped × '+sprayers.skipped,'−'+dollars(sprayers.savings));
   if(bill.refill.savings)moneyRow(summary,'Harvest Rewards','−'+dollars(bill.refill.savings));
   if(bill.refill.packs && bill.refill.next)summary.append(link(rewardHint(bill.refill)+' →','refills.html#bundle'));
-  moneyRow(summary,'NZ delivery',dollars(bill.standardDelivery));
+  moneyRow(summary,bill.refillsOnly?'Seed mat shipping':'Standard shipping',dollars(bill.standardDelivery));
   const rural=Object.assign(node('input'),{id:'rural-delivery',type:'checkbox',checked:bill.rural});
   const label=node('label');label.className='rural-option';
   label.append(rural,node('span','Rural delivery (+'+dollars(commerce.ruralSurcharge)+')'));

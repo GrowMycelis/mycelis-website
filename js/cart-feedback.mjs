@@ -102,6 +102,9 @@ window.addEventListener('mycelis:cart-changed',({detail})=>{
   if(rows.length>1){
     const total=rows.reduce((sum,row)=>sum+row.n,0);
     show(total+' × '+(rows.every(row=>row.p.name===p.name)?p.name+' · mixed options':'garden parts'));
+  }else if(p.group==='Growing kits'){
+    show('Add seed mats at no extra shipping cost.',(n>1?n+' × ':'')+p.name+' added');
+    schedule(3800);
   }else if(p.group==='Seed mats'){
     if(n===1&&harvest(p))return;
     show(n*packPolicy.mats+' mats · '+p.variant);
