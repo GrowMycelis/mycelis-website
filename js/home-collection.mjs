@@ -1,4 +1,4 @@
-import {gardenKits} from './garden-kits.mjs?v=r44';
+import {gardenKits} from './garden-kits.mjs?v=r45';
 import {dollars as money} from './pack-pricing.mjs?v=starter29';
 document.querySelector('[data-start-price]').textContent='Garden kits from '+money(Math.min(...gardenKits.map(kit=>kit.price)))+'.';
 const picks=document.querySelector('#garden-picks');

@@ -1,5 +1,5 @@
 import {varieties as crops} from './modular-catalog.mjs?v=15';
-import {quoteStore,catalogue} from './store-quote.mjs?v=r44';
+import {quoteStore,catalogue} from './store-quote.mjs?v=r45';
 const key='mycelis-store-cart-v1';
 const empty=()=>({items:{},gardens:[]});
 export function cart(){

@@ -253,7 +253,7 @@ function showClassic(active){
  if(active){
   if(!started){
    started=true;
-   import('./bench-builder.js?v=r44').catch(error=>{
+   import('./bench-builder.js?v=r45').catch(error=>{
     console.error(error);showClassic(false);
    });
   }

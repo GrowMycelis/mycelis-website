@@ -1,6 +1,6 @@
-import {currentParts} from './current-parts.mjs?v=r44';
-import {gardenKits} from './garden-kits.mjs?v=r44';
-import {catalogue} from './store-quote.mjs?v=r44';
+import {currentParts} from './current-parts.mjs?v=r45';
+import {gardenKits} from './garden-kits.mjs?v=r45';
+import {catalogue} from './store-quote.mjs?v=r45';
 
 const kitNames=new Map(gardenKits.map(p=>[p.id,p.name]));
 const packNames=[...new Set(currentParts.flatMap(p=>p.packs))];

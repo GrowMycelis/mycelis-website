@@ -1,17 +1,17 @@
 
-import {partsBrowser,partFit} from './parts-browser.mjs?v=r44';
+import {partsBrowser,partFit} from './parts-browser.mjs?v=r45';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
-import {products} from './store-products.mjs?v=r44';
-import {catalogue,quoteStore,kitSku,varieties} from './store-quote.mjs?v=r44';
-import {add,cart,change} from './store-cart.mjs?v=r44';
+import {products} from './store-products.mjs?v=r45';
+import {catalogue,quoteStore,kitSku,varieties} from './store-quote.mjs?v=r45';
+import {add,cart,change} from './store-cart.mjs?v=r45';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=starter29';
 import {commerce} from './retail.mjs';
 
 
-import {mixControls,coloured} from './mix-controls.mjs?v=r44';
-import {expansionPacks} from './expansion-packs.mjs?v=r44';
-import {matchedKit} from './kit-layouts.mjs?v=r44';
+import {mixControls,coloured} from './mix-controls.mjs?v=r45';
+import {expansionPacks} from './expansion-packs.mjs?v=r45';
+import {matchedKit} from './kit-layouts.mjs?v=r45';
 const find=s=>document.querySelector(s);
 const node=(tag,text)=>Object.assign(document.createElement(tag),text==null?{}:{textContent:text});
 const link=(label,href)=>Object.assign(node('a',label),{href});
@@ -113,6 +113,11 @@ function productControls(p,detail,display){
   const showQuantity=n=>display.update({[p.id]:Number(n)});
   showQuantity(1);
   const panel=node('div');panel.className='product-controls';
+  // Remove this display guard once test checkout supports the four V4.5 replacement IDs.
+  if(['SweptEave','MillTruss','MillBridge','Rampart'].includes(p.model)){
+    panel.append(node('p','Included in the kit. Coming soon as a standalone replacement.'));
+    return panel;
+  }
   if(p.held){panel.append(node('p',dollars(p.price)+' · Currently unavailable'));return panel;}
   if(coloured.includes(p.base||p.id)||p.name==='Variety tag'){
     panel.append(node('p',dollars(p.price)+' each'),mixControls(p.name==='Variety tag'?{labels:p.id}:{[p.base||p.id]:1},addedMix,null,display.update,p.id));return panel;
