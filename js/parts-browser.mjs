@@ -1,13 +1,13 @@
-import {currentParts} from './current-parts.mjs?v=square1';
-import {gardenKits} from './garden-kits.mjs?v=starter29';
-import {catalogue} from './store-quote.mjs?v=square1';
+import {currentParts} from './current-parts.mjs?v=r44';
+import {gardenKits} from './garden-kits.mjs?v=r44';
+import {catalogue} from './store-quote.mjs?v=r44';
 
 const kitNames=new Map(gardenKits.map(p=>[p.id,p.name]));
 const packNames=[...new Set(currentParts.flatMap(p=>p.packs))];
 export function partFit(p){
   const kit=p.locations?.join(' · ')||(p.fits.length===kitNames.size?'All six kits':p.fits.map(id=>kitNames.get(id)).join(' · '));
-  const pack=p.packs.length===packNames.length?'All four packs':p.packs.join(' · ');
-  return [kit,pack,p.custom?'Custom grids':''].filter(Boolean).join(' · ');
+  const pack=p.packs.length===packNames.length?'Both packs':p.packs.join(' · ');
+  return [p.optional?'Optional connection':'',kit,pack,p.custom?'Custom grids':''].filter(Boolean).join(' · ');
 }
 export function partsBrowser({section,shopTile,node,button,packs}){
   const kits=new Map(gardenKits.map(p=>[p.id,p.name]));
@@ -35,21 +35,35 @@ export function partsBrowser({section,shopTile,node,button,packs}){
     const selected=garden.value==='solo'?'':garden.value;
     advice.hidden=!garden.value;
     if(!selected){
-      advice.textContent=garden.value==='solo'?'All bases are included. No extra parts needed.':'Select a kit to find the two optional panels for joining. You can also place the pack alongside your garden.';
+      advice.textContent=garden.value==='solo'?'All supports and bases are included. Joining parts are optional.':'';
       return;
     }
-    function product(p){
-      const a=node('a',p.name);
-      a.href='storefront.html?product='+encodeURIComponent(p.id)+'&kit='+selected+'&from=expansions#product';
+    const selectedKit=gardenKits.find(p=>p.id===selected);
+    const base=selectedKit.landing;
+    const needed=[['Rise','B15'],['Canopy','B17']];
+    const model=k=>currentParts.find(p=>p.model===k);
+    function part(k){
+      const a=node('a',model(k).name);
+      a.href='storefront.html?product='+model(k).id+'&setup='+selected+'&from=expansions#product';
       return a;
     }
-    const docks=currentParts.filter(p=>p.category==='Kit docking panels'&&p.fits.includes(selected));
-    const grid=model=>product(currentParts.find(p=>p.model===model));
-    const steps=node('ol'),outer=node('li'),base=node('li');
-    outer.append('Swap one outer panel for ',product(docks[0]),' or ',product(docks[1]),'.');
-    base.append('Low Rise or Double Loft — replace Solo with ',grid('GridEye'),'.',node('br'),'Garden Steps or Twin Terraces — replace Post with ',grid('Through'),'.');
-    steps.append(outer,base);
-    advice.replaceChildren(node('strong','To connect to '+kits.get(selected)),steps,node('small','Both panels sold separately. D-shaped joints only. Fit testing underway.'));
+    const list=node('ul');
+    for(const [pack,tile] of needed){
+      const line=node('li');
+      const items=[base,tile,'MossPath'].filter(Boolean);
+      line.append(node('strong',pack+' · '));
+      for(const [j,k] of [...new Set(items)].entries()){
+        if(j)line.append(' + ');
+        if(items.filter(x=>x===k).length===2)line.append('2 × ');
+        line.append(part(k));
+      }
+      line.append(' · NZ$'+(items.reduce((n,k)=>n+model(k).price,0)/100).toFixed(2));
+      list.append(line);
+    }
+    const where={'watermill':'Swap the complete left and right wings first, so the taller shelves are outside. Fit B16 at the right end.',citadel:'Replace B11 under the rear tower with B15.','alderwick-village':'Use the outer landing on the right-hand terrace. Keep the original terrace.'};
+    advice.replaceChildren(node('strong','Optional joining parts for '+selectedKit.name),list,
+      node('p',where[selected]||(base==='B17'?'Replace the right wing B05 with B17.':'Replace the right end B02 with B16.')),
+      node('small','On Rise replace B11 with B15. On Canopy replace B05 with B17. Face the landings towards each other and bridge them with one Moss path. Fit checked digitally. Physical testing is pending.'));
   }
   const category=select('Part type',[['','All types'],...[...new Set(currentParts.map(p=>p.category))].map(c=>[c,c])]);
   const sort=select('Sort by',[['','Featured'],['name','Name A–Z'],['low','Price ↑'],['high','Price ↓']]);

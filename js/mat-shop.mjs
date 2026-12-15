@@ -1,5 +1,5 @@
-import {cart,change} from './store-cart.mjs?v=spray1';
-import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=spray1';
+import {cart,change} from './store-cart.mjs?v=r44';
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=r44';
 import {dollars,packPolicy,packQuote,rewardHint} from './pack-pricing.mjs?v=starter29';
 
 const el=(tag,value)=>Object.assign(document.createElement(tag),{textContent:value});

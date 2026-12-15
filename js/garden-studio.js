@@ -31,7 +31,7 @@ root.innerHTML=mini?`<section class="studio" aria-label="Try the garden builder"
 <div class="studio-bar"><strong role="status"></strong><div class="studio-actions"><button data-turn>Home position</button><button data-undo>↶ Undo</button></div></div>
 </section>`:`<header class="bench-heading"><p class="bench-label">Mycelis · Modular Microgreens</p><h1 id="builder-title">Grow <em>your way.</em></h1></header>
 <section class="studio" aria-label="Garden designer">
-<div class="studio-bar"><div class="studio-tabs"><button data-family="0">Skyline Bench</button><button data-family="1">Alderwick Village</button></div>
+<div class="studio-bar"><div class="studio-tabs"><button data-family="0">Shelves & arches</button><button data-family="1">Alderwick Village</button></div>
 <div class="studio-actions"><button data-mode="full">＋ Add</button><button data-mode="remove">− Remove</button><button data-turn>Home position</button><button data-undo>↶ Undo</button></div></div>
 <div class="studio-scene"><div class="studio-row"></div></div>
 <div class="studio-tip"><strong role="status"></strong><span></span></div></section>
@@ -253,7 +253,7 @@ function showClassic(active){
  if(active){
   if(!started){
    started=true;
-   import('./bench-builder.js?v=tray1').catch(error=>{
+   import('./bench-builder.js?v=r44').catch(error=>{
     console.error(error);showClassic(false);
    });
   }

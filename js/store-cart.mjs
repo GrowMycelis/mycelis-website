@@ -1,7 +1,5 @@
 import {varieties as crops} from './modular-catalog.mjs?v=15';
-import {quoteStore,catalogue} from './store-quote.mjs?v=square1';
-import {retiredParts,terraceAliases} from './current-parts.mjs?v=square1';
-const mergedPanels={...Object.fromEntries(terraceAliases.map(id=>[id,"part-garden-terrace"])),'part-skyline-bench3':'part-skyline-bench2','part-skyline-bench4':'part-starter2','part-moon-court7':'part-moon-court1'};
+import {quoteStore,catalogue} from './store-quote.mjs?v=r44';
 const key='mycelis-store-cart-v1';
 const empty=()=>({items:{},gardens:[]});
 export function cart(){
@@ -22,24 +20,16 @@ export function cart(){
     delete value.items[id];changed=true;
   }
   if(Object.hasOwn(value,'gifts')){delete value.gifts;changed=true;}
-  for(const id of Object.keys(value.items||{}))if(['greenhouse','conservatory','watering-bottle'].includes(id)||/^exp-[0-5]-/.test(id)){delete value.items[id];changed=true;sessionStorage.setItem('mycelis-retired-set','1');}
-  for(const id of Object.keys(value.items||{})){
-    const base=id.split('::')[0];
-    if(!retiredParts.includes(base)&&!terraceAliases.includes(base))continue;
-    if(mergedPanels[base]){
-      const next=id.replace(base,mergedPanels[base]);
-      value.items[next]=(value.items[next]||0)+value.items[id];
-    }else sessionStorage.setItem('mycelis-retired-set','1');
-    delete value.items[id];changed=true;
-  }
   let revised=false;
   for(const id of Object.keys(value.items||{})){
     if(catalogue.get(id))continue;
     if(id.startsWith('garden~')){
       const base=id.split('~')[1];
-      if(catalogue.get(base)?.group!=='Growing kits')continue;
+      if(catalogue.get(base)?.group!=='Growing kits'){delete value.items[id];changed=true;sessionStorage.setItem('mycelis-retired-set','1');continue;}
       value.items[base]=(value.items[base]||0)+value.items[id];
-    }else if(!/^(microgreen-seed-mats|variety-tag)-/.test(id))continue;
+    }else if(!/^(microgreen-seed-mats|variety-tag)-/.test(id)){
+      delete value.items[id];changed=true;sessionStorage.setItem('mycelis-retired-set','1');continue;
+    }
     delete value.items[id];
     revised=true;
   }
@@ -52,10 +42,16 @@ export function cart(){
     sessionStorage.setItem('mycelis-mats-changed','1');
     if(!Object.keys(value.items).length&&!value.gardens?.length)delete value.rural;
   }
-  if(value.owned?.['retaining-tray-holder']){
-    const {required}=quoteStore({...value,owned:{}}),id='retaining-tray-holder';
-    if(value.owned[id]>(required[id]||0)){if(required[id])value.owned[id]=required[id];else delete value.owned[id];changed=true;}
+  if(changed&&!localStorage.getItem(key+'-before-r44'))localStorage.setItem(key+'-before-r44',saved);
+  if(value.owned||value.skipSprayers){
+    const {required,sprayers}=quoteStore({...value,owned:{},skipSprayers:0});
+    for(const [id,count] of Object.entries(value.owned||{})){
+      if(!required[id]){delete value.owned[id];changed=true;}
+      else if(count>required[id]){value.owned[id]=required[id];changed=true;}
+    }
+    if(value.skipSprayers>sprayers.kits){value.skipSprayers=sprayers.kits;changed=true;}
   }
+  if(!Object.keys(value.items||{}).length&&!value.gardens?.length)delete value.rural;
   quoteStore(value);if(changed)localStorage.setItem(key,JSON.stringify(value));
   return value;
 }

@@ -1,31 +1,4 @@
-import {currentParts} from './current-parts.mjs?v=square1';
-
-const byModel=new Map(currentParts.map(part=>[part.model,part]));
-const finish={Tray:'chalk',Tall:'driftwood',Short:'driftwood',TimberPlug:'driftwood'};
-function pack(slug,name,price,heights,description){
-  const bases=heights.length,tall=heights.filter(h=>h>=80).length;
-  const counts={
-    ...(bases===1?{GridSolo:1}:{GridPost:1,GridEye:1}),
-    Tray:bases+tall,Holder:bases,Cradle:bases*2,
-    Short:4*heights.filter(h=>h!==80).length,Tall:4*tall,TimberPlug:bases*4+2
-  };
-  const parts={},contents=[];
-  let loose=0,pieces=0;
-  for(const [model,n] of Object.entries(counts)){
-    if(!n)continue;
-    const p=byModel.get(model),colour=finish[model]||'sage';
-    parts[p.id+'::'+colour]=n;
-    contents.push([p.name,colour,n]);
-    loose+=n*p.price;
-    pieces+=n;
-  }
-  return {id:'expand-'+slug,name,price,heights,description,loose,pieces,parts,contents,
-    positions:counts.Tray,image:'assets/parts-fit/'+slug+'.webp?v=square1',
-    group:'Expansion parts',variant:'',stock:null,status:'Awaiting validation'};
-}
-export const expansionPacks=[
-  pack('rise','Low Rise',990,[40],'Lift one tray on four short rods. The space below stays open.'),
-  pack('loft','Double Loft',1650,[120],'Stack a short rod on each tall rod. One tray sits on the base and one on the upper shelf.'),
-  pack('steps','Garden Steps',2390,[40,80],'Press the eye base onto the post base. Fit one shelf on short rods, the other on tall rods, with a third tray underneath the taller shelf.'),
-  pack('terraces','Twin Terraces',2990,[80,120],'Join the two bases and fit four tall rods to each. Extend one side with four short rods. Both levels on each side hold a tray.')
+export const expansionPacks = [
+  {"id":"expand-rise-duo","name":"Rise","price":1900,"positions":2,"covers":2,"contents":[["Single tile · B11","sage",1],["Removable growing tray","chalk",2],["Cradle shelf rail","sage",2],["Raised tray holder","sage",1],["80 mm end post","driftwood",4],["Nestable germination cover","chalk",2]],"description":"Grow two crops on a single tile, one at the base and one on an 80 mm shelf.","image":"assets/range44/expand-rise-duo.webp","pieces":12,"variant":"","stock":null,"status":"Design preview","landing":"B15","group":"Expansion parts","unit":"1 expansion","heights":[80],"parts":{"part-b11::sage":1,"removable-growing-tray::chalk":2,"shelf-rail::sage":2,"retaining-tray-holder::sage":1,"part-end80::driftwood":4,"part-cover::chalk":2},"loose":2080,"layout":"Fit the four closed posts, two rails and holder above the lower tray."},
+  {"id":"expand-canopy","name":"Canopy","price":4900,"positions":6,"covers":6,"contents":[["Junction post · B03","sage",1],["Universal eye end · B02","sage",1],["Corner wing · B05","sage",1],["Removable growing tray","chalk",6],["Cradle shelf rail","sage",6],["Raised tray holder","sage",3],["80 mm end post","driftwood",6],["80 mm stacking post","driftwood",6],["40 mm end post","driftwood",2],["Nestable germination cover","chalk",6]],"description":"Three connected tiles carry six trays. The upper shelves step around a corner at 80, 120 and 160 mm.","image":"assets/range44/expand-canopy.webp","pieces":38,"variant":"","stock":null,"status":"Design preview","landing":"B17","group":"Expansion parts","unit":"1 expansion","heights":[80,120,160],"parts":{"part-b03::sage":1,"part-b02::sage":1,"part-b05::sage":1,"removable-growing-tray::chalk":6,"shelf-rail::sage":6,"retaining-tray-holder::sage":3,"part-end80::driftwood":6,"part-join80::driftwood":6,"universal-support-rod::driftwood":2,"part-cover::chalk":6},"loose":6420,"layout":"Build the corner first. Share posts at the joins and use the closed posts at the top."}
 ];

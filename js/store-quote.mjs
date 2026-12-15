@@ -1,7 +1,7 @@
-import {expansionPacks} from './expansion-packs.mjs?v=square1';
-import {designComponents} from './garden-components.mjs';
-import {products,partIds as coloured} from './store-products.mjs?v=starter29';
-import {currentParts} from './current-parts.mjs?v=square1';
+import {expansionPacks} from './expansion-packs.mjs?v=r44';
+import {designComponents} from './garden-components.mjs?v=r44';
+import {products,partIds as coloured} from './store-products.mjs?v=r44';
+import {currentParts} from './current-parts.mjs?v=r44';
 const currentByName=new Map(currentParts.map(p=>[p.name,p.id]));
 import {packPolicy,packQuote} from './pack-pricing.mjs?v=starter29';
 import {validate,finishes} from './modular-catalog.mjs?v=15';
@@ -26,17 +26,7 @@ class Catalogue extends Map{
      for(const code of new Set(codes))contents.push(['Seed mat',super.get(varieties[code]).variant,3*codes.filter(x=>x===code).length]);
      return {...kit,id,kitId,finish,codes,contents,variant:kit.darkImage?'':finish+' trays'};
    }
-   if(typeof id!=='string'||id.length>100||!/^shelf-[0-3]-(?:[0-8][.\-]?)+$/.test(id))return;
-   const [,index,...rows]=id.split('-'),[name,price,groups]=bundles[index],parts={},contents=[];
-   if(rows.length!==Object.keys(groups).length)return;
-   for(const [i,[base,n]] of Object.entries(groups).entries()){
-     const counts=rows[i].split('.').map(Number);
-     if(base==='removable-growing-tray'&&counts.slice(1).some(Boolean))return;
-     if(counts.length!==finishes.length||counts.reduce((a,b)=>a+b,0)!==n)return;
-     counts.forEach((q,j)=>{if(q){parts[base+'::'+finishes[j]]=q;contents.push([super.get(base).name,finishes[j],q]);}});
-   }
-   if(bundleSku(index,parts)!==id)return;
-   return {id,name,price,parts,contents,variant:'',group:'Expansion parts',status:'Awaiting validation',stock:null};
+   return undefined;
  }
 }
 export const catalogue=new Catalogue([...products,...expansionPacks].map(p=>[p.id,p]));
@@ -64,11 +54,12 @@ export function quoteStore(input){
   if(designs.some(d=>!d.trays.length))throw Error('Place a tray before adding a garden');
   const required={};
   for(const layout of designs)for(const [id,n] of Object.entries(designComponents(layout)))required[id]=(required[id]||0)+n;
-  // A rectangular design can use a catalogued grid size. Preserve custom contour bases for complete kits.
   let unknownBase=false;
   for(const d of designs){
-    const size=[d.columns,d.rows].sort((a,b)=>b-a),id='grid-base-'+size.join('-x-');
-    if(catalogue.has(id))required[id]=(required[id]||0)+1;else unknownBase=true;
+    const size=[d.columns,d.rows].sort((a,b)=>b-a).join('x');
+    const tiles={'1x1':['part-b11'],'2x1':['part-b01','part-b02']}[size];
+    if(tiles)for(const tile of tiles)required[tile]=(required[tile]||0)+1;
+    else unknownBase=true;
   }
   for(const [id,n] of Object.entries(owned)){
     if(!Object.hasOwn(required,id)||!Number.isSafeInteger(n)||n<0||n>required[id])throw Error('Invalid owned quantity');
@@ -144,7 +135,7 @@ export function quoteStore(input){
     if(p.contents)for(const [part,variant,q] of p.contents)count(part,variant,n*q);
     else count(p.name,p.variant,n*(p.group==='Seed mats'?packPolicy.mats:1));
   }
-  for(const [id,n] of Object.entries(additional))count(id==='universal-support-rod'?'Universal support rod':catalogue.get(id).name,catalogue.get(id).variant||'Custom garden estimate',n);
+  for(const [id,n] of Object.entries(additional))count(catalogue.get(id).name,catalogue.get(id).variant||'Custom garden estimate',n);
   if(sprayers.included)count(catalogue.get('spray-bottle').name,'',sprayers.included);
   const estimate=Object.entries(additional).reduce((sum,[id,n])=>sum+catalogue.get(id).price*n,0);
   return {sprayers,unknownBase,held,rural,ruralAmount,standardDelivery:commerce.delivery,delivery:commerce.delivery+ruralAmount,tax,additional,allocation,componentEstimate:estimate,required,packing:[...packing].map(([key,n])=>[...JSON.parse(key),n]),lines,designs,refill,subtotal:pending?null:subtotal,orderable:false};

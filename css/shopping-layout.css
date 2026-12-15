@@ -97,7 +97,7 @@
 #parts .pack-fit{margin-bottom:1.3rem}
 #parts .expansions article>img{height:clamp(9rem,13vw,13rem)}
 @media(min-width:1050px){
- #main #parts .pack-options{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #main #parts .pack-options{grid-template-columns:repeat(2,minmax(0,1fr))}
  #main #parts .pack-options article{grid-column:auto}
 }
 @media(max-width:700px){
@@ -117,3 +117,18 @@
 #parts .expansions .pack-price{margin-top:0;gap:.3rem .65rem}
 #parts .expansions .pack-price small{width:100%;color:#49634e}
 #parts .expansions article>button{margin-top:auto}
+
+#main #parts .pack-options article>img{object-fit:contain;background:#ecece5}
+.pack-fit li{margin-block:.5rem}
+.pack-fit a{text-decoration:underline}
+@media(max-width:620px){#main #parts .pack-options{grid-template-columns:1fr}}
+/* Eight builds */
+#main [data-store-kits] article .item-preview:has(.kit-finish-picture),#main #parts .pack-options article>img{height:auto;aspect-ratio:1.5;max-height:none;width:100%;background:#e4e3df;overflow:hidden}
+#main [data-store-kits] article .kit-finish-picture img,#main #parts .pack-options article>img{object-fit:cover}
+#main #parts .pack-options article>img{aspect-ratio:1.8;object-fit:contain;background:#e5e4df}
+#main #parts .pack-options{max-width:1020px;margin-inline:auto}
+#main #parts .pack-fit li{line-height:1.55}
+#main #parts .pack-fit>div{min-width:0}
+#main #parts .pack-fit [hidden]{display:none}
+#main #parts .pack-fit ul{padding-inline-start:1.3rem}
+@media(max-width:740px){#main #parts .pack-fit{display:block}#main #parts .pack-fit label{display:grid;gap:8px}#main #parts .pack-fit>div{margin-top:12px}}
