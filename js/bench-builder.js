@@ -12,7 +12,7 @@ const solve=g=>assemble(g,levels), unsupported=g=>missing(g,levels);
 const find = selector => builder.querySelector(selector);
 const intro = builder.dataset.builder === 'intro';
 const randomItem = values => values[Math.floor(Math.random()*values.length)];
-const randomTray = () => ({crop:randomItem(crops).slug,finish:randomItem(Object.keys(finishes))});
+const randomTray = () => ({crop:randomItem(crops).slug,finish:'chalk'});
 
 
 const key = (x,y,z) => [x,y,z].join(',');
@@ -51,6 +51,7 @@ const setup = new URLSearchParams(location.search).get('setup');
 let garden = setup && Object.hasOwn(presets,setup) ? new Map(presets[setup]) : readGarden();
 const shared=embedded?null:sharedGarden();
 if(shared){columns=shared.columns;rows=shared.rows;garden=new Map(shared.trays);}
+for(const tray of garden.values())tray.finish='chalk';
 const view=Number(new URLSearchParams(location.search).get('view'));
 let elevation=0;
 let rotation=shared && Number.isFinite(view) && view>=0 && view<4 ? view : 0;
@@ -63,7 +64,7 @@ function restoreAngle(){
 }
 if(shared)elevation=Math.max(-.25,Math.min(.62,Number(new URLSearchParams(location.search).get('tilt'))||0));
 if(embedded)restoreAngle();
-let tool='build', colour='sage', choosing=false, preview=null;
+let tool='build', choosing=false, preview=null;
 let pendingTray=null;
 const lessonSpots=['0,2,0','0,1,0','2,2,0'];
 let lessonStep=0;
@@ -105,7 +106,7 @@ function glideGuide(from,destination){
 }
 reducedGuideMotion.addEventListener('change',stopGuideFlight);
 window.addEventListener('resize',stopGuideFlight);
-function newTray(){return (intro||embedded)?(pendingTray ||= randomTray()):{crop:select.value,finish:colour};}
+function newTray(){return (intro||embedded)?(pendingTray ||= randomTray()):{crop:select.value,finish:'chalk'};}
 const quickUndo=find('[data-quick-undo]');
 let fadeTimer, hideTimer;
 function hideQuickUndo(){
@@ -135,12 +136,7 @@ select.add(new Option('Empty tray',''));
 for(const crop of crops) select.add(new Option(crop.name,crop.slug));
 select.value='broccoli';
 let buttons=[], available=[];
-for(const [name,finish] of Object.entries(finishes)){
-  if(!find('.swatch-row'))break;
-  const b=document.createElement('button'); b.type='button'; b.dataset.colour=name;
-  b.setAttribute('aria-label',name); b.title=name; b.style.setProperty('--sample',finish.rim);
-  b.onclick=()=>{colour=name; refresh();}; find('.swatch-row').append(b);
-}
+
 function snapshot(){return {columns,rows,garden:new Map(garden)};}
 function remember(){
   previous.push(snapshot()); if(previous.length>60) previous.shift();
@@ -181,7 +177,7 @@ function apply(x,y,z,keyboard){
     return;
   }
   if(!old || (tool==='remove' && !canRemove(pos)))return;
-  const value=tool==='plant'?{...old,crop:select.value}:{...old,finish:colour};
+  const value=tool==='plant'?{...old,crop:select.value}:{...old,finish:'chalk'};
   if(tool!=='remove' && old?.crop===value.crop && old?.finish===value.finish) return;
   remember();
   if(tool==='remove') garden.delete(pos); else garden.set(pos,value);
@@ -949,7 +945,7 @@ function refresh(){
   preview=null;
   note.hidden=true;
   if(choosing)hideQuickUndo();
-  const hints={carry:'Tap a tray to lift out its reservoir and greens together.',build:'Tap to plant. Drag sideways to rotate. Swipe up or down to scroll.',move:'Drag a tray, or tap it and pick a new spot.',plant:'Pick a seed mat, then tap a tray.',paint:'Pick a colour, then tap a tray.',remove:'Tap a tray to remove it. Remove dependent trays first.'};
+  const hints={carry:'Tap a tray to lift out its reservoir and greens together.',build:'Tap to plant. Drag sideways to rotate. Swipe up or down to scroll.',move:'Drag a tray, or tap it and pick a new spot.',plant:'Pick a seed mat, then tap a tray.',remove:'Tap a tray to remove it. Remove dependent trays first.'};
   find('[data-hint]').textContent=choosing?(available.length?'Tap a spot to place your tray.':'There’s no open spot for this tray.'):hints[tool];
   if(intro){
     const pointToTool=showHand() && !choosing && tool==='build' && available.length>0;
@@ -961,9 +957,9 @@ function refresh(){
   if(find('[data-undo]'))find('[data-undo]').disabled=!previous.length;
   if(find('[data-redo]'))find('[data-redo]').disabled=!next.length;
   if(find('[data-crop-label]'))find('[data-crop-label]').hidden=!['build','plant'].includes(tool);
-  if(find('[data-finishes]'))find('[data-finishes]').hidden=!['build','paint'].includes(tool);
+
   for(const b of builder.querySelectorAll('[data-tool]')) b.setAttribute('aria-pressed',String(tool===b.dataset.tool));
-  for(const b of builder.querySelectorAll('[data-colour]')) b.setAttribute('aria-pressed',String(colour===b.dataset.colour));
+
   renderTargets();
   find('[data-inventory]').textContent=garden.size+' '+(garden.size===1?'tray':'trays');
   find('[data-inventory]').parentElement.setAttribute('aria-label','Whole garden parts');
@@ -1018,7 +1014,7 @@ if(embedded){
 find('[data-review]')?.addEventListener('click',()=>{carried=null;carryMotion=null;draw();},true);
 find('[data-review]')?.addEventListener('click',()=>{if(!garden.size){find('[data-hint]').textContent='Place a tray to take your garden to the storefront.';return;}try{addGarden({version:1,revision,columns,rows,frame:shared?.frame || 'minimal',trays:[...garden]});}catch{find('[data-hint]').textContent='Could not save this garden. Check browser storage or remove a saved garden.';}});
 if(shared){
-  if(!intro && new URLSearchParams(location.search).has('view'))find('[data-editor-intro]').textContent='Your garden is open in the full editor. Choose Plant or Colour, then select a tray.';
+  if(!intro && new URLSearchParams(location.search).has('view'))find('[data-editor-intro]').textContent='Your garden is open in the full editor. Choose Plant, then select a tray.';
   save();
   try{sessionStorage.setItem('mycelis-frame-mode',shared.frame);}catch{}
   const url=new URL(location.href);url.searchParams.delete('garden');url.searchParams.delete('review');history.replaceState(history.state,'',url);

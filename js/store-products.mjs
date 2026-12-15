@@ -850,7 +850,7 @@ products.sort((a,b)=>(legacyOrder.includes(a.id)?legacyOrder.indexOf(a.id):99)-(
 products.unshift(...gardenKits);
 for(const part of currentParts){
   const existing=products.find(p=>p.id===part.id);
-  if(existing)Object.assign(existing,part);
+  if(existing)Object.assign(existing,part,part.fixedFinish?{variant:part.fixedFinish}:{});
   else products.push({...part,group:'Parts',variant:part.fixedFinish||'',unit:'1 piece',stock:null,status:'Awaiting validation'});
 }
 export const partIds=currentParts.filter(p=>!p.fixedFinish).map(p=>p.id);

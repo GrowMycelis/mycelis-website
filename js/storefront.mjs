@@ -21,7 +21,7 @@ const button=(label,fn)=>{
 const kits=products.filter(p=>p.group==='Growing kits');
 
 const bottleNames={'spray-bottle':'120 ml trigger sprayer'};
-const name=p=>bottleNames[p.id]||(p.variant?p.name+' · '+p.variant:p.name);
+const name=p=>p.model==='Tray'?p.name+' · White':bottleNames[p.id]||(p.variant?p.name+' · '+p.variant:p.name);
 const url=p=>p.group==='Seed mats'?'refills.html?q='+encodeURIComponent(p.variant)+'#bundle':'storefront.html?product='+encodeURIComponent(p.kitId||p.id)+'#product';
 function partIcon(id){
   const shapes = {
@@ -159,7 +159,7 @@ function addedMix(){
 function contents(p){
   const details=node('details');details.append(node('summary',p.heights?'Inside the pack · '+p.pieces+' pieces':'Included in this kit'));
   const list=node('ul');
-  for(const [part,variant,n] of p.contents)list.append(node('li',n+' × '+part+' · '+variant));
+  for(const [part,variant,n] of p.contents)list.append(node('li',n+' × '+part+' · '+(part==='Removable growing tray'?'White':variant)));
   if(p.group==='Growing kits'&&!p.held)list.append(node('li','1 × 120 ml mini trigger sprayer · optional at checkout'));
   details.append(list);
   if(p.heights)details.append(node('p',(p.heights.length>1?'Press the two D-shaped eyes onto the posts. ':'')+'Use the plugs to cap empty sockets. Two are spares. Seed mats and kit docking panels are sold separately.'));

@@ -35,12 +35,7 @@ export const gardenKits = [
       [
         "Removable growing tray",
         "chalk",
-        1
-      ],
-      [
-        "Removable growing tray",
-        "sage",
-        1
+        2
       ],
       [
         "40 mm support rod",
@@ -102,7 +97,7 @@ export const gardenKits = [
       [
         "Removable growing tray",
         "chalk",
-        1
+        3
       ],
       [
         "Cradle shelf rail",
@@ -111,16 +106,6 @@ export const gardenKits = [
       ],
       [
         "Raised tray holder",
-        "sage",
-        1
-      ],
-      [
-        "Removable growing tray",
-        "grey",
-        1
-      ],
-      [
-        "Removable growing tray",
         "sage",
         1
       ],
@@ -169,7 +154,7 @@ export const gardenKits = [
       [
         "Removable growing tray",
         "chalk",
-        2
+        4
       ],
       [
         "Middle stem shelf",
@@ -187,18 +172,8 @@ export const gardenKits = [
         3
       ],
       [
-        "Removable growing tray",
-        "sage",
-        1
-      ],
-      [
         "Upper stem shelf",
         "sage",
-        1
-      ],
-      [
-        "Removable growing tray",
-        "grey",
         1
       ],
       [
@@ -271,7 +246,7 @@ export const gardenKits = [
       [
         "Removable growing tray",
         "chalk",
-        2
+        6
       ],
       [
         "Eave branch shelf",
@@ -289,18 +264,8 @@ export const gardenKits = [
         4
       ],
       [
-        "Removable growing tray",
-        "sage",
-        2
-      ],
-      [
         "Branch shelf",
         "sage",
-        2
-      ],
-      [
-        "Removable growing tray",
-        "grey",
         2
       ],
       [
@@ -403,7 +368,7 @@ export const gardenKits = [
       [
         "Removable growing tray",
         "chalk",
-        4
+        7
       ],
       [
         "Eave cradle",
@@ -414,16 +379,6 @@ export const gardenKits = [
         "Raised tray holder",
         "sage",
         3
-      ],
-      [
-        "Removable growing tray",
-        "sage",
-        2
-      ],
-      [
-        "Removable growing tray",
-        "grey",
-        1
       ],
       [
         "Branch shelf",
@@ -536,17 +491,7 @@ export const gardenKits = [
       [
         "Removable growing tray",
         "chalk",
-        5
-      ],
-      [
-        "Removable growing tray",
-        "sage",
-        3
-      ],
-      [
-        "Removable growing tray",
-        "grey",
-        2
+        10
       ],
       [
         "Cloister vault",

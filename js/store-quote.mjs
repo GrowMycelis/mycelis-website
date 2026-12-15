@@ -31,6 +31,7 @@ class Catalogue extends Map{
    if(rows.length!==Object.keys(groups).length)return;
    for(const [i,[base,n]] of Object.entries(groups).entries()){
      const counts=rows[i].split('.').map(Number);
+     if(base==='removable-growing-tray'&&counts.slice(1).some(Boolean))return;
      if(counts.length!==finishes.length||counts.reduce((a,b)=>a+b,0)!==n)return;
      counts.forEach((q,j)=>{if(q){parts[base+'::'+finishes[j]]=q;contents.push([super.get(base).name,finishes[j],q]);}});
    }
@@ -39,7 +40,7 @@ class Catalogue extends Map{
  }
 }
 export const catalogue=new Catalogue([...products,...expansionPacks].map(p=>[p.id,p]));
-export const partFinishes=base=>catalogue.get(base)?.driftwood?[...finishes,'driftwood']:finishes;
+export const partFinishes=base=>catalogue.get(base)?.fixedFinish?[catalogue.get(base).fixedFinish]:catalogue.get(base)?.driftwood?[...finishes,'driftwood']:finishes;
 for(const base of coloured)for(const colour of partFinishes(base)){
  const p=catalogue.get(base),id=base+'::'+colour;
  catalogue.set(id,{...p,id,base,variant:colour});
@@ -125,7 +126,7 @@ export function quoteStore(input){
   const trayId='removable-growing-tray';
   let ownedTrays=owned[trayId]||0;
   for(const layout of designs)for(const [,tray] of layout.trays){
-    if(ownedTrays){ownedTrays--;continue;}need(trayId+'::'+tray.finish,1);
+    if(ownedTrays){ownedTrays--;continue;}need(trayId+'::chalk',1);
   }
   for(const [id,n] of Object.entries(required))if(id!==trayId)need(id,n-(owned[id]||0));
   for(const [id,n] of Object.entries(additional))addStock(id,n);

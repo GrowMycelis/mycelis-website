@@ -141,7 +141,7 @@ export function bill(layout){
   const {sections,joins}=baseplateSections(layout.columns,layout.rows);
   for(const {variant} of sections)add('M1-plate-'+variant);
   add('M1-connector-standard',joins);
-  for(const {t} of assembly.pieces)add('M1-tray-'+t.finish);
+  for(const {t} of assembly.pieces)add('M1-tray-chalk');
   for(const {type,a,b} of assembly.parts.values()){
     if(type==='post')add('M1-post-'+(b[2]-a[2]===1?'full':'half'));
     if(type==='rail')add('M1-rail-short');

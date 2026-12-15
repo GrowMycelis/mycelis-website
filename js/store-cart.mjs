@@ -9,6 +9,18 @@ export function cart(){
   if(!saved)return empty();
   const value=JSON.parse(saved);
   let changed=false;
+  // Earlier carts could contain multiple tray colours. Keep quantities and crops.
+  for(const id of Object.keys(value.items||{})){
+    if(/^shelf-2-(?:0[.]){1,4}1(?:[.]0){0,3}-/.test(id)){
+      const next='shelf-2-1.0.0.0.0-'+id.split('-').at(-1);
+      value.items[next]=(value.items[next]||0)+value.items[id];
+      delete value.items[id];changed=true;continue;
+    }
+    if(!/^removable-growing-tray::(sage|graphite|clay|ochre|chalk)$/.test(id))continue;
+    const sku='removable-growing-tray';
+    value.items[sku]=(value.items[sku]||0)+value.items[id];
+    delete value.items[id];changed=true;
+  }
   if(Object.hasOwn(value,'gifts')){delete value.gifts;changed=true;}
   for(const id of Object.keys(value.items||{}))if(['greenhouse','conservatory','watering-bottle'].includes(id)||/^exp-[0-5]-/.test(id)){delete value.items[id];changed=true;sessionStorage.setItem('mycelis-retired-set','1');}
   for(const id of Object.keys(value.items||{})){
@@ -32,6 +44,7 @@ export function cart(){
     revised=true;
   }
   for(const layout of value.gardens||[])for(const [,tray] of layout.trays||[]){
+    if(tray.finish!=="chalk"){tray.finish="chalk";changed=true;}
     if(tray.crop&&!crops.includes(tray.crop)){tray.crop='';revised=true;}
   }
   if(revised){
