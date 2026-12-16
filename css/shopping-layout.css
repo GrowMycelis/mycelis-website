@@ -132,3 +132,17 @@
 #main #parts .pack-fit [hidden]{display:none}
 #main #parts .pack-fit ul{padding-inline-start:1.3rem}
 @media(max-width:740px){#main #parts .pack-fit{display:block}#main #parts .pack-fit label{display:grid;gap:8px}#main #parts .pack-fit>div{margin-top:12px}}
+
+#main .release-label {
+  display:inline-flex;
+  width:fit-content;
+  align-self:flex-start;
+  padding:.4rem .85rem;
+  border-radius:2rem;
+  background:#e5eddc;
+  color:#234632;
+  font-size:.94rem;
+  font-weight:700;
+  line-height:1.35;
+}
+#main .product-controls .release-label + a, #main .pack-options article > a:last-child {display:block;margin-top:.8rem;color:#254833;text-decoration:underline;text-underline-offset:.2em}

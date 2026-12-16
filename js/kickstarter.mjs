@@ -1,3 +1,4 @@
+import {comingSoon} from './release-status.mjs';
 import {gardenKits} from './garden-kits.mjs?v=r46'
 
 const form = document.querySelector('#launch-form')
@@ -14,7 +15,7 @@ for (const kit of gardenKits) {
   photo.alt = ''
   photo.loading = 'lazy'
   photo.src = kit.image
-  choice.append(input, photo, kit.name)
+  choice.append(input, photo, kit.name + (comingSoon(kit) ? ' · Coming soon' : ''))
   form.querySelector('.launch-kits').append(choice)
 }
 

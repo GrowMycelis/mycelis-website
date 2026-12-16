@@ -1,3 +1,4 @@
+import {comingSoon} from './release-status.mjs';
 import {expansionPacks} from './expansion-packs.mjs?v=r46';
 import {designComponents} from './garden-components.mjs?v=r46';
 import {products,partIds as coloured} from './store-products.mjs?v=r46';
@@ -29,7 +30,7 @@ class Catalogue extends Map{
    return undefined;
  }
 }
-export const catalogue=new Catalogue([...products,...expansionPacks].map(p=>[p.id,p]));
+export const catalogue=new Catalogue([...products,...expansionPacks].map(p=>[p.id,comingSoon(p)?{...p,held:true,comingSoon:true}:p]));
 export const partFinishes=base=>catalogue.get(base)?.fixedFinish?[catalogue.get(base).fixedFinish]:catalogue.get(base)?.driftwood?[...finishes,'driftwood']:finishes;
 for(const base of coloured)for(const colour of partFinishes(base)){
  const p=catalogue.get(base),id=base+'::'+colour;

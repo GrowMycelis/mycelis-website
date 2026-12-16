@@ -1,5 +1,5 @@
 import {varieties as crops} from './modular-catalog.mjs?v=15';
-import {quoteStore,catalogue} from './store-quote.mjs?v=r46';
+import {quoteStore,catalogue} from './store-quote.mjs?v=launch65';
 const key='mycelis-store-cart-v1';
 const empty=()=>({items:{},gardens:[]});
 export function cart(){
@@ -59,6 +59,9 @@ export function change(update){
   const value=cart(), units=c=>Object.values(c.items||{}).reduce((sum,n)=>sum+n,0),before=units(value),designs=value.gardens.length;
   const previous={...value.items};
   update(value);
+  for(const [id,n] of Object.entries(value.items)){
+    if(n>(previous[id]||0)&&catalogue.get(id)?.comingSoon)throw Error('Coming soon');
+  }
   if(value.skipSprayers){
     const {kits}=quoteStore({...value,skipSprayers:0}).sprayers;
     if(kits)value.skipSprayers=Math.min(value.skipSprayers,kits);

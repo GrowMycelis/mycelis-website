@@ -1,6 +1,6 @@
 import {currentParts} from './current-parts.mjs?v=r46';
 import {gardenKits} from './garden-kits.mjs?v=r46';
-import {catalogue} from './store-quote.mjs?v=r46';
+import {catalogue} from './store-quote.mjs?v=launch65';
 
 const kitNames=new Map(gardenKits.map(p=>[p.id,p.name]));
 const packNames=[...new Set(currentParts.flatMap(p=>p.packs))];
@@ -34,13 +34,17 @@ export function partsBrowser({section,shopTile,node,button,packs}){
   function showFit(){
     const selected=garden.value==='solo'?'':garden.value;
     advice.hidden=!garden.value;
+    if(catalogue.get(selected)?.comingSoon){
+      advice.textContent=kitNames.get(selected)+' is coming soon. You can grow with Rise on its own.';
+      return;
+    }
     if(!selected){
       advice.textContent=garden.value==='solo'?'All supports and bases are included. Joining parts are optional.':'';
       return;
     }
     const selectedKit=gardenKits.find(p=>p.id===selected);
     const base=selectedKit.landing;
-    const needed=[['Rise','B15'],['Canopy','B17']];
+    const needed=[['Rise','B15']];
     const model=k=>currentParts.find(p=>p.model===k);
     function part(k){
       const a=node('a',model(k).name);
@@ -63,7 +67,7 @@ export function partsBrowser({section,shopTile,node,button,packs}){
     const where={'watermill':'Swap the complete left and right wings first, so the taller shelves are outside. Fit B16 at the right end.',citadel:'Replace B11 under the rear tower with B15.','alderwick-village':'Use the outer landing on the right-hand terrace. Keep the original terrace.'};
     advice.replaceChildren(node('strong','Optional joining parts for '+selectedKit.name),list,
       node('p',where[selected]||(base==='B17'?'Replace the right wing B05 with B17.':'Replace the right end B02 with B16.')),
-      node('small','On Rise replace B11 with B15. On Canopy replace B05 with B17. Face the landings towards each other and bridge them with one Moss path. Fit checked digitally. Physical testing is pending.'));
+      node('small','On Rise replace B11 with B15. Face the landings towards each other and bridge them with one Moss path. Fit checked digitally. Physical testing is pending.'));
   }
   const category=select('Part type',[['','All types'],...[...new Set(currentParts.map(p=>p.category))].map(c=>[c,c])]);
   const sort=select('Sort by',[['','Featured'],['name','Name A–Z'],['low','Price ↑'],['high','Price ↓']]);
@@ -133,6 +137,7 @@ export function partsBrowser({section,shopTile,node,button,packs}){
       const rank=p=>terms.filter(term=>clean(p.name).includes(term)).length;
       rows.sort((a,b)=>rank(b)-rank(a));
     }
+    else rows.sort((a,b)=>Number(!!catalogue.get(a.id).comingSoon)-Number(!!catalogue.get(b.id).comingSoon));
     const pages=Math.ceil(rows.length/size);
     if(page>pages)page=1;
     if(page>1)params.set('page',page);
