@@ -9,6 +9,6 @@ body .site-header[data-header] .cart-count[hidden]{display:none}
 body .site-footer .footer-directory>div{display:grid;align-content:start;gap:.6rem}
 @media(min-width:60rem){body .site-footer .footer-directory{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
-body a.nz-shipping{display:block;background:#233f32;color:#fff;text-align:center;font:500 clamp(12px,3.3vw,14px)/1.45 "Segoe UI",sans-serif;padding:7px 6px;text-decoration:none}
+body a.nz-shipping{display:flex;flex-wrap:wrap;justify-content:center;column-gap:.4em;background:#233f32;color:#fff;text-align:center;font:500 clamp(12px,3.3vw,14px)/1.45 "Segoe UI",sans-serif;padding:7px 6px;text-decoration:none}
 body a.nz-shipping:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:3px}
 @media print{body a.nz-shipping{display:none}}
