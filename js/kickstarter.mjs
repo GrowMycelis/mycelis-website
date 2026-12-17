@@ -4,7 +4,7 @@ import {gardenKits} from './garden-kits.mjs?v=r46'
 const form = document.querySelector('#launch-form')
 const result = document.querySelector('#launch-result')
 const button = form.querySelector('button')
-for (const kit of gardenKits) {
+for (const kit of gardenKits.filter(item => !comingSoon(item))) {
   const choice = document.createElement('label')
   const input = document.createElement('input')
   input.type = 'radio'
@@ -15,7 +15,7 @@ for (const kit of gardenKits) {
   photo.alt = ''
   photo.loading = 'lazy'
   photo.src = kit.image
-  choice.append(input, photo, kit.name + (comingSoon(kit) ? ' · Coming soon' : ''))
+  choice.append(input, photo, kit.name)
   form.querySelector('.launch-kits').append(choice)
 }
 

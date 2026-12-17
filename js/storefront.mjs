@@ -136,6 +136,7 @@ function productControls(p,detail,display){
   if(p.group==='Growing kits'){
     panel.append(node('p',dollars(p.price)+' per kit'));
     if(!detail){const a=chooseKit(p);a.className='go-cart';panel.append(a);return panel;}
+    panel.append(node('p',p.mats===3?'Choose one variety for all three mats.':'Choose one variety for each of your '+(p.mats/3)+' packs of three mats.'));
     const qty=quantity(1,p.name+' kit quantity'),label=node('label','Kits ');label.append(qty);qty.oninput=()=>showQuantity(qty.value);
     panel.append(label,button('Add kit & choose included mats →',()=>{
       if(!qty.reportValidity())return;
@@ -508,15 +509,28 @@ function renderCart(){
     window.dispatchEvent(new CustomEvent('mycelis:discovery',{detail:{event:'test_checkout_start'}}));
     location.assign(url);
   });
-  checkout.className='cart-action';
+  const join=link('Join the Kickstarter waitlist →','index.html#kickstarter');
+  join.className='launch-action';
+  const testing=node('details');
+  testing.append(node('summary','Tester access'),node('small','Password required. No payment or shipment.'),checkout);
   const needsMix=bill.lines.some(({id})=>catalogue.get(id).group==='Growing kits'&&!catalogue.get(id).held&&!catalogue.get(id).kitId);
   checkout.disabled=needsMix||!!bill.held.length||!amount;
   if(needsMix)summary.append(link('Choose your included seed mats to continue →','#kit-mats'));
   else if(checkout.disabled)summary.append(node('p','Remove unavailable items to continue.'));
-  summary.append(node('small','Testers need a password. No payment or shipment.'),checkout,link('Join the launch waitlist →','index.html#waitlist'));
+  summary.append(join,node('small','This is a preview. Joining the waitlist won’t place an order or reserve your cart.'),testing);
 }
 if(find('.shop')){
-  const kitGrid=find('[data-store-kits]');kitGrid.className='purchase-grid';kitGrid.append(...kits.filter(p=>!p.held||p.comingSoon).map(shopTile));
+  const kitGrid=find('[data-store-kits]');
+  kitGrid.className='purchase-grid';
+  kitGrid.append(...kits.filter(p=>!p.held&&!p.comingSoon).map(shopTile));
+  const future=kits.filter(p=>p.comingSoon);
+  if(future.length){
+    const previews=node('div');
+    previews.className='purchase-grid';
+    previews.dataset.storeKits='future';
+    previews.append(...future.map(shopTile));
+    kitGrid.after(node('h2','Planned for later'),previews);
+  }
   const expansion=find('#expansions');
   expansion.append(node('p','Rise adds two trays. The six-tray Canopy is coming soon. Both packs stand alone and include a cover per tray. Seed mats and sprayers are sold separately.'));
   const packGrid=node('div');

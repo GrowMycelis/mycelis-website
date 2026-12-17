@@ -49,3 +49,8 @@
 .mat-total a{display:grid;align-items:center;white-space:nowrap;background:#f3f4df;color:#203d31;text-decoration:none;padding-inline:1rem}
 @media(max-width:880px){.field-guide .field-cards{--card-limit:2}.mat-intro{grid-template-columns:1fr;gap:.5rem}}
 @media(max-width:600px){.field-guide .field-cards{--card-limit:1}.mat-total,.mat-deals{font-size:.86rem}.mat-total a{padding:.5rem}.mat-total{padding:.65rem}.field-guide .field-filter label{flex-basis:100%}.field-filter :is(input,select){width:100%;min-width:0}}
+#rewards{max-width:42rem;margin:2.5rem auto;padding:1rem;scroll-margin-top:6rem}
+#rewards p{margin:.7rem 0 1rem;line-height:1.5}
+#rewards table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
+#rewards :is(th,td){padding:.7rem .2rem;border-bottom:1px solid #ccd5c6;text-align:left}
+#rewards tr>:last-child{text-align:right}

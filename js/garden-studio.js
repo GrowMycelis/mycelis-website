@@ -28,14 +28,14 @@ try{
 }catch{}
 root.innerHTML=mini?`<section class="studio" aria-label="Try the garden builder">
 <div class="studio-scene"><div class="studio-row"></div></div>
-<div class="studio-bar"><strong role="status"></strong><div class="studio-actions"><button data-turn>Home position</button><button data-undo>↶ Undo</button></div></div>
-</section>`:`<header class="bench-heading"><p class="bench-label">Mycelis · Modular Microgreens</p><h1 id="builder-title">Grow <em>your way.</em></h1></header>
+<div class="studio-bar"><strong role="status"></strong><div class="studio-actions"><button data-turn>Reset view</button><button data-undo>↶ Undo</button></div></div>
+</section>`:`<header class="bench-heading"><p class="bench-label">Mycelis · Modular Microgreens</p><h1 id="builder-title">Design your <em>garden.</em></h1></header>
 <section class="studio" aria-label="Garden designer">
 <div class="studio-bar"><div class="studio-tabs"><button data-family="0">Shelves & arches</button><button data-family="1">Alderwick Village</button></div>
-<div class="studio-actions"><button data-mode="full">＋ Add</button><button data-mode="remove">− Remove</button><button data-turn>Home position</button><button data-undo>↶ Undo</button></div></div>
+<div class="studio-actions"><button data-mode="full">＋ Add</button><button data-mode="remove">− Remove</button><button data-turn>Reset view</button><button data-undo>↶ Undo</button></div></div>
 <div class="studio-scene"><div class="studio-row"></div></div>
 <div class="studio-tip"><strong role="status"></strong><span></span></div></section>
-<div class="studio-foot"><span><a href="builder.html?editor=trays#builder">Open separate tray planner →</a></span><a href="storefront.html#kits">Shop growing kits →</a></div>`;
+<div class="studio-foot"><span><a href="builder.html?editor=trays#builder">Open separate tray planner →</a></span><a href="storefront.html#kits">Explore kits →</a></div>`;
 const studio=root.querySelector('.studio');
 const classic=document.createElement('div');
 classic.dataset.classic='';
@@ -43,7 +43,7 @@ classic.innerHTML=`<div class="classic-panel" hidden>
 <div class="classic-actions">
 <button data-tool="build">＋ Add tray</button>
 ${mini?'':'<button data-tool="remove">− Remove</button>'}
-<button data-turn>Home position</button><button data-undo>↶ Undo</button>
+<button data-turn>Reset view</button><button data-undo>↶ Undo</button>
 </div>
 <div class="play-world" role="group" aria-label="Garden and tray positions"><canvas aria-hidden="true"></canvas><div class="play-targets"></div>
 <output class="snap-note" hidden data-snap></output></div>
@@ -238,7 +238,7 @@ shell.className='studio-switch';
 studio.before(shell);
 const tabs=find('.studio-tabs');
 if(tabs){
- tabs.insertAdjacentHTML('afterbegin','<button data-classic-tab>Classic</button>');
+ tabs.insertAdjacentHTML('afterbegin','<button data-classic-tab>Trays</button>');
  shell.append(tabs);
 }
 shell.append(classic,studio);
@@ -253,7 +253,7 @@ function showClassic(active){
  if(active){
   if(!started){
    started=true;
-   import('./bench-builder.js?v=r46').catch(error=>{
+   import('./bench-builder.js?v=launch-next').catch(error=>{
     console.error(error);showClassic(false);
    });
   }

@@ -13,18 +13,6 @@ const input=preview.querySelector('input'),result=preview.querySelector('.mat-qu
 const [less,more]=preview.querySelectorAll('button');
 input.max=maxPacks;
 preview.hidden=false;
-function milestones(n){
-  const row=el('div','');
-  row.className='harvest-steps';
-  const start=Math.floor(Math.max(0,n-1)/packPolicy.cycle)*packPolicy.cycle;
-  for(const {packs,percent} of packPolicy.rewards){
-    const goal=start+packs,step=el('span','');
-    step.classList.toggle('earned',goal<=n);
-    step.append(el('small',(goal<=n?'✓ ':'')+'Pack '+goal),el('b',percent===100?'Free':percent+'% off'));
-    row.append(step);
-  }
-  return row;
-}
 function showPrice(n){
   less.disabled=n<=1;
   more.disabled=n>=maxPacks;
@@ -84,7 +72,7 @@ function sync(){
     const n=refill.packs;
     const line=el('div','');line.className='mat-price';
     line.append(el('span',n+(n===1?' pack':' packs')+' · '+refill.mats+' mats'),el('strong',dollars(refill.cents)));
-    preview.querySelector('.mat-progress').replaceChildren(el('strong','Refills in your cart'),line,milestones(n),el('small',rewardHint(refill)));
+    preview.querySelector('.mat-progress').replaceChildren(el('strong','Refills in your cart'),line,...(n?[el('small',rewardHint(refill))]:[]));
     for(const {id,minus,plus,qty,infoLine} of controls){
       const n=c.items[id]||0;
       qty.textContent=n+(n===1?' pack':' packs');

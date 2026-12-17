@@ -966,16 +966,16 @@ function refresh(){
   const posts=[...assembly.parts.values()].filter(p=>p.type==='post').length;
   const collars=[...assembly.parts.values()].filter(p=>p.type==='collar').length;
   const guides=[...assembly.parts.values()].filter(p=>p.type==='rail' || p.type==='arm').length;
-  if(find('[data-structure]'))find('[data-structure]').textContent=posts+' post sections'+(guides?' · '+guides+' side guides':'')+(collars?' · '+collars+' mid-post clips':'');
+  if(find('[data-structure]'))find('[data-structure]').textContent=(embedded?'\u00a0· ':'')+posts+' post sections'+(guides?' · '+guides+' side guides':'')+(collars?' · '+collars+' mid-post clips':'');
   if(assembly.invalid.size)find('[data-hint]').textContent='This saved garden needs support. Add a frame beneath the unsupported trays or move them.';
   updateCropPhoto();updatePlanting();
 
   if(embedded){
-    find('[data-hint]').textContent=tool==='remove'?'Tap a tray to remove it. Shared supports stay in place.':'Tap beside a post for a half shelf. Drag sideways to rotate. Swipe up or down to scroll.';
+    find('[data-hint]').textContent=tool==='remove'?'Tap a tray to remove it. Shared supports stay in place.':'Tap + to add a tray. Drag sideways to turn the garden.';
     const editor=!builder.hidden && document.querySelector('.studio-foot a');
     if(editor){
       const fits=[...garden.keys()].every(k=>+k.split(',')[2]<height);
-      editor.textContent=fits?'Edit & price this design →':'Open separate tray editor';
+      editor.textContent=fits?'Choose plants & see price →':'Open separate tray editor';
       editor.href='builder.html?editor=trays#builder';
       if(fits && garden.size){
         const url=new URL('builder.html',location.href);
@@ -1014,7 +1014,7 @@ if(embedded){
 find('[data-review]')?.addEventListener('click',()=>{carried=null;carryMotion=null;draw();},true);
 find('[data-review]')?.addEventListener('click',()=>{if(!garden.size){find('[data-hint]').textContent='Place a tray to take your garden to the storefront.';return;}try{addGarden({version:1,revision,columns,rows,frame:shared?.frame || 'minimal',trays:[...garden]});}catch{find('[data-hint]').textContent='Could not save this garden. Check browser storage or remove a saved garden.';}});
 if(shared){
-  if(!intro && new URLSearchParams(location.search).has('view'))find('[data-editor-intro]').textContent='Your garden is open in the full editor. Choose Plant, then select a tray.';
+  if(!intro && new URLSearchParams(location.search).has('view'))find('[data-editor-intro]').textContent='Choose Plant, then tap a tray to pick what grows there.';
   save();
   try{sessionStorage.setItem('mycelis-frame-mode',shared.frame);}catch{}
   const url=new URL(location.href);url.searchParams.delete('garden');url.searchParams.delete('review');history.replaceState(history.state,'',url);

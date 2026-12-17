@@ -76,3 +76,8 @@
 #cart .sprayer-choice label{display:flex;align-items:center;gap:.6rem;cursor:pointer;margin:.5rem 0;min-height:44px}
 #cart .sprayer-choice input[type=checkbox]{width:1.25rem;height:1.25rem;accent-color:#244533;flex:none}
 #cart .sprayer-choice input[type=number]{width:5rem}
+#cart .order-summary>a.launch-action{display:block;text-align:center;border-radius:.55rem;background:#2e5138;color:white;font-weight:650;padding:.95rem .6rem;margin:.75rem 0;text-decoration:none}
+#cart .order-summary>a.launch-action:hover{background:#1a3c25}
+#cart .order-summary>details{margin-top:1rem;font-size:.88rem}
+#cart .order-summary>details summary{cursor:pointer;text-decoration:underline}
+#kits .purchase-grid+h2{margin-top:2.5rem}
