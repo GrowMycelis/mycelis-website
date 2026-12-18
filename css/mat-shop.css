@@ -102,3 +102,12 @@
   .field-guide .mat-intro{padding-inline:.7rem}
   .mat-intro .mat-launch a,.mat-intro .mat-deals details{font-size:.76rem}
 }
+
+.field-copy .study-link{
+  display:flex;align-items:center;gap:.45rem;width:fit-content;max-width:100%;
+  min-height:44px;color:#225138;font-weight:600;text-decoration:underline;
+  text-decoration-thickness:1px;text-underline-offset:.22em
+}
+.field-copy .study-link span{font-size:1.15em;line-height:1}
+.field-copy .study-link:is(:hover,:focus-visible){color:#133824;text-decoration-thickness:2px}
+.field-copy .study-link:focus-visible{outline:2px solid currentColor;outline-offset:2px;border-radius:.2rem}
