@@ -193,6 +193,8 @@ function productPage(p){
 
   if(p.contents)section.append(contents(p));
   if(p.group==='Growing kits'){
+    const materials=find('#kit-mats .mat-materials');
+    if(materials)section.append(materials.cloneNode(true));
     const base='storefront.html?kit='+encodeURIComponent(p.kitId||p.id);
     section.append(link('Find parts for '+p.name+' →',base+'#individual-parts'),link('See how to connect an expansion →',base+'#expansions'));
   }
