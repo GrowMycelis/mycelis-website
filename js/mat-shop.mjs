@@ -1,3 +1,4 @@
+import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
 import {cart,change} from './store-cart.mjs?v=r46';
 import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=r46';
 import {dollars,packPolicy,packQuote,rewardHint} from './pack-pricing.mjs?v=starter29';
@@ -12,7 +13,24 @@ const preview=document.querySelector('.mat-deals');
 const input=preview.querySelector('input'),result=preview.querySelector('.mat-quote');
 const [less,more]=preview.querySelectorAll('button');
 input.max=maxPacks;
+const viewCart=el('a','View cart →');
+viewCart.href='storefront.html#cart';
+viewCart.className='refill-cart-link';
+preview.querySelector('a[href="#bundle"]').after(viewCart);
+const main=harvestMeter(),floating=harvestMeter();
+const price=el('div',''),hint=el('small','');
+price.className='mat-price';
+hint.setAttribute('role','status');
+preview.querySelector('.mat-progress').append(el('strong','Refills in your cart'),price,main.meter,hint);
+floating.meter.setAttribute('aria-hidden','true');
+total.append(floating.meter);
 preview.hidden=false;
+if('IntersectionObserver' in window){
+  const observer=new IntersectionObserver(([entry])=>{
+    total.classList.toggle('showing-intro',entry.boundingClientRect.bottom>64&&!floating.meter.hidden);
+  },{rootMargin:'-64px 0px 0px 0px'});
+  observer.observe(main.meter);
+}
 function showPrice(n){
   less.disabled=n<=1;
   more.disabled=n>=maxPacks;
@@ -39,6 +57,8 @@ for(const [button,by] of [[less,-1],[more,1]]){
 setPreview(1);
 function error(){
   total.hidden=false;
+  total.classList.remove("showing-intro");
+  floating.meter.hidden=true;
   status.textContent='Unable to update your cart. Check browser storage or review your cart.';
 }
 for(const card of document.querySelectorAll('.field-cards article')){
@@ -70,9 +90,11 @@ function sync(){
   try{
     const c=cart(),{refill}=quoteStore(c);
     const n=refill.packs;
-    const line=el('div','');line.className='mat-price';
-    line.append(el('span',n+(n===1?' pack':' packs')+' · '+refill.mats+' mats'),el('strong',dollars(refill.cents)));
-    preview.querySelector('.mat-progress').replaceChildren(el('strong','Refills in your cart'),line,...(n?[el('small',rewardHint(refill))]:[]));
+    price.replaceChildren(el('span',n+(n===1?' pack':' packs')+' · '+refill.mats+' mats'),el('strong',dollars(refill.cents)));
+    main.update(n);
+    floating.meter.hidden=false;
+    floating.update(n);
+    hint.textContent=(refill.savings?'You save '+dollars(refill.savings)+' · ':'')+rewardHint(refill);
     for(const {id,minus,plus,qty,infoLine} of controls){
       const n=c.items[id]||0;
       qty.textContent=n+(n===1?' pack':' packs');
@@ -81,8 +103,8 @@ function sync(){
       plus.textContent=n?'+':'Add 1 pack · '+mats+' mats';
       plus.disabled=refill.packs>=maxPacks;
     }
-    total.hidden=!refill.packs;
-    status.replaceChildren(el('strong',refill.mats+' seed mats · '+dollars(refill.cents)));
+    total.hidden=viewCart.hidden=!refill.packs;
+    status.replaceChildren(el('strong',n+(n===1?' pack':' packs')+' · '+refill.mats+' mats · '+dollars(refill.cents)));
     if(refill.savings)status.append(el('small','You save '+dollars(refill.savings)));
     if(refill.packs)status.append(el('small',rewardHint(refill)));
   }catch{error();}

@@ -1,3 +1,4 @@
+import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
 
 import {partsBrowser,partFit} from './parts-browser.mjs?v=launch65';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
@@ -489,7 +490,12 @@ function renderCart(){
   moneyRow(summary,bill.refill.savings?'Subtotal before rewards':'Subtotal',amount===null?'Unavailable':dollars(amount+bill.refill.savings+sprayers.savings));
   if(sprayers.savings)moneyRow(summary,'Sprayers skipped × '+sprayers.skipped,'−'+dollars(sprayers.savings));
   if(bill.refill.savings)moneyRow(summary,'Harvest Rewards','−'+dollars(bill.refill.savings));
-  if(bill.refill.packs && bill.refill.next)summary.append(link(rewardHint(bill.refill)+' →','refills.html#bundle'));
+  if(bill.refill.packs){
+    const progress=harvestMeter();
+    progress.update(bill.refill.packs);
+    summary.append(progress.meter);
+    if(bill.refill.next)summary.append(link(rewardHint(bill.refill)+' →','refills.html#bundle'));
+  }
   moneyRow(summary,bill.refillsOnly?'Seed mat shipping':'Standard shipping',dollars(bill.standardDelivery));
   const rural=Object.assign(node('input'),{id:'rural-delivery',type:'checkbox',checked:bill.rural});
   const label=node('label');label.className='rural-option';

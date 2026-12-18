@@ -7,10 +7,6 @@
 .mat-intro .mat-launch a{margin-top:0;text-decoration:underline}
 .mat-deals{min-width:0;font-variant-numeric:tabular-nums}
 .mat-count,.mat-price{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;padding:.65rem 0}
-.harvest-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;margin:.75rem 0;text-align:center}
-.harvest-steps span{border-top:4px solid #bac9ab;padding:.5rem .1rem;background:#f7f9f1;border-radius:.2rem .2rem .5rem .5rem}
-.harvest-steps .earned{background:#294936;color:white;border-color:#294936}
-.harvest-steps .earned small:first-of-type{color:#e8f5d2}
 .mat-count{border-bottom:1px solid #bdcbb5;font-weight:600}
 .mat-count>div{display:flex;align-items:center;border-radius:2rem;background:#fffef8}
 .mat-count button,.mat-count input{background:transparent;border:0;color:inherit;font:inherit;text-align:center;min-height:44px;padding:0}
@@ -44,8 +40,14 @@
   .field-cards article:nth-child(1 of :not([hidden])):nth-last-child(1 of :not([hidden])) .variety-photo{grid-row:1/3;height:100%}
   .field-cards article:nth-child(1 of :not([hidden])):nth-last-child(1 of :not([hidden])) .variety-photo-frame{height:100%}
 }
-.mat-total{position:sticky;bottom:calc(.75rem + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:.5rem;padding:.75rem 1rem;background:#203d31;color:white;border-radius:.85rem;max-width:40rem;margin:1rem auto;z-index:6;box-shadow:0 5px 25px #152c2526}
-.mat-total small{display:block}
+.mat-total{position:sticky;bottom:calc(.75rem + env(safe-area-inset-bottom));display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;justify-content:space-between;gap:.5rem;padding:.75rem 1rem;background:#203d31;color:white;border-radius:.85rem;max-width:40rem;margin:1rem auto;z-index:6;box-shadow:0 5px 25px #152c2526}
+.mat-total small{display:block;color:inherit}
+.mat-total.showing-intro{visibility:hidden}
+.mat-total[hidden],.mat-intro .refill-cart-link[hidden]{display:none}
+.mat-intro .refill-cart-link{margin-left:1.25rem}
+.mat-progress .mat-price{padding:0}
+.mat-buy button{scroll-margin-bottom:12rem}
+@media(max-height:480px){.mat-total .harvest-meter{display:none}}
 .mat-total a{display:grid;align-items:center;white-space:nowrap;background:#f3f4df;color:#203d31;text-decoration:none;padding-inline:1rem}
 @media(max-width:880px){.field-guide .field-cards{--card-limit:2}.mat-intro{grid-template-columns:1fr;gap:.5rem}}
 @media(max-width:600px){.field-guide .field-cards{--card-limit:1}.mat-total,.mat-deals{font-size:.86rem}.mat-total a{padding:.5rem}.mat-total{padding:.65rem}.field-guide .field-filter label{flex-basis:100%}.field-filter :is(input,select){width:100%;min-width:0}}
