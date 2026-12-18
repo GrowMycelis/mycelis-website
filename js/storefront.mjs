@@ -189,7 +189,7 @@ function productPage(p){
   if(p.group==='Growing kits')section.append(node('strong',p.positions+' trays · '+p.covers+' covers · '+p.mats+' seed mats'));
   section.append(productControls(p,true,display));
   if(!p.comingSoon)section.append(node('small','NZ$8 standard shipping · Rural +NZ$5. Add seed mats at no extra shipping cost.'));
-  if(p.group==='Growing kits')section.append(node('p','Start each tray under its cover off the frame. Lift the cover off before placing the tray on the shelf.'),link('How to grow your first tray','guides.html#mats'));
+  if(p.group==='Growing kits')section.append(node('p','Start with the covered tray off the frame. Once uncovered, gently tilt the tray to pour off any pooled water before shelving it. Keep the mat damp.'),link('How to grow your first tray','guides.html#mats'));
 
   if(p.contents)section.append(contents(p));
   if(p.group==='Growing kits'){
