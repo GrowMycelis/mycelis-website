@@ -13,7 +13,9 @@ const preview=document.querySelector('.mat-deals');
 const input=preview.querySelector('input'),result=preview.querySelector('.mat-quote');
 const [less,more]=preview.querySelectorAll('button');
 input.max=maxPacks;
-const viewCart=el('a','View cart →');
+const viewCart=el('a',''),mobileCart=el('span','');
+mobileCart.className='mobile-only';
+viewCart.append(el('span','View cart →'),mobileCart);
 viewCart.href='storefront.html#cart';
 viewCart.className='refill-cart-link';
 preview.querySelector('a[href="#bundle"]').after(viewCart);
@@ -104,6 +106,8 @@ function sync(){
       plus.disabled=refill.packs>=maxPacks;
     }
     total.hidden=viewCart.hidden=!refill.packs;
+    mobileCart.textContent=n+(n===1?' pack':' packs')+' in cart →';
+    viewCart.setAttribute('aria-label','View cart, '+dollars(refill.cents)+' in refills');
     status.replaceChildren(el('strong',n+(n===1?' pack':' packs')+' · '+refill.mats+' mats · '+dollars(refill.cents)));
     if(refill.savings)status.append(el('small','You save '+dollars(refill.savings)));
     if(refill.packs)status.append(el('small',rewardHint(refill)));
