@@ -1,24 +1,28 @@
-import { loadVideo } from './video-quality.mjs?v=bloom1'
+import { loadVideo } from './video-quality.mjs?v=kitchen1'
 
 const box = document.querySelector('.assembly')
 const stage = box.querySelector('.assembly-stage')
 const labels = stage.querySelector('.assembly-parts')
 const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-
-// Native 24 fps sequence. Each endpoint has a still interval for reading.
 const film = document.createElement('video')
-film.width = 1920
-film.height = 1080
-film.preload = 'auto'
+film.width = 1280
+film.height = 720
+film.preload = 'metadata'
 film.muted = film.defaultMuted = film.playsInline = true
-film.setAttribute('aria-label','Earlier shelf assembly with an open base, four rods, two rails, holder and removable tray')
+film.setAttribute('aria-label','Rise assembly with a base, four rods, two rails, a holder and two removable trays')
 const preload = new IntersectionObserver(([entry]) => {
   if (!entry.isIntersecting) return
   preload.disconnect()
-  film.addEventListener('loadedmetadata', start, {once:true})
-  loadVideo(film, 'low-rise-1080p.mp4?v=white1', 'low-rise')
-}, {rootMargin:'350px'})
+  film.addEventListener('loadeddata', start, {once:true})
+  film.preload = 'auto'
+  loadVideo(film, 'home/low-rise', stage.clientWidth / .675)
+}, {rootMargin:'150px'})
 preload.observe(box)
+
+// 30 fps. The first and last frames of each move are shared with the holds.
+const fps = 30, startBuild = 59, finishBuild = 149, startReturn = 194, finishReturn = 284
+const travel = finishBuild - startBuild
+const pose = frame => Math.max(0, Math.min(frame-startBuild, finishReturn-frame, travel))
 
 function start() {
   const controls = document.createElement('div')
@@ -28,34 +32,28 @@ function start() {
   const selected = box.querySelector('input:checked')
   const focused = selected === document.activeElement
   const complete = selected.id === 'complete'
-  let moving = !reduced.matches && !focused && !complete
-  let visible = false, target = null, request = 0
-  if (complete) film.currentTime = 130/24
+  let moving = !reduced.matches && !focused && !complete && !navigator.connection?.saveData
+  let visible = false, target = null, last = -1
+  if (complete) film.currentTime = finishBuild/fps
   film.loop = true
-
-  // Poses 0–59 run forward on frames 71–130, then backward on 175–234.
-  function pose(frame) {
-    return Math.max(0, Math.min(frame-71, 234-frame, 59))
-  }
-
   function paint() {
-    const frame = film.currentTime * 24
+    const frame = film.currentTime * fps
     const distance = pose(frame)
-    labels.style.opacity = Math.max(0, 1-distance/5)
-    parts.setAttribute('aria-pressed', distance < .5)
-    built.setAttribute('aria-pressed', distance >= 58.5)
-    if (target !== null && frame >= target) {
+    if (distance !== last) {
+      last = distance
+      labels.style.opacity = Math.max(0, 1-distance/8)
+      parts.setAttribute('aria-pressed', distance < .5)
+      built.setAttribute('aria-pressed', distance >= travel-.5)
+    }
+    if (target !== null && frame >= target && !film.seeking) {
       moving = false
       target = null
       sync()
-      return
     }
-    if (!film.paused) request = requestAnimationFrame(paint)
   }
-
   function sync() {
-    if (!moving || !visible || document.hidden) film.pause()
-    else film.play().catch(error => {
+    if (!moving || !visible || document.hidden || document.documentElement.classList.contains('kf-open')) film.pause()
+    else if (film.paused) film.play().catch(error => {
       if (error.name !== 'AbortError') {
         moving = false
         sync()
@@ -65,18 +63,14 @@ function start() {
     toggle.setAttribute('aria-label', toggle.title)
     toggle.innerHTML = '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18" fill="currentColor"><path d="' +
       (moving ? 'M4 3h3v12H4zM11 3h3v12h-3z' : 'M5 2L16 9 5 16Z') + '"/></svg>'
-    cancelAnimationFrame(request)
     paint()
   }
-
   function seek(assemble) {
-    // Match the current pose on the opposite half to reverse mid-flight.
-    const distance = pose(film.currentTime * 24)
-    moving = !reduced.matches && (assemble ? distance < 58.5 : distance > .5)
-    target = moving ? (assemble ? 130 : 234) : null
+    const distance = pose(film.currentTime * fps)
+    moving = !reduced.matches && (assemble ? distance < travel-.5 : distance > .5)
+    target = moving ? (assemble ? finishBuild : finishReturn) : null
     film.loop = false
-    film.playbackRate = moving ? 1.75 : 1
-    film.currentTime = (moving ? (assemble ? 71+distance : 175+59-distance) : (assemble ? 130 : 0))/24
+    film.currentTime = (moving ? (assemble ? startBuild+distance : startReturn+travel-distance) : (assemble ? finishBuild : 0))/fps
     sync()
   }
   parts.onclick = () => seek(false)
@@ -84,18 +78,34 @@ function start() {
   toggle.onclick = () => {
     target = null
     film.loop = true
-    film.playbackRate = 1
     moving = !moving
     sync()
   }
-  reduced.addEventListener('change', () => {
-    if (reduced.matches) seek(pose(film.currentTime*24) >= 29.5)
-  })
+  const onMotion = () => {
+    if (reduced.matches) seek(pose(film.currentTime*fps) >= travel/2)
+  }
+  reduced.addEventListener('change', onMotion)
+  const overlay = new MutationObserver(sync)
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting && entry.intersectionRatio >= .2
+    sync()
+  }, {threshold:[0,.2]})
+  let request
+  const tick = () => {
+    paint()
+    if (!film.paused) request = requestAnimationFrame(tick)
+  }
+  film.onplaying = () => { cancelAnimationFrame(request); tick() }
+  film.onpause = () => { cancelAnimationFrame(request); paint() }
   film.onended = () => { moving = false; target = null; sync() }
-  film.onseeked = () => { cancelAnimationFrame(request); paint() }
+  film.onseeked = paint
   film.onerror = () => {
     moving = false
     cancelAnimationFrame(request)
+    observer.disconnect()
+    overlay.disconnect()
+    document.removeEventListener('visibilitychange', sync)
+    reduced.removeEventListener('change', onMotion)
     box.classList.remove('motion')
     labels.removeAttribute('aria-hidden')
     labels.style.opacity = ''
@@ -109,8 +119,6 @@ function start() {
   box.classList.add('motion')
   if (focused) (complete ? built : parts).focus()
   sync()
-  new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting
-    sync()
-  }).observe(stage)
+  observer.observe(stage)
+  overlay.observe(document.documentElement,{attributes:true,attributeFilter:['class']})
 }

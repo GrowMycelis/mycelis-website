@@ -1,3 +1,4 @@
+import {loadVideo} from './video-quality.mjs?v=kitchen1'
 import {gardenKits} from './garden-kits.mjs?v=direct1'
 import {catalogue,quoteStore} from './store-quote.mjs?v=direct1'
 import {dollars} from './pack-pricing.mjs?v=starter29'
@@ -77,7 +78,7 @@ function display(item,force=false){
    other.inert=other!==item
  }
  const clip=item.querySelector('video')
- if(!clip.src)clip.src=clip.dataset.src
+ if(!clip.src)loadVideo(clip,clip.dataset.src,Math.min(clip.clientWidth,clip.clientHeight),true)
  if(!motion.matches&&!navigator.connection?.saveData&&!document.hidden)clip.play().catch(()=>{})
  signal('kit_view',{kit:item.dataset.id})
 }
@@ -100,7 +101,7 @@ function render(onlySaved){
  filter=onlySaved
  updateTabs()
  listen?.disconnect()
- for(const v of feed.querySelectorAll('video'))v.pause()
+ for(const v of feed.querySelectorAll('video')){v.pause();v.removeAttribute('src');v.load()}
  feed.replaceChildren();active=null
  const list=firstOrder.filter(k=>!filter||saved.has(k.id))
  for(const [i,k] of list.entries()){
@@ -109,7 +110,8 @@ function render(onlySaved){
    const stage=create('div','kf-stage')
    const video=create('video','kf-clip')
    video.muted=true;video.loop=true;video.playsInline=true;video.preload='none'
-   video.poster=k.image;video.dataset.src='assets/gardens/'+k.shopPage.replace('.html','.mp4')
+   video.dataset.src='gardens/'+k.shopPage.replace('.html','')
+   video.poster='assets/'+video.dataset.src+'-cover.webp?v=kitchen1'
    video.setAttribute('aria-label',k.name+' garden viewed from different angles')
    stage.append(video)
    const progress=create('div','kf-progress')
@@ -218,7 +220,18 @@ modal.onclose=()=>{
  document.documentElement.classList.remove('kf-open')
 }
 motion.addEventListener('change',()=>{cancelCue();if(motion.matches)active?.querySelector('video')?.pause()})
-document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelCue();active?.querySelector('video')?.pause()}})
+let resumeClip
+document.addEventListener('visibilitychange',()=>{
+ const clip=active?.querySelector('video')
+ if(document.hidden){
+   cancelCue()
+   resumeClip=clip&&!clip.paused?clip:null
+   clip?.pause()
+ }else if(clip&&clip===resumeClip&&modal.open&&!motion.matches){
+   resumeClip=null
+   clip.play().catch(()=>{})
+ }
+})
 opener.innerHTML=icon('play')+opener.textContent
 opener.hidden=false
 opener.onclick=()=>{
@@ -226,6 +239,53 @@ opener.onclick=()=>{
  firstOrder=[...kits.slice(idx),...kits.slice(0,idx)]
  document.documentElement.classList.add('kf-open')
  modal.showModal();render(false);find('.kf-close').focus({preventScroll:true});showCue()
+}
+
+
+// One short, silent establishing shot. Keep the still until a frame is ready.
+// A watch link or an order deep link never needs a second video download.
+const hero=document.querySelector('.photo #hero')
+const landing=kits.find(k=>k.id===current)
+if(hero && landing && !location.hash && !motion.matches && !navigator.connection?.saveData &&
+   !['2g','slow-2g'].includes(navigator.connection?.effectiveType) && !(navigator.connection?.downlink<.85)){
+ const clip=create('video','garden-intro')
+ clip.muted=clip.defaultMuted=clip.playsInline=true
+ clip.setAttribute('aria-hidden','true')
+ clip.preload='none'
+ hero.after(clip)
+ let inView=false,delay
+ const watch=new IntersectionObserver(([entry])=>{
+   inView=entry.isIntersecting && entry.intersectionRatio>=.35
+   update()
+ },{threshold:[0,.35]})
+ const cover=new MutationObserver(update)
+ function update(){
+   clearTimeout(delay)
+   if(motion.matches || modal.open || document.hidden || !inView || location.hash || document.documentElement.classList.contains('kf-open')){
+     clip.pause()
+     return
+   }
+   delay=setTimeout(()=>{
+     if(!clip.src)loadVideo(clip,'gardens/'+landing.shopPage.replace('.html','-intro'),hero.clientWidth)
+     clip.play().catch(e=>{if(e.name!=='AbortError')stop()})
+   },clip.src?0:650)
+ }
+ function stop(){
+   watch.disconnect()
+   cover.disconnect()
+   document.removeEventListener('visibilitychange',update)
+   window.removeEventListener('hashchange',update)
+   motion.removeEventListener('change',update)
+   clearTimeout(delay)
+   if(!clip.ended)clip.remove()
+ }
+ clip.onplaying=()=>{clip.classList.add('ready')}
+ clip.onended=clip.onerror=stop
+ watch.observe(hero)
+ cover.observe(document.documentElement,{attributes:true,attributeFilter:['class']})
+ document.addEventListener('visibilitychange',update)
+ window.addEventListener('hashchange',update)
+ motion.addEventListener('change',update)
 }
 
 // Leave ordinary campaign links on the product. A watch link opens the matching film.
