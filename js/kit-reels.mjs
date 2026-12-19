@@ -1,6 +1,6 @@
-import {loadVideo} from './video-quality.mjs?v=daylight2'
-import {gardenKits} from './garden-kits.mjs?v=daylight2'
-import {catalogue,quoteStore} from './store-quote.mjs?v=daylight2'
+import {loadVideo} from './video-quality.mjs?v=spire1'
+import {gardenKits} from './garden-kits.mjs?v=spire1'
+import {catalogue,quoteStore} from './store-quote.mjs?v=spire1'
 import {dollars} from './pack-pricing.mjs?v=starter29'
 import {signal} from './discovery-events.mjs'
 

@@ -12,11 +12,12 @@ function choose(width, square) {
 }
 
 export function loadVideo(film, path, width = film.clientWidth, square = false) {
+  const revision = path === 'home/alderwick-rebuild' ? 'spire1' : 'daylight2'
   let level = choose(width, square)
   let timer, sample, consecutive = 0
   function select() {
     const suffix = level === 720 ? '' : '-' + level + 'p'
-    film.src = new URL('../assets/' + path + suffix + '.mp4?v=daylight2', import.meta.url)
+    film.src = new URL('../assets/' + path + suffix + '.mp4?v=' + revision, import.meta.url)
   }
   function reset() {
     clearTimeout(timer)

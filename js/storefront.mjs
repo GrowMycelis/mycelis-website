@@ -1,17 +1,17 @@
-import {illustratedContents,partImage} from './kit-box.mjs?v=daylight2';
+import {illustratedContents,partImage} from './kit-box.mjs?v=spire1';
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
 
-import {partsBrowser,partFit} from './parts-browser.mjs?v=daylight2';
+import {partsBrowser,partFit} from './parts-browser.mjs?v=spire1';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
-import {products} from './store-products.mjs?v=daylight2';
-import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=daylight2';
+import {products} from './store-products.mjs?v=spire1';
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=spire1';
 import {add,cart,change} from './store-cart.mjs?v=direct1';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=starter29';
 import {commerce} from './retail.mjs?v=direct1';
 
 
-import {mixControls,coloured} from './mix-controls.mjs?v=daylight2';
+import {mixControls,coloured} from './mix-controls.mjs?v=spire1';
 import {expansionPacks} from './expansion-packs.mjs?v=r46';
 import {matchedKit} from './kit-layouts.mjs?v=r46';
 const find=s=>document.querySelector(s);

@@ -12,12 +12,12 @@ const displayedFinish={
   "KeepRoof": "grey",
   "Rampart": "grey",
   "Gatehouse": "grey",
-  "OrchardRoof": "purple",
+  "OrchardRoof": "sage",
   "BudSpire": "purple",
-  "GateLantern": "purple",
-  "RoofTrim": "purple",
-  "ArchedCanopy": "purple",
-  "SpiralTurret": "purple",
+  "GateLantern": "driftwood",
+  "RoofTrim": "driftwood",
+  "ArchedCanopy": "driftwood",
+  "SpiralTurret": "driftwood",
   "RootVault": "driftwood",
   "BranchGallery": "driftwood",
   "CloisterVault": "driftwood",
@@ -29,7 +29,7 @@ const displayedFinish={
   "StairLanding": "driftwood"
 }
 export function partImage(model,finish){
- return 'assets/range44/'+model+'-'+finish+'.webp'+(finish==='driftwood'?'?v=daylight2':'')
+ return 'assets/range44/'+model+'-'+finish+'.webp'+(finish==='driftwood'||model==='OrchardRoof'?'?v=spire1':'')
 }
 export function illustratedContents(kit){
  const list=document.createElement('ul')
