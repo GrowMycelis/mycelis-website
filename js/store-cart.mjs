@@ -1,5 +1,5 @@
 import {varieties as crops} from './modular-catalog.mjs?v=15';
-import {quoteStore,catalogue} from './store-quote.mjs?v=launch65';
+import {quoteStore,catalogue} from './store-quote.mjs?v=direct1';
 const key='mycelis-store-cart-v1';
 const empty=()=>({items:{},gardens:[]});
 export function cart(){
@@ -23,6 +23,13 @@ export function cart(){
   let revised=false;
   for(const id of Object.keys(value.items||{})){
     if(catalogue.get(id))continue;
+    // Older configurable kits now get the standard curated mix. Keep all paid extras.
+    const base=id.split('~')[1];
+    if(id.startsWith('garden~')&&catalogue.get(base)?.curated){
+      if(!localStorage.getItem(key+'-before-direct'))localStorage.setItem(key+'-before-direct',saved);
+      value.items[base]=(value.items[base]||0)+value.items[id];
+      delete value.items[id];changed=true;sessionStorage.setItem('mycelis-kit-resized','1');continue;
+    }
     if(id.startsWith('garden~')){
       const base=id.split('~')[1];
       if(catalogue.get(base)?.group!=='Growing kits'){delete value.items[id];changed=true;sessionStorage.setItem('mycelis-retired-set','1');continue;}

@@ -1,13 +1,13 @@
 import {comingSoon} from './release-status.mjs';
 import {expansionPacks} from './expansion-packs.mjs?v=r46';
 import {designComponents} from './garden-components.mjs?v=r46';
-import {products,partIds as coloured} from './store-products.mjs?v=r46';
+import {products,partIds as coloured} from './store-products.mjs?v=direct1';
 import {currentParts} from './current-parts.mjs?v=r46';
 const currentByName=new Map(currentParts.map(p=>[p.name,p.id]));
 import {packPolicy,packQuote} from './pack-pricing.mjs?v=starter29';
 import {validate,finishes} from './modular-catalog.mjs?v=15';
 
-import {bundles,tax,commerce} from './retail.mjs?v=ship58';
+import {bundles,tax,commerce} from './retail.mjs?v=direct1';
 export function bundleSku(index,items){
  const groups=bundles[index][2];
  return 'shelf-'+index+'-'+Object.keys(groups).map(base=>finishes.map(f=>items[base+'::'+f]||0).join('.')).join('-');
@@ -22,7 +22,7 @@ class Catalogue extends Map{
    if(super.has(id))return super.get(id);
    if(typeof id==='string'&&id.length<=100&&id.startsWith('garden~')){
      const [,kitId,finish,mix]=id.split('~'),kit=super.get(kitId),codes=mix?.split('.');
-     if(kit?.group!=='Growing kits'||!finishes.includes(finish)||codes?.length!==kit.mats/3||!codes.every(k=>Object.hasOwn(varieties,k))||kitSku(kitId,finish,codes)!==id)return;
+     if(kit?.curated||kit?.group!=='Growing kits'||!finishes.includes(finish)||codes?.length!==kit.mats/3||!codes.every(k=>Object.hasOwn(varieties,k))||kitSku(kitId,finish,codes)!==id)return;
      const contents=kit.contents.filter(([part])=>part!=='Seed mat').map(([part,v,n])=>[part,part==='Growing tray'&&!kit.darkImage?finish:v,n]);
      for(const code of new Set(codes))contents.push(['Seed mat',super.get(varieties[code]).variant,3*codes.filter(x=>x===code).length]);
      return {...kit,id,kitId,finish,codes,contents,variant:kit.darkImage?'':finish+' trays'};
@@ -81,7 +81,7 @@ export function quoteStore(input){
     }
     const line={id,n,unit,name:[p.name,p.variant].filter(Boolean).join(' · '),total:unit===null?null:n*unit};
     if(refill)line.matCount=n*packPolicy.mats;
-    if(p.codes)line.includedMats=p.contents.filter(([part])=>part==='Seed mat').map(([,variant,count])=>count+' × '+variant).join(', ');
+    if(p.curated||p.codes)line.includedMats=p.contents.filter(([part])=>part==='Seed mat').map(([,variant,count])=>count+' × '+variant).join(', ');
     lines.push(line);
   }
 
@@ -103,10 +103,14 @@ export function quoteStore(input){
   if(sprayers.included)addStock('spray-bottle',sprayers.included);
   for(const {id,n} of lines){
     const p=catalogue.get(id);
+    // One retail refill is three mats of one variety. A kit trio is its own
+    // stock unit, with individual varieties enumerated in the packing list.
+    if(p.curated)addStock('curated-microgreens-trio',n*p.mats/3);
     if(p.parts){
       for(const [sku,qty] of Object.entries(p.parts))addStock(sku,n*qty);
     }
     else if(p.contents)for(const [name,variant,qty] of p.contents){
+      if(p.curated&&name==='Seed mat')continue;
       if(p.kitId&&name==='Seed mat'){addStock(varieties[p.codes.find(k=>catalogue.get(varieties[k]).variant===variant)],n*qty/3);continue;}
       if(p.kitId&&name==='Growing tray'){addStock(bom[name]+'::'+(p.darkImage?variant:p.finish),n*qty);continue;}
       if(currentByName.has(name)){addStock(currentByName.get(name)+'::'+variant,n*qty);continue;}
@@ -140,6 +144,7 @@ export function quoteStore(input){
   if(sprayers.included)count(catalogue.get('spray-bottle').name,'',sprayers.included);
   const estimate=Object.entries(additional).reduce((sum,[id,n])=>sum+catalogue.get(id).price*n,0);
   const refillsOnly=designs.length===0 && lines.length>0 && lines.every(line=>line.matCount>0);
-  const standardDelivery=refillsOnly?commerce.refillDelivery:commerce.delivery;
-  return {sprayers,unknownBase,held,rural,ruralAmount,refillsOnly,standardDelivery,delivery:standardDelivery+ruralAmount,tax,additional,allocation,componentEstimate:estimate,required,packing:[...packing].map(([key,n])=>[...JSON.parse(key),n]),lines,designs,refill,subtotal:pending?null:subtotal,orderable:false};
+  const containsKit=lines.some(line=>catalogue.get(line.id)?.group==='Growing kits');
+  const standardDelivery=containsKit?commerce.delivery:commerce.nonKitDelivery;
+  return {sprayers,unknownBase,held,rural,ruralAmount,refillsOnly,containsKit,standardDelivery,delivery:standardDelivery+ruralAmount,tax,additional,allocation,componentEstimate:estimate,required,packing:[...packing].map(([key,n])=>[...JSON.parse(key),n]),lines,designs,refill,subtotal:pending?null:subtotal,orderable:false};
 }

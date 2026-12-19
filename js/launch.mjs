@@ -1,10 +1,12 @@
 import {comingSoon} from './release-status.mjs';
-import {gardenKits} from './garden-kits.mjs?v=r46'
+import {gardenKits} from './garden-kits.mjs?v=direct1'
 
 const form = document.querySelector('#launch-form')
 const result = document.querySelector('#launch-result')
 const button = form.querySelector('button')
-for (const kit of gardenKits.filter(item => !comingSoon(item))) {
+const labelText = button.textContent
+const selected = form.querySelector('[name=kit][type=hidden]')
+if (!selected) for (const kit of gardenKits.filter(item => !comingSoon(item))) {
   const choice = document.createElement('label')
   const input = document.createElement('input')
   input.type = 'radio'
@@ -23,6 +25,7 @@ form.addEventListener('submit', async event => {
   event.preventDefault()
   if (button.disabled) return
   const data = Object.fromEntries(new FormData(form))
+  data.consent = 'shop-opening-only-v1'
   const controller = new AbortController()
   const timer = setTimeout(()=>controller.abort(),15000)
   button.disabled = true
@@ -31,14 +34,14 @@ form.addEventListener('submit', async event => {
   button.textContent = 'Joining…'
   result.textContent = ''
   try {
-    const response = await fetch('https://mycelis-launch.growmycelis.workers.dev/join', {
+    const response = await fetch('https://mycelis-launch.growmycelis.workers.dev/shop-opening', {
       method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data),
       credentials:'omit', signal:controller.signal
     })
     if (response.ok && (await response.json()).ok === true) {
       form.reset()
       form.hidden = true
-      result.textContent = 'You’re on the waitlist. We’ll email you when Mycelis launches on Kickstarter.'
+      result.textContent = 'You’re on the waitlist. We’ll email you once when the Mycelis shop opens.'
       result.focus({preventScroll:true})
       result.scrollIntoView({block:'nearest'})
     } else if (response.status === 429) {
@@ -53,8 +56,10 @@ form.addEventListener('submit', async event => {
     button.disabled = false
     form.querySelector('fieldset').disabled = false
     form.elements.email.readOnly = false
-    button.textContent = 'Join the waitlist'
+    button.textContent = labelText
   }
 })
 document.querySelector('#launch-fallback').hidden = true
 form.hidden = false
+// Preserve old bookmarked section links without mixing signup permissions.
+if (location.hash === '#kickstarter' && !selected) document.querySelector('#shop-opening')?.scrollIntoView()

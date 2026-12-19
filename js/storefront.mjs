@@ -1,16 +1,16 @@
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
 
-import {partsBrowser,partFit} from './parts-browser.mjs?v=launch65';
+import {partsBrowser,partFit} from './parts-browser.mjs?v=direct1';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
-import {products} from './store-products.mjs?v=r46';
-import {catalogue,quoteStore,kitSku,varieties} from './store-quote.mjs?v=launch65';
-import {add,cart,change} from './store-cart.mjs?v=launch65';
+import {products} from './store-products.mjs?v=direct1';
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=direct1';
+import {add,cart,change} from './store-cart.mjs?v=direct1';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=starter29';
-import {commerce} from './retail.mjs?v=ship58';
+import {commerce} from './retail.mjs?v=direct1';
 
 
-import {mixControls,coloured} from './mix-controls.mjs?v=r46';
+import {mixControls,coloured} from './mix-controls.mjs?v=direct1';
 import {expansionPacks} from './expansion-packs.mjs?v=r46';
 import {matchedKit} from './kit-layouts.mjs?v=r46';
 const find=s=>document.querySelector(s);
@@ -28,7 +28,7 @@ function soonLabel(){
 
 const bottleNames={'spray-bottle':'120 ml trigger sprayer'};
 const name=p=>['Tray','Cover'].includes(p.model)?p.name+' · White':bottleNames[p.id]||(p.variant?p.name+' · '+p.variant:p.name);
-const url=p=>p.group==='Seed mats'?'refills.html?q='+encodeURIComponent(p.variant)+'#bundle':'storefront.html?product='+encodeURIComponent(p.kitId||p.id)+'#product';
+const url=p=>p.shopPage||(p.group==='Seed mats'?'refills.html?q='+encodeURIComponent(p.variant)+'#bundle':'storefront.html?product='+encodeURIComponent(p.kitId||p.id)+'#product');
 function partIcon(id){
   const shapes = {
     cart:'M8 14h7l6 26h26l7-19H18 M23 48a3 3 0 1 0 6 0a3 3 0 1 0-6 0 M41 48a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
@@ -137,15 +137,14 @@ function productControls(p,detail,display){
   if(p.group==='Growing kits'){
     panel.append(node('p',dollars(p.price)+' per kit'));
     if(!detail){const a=chooseKit(p);a.className='go-cart';panel.append(a);return panel;}
-    panel.append(node('p',p.mats===3?'Choose one variety for all three mats.':'Choose one variety for each of your '+(p.mats/3)+' packs of three mats.'));
-    const qty=quantity(1,p.name+' kit quantity'),label=node('label','Kits ');label.append(qty);qty.oninput=()=>showQuantity(qty.value);
-    panel.append(label,button('Add kit & choose included mats →',()=>{
+    panel.append(node('p',p.mats/3+' of each · Radish Rambo, Broccoli for Micros and Moss Curled Cress.'));
+    const qty=quantity(1,p.name+' kit quantity'),label=node('label','Kits ');
+    label.append(qty);
+    panel.append(label,button('Add kit to cart →',()=>{
       if(!qty.reportValidity())return;
-      const finish='chalk',codes=Array(p.mats/3).fill('br');
-      if(mutate(()=>add(kitSku(p.id,finish,codes),Number(qty.value)))){renderCart();location.hash='kit-mats';}
+      if(mutate(()=>add(p.id,Number(qty.value)))){renderCart();location.hash='cart';}
     }));return panel;
   }
-
   const step=1;
   const qty=quantity(step,name(p)+' quantity',step);qty.step=step;qty.oninput=()=>showQuantity(qty.value);
   const label=node('label','Quantity ');label.append(qty);
@@ -188,7 +187,7 @@ function productPage(p){
 
   if(p.group==='Growing kits')section.append(node('strong',p.positions+' trays · '+p.covers+' covers · '+p.mats+' seed mats'));
   section.append(productControls(p,true,display));
-  if(!p.comingSoon)section.append(node('small','NZ$8 standard shipping · Rural +NZ$5. Add seed mats at no extra shipping cost.'));
+  if(!p.comingSoon)section.append(node('small',dollars(p.group==='Growing kits'?commerce.delivery:commerce.nonKitDelivery)+' shipping · Rural +NZ$5. Shipping is NZ$8 per order with a garden kit.'));
   if(p.group==='Growing kits')section.append(node('p','Start with the covered tray off the frame. Once uncovered, gently tilt the tray to pour off any pooled water before shelving it. Keep the mat damp.'),link('How to grow your first tray','guides.html#mats'));
 
   if(p.contents)section.append(contents(p));
@@ -221,50 +220,16 @@ function department(id,choices){
   }
   if(secondary.childElementCount)section.append(replacements);
 }
-function renderSeedStep(c,q){
- const container=find('[data-included]');container.replaceChildren();
- for(const {id,n} of q.lines){
-   const kit=catalogue.get(id);if(kit.group!=='Growing kits'||kit.held)continue;
-   const finish=kit.finish||'chalk',codes=kit.codes||Array(kit.mats/3).fill('br'),box=node('fieldset');
-   box.append(node('legend',kit.name+' · '+kit.mats+' mats included per kit'));
-   if(n>1)box.append(node('p','These flavour choices apply to each of your '+n+' matching kits.'));
-   if(!kit.kitId)box.append(node('small','Previously saved kit. Select a flavour to confirm the included mix.'));
-   // Checkout groups identical mixes. Keep the shopper's numbered pack order separately.
-   let ordered=codes;try{const saved=JSON.parse(localStorage.getItem('mycelis-pack-order:'+id));if(Array.isArray(saved)&&saved.every(k=>Object.hasOwn(varieties,k))&&saved.slice().sort().join('.')===codes.slice().sort().join('.'))ordered=saved;}catch{}
-   function saveMix(next,i){
-     const key=kitSku(kit.kitId||id,finish,next);
-     if(!mutate(()=>change(c=>{delete c.items[id];c.items[key]=(c.items[key]||0)+n;})))return;
-     try{localStorage.setItem('mycelis-pack-order:'+key,JSON.stringify(next));}catch{}
-     renderCart();
-     const group=Array.from(container.children).find(el=>el.dataset.kitLine===key);
-     const summary=group?.querySelectorAll('summary')[i];
-     summary?.focus({preventScroll:true});
-     summary?.scrollIntoView({block:'nearest',behavior:'instant'});
-   }
-   if(new Set(ordered).size<Math.min(ordered.length,Object.keys(varieties).length)){
-     const pick=button(ordered.length>Object.keys(varieties).length?'Try all varieties':'Give each pack a different variety',()=>{
-       const spare=Object.keys(varieties).filter(k=>!ordered.includes(k));
-       saveMix(ordered.map((k,i)=>ordered.indexOf(k)===i?k:(spare.shift()??k)),0);
-     });
-     pick.className='mix-suggestion';
-     box.append(pick);
-   }
-   ordered.forEach((code,i)=>{
-     const group=node('details'),summary=node('summary'),grid=node('div');group.className='kit-pack';grid.className='kit-varieties';
-     const selected=catalogue.get(varieties[code]);if(kit.kitId)summary.append(photo(selected));summary.append(node('strong','Pack '+(i+1)),node('span',kit.kitId?selected.variant:'Choose a variety'),node('small',kit.kitId?'Change':'Choose'));
-     group.append(summary,grid);box.append(group);
-     for(const [k,sku] of Object.entries(varieties)){const p=catalogue.get(sku),tile=button('',()=>{
-       const next=[...ordered];next[i]=k;saveMix(next,i);
-     });tile.append(photo(p),node('span',p.variant));tile.setAttribute('aria-pressed',String(!!kit.kitId&&code===k));grid.append(tile);}
-   });box.dataset.kitLine=id;container.append(box);
- }
-}
 function renderCart(){
   const target=find('[data-cart]');
   const selectedExtras=new Map([...target.querySelectorAll('.garden-extras select')].map(el=>[el.getAttribute('aria-label'),el.value]));
   const expanded=target.querySelector('[data-expansion]')?.open;
   let c;
   try{c=cart();}catch{target.replaceChildren(node('p','Your saved cart could not be opened.'),button('Start a new cart',()=>{localStorage.removeItem('mycelis-store-cart-v1');renderCart();}));return;}
+  if(sessionStorage.getItem('mycelis-kit-resized')){
+    notice('Kits now include our curated mix. Starter and Corner Nook have 3 mats, Lantern District has 6. Your extra refill packs are unchanged.');
+    sessionStorage.removeItem('mycelis-kit-resized');
+  }
   if(sessionStorage.getItem('mycelis-mats-changed')){
     notice('Some saved varieties are unavailable. We removed those mats and labels. Please review your kit choices before checkout.');
     sessionStorage.removeItem('mycelis-mats-changed');
@@ -274,7 +239,7 @@ function renderCart(){
   const order={items:c.items||{},rural:q.rural};
   if(q.sprayers.skipped)order.skipSprayers=q.sprayers.skipped;
   const bill=q.designs.length?quoteStore(order):q;
-  renderSeedStep(c,q);
+
   target.replaceChildren();
   if(!q.lines.length&&!q.designs.length){
     const empty=node('div');empty.className='cart-empty';
@@ -319,7 +284,7 @@ function renderCart(){
       row.append(detail,node('span','× '+n),node('strong',dollars(total)),button('Remove',()=>update(c=>delete c.items[id])));
       list.append(row);continue;
     }
-    if(p.group==='Growing kits')detail.append(link('Edit included mats','#kit-mats'));
+
     if(matCount){
       // Rewards are shared across varieties. Show a mixed discount once, below the lines.
       const savings=mixedRefills?0:q.refill.savings;
@@ -444,7 +409,7 @@ function renderCart(){
       extras.append(card);
     };
     if(!bill.refill.packs){
-      const included=new Set(ordered.flatMap(p=>p.codes||[]));
+      const included=new Set(ordered.flatMap(p=>p.curated?['br','ra','cr']:[]));
       const seeds=Object.entries(varieties).sort(([a],[b])=>Number(included.has(a))-Number(included.has(b))).map(([,id])=>catalogue.get(id));
       offer('Your next harvest',seeds,()=>garden?'One extra pack of three, separate from your included mats.':'One pack of three seed mats for your trays.');
     }
@@ -460,7 +425,7 @@ function renderCart(){
   let bottleOffer;
   if(!garden&&!c.items['spray-bottle']){
     const bottle=catalogue.get('spray-bottle'),offer=node('aside');offer.className='spray-offer';
-    offer.append(node('strong',bill.refillsOnly?'Add a sprayer and shipping rises by NZ$3.':'Need a 120 ml trigger sprayer?'),button('Add sprayer · '+dollars(bottle.price),()=>{
+    offer.append(node('strong','Need a 120 ml trigger sprayer?'),button('Add sprayer · '+dollars(bottle.price),()=>{
       update(c=>{if(!c.items[bottle.id])c.items[bottle.id]=1;});
       target.querySelector('[data-item="spray-bottle"]')?.focus({preventScroll:true});
     }));bottleOffer=offer;
@@ -498,7 +463,7 @@ function renderCart(){
     summary.append(progress.meter);
     if(bill.refill.next)summary.append(link(rewardHint(bill.refill)+' →','refills.html#bundle'));
   }
-  moneyRow(summary,bill.refillsOnly?'Seed mat shipping':'Standard shipping',dollars(bill.standardDelivery));
+  moneyRow(summary,bill.containsKit?'Kit shipping':'Standard shipping',dollars(bill.standardDelivery));
   const rural=Object.assign(node('input'),{id:'rural-delivery',type:'checkbox',checked:bill.rural});
   const label=node('label');label.className='rural-option';
   label.append(rural,node('span','Rural delivery (+'+dollars(commerce.ruralSurcharge)+')'));
@@ -517,14 +482,12 @@ function renderCart(){
     window.dispatchEvent(new CustomEvent('mycelis:discovery',{detail:{event:'test_checkout_start'}}));
     location.assign(url);
   });
-  const join=link('Join the Kickstarter waitlist →','index.html#kickstarter');
+  const join=link('Join the waitlist →','index.html#shop-opening');
   join.className='launch-action';
   const testing=node('details');
   testing.append(node('summary','Tester access'),node('small','Password required. No payment or shipment.'),checkout);
-  const needsMix=bill.lines.some(({id})=>catalogue.get(id).group==='Growing kits'&&!catalogue.get(id).held&&!catalogue.get(id).kitId);
-  checkout.disabled=needsMix||!!bill.held.length||!amount;
-  if(needsMix)summary.append(link('Choose your included seed mats to continue →','#kit-mats'));
-  else if(checkout.disabled)summary.append(node('p','Remove unavailable items to continue.'));
+  checkout.disabled=!!bill.held.length||!amount;
+  if(checkout.disabled)summary.append(node('p','Remove unavailable items to continue.'));
   summary.append(join,node('small','This is a preview. Joining the waitlist won’t place an order or reserve your cart.'),testing);
 }
 if(find('.shop')){
@@ -609,9 +572,7 @@ if(find('.shop')){
       query.delete('product');query.delete('from');
       location.replace('refills.html'+(query.size?'?'+query:'')+'#bundle');return;
     }
-    if(dest==='expand')dest='kit-mats';
-
-    if(dest==='kit-mats'&&!find('[data-included] fieldset'))dest='kits';
+    if(dest==='expand'||dest==='kit-mats')dest='cart';
     if(dest==='product'&&(!product||(product.held&&!product.comingSoon)))dest=id==='watering-bottle'?'accessories':'kits';
     const legacy=dest==='parts'&&['kit','search','page','scope','type','sort'].some(k=>new URLSearchParams(location.search).has(k));
     if(legacy||dest==='kit-parts')dest='individual-parts';

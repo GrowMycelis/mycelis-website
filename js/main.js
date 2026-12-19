@@ -44,7 +44,7 @@ if (waitlistEmbed) {
     const submit = waitlistEmbed.querySelector('input[type="submit"], button[type="submit"]');
     if (!submit) return false;
     labelObserver?.disconnect();
-    const label = document.querySelector("#kickstarter") ? "Subscribe to updates" : "Join the Waitlist";
+    const label = document.querySelector("#launch-form") ? "Subscribe to updates" : "Join the Waitlist";
     if (submit.tagName === "INPUT") submit.value = label;
     else submit.textContent = label;
     return true;

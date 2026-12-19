@@ -1,8 +1,8 @@
 import {packPolicy,packQuote,dollars} from './pack-pricing.mjs?v=2';
 import {createVarietyPhoto} from './variety-photo.js?v=20261208-greens';
 import {signal} from './discovery-events.mjs';
-import {change} from './store-cart.mjs?v=r46';
-import {products} from './store-products.mjs?v=r46';
+import {change} from './store-cart.mjs?v=direct1';
+import {products} from './store-products.mjs?v=direct1';
 
 const planner=document.querySelector('.bundle-layout'), rows=[...planner.querySelectorAll('[data-name]')];
 const filter=document.querySelector('#flavour'),counts=new Map();
