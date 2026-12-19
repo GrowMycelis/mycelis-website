@@ -36,11 +36,14 @@ function show(){
  try{
   const {quote}=current()
   el('bill').replaceChildren()
-  for(const l of quote.lines)line(l.name.replace('Microgreen seed mats · ', '3 × '),dollars(l.total))
+  for(const l of quote.lines.slice(1))line(l.name.replace('Microgreen seed mats · ', '3 × '),dollars(l.total))
+  el('sprayer-note').hidden=!quote.sprayers.included
+  el('extras-label').textContent=quote.lines.length>1||quote.sprayers.skipped?'Edit extras and sprayer':'Add extras or skip the sprayer'
   if(quote.sprayers.savings)line('Sprayer removed','−'+dollars(quote.sprayers.savings),'saving')
-  if(quote.refill.savings)line('Harvest Rewards','−'+dollars(quote.refill.savings),'saving')
+  if(quote.refill.savings)line('Harvest Rewards','−'+dollars(quote.refill.savings),'saving reward')
   el('total').textContent=dollars(quote.subtotal+quote.delivery)
-  el('ship').textContent='Including '+dollars(quote.delivery)+(quote.rural?' rural':'')+' delivery'
+  el('ship').textContent=quote.rural?'Rural NZ delivery':'NZ delivery'
+  el('delivery-cost').textContent=dollars(quote.delivery)
   el('preorder-link').hidden=false
   el('cart').disabled=el('quick').disabled=false
   el('error').textContent=''
@@ -139,6 +142,7 @@ el('cart').onclick=()=>{
   // A second kit starts with its curated contents only. Keep the delivery address type.
   for(const reset of resetExtras)reset()
   el('skip').checked=false
+  el('extras').open=false
   history.replaceState(null,'','#saved')
   route()
  }catch{
