@@ -1,0 +1,43 @@
+.field-guide .seed-choice {
+  margin: 1rem 0 0;
+  color: #294936;
+  font-size: .96rem;
+  line-height: 1.6;
+}
+.page-home .method a[href="guides.html#compatibility"],
+.seed-choice a, .garden-steps a[href="#compatibility"] {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+.page-guides #compatibility.seed-guide {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 1.5rem clamp(2rem, 5vw, 5rem);
+  align-items: center;
+  padding: clamp(1.3rem, 4vw, 3.5rem);
+  border-radius: 1.2rem;
+  background: #edf1e6;
+  color: #234333;
+  scroll-margin-top: 6rem;
+}
+.seed-guide .seed-intro svg { display: block; margin-bottom: 1rem; }
+.seed-guide .seed-intro h2 { margin: 0 0 .8rem; font-size: clamp(1.75rem, 3.4vw, 3.2rem); line-height: 1.08; }
+.page-guides .seed-guide p, .seed-guide ol { margin: 0; line-height: 1.55; color: inherit; }
+.seed-guide ol { padding-left: 1.25rem; }
+.seed-guide li { padding-left: .45rem; }
+.seed-guide li::marker { font-weight: 700; }
+.seed-guide li + li { margin-top: 1rem; }
+.page-guides .seed-guide .seed-finish {
+  grid-column: 1 / -1;
+  padding-top: 1rem;
+  border-top: 1px solid #c2d0bc;
+  font-size: .94rem;
+  max-width: none;
+}
+@media (max-width: 760px) {
+  .page-guides #compatibility.seed-guide { grid-template-columns: 1fr; gap: 1.1rem; }
+  .seed-guide .seed-intro svg { width: 102px; height: auto; margin-bottom: .7rem; }
+  .field-guide .seed-choice { font-size: .875rem; margin-top: .65rem; }
+}
