@@ -60,7 +60,7 @@
 .heading{display:flex;gap:1rem;align-items:baseline;justify-content:space-between;flex-wrap:wrap;margin-bottom:1.6rem}
 #garden-picks{display:grid;grid-template-columns:minmax(0,1fr);gap:2.25rem}
 #garden-picks>a{display:flex;flex-direction:column;min-width:0;align-items:flex-start;gap:.4rem;text-decoration:none}
-#garden-picks .kit-finish-picture{background:#304352;margin-bottom:.52rem;aspect-ratio:4/3}
+#garden-picks .kit-finish-picture{background:#e9e6e0;margin-bottom:.52rem;aspect-ratio:4/3}
 #garden-picks h3{font-size:clamp(1.45rem,2.6vw,2rem);font-weight:650;text-wrap:balance}
 #garden-picks strong{font-size:.98rem;color:#30523e}
 #garden-picks p{font-size:1rem;line-height:1.45;text-wrap:pretty}

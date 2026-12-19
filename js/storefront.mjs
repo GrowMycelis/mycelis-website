@@ -1,17 +1,17 @@
-import {illustratedContents} from './kit-box.mjs?v=slate1';
+import {illustratedContents,partImage} from './kit-box.mjs?v=daylight2';
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
 
-import {partsBrowser,partFit} from './parts-browser.mjs?v=slate1';
+import {partsBrowser,partFit} from './parts-browser.mjs?v=daylight2';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
-import {products} from './store-products.mjs?v=slate1';
-import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=slate1';
+import {products} from './store-products.mjs?v=daylight2';
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=daylight2';
 import {add,cart,change} from './store-cart.mjs?v=direct1';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=starter29';
 import {commerce} from './retail.mjs?v=direct1';
 
 
-import {mixControls,coloured} from './mix-controls.mjs?v=slate1';
+import {mixControls,coloured} from './mix-controls.mjs?v=daylight2';
 import {expansionPacks} from './expansion-packs.mjs?v=r46';
 import {matchedKit} from './kit-layouts.mjs?v=r46';
 const find=s=>document.querySelector(s);
@@ -87,7 +87,11 @@ function photo(p){
     light.width=1200;light.height=900;
     frame.append(light);return frame;
   }
-  if(p.model)return Object.assign(node('img'),{src:'assets/range44/'+p.model+'-'+(p.fixedFinish||p.variant||'chalk')+'.webp',alt:name(p),loading:'lazy'});
+  if(p.model){
+    const finish=p.fixedFinish||p.variant||'chalk';
+    const src=partImage(p.model,finish);
+    return Object.assign(node('img'),{src,alt:name(p),loading:'lazy'});
+  }
   if(p.heights)return Object.assign(node('img'),{src:p.image,alt:p.name,loading:'lazy'});
   if(p.parts)return photo(catalogue.get(Object.keys(p.parts)[0]));
   if(cadParts.has(p.base||p.id))return Object.assign(node('img'),{src:'assets/parts-cad/'+(p.base||p.id)+'.webp',alt:'CAD rendering of '+name(p),loading:'lazy'});

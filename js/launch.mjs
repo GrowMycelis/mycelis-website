@@ -1,5 +1,5 @@
 import {comingSoon} from './release-status.mjs';
-import {gardenKits} from './garden-kits.mjs?v=slate1'
+import {gardenKits} from './garden-kits.mjs?v=daylight2'
 
 const form = document.querySelector('#launch-form')
 const result = document.querySelector('#launch-result')

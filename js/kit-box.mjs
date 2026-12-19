@@ -18,15 +18,18 @@ const displayedFinish={
   "RoofTrim": "purple",
   "ArchedCanopy": "purple",
   "SpiralTurret": "purple",
-  "RootVault": "oak",
-  "BranchGallery": "oak",
-  "CloisterVault": "oak",
-  "SeedHall": "oak",
-  "RoundOriel": "oak",
-  "CoveredWay": "oak",
-  "ArcadeWalk": "oak",
-  "FernStair": "oak",
-  "StairLanding": "oak"
+  "RootVault": "driftwood",
+  "BranchGallery": "driftwood",
+  "CloisterVault": "driftwood",
+  "SeedHall": "driftwood",
+  "RoundOriel": "driftwood",
+  "CoveredWay": "driftwood",
+  "ArcadeWalk": "driftwood",
+  "FernStair": "driftwood",
+  "StairLanding": "driftwood"
+}
+export function partImage(model,finish){
+ return 'assets/range44/'+model+'-'+finish+'.webp'+(finish==='driftwood'?'?v=daylight2':'')
 }
 export function illustratedContents(kit){
  const list=document.createElement('ul')
@@ -46,8 +49,8 @@ export function illustratedContents(kit){
    const crop=part==='Seed mat'&&crops.find(c=>c.name===variant)
    const model=parts.get(part)
    const finish=kit.fixedPalette&&displayedFinish[model]||variant
-   const image=crop?'assets/virelis/varieties/greens/'+crop.slug+'.webp':model?'assets/range44/'+model+'-'+finish+'.webp':null
-   const colour=({chalk:'White',oak:'Wood',tangerine:'Tangerine','sky-blue':'Sky blue',grey:'Grey',purple:'Purple'})[finish]||variant
+   const image=crop?'assets/virelis/varieties/greens/'+crop.slug+'.webp':model?partImage(model,finish):null
+   const colour=({chalk:'White',sage:'Sage',driftwood:'Driftwood',tangerine:'Tangerine','sky-blue':'Sky blue',grey:'Grey',purple:'Purple'})[finish]||variant
    row(n+' × '+part+' · '+colour,image)
  }
  if(kit.curated)row('1 × 120 mL sprayer · optional','assets/accessories/trigger-120.webp')

@@ -1,6 +1,6 @@
-import {loadVideo} from './video-quality.mjs?v=slate1'
-import {gardenKits} from './garden-kits.mjs?v=slate1'
-import {catalogue,quoteStore} from './store-quote.mjs?v=slate1'
+import {loadVideo} from './video-quality.mjs?v=daylight2'
+import {gardenKits} from './garden-kits.mjs?v=daylight2'
+import {catalogue,quoteStore} from './store-quote.mjs?v=daylight2'
 import {dollars} from './pack-pricing.mjs?v=starter29'
 import {signal} from './discovery-events.mjs'
 
@@ -111,7 +111,7 @@ function render(onlySaved){
    const video=create('video','kf-clip')
    video.muted=true;video.loop=true;video.playsInline=true;video.preload='none'
    video.dataset.src='gardens/'+k.shopPage.replace('.html','')
-   video.poster='assets/'+video.dataset.src+'-cover.webp?v=slate1'
+   video.poster='assets/'+video.dataset.src+'-cover.webp?v=daylight2'
    video.setAttribute('aria-label',k.name+' garden viewed from different angles')
    stage.append(video)
    const progress=create('div','kf-progress')
