@@ -564,6 +564,7 @@ if(find('.shop')){
   else if(id)notice('This product could not be found. Browse the current range below.');
   renderCart();
   window.addEventListener('pageshow',renderCart);
+  window.addEventListener('mycelis:cart-changed',()=>{if(document.querySelector('.kit-film[open]'))renderCart()});
   window.addEventListener('storage',renderCart);
   function showDepartment(event){
     let dest=location.hash.slice(1);

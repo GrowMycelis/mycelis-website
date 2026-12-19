@@ -12,7 +12,7 @@ for(const kit of gardenKits.filter(item=>!comingSoon(item))){
     const image=new Image(1152,690);image.src=src;image.alt='';image.loading='lazy';photo.append(image);
   }
   const title=document.createElement('h3');title.textContent=kit.name;
-  const meta=document.createElement('strong');meta.textContent=money(kit.price)+' · '+kit.positions+' trays · '+kit.mats+' mats';
+  const meta=document.createElement('strong');meta.textContent=money(kit.price)+' · '+kit.positions+'\u00a0trays · '+kit.mats+'\u00a0mats';
   const desc=document.createElement('p');desc.textContent=kit.description;
   link.append(photo,title,meta,desc);picks.append(link);
 }

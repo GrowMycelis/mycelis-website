@@ -17,7 +17,7 @@ async function start(){
   try{await film.play();}catch{update();}
 }
 function visibility(){
-  if(!visible||document.hidden){
+  if(!visible||document.hidden||document.documentElement.classList.contains('kf-open')){
     if(!film.paused&&!film.ended){resume=true;film.pause();}
   }else if(autoplay||resume)start();
 }
@@ -45,3 +45,5 @@ new IntersectionObserver(([entry])=>{
   visible=entry.isIntersecting;
   visibility();
 }).observe(film);
+
+new MutationObserver(visibility).observe(document.documentElement,{attributes:true,attributeFilter:['class']})
