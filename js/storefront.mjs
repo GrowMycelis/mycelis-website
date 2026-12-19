@@ -1,17 +1,17 @@
-import {illustratedContents} from './kit-box.mjs?v=plan1';
+import {illustratedContents} from './kit-box.mjs?v=slate1';
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
 
-import {partsBrowser,partFit} from './parts-browser.mjs?v=direct1';
+import {partsBrowser,partFit} from './parts-browser.mjs?v=slate1';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
-import {products} from './store-products.mjs?v=direct1';
-import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=direct1';
+import {products} from './store-products.mjs?v=slate1';
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=slate1';
 import {add,cart,change} from './store-cart.mjs?v=direct1';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=starter29';
 import {commerce} from './retail.mjs?v=direct1';
 
 
-import {mixControls,coloured} from './mix-controls.mjs?v=direct1';
+import {mixControls,coloured} from './mix-controls.mjs?v=slate1';
 import {expansionPacks} from './expansion-packs.mjs?v=r46';
 import {matchedKit} from './kit-layouts.mjs?v=r46';
 const find=s=>document.querySelector(s);
@@ -81,11 +81,11 @@ const cadParts=new Set([
 ]);
 function photo(p){
   if(p.id==='spray-bottle')return Object.assign(node('img'),{src:'assets/accessories/trigger-120.webp',alt:'Illustration of a clear 120 ml bottle with a mini trigger',loading:'lazy'});
-  if(p.darkImage){
+  if(p.group==='Growing kits'&&p.image){
     const frame=node('span');frame.className='kit-finish-picture';
     const light=Object.assign(node('img'),{src:p.image,alt:p.imageCaption||p.name+' garden layout',loading:'lazy'});
-    const dark=Object.assign(node('img'),{src:p.darkImage,alt:'',loading:'lazy'});
-    frame.append(light,dark);return frame;
+    light.width=1200;light.height=900;
+    frame.append(light);return frame;
   }
   if(p.model)return Object.assign(node('img'),{src:'assets/range44/'+p.model+'-'+(p.fixedFinish||p.variant||'chalk')+'.webp',alt:name(p),loading:'lazy'});
   if(p.heights)return Object.assign(node('img'),{src:p.image,alt:p.name,loading:'lazy'});
@@ -169,7 +169,7 @@ function addedMix(){
 }
 function contents(p){
   const details=node('details');details.append(node('summary',p.heights?'Inside the pack · '+p.pieces+' pieces':'Included in this kit'));
-  if(p.curated||p.id==='expand-rise-duo'){
+  if(p.group==='Growing kits'||p.id==='expand-rise-duo'){
     details.append(illustratedContents(p))
     if(p.heights)details.append(node('p',p.layout),node('p','One cover per tray. Seed mats, sprayer and joining parts are sold separately.'))
     return details
@@ -212,7 +212,12 @@ function shopTile(product){
   const tile=node('article');
   const title=node('h3');
   title.append(link(product.name==='Variety tag'?'Variety labels':product.group==='Seed mats'?product.variant:name(product),url(product)));
-  const display=createItemPreview(photo,catalogue,product);tile.append(display.box,title);
+  const display=createItemPreview(photo,catalogue,product);
+  if(product.group==='Growing kits'){
+    const view=link('',url(product));
+    view.className='garden-photo';view.setAttribute('aria-label','View '+product.name);
+    view.append(display.box);tile.append(view,title);
+  }else tile.append(display.box,title);
   if(bottleNames[product.id])tile.append(node('small',product.description));
   if(product.group==='Growing kits')tile.append(node('p',product.description),node('small',product.positions+' trays · '+product.covers+' covers · '+product.mats+' seed mats'));
   tile.append(productControls(product,false,display));

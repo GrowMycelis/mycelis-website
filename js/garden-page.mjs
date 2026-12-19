@@ -1,8 +1,8 @@
-import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=direct1'
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=slate1'
 import {cart,change} from './store-cart.mjs?v=direct1'
 import {dollars,packPolicy} from './pack-pricing.mjs?v=starter29'
 import {crops} from './modular-catalog.mjs?v=15'
-import {illustratedContents} from './kit-box.mjs?v=plan1'
+import {illustratedContents} from './kit-box.mjs?v=slate1'
 import {signal} from './discovery-events.mjs'
 
 const el=id=>document.getElementById(id)

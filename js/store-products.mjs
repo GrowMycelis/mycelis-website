@@ -1,4 +1,4 @@
-import {gardenKits} from './garden-kits.mjs?v=direct1';
+import {gardenKits} from './garden-kits.mjs?v=slate1';
 import {currentParts} from './current-parts.mjs?v=r46';
 export const extras = [
   {"id":"variety-tag-broccoli-for-micros","group":"Accessories","name":"Variety tag","variant":"Broccoli for Micros","unit":"1 tag","description":"A removable Broccoli for Micros label for a centre hole on the tray holder.","price":80,"status":"Awaiting validation","stock":null},

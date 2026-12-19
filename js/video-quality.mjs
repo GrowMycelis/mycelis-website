@@ -16,7 +16,7 @@ export function loadVideo(film, path, width = film.clientWidth, square = false) 
   let timer, sample, consecutive = 0
   function select() {
     const suffix = level === 720 ? '' : '-' + level + 'p'
-    film.src = new URL('../assets/' + path + suffix + '.mp4?v=kitchen1', import.meta.url)
+    film.src = new URL('../assets/' + path + suffix + '.mp4?v=slate1', import.meta.url)
   }
   function reset() {
     clearTimeout(timer)

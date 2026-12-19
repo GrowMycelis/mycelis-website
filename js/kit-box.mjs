@@ -1,6 +1,33 @@
 import {currentParts} from './current-parts.mjs?v=r46'
 import {crops} from './modular-catalog.mjs?v=15'
 const parts=new Map(currentParts.map(p=>[p.name,p.model]))
+// Match the rendered kit without changing stock codes used by the test checkout.
+const displayedFinish={
+  "PodLarge": "tangerine",
+  "PodSmall": "tangerine",
+  "SweptEave": "tangerine",
+  "MillRoof": "sky-blue",
+  "Waterwheel": "sky-blue",
+  "MillStream": "sky-blue",
+  "KeepRoof": "grey",
+  "Rampart": "grey",
+  "Gatehouse": "grey",
+  "OrchardRoof": "purple",
+  "BudSpire": "purple",
+  "GateLantern": "purple",
+  "RoofTrim": "purple",
+  "ArchedCanopy": "purple",
+  "SpiralTurret": "purple",
+  "RootVault": "oak",
+  "BranchGallery": "oak",
+  "CloisterVault": "oak",
+  "SeedHall": "oak",
+  "RoundOriel": "oak",
+  "CoveredWay": "oak",
+  "ArcadeWalk": "oak",
+  "FernStair": "oak",
+  "StairLanding": "oak"
+}
 export function illustratedContents(kit){
  const list=document.createElement('ul')
  list.className='kit-box-list'
@@ -18,8 +45,9 @@ export function illustratedContents(kit){
  for(const [part,variant,n] of kit.contents){
    const crop=part==='Seed mat'&&crops.find(c=>c.name===variant)
    const model=parts.get(part)
-   const image=crop?'assets/virelis/varieties/greens/'+crop.slug+'.webp':model?'assets/range44/'+model+'-'+variant+'.webp':null
-   const colour=variant==='chalk'?'White':variant
+   const finish=kit.fixedPalette&&displayedFinish[model]||variant
+   const image=crop?'assets/virelis/varieties/greens/'+crop.slug+'.webp':model?'assets/range44/'+model+'-'+finish+'.webp':null
+   const colour=({chalk:'White',oak:'Wood',tangerine:'Tangerine','sky-blue':'Sky blue',grey:'Grey',purple:'Purple'})[finish]||variant
    row(n+' × '+part+' · '+colour,image)
  }
  if(kit.curated)row('1 × 120 mL sprayer · optional','assets/accessories/trigger-120.webp')

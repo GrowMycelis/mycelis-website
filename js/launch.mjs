@@ -1,5 +1,5 @@
 import {comingSoon} from './release-status.mjs';
-import {gardenKits} from './garden-kits.mjs?v=direct1'
+import {gardenKits} from './garden-kits.mjs?v=slate1'
 
 const form = document.querySelector('#launch-form')
 const result = document.querySelector('#launch-result')
@@ -13,7 +13,7 @@ if (!selected) for (const kit of gardenKits.filter(item => !comingSoon(item))) {
   input.name = 'kit'
   input.value = kit.id
   input.required = true
-  const photo = new Image(1152,690)
+  const photo = new Image(1200,900)
   photo.alt = ''
   photo.loading = 'lazy'
   photo.src = kit.image

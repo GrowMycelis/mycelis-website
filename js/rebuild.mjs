@@ -1,4 +1,4 @@
-import { loadVideo } from './video-quality.mjs?v=kitchen1';
+import { loadVideo } from './video-quality.mjs?v=slate1';
 
 const stage=document.querySelector('.rebuild');
 const film=stage.querySelector('video'),play=stage.querySelector('.rebuild-frame');
