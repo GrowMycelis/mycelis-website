@@ -1,53 +1,148 @@
-import {catalogue, quoteStore} from './store-quote.mjs?v=direct1'
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=direct1'
 import {cart,change} from './store-cart.mjs?v=direct1'
-import {dollars} from './pack-pricing.mjs?v=starter29'
+import {dollars,packPolicy} from './pack-pricing.mjs?v=starter29'
+import {crops} from './modular-catalog.mjs?v=15'
+import {illustratedContents} from './kit-box.mjs?v=plan1'
 import {signal} from './discovery-events.mjs'
-const el = id => document.getElementById(id)
-const kit = catalogue.get(document.body.dataset.kit)
-const controls = el('pick')
-const tag = {kit:kit.id,page:'kit'}
-if (new URLSearchParams(location.search).has('utm_source')) signal('campaign_landing', tag)
+
+const el=id=>document.getElementById(id)
+const kit=catalogue.get(document.body.dataset.kit)
+const tag={kit:kit.id,page:'kit'}
+const items={[kit.id]:1}
+const resetExtras=[]
+const originalTitle=document.title
+// The password gate remains on the checkout service. Keep its preview link off campaign pages.
+document.querySelector('.testing').hidden=new URLSearchParams(location.search).get('test')!=='1'
+let saved=false
+if (new URLSearchParams(location.search).has('utm_source')) signal('campaign_landing',tag)
+el('all-pieces').append(illustratedContents(kit))
+try{el('rural').checked=!!cart().rural}catch{}
 function current(){
-  const sku = kit.id
-  const order = {items:{[sku]:1},rural:el('rural').checked,skipSprayers:Number(el('skip').checked)}
-  const quote = quoteStore(order)
-  if(!kit.shopPage || kit.held || quote.held.length || !quote.subtotal || !kit.curated) throw Error('Unavailable')
-  return {order,quote,sku}
+ const order={items:{...items},rural:el('rural').checked,skipSprayers:Number(el('skip').checked)}
+ const quote=quoteStore(order)
+ if(!kit.shopPage||kit.held||quote.held.length||!quote.subtotal||!kit.curated)throw Error('Unavailable')
+ return {order,quote}
+}
+function line(label,amount,style=''){
+ const row=document.createElement('div')
+ const what=document.createElement('span'),price=document.createElement('span')
+ row.className='bill-line '+style
+ what.textContent=label
+ price.textContent=amount
+ row.append(what,price)
+ el('bill').append(row)
 }
 function show(){
-  try {
-    const {quote} = current()
-    el('total').textContent=dollars(quote.subtotal+quote.delivery)
-    el('ship').textContent='Including '+dollars(quote.delivery)+(quote.rural?' rural':'')+' delivery'
-    el('spray').textContent=quote.sprayers.included?'a 120 mL hand sprayer':'no sprayer with your selection'
-    controls.hidden = false
-    el('buy').hidden=false
-    el('error').textContent=''
-  }catch{
-    el('buy').hidden=true
-    el('error').textContent='This option is unavailable. Please compare kits or try again.'
-  }
+ try{
+  const {quote}=current()
+  el('bill').replaceChildren()
+  for(const l of quote.lines)line(l.name.replace('Microgreen seed mats · ', '3 × '),dollars(l.total))
+  if(quote.sprayers.savings)line('Sprayer removed','−'+dollars(quote.sprayers.savings),'saving')
+  if(quote.refill.savings)line('Harvest Rewards','−'+dollars(quote.refill.savings),'saving')
+  el('total').textContent=dollars(quote.subtotal+quote.delivery)
+  el('ship').textContent='Including '+dollars(quote.delivery)+(quote.rural?' rural':'')+' delivery'
+  el('preorder-link').hidden=false
+  el('cart').disabled=el('quick').disabled=false
+  el('error').textContent=''
+ }catch{
+  el('preorder-link').hidden=true
+  el('cart').disabled=el('quick').disabled=true
+  el('error').textContent='This selection is unavailable. Please remove an extra or return to the kit.'
+ }
 }
-try {el('rural').checked=!!cart().rural} catch{}
-controls.onchange=show
-window.addEventListener('pageshow',show)
+function extra(id,label,src,expansion=false){
+ const part=catalogue.get(id)
+ if(!part||part.held||part.comingSoon)return
+ const btn=document.createElement('button'),img=new Image(140,112)
+ img.alt='';img.loading='lazy';img.src=src
+ const caption=document.createElement('span')
+ const name=document.createElement('strong')
+ name.textContent=label
+ caption.append(name)
+ if(expansion){
+   const hint=document.createElement('small')
+   hint.textContent='Two trays, covers and a frame. Mats sold separately.'
+   caption.append(hint)
+ }
+ const price=expansion?part.price:packPolicy.tiers[0].cents
+ const action=document.createElement('span')
+ action.className='add-note'
+ btn.type='button'
+ btn.className=expansion?'more-space':'crop-extra'
+ btn.dataset.extra=id
+ const accessibleName=expansion?'Rise expansion':part.variant+', three extra mats'
+ btn.setAttribute('aria-label',accessibleName+', '+dollars(price))
+ btn.title=accessibleName
+ btn.append(img,caption,action)
+ function refresh(){
+  const on=!!items[id]
+  btn.setAttribute('aria-pressed',String(on))
+  action.textContent=(on?'✓ ':'+ ')+dollars(price)
+ }
+ btn.onclick=()=>{
+   if(items[id])delete items[id]
+   else items[id]=1
+   refresh()
+   show()
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    action.animate([{transform:'scale(.94)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],{duration:250})
+   }
+ }
+ resetExtras.push(()=>{delete items[id];refresh()})
+ refresh()
+ el(expansion?'expansion':'extra-crops').append(btn)
+}
+for(const [code,label] of [['ko','Kohlrabi'],['pa','Pak choi'],['am','Amaranth']]){
+ const id=varieties[code],plant=crops.find(c=>c.name===catalogue.get(id)?.variant)
+ if(plant)extra(id,label,'assets/virelis/varieties/greens/'+plant.slug+'.webp')
+}
+const rise=catalogue.get('expand-rise-duo')
+extra(rise.id,'Rise expansion',rise.image,true)
+el('plan').onchange=show
+function route(focus=true){
+ const step=location.hash==='#preorder'?'plan':(saved&&location.hash==='#saved'?'saved':'kit')
+ for(const id of ['kit','plan','saved'])el(id).hidden=step!==id
+ document.title=step==='kit'?originalTitle:kit.name+(step==='plan'?' pre-order preview':' saved')+' | Mycelis'
+ if(step==='plan'){
+   signal('preorder_preview',tag)
+   show()
+ }
+ if(focus){
+   window.scrollTo({top:0,behavior:'instant'})
+   el(step==='kit'?'preorder-link':step+'-name').focus({preventScroll:true})
+ }
+}
+window.addEventListener('hashchange',()=>route())
+window.addEventListener('pageshow',()=>route(false))
 show()
-// Direct checkout is for this kit only. Never merge unrelated saved items into a quick order.
+route(false)
 el('quick').onclick=()=>{
-  const {order} = current()
-  const dest = new URL('https://mycelis-virelis-private-store.growmycelis.workers.dev/store/modular-checkout.html')
-  dest.hash=new URLSearchParams({cart:JSON.stringify(order),from:kit.id}).toString()
-  signal('test_checkout_start',tag)
-  location.assign(dest.href)
+ const {order}=current()
+ const dest=new URL('https://mycelis-virelis-private-store.growmycelis.workers.dev/store/modular-checkout.html')
+ dest.hash=new URLSearchParams({cart:JSON.stringify(order),from:kit.id}).toString()
+ signal('test_checkout_start',tag)
+ location.assign(dest.href)
 }
 el('cart').onclick=()=>{
-  try{
-    const {sku,order}=current()
-    change(c=>{
-      c.items[sku]=(c.items[sku]||0)+1
-      if(order.skipSprayers)c.skipSprayers=(c.skipSprayers||0)+1
-      c.rural=order.rural
-    })
-    location.assign('storefront.html#cart')
-  }catch{el('error').textContent='Your cart could not be saved. Please allow browser storage or use the shop.'}
+ if(el('cart').disabled)return
+ el('cart').disabled=true
+ try{
+  const {order,quote}=current()
+  change(c=>{
+    for(const [id,n] of Object.entries(order.items))c.items[id]=(c.items[id]||0)+n
+    if(order.skipSprayers)c.skipSprayers=(c.skipSprayers||0)+1
+    c.rural=order.rural
+  })
+  saved=true
+  const extras=quote.lines.slice(1).map(l=>l.name.replace('Microgreen seed mats · ','3 × '))
+  el('saved-list').textContent=(extras.length?'Extras added · '+extras.join(' · '):kit.mats+' seed mats · '+kit.positions+' trays')+(order.skipSprayers?' · No sprayer':' · 1 sprayer')
+  // A second kit starts with its curated contents only. Keep the delivery address type.
+  for(const reset of resetExtras)reset()
+  el('skip').checked=false
+  history.replaceState(null,'','#saved')
+  route()
+ }catch{
+  el('cart').disabled=false
+  el('error').textContent='Couldn’t save the selection. Check your existing cart or enable browser storage.'
+ }
 }

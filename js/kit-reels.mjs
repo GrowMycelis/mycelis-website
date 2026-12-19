@@ -1,6 +1,5 @@
 import {gardenKits} from './garden-kits.mjs?v=direct1'
 import {catalogue,quoteStore} from './store-quote.mjs?v=direct1'
-import {cart,change} from './store-cart.mjs?v=direct1'
 import {dollars} from './pack-pricing.mjs?v=starter29'
 import {signal} from './discovery-events.mjs'
 
@@ -83,6 +82,7 @@ function display(item,force=false){
  signal('kit_view',{kit:item.dataset.id})
 }
 function move(by){
+ cancelCue()
  const target=by>0?active?.nextElementSibling:active?.previousElementSibling
  if(!target)return
  const go=()=>{
@@ -96,6 +96,7 @@ function move(by){
  }else go()
 }
 function render(onlySaved){
+ cancelCue()
  filter=onlySaved
  updateTabs()
  listen?.disconnect()
@@ -126,41 +127,29 @@ function render(onlySaved){
    const love=button(actions,'heart','Save '+k.name,()=>save(k.id,love),'kf-heart')
    love.setAttribute('aria-pressed',String(saved.has(k.id)))
    button(actions,'share','Share '+k.name,()=>share(k))
-   const skip=current===k.id&&document.getElementById('skip').checked
-   let rural=false
-   try{rural=!!cart().rural}catch{}
-   if(current)rural=document.getElementById('rural').checked
-   const quote=quoteStore({items:{[k.id]:1},rural,skipSprayers:Number(skip)})
+   const quote=quoteStore({items:{[k.id]:1}})
    const info=create('div','kf-info')
    info.append(create('small','kf-count','KIT RENDER   /   '+(i+1)+' OF '+list.length))
    const row=create('div','kf-title')
    row.append(create('h2','',k.name),create('strong','',dollars(quote.subtotal)))
-   info.append(row,create('p','kf-highlight',highlights[k.id]),create('p','kf-facts',k.positions+' trays · '+k.mats+' seed mats · '+(skip?'no sprayer':'1 sprayer')))
+   info.append(row,create('p','kf-highlight',highlights[k.id]),create('p','kf-facts',k.positions+' trays · '+k.mats+' seed mats · 1 sprayer'))
    const foot=create('div','kf-actions')
-   const open=create('a','kf-main','View kit →');open.href=k.shopPage
-   if(current===k.id)open.onclick=e=>{e.preventDefault();modal.close();document.getElementById('pick')?.scrollIntoView({block:'center'})}
-   const add=create('button','kf-add','Add to cart')
-   try{if(cart().items[k.id]){add.dataset.added='yes';add.textContent='View cart →'}}catch{}
-   add.onclick=()=>{
-     if(add.dataset.added){modal.close();location.assign('storefront.html#cart');return}
-     try{
-       change(c=>{
-         c.items[k.id]=(c.items[k.id]||0)+1
-         if(skip)c.skipSprayers=(c.skipSprayers||0)+1
-         if(current)c.rural=rural
-       })
-       add.dataset.added='yes';add.textContent='View cart →'
-       const order=cart()
-       message(k.name+' added · '+order.items[k.id]+' in cart')
-     }catch{message('Your cart is unavailable. Check browser storage.')}
+   const open=create('a','kf-main','View kit')
+   open.href=k.shopPage
+   const start=create('a','kf-add','Plan my pre-order →')
+   start.href=k.shopPage+'#preorder'
+   if(current===k.id){
+     open.onclick=e=>{e.preventDefault();modal.close();document.getElementById('pick')?.scrollIntoView({block:'center'})}
+     start.onclick=e=>{e.preventDefault();modal.close();location.hash='preorder'}
    }
-   foot.append(open,add)
-   info.append(foot,create('p','kf-terms',dollars(quote.subtotal+quote.delivery)+' with '+(rural?'rural':'standard')+' NZ delivery · Preview only'))
+   foot.append(open,start)
+   info.append(foot,create('p','kf-terms',dollars(quote.subtotal+quote.delivery)+' with standard NZ delivery · Preview only'))
    const nav=create('div','kf-nav')
    button(nav,'up','Previous kit',()=>move(-1)).disabled=i===0
-   nav.append(create('span','',list.length===1?'Saved kit':i===list.length-1?'Swipe down for more':'Swipe up for more'))
+   nav.append(create('span','',list.length===1?'Saved kit':i===list.length-1?'Previous kit':'Next kit'))
    button(nav,'down','Next kit',()=>move(1)).disabled=i===list.length-1
-   info.append(nav);card.append(stage,info);feed.append(card)
+   if(list.length>1)info.append(nav)
+   card.append(stage,info);feed.append(card)
  }
  feed.scrollTop=0
  listen=new IntersectionObserver(entries=>{
@@ -169,6 +158,53 @@ function render(onlySaved){
  for(const item of feed.children)listen.observe(item)
  display(feed.firstElementChild)
 }
+// Move the two cards visually, keeping the real scroll position free for touch and wheel input.
+let cue,teaser,prompted=false,animations=[],hideCue
+function cancelCue(){
+ clearTimeout(hideCue)
+ for(const a of animations)a.cancel()
+ animations=[]
+ cue?.remove()
+ teaser?.remove()
+ cue=teaser=null
+}
+function showCue(){
+ if(prompted||feed.children.length<2||feed.scrollTop>0)return
+ prompted=true
+ const [first,second]=feed.children
+ const next=firstOrder[1]
+ cue=create('div','kf-cue')
+ cue.setAttribute('aria-hidden','true')
+ const touch=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0
+ cue.innerHTML=icon('up')+'<span>'+(touch?'Swipe up for more':'Scroll for more')+'</span>'
+ first.querySelector('.kf-stage').append(cue)
+ hideCue=setTimeout(cancelCue,3600)
+ if(motion.matches||typeof first.animate!=='function')return
+ teaser=create('div','kf-peek')
+ teaser.setAttribute('aria-hidden','true')
+ const preview=new Image(62,48)
+ preview.src=next.image;preview.alt=''
+ teaser.append(preview,create('span','','Up next · '+next.name))
+ second.querySelector('.kf-stage').append(teaser)
+ const timing={duration:1350,delay:1100,easing:'linear'}
+ const distance=Math.min(82,Math.round(feed.clientHeight*.13))
+ for(const slide of [first,second]){
+   animations.push(slide.animate([
+     {transform:'translateY(0)',easing:'cubic-bezier(.22,.7,.35,1)'},
+     {transform:'translateY(-'+distance+'px)',offset:.43},
+     {transform:'translateY(-'+distance+'px)',offset:.61,easing:'cubic-bezier(.46,0,.18,1)'},
+     {transform:'translateY(0)'}
+   ],timing))
+ }
+}
+for(const type of ['touchstart','pointerdown','keydown','wheel'])modal.addEventListener(type,e=>{
+ // Keep an action under the finger until its click lands, even during the hint.
+ if((e.type==='touchstart'||e.type==='pointerdown')&&e.target.closest('button,a')){
+   for(const a of animations)a.pause()
+ }else cancelCue()
+},{capture:true,passive:true})
+modal.addEventListener('click',cancelCue,true)
+feed.addEventListener('scroll',()=>{if(feed.scrollTop>0)cancelCue()},{passive:true})
 savedTab.onclick=()=>saved.size?render(true):message('Tap a heart to save a kit here.')
 allTab.onclick=()=>render(false)
 find('.kf-close').onclick=()=>modal.close()
@@ -176,19 +212,20 @@ modal.addEventListener('keydown',e=>{
  if(['ArrowUp','ArrowDown'].includes(e.key)){e.preventDefault();move(e.key==='ArrowUp'?-1:1)}
 })
 modal.onclose=()=>{
+ cancelCue()
  listen?.disconnect();for(const v of feed.querySelectorAll('video')){v.pause();v.removeAttribute('src');v.load()}
  feed.replaceChildren();active=null;find('.kf-status').textContent=''
  document.documentElement.classList.remove('kf-open')
 }
-motion.addEventListener('change',()=>{if(motion.matches)active?.querySelector('video')?.pause()})
-document.addEventListener('visibilitychange',()=>{if(document.hidden)active?.querySelector('video')?.pause()})
+motion.addEventListener('change',()=>{cancelCue();if(motion.matches)active?.querySelector('video')?.pause()})
+document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelCue();active?.querySelector('video')?.pause()}})
 opener.innerHTML=icon('play')+opener.textContent
 opener.hidden=false
 opener.onclick=()=>{
  const idx=Math.max(0,kits.findIndex(k=>k.id===current))
  firstOrder=[...kits.slice(idx),...kits.slice(0,idx)]
  document.documentElement.classList.add('kf-open')
- modal.showModal();render(false);find('.kf-close').focus({preventScroll:true})
+ modal.showModal();render(false);find('.kf-close').focus({preventScroll:true});showCue()
 }
 
 // Leave ordinary campaign links on the product. A watch link opens the matching film.

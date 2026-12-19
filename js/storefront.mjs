@@ -1,3 +1,4 @@
+import {illustratedContents} from './kit-box.mjs?v=plan1';
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
 
 import {partsBrowser,partFit} from './parts-browser.mjs?v=direct1';
@@ -138,6 +139,10 @@ function productControls(p,detail,display){
     panel.append(node('p',dollars(p.price)+' per kit'));
     if(!detail){const a=chooseKit(p);a.className='go-cart';panel.append(a);return panel;}
     panel.append(node('p',p.mats/3+' of each · Radish Rambo, Broccoli for Micros and Moss Curled Cress.'));
+    if(p.curated&&p.shopPage){
+      const a=link('Plan my pre-order →',p.shopPage+'#preorder')
+      a.className='go-cart';panel.append(a);return panel
+    }
     const qty=quantity(1,p.name+' kit quantity'),label=node('label','Kits ');
     label.append(qty);
     panel.append(label,button('Add kit to cart →',()=>{
@@ -164,6 +169,11 @@ function addedMix(){
 }
 function contents(p){
   const details=node('details');details.append(node('summary',p.heights?'Inside the pack · '+p.pieces+' pieces':'Included in this kit'));
+  if(p.curated||p.id==='expand-rise-duo'){
+    details.append(illustratedContents(p))
+    if(p.heights)details.append(node('p',p.layout),node('p','One cover per tray. Seed mats, sprayer and joining parts are sold separately.'))
+    return details
+  }
   const list=node('ul');
   for(const [part,variant,n] of p.contents)list.append(node('li',n+' × '+part+' · '+(['Removable growing tray','Nestable germination cover'].includes(part)?'White':variant)));
   if(p.group==='Growing kits'&&!p.held)list.append(node('li','1 × 120 ml mini trigger sprayer · optional at checkout'));
