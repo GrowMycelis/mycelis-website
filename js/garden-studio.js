@@ -1,8 +1,8 @@
-import {kitRenderer} from './kit-mesh.js?v=white1';
+import {shelfModels} from './garden-parts.js?v=parts140';
+import {kitRenderer} from './kit-mesh.js?v=parts140';
 import {orbit} from './garden-orbit.js?v=scroll1';
 const root=document.querySelector('[data-mini-studio],[data-field-studio]')||document.querySelector('#builder');
 const mini=root.hasAttribute('data-mini-studio');
-const asset=(key,i=0)=>new URL('../assets/garden-studio/'+key+i+'.webp?v=white1',import.meta.url).href;
 const names={low:'Low shelf',mid:'High shelf',arch:'Garden arch',bower:'Tall bower',plain:'Terrace',orchard:'Orchard roof',gate:'Cloister',window:'Bay window',hall:'Seed hall',spire:'Crown spire'};
 const heights={low:108,mid:136,arch:190,bower:180,plain:64,orchard:154,gate:154,window:154,hall:213,spire:305};
 // Each increment is a half storey. Alderwick starts with a ground terrace.
@@ -78,12 +78,12 @@ function extent(board,i){
  return top?heights[top.k]+top.z*.909:0;
 }
 function parts(board){
+ if(!family)return shelfModels(board);
  const list=[];
  board.forEach((h,i)=>{
   if(!h)return;
   const x=i%4,y=i>>2;
   for(const part of assembly(board,i))list.push({x,y,i,...part});
-  if(!family)return;
   for(const [j,dx,dy] of [[i+1,1,0],[i+4,0,1]]){
    if(x+dx>=4||y+dy>=4||!board[j])continue;
    list.push({x:x+dx/2,y:y+dy/2,k:Math.min(h,board[j])>=3?'bridge':'path',turn:dy});
@@ -139,13 +139,7 @@ function draw(){
  const layer=previousLayer||document.createElement('div');layer.className='iso-models';stage.append(layer);
  function paint(values,changed=-1){
   const models=parts(values).sort((a,b)=>proj(a.x,a.y)[1]-proj(b.x,b.y)[1]);
-  if(mesh(layer,family,models,params,changed))return;
-  layer.replaceChildren(...models.map(({x,y,k,i,turn=0,z=0})=>{
-   const img=new Image();img.alt='';if(mini)img.loading='lazy';img.src=asset(k,((Math.round(view)+turn)%4+4)%4);
-   img.dataset.owner=i;img.style.cssText=pos(x,y)+'margin-top:'+(-z*lift*px)+'px;'+'width:'+200*px+'px;height:'+400*px+'px';
-   if(i===changed)img.className='iso-ghost';
-   return img;
-  }));
+  mesh(layer,family,models,params,changed);
  }
  paint(board);
   const title=mode==='remove'?'Remove a piece':'Tap to build';
@@ -185,7 +179,7 @@ function draw(){
     hint.textContent=describe();
     cell.classList.add('aim');
     if(mode!=='remove')paint(next,i);
-    else layer.querySelectorAll('img').forEach(img=>{if(img.dataset.owner===String(i))img.classList.add('iso-ghost')});
+    else paint(board,i);
    };
    const leave=()=>{shown=null;cell.classList.remove('aim');idle()};
    b.onpointermove=e=>{if(!e.buttons&&!kitTurn.active&&e.pointerType!=='touch')preview(e)};
@@ -254,7 +248,7 @@ function showClassic(active){
  if(active){
   if(!started){
    started=true;
-   import('./bench-builder.js?v=direct1').catch(error=>{
+   import('./bench-builder.js?v=parts140').catch(error=>{
     console.error(error);showClassic(false);
    });
   }

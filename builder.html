@@ -36,9 +36,9 @@ if(['garden','setup','editor','view','review'].some(key=>query.has(key))){
   editorURL.searchParams.set('editor','trays');
   history.replaceState(history.state,'',editorURL);
   document.querySelector('.bench-heading').insertAdjacentHTML('beforebegin','<a href="builder.html">Back to designer</a>');
-  await import('./js/bench-builder.js?v=direct1');
+  await import('./js/bench-builder.js?v=parts140');
 }else{
-  await import('./js/garden-studio.js?v=direct1');
+  await import('./js/garden-studio.js?v=parts140');
 }
 </script>
 

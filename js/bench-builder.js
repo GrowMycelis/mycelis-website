@@ -1,9 +1,10 @@
 import {orbit} from './garden-orbit.js?v=scroll1';
 import { solve as assemble, unsupported as missing, size as side, height } from './tray-structure.js?v=studio6';
-import { drawTray, finishes } from './bench-scene.js?v=white1';
+import {kitRenderer} from './kit-mesh.js?v=parts140';
+import {frameModels,trayModels} from './garden-parts.js?v=parts140';
 import {addGarden} from './store-cart.mjs?v=direct1';
 import { sharedGarden } from './garden-store.mjs?v=15';
-import { revision,crops } from './modular-catalog.mjs?v=15';
+import { revision,crops,finishes } from './modular-catalog.mjs?v=15';
 
 const embedded=document.querySelector('[data-classic]');
 const builder=embedded || document.querySelector('#builder');
@@ -19,7 +20,7 @@ const key = (x,y,z) => [x,y,z].join(',');
 
 const tile = (x,y,z,crop='broccoli',finish='chalk') => [key(x,y,z),{crop,finish}];
 const presets = {
-  starter:[tile(1,1,0),tile(2,1,0)],
+  starter:[tile(1,1,0),tile(2,1,1)],
   expanded:[tile(1,1,0),tile(2,1,0),tile(1,2,0,''),tile(2,2,0,'')],
   trays:[tile(1,1,0,''),tile(2,1,0,'')],
   playground:[tile(1,1,0,'broccoli'),tile(1,2,0,'radish-rambo'),tile(2,1,1,'cress-moss')]
@@ -37,7 +38,7 @@ function readGarden() {
       saved.length<=w*h*(2*levels-1) && saved.every(([pos,t])=>{
         if(!/^[0-4],[0-4],(?:[0-5]|[0-4]\.5)$/.test(pos))return false;
         const [x,y]=pos.split(',').map(Number);
-        return +pos.split(',')[2]<=levels-1 && x<w && y<h && Object.hasOwn(finishes,t.finish) && (!t.crop || cropById.has(t.crop));
+        return +pos.split(',')[2]<=levels-1 && x<w && y<h && finishes.includes(t.finish) && (!t.crop || cropById.has(t.crop));
       })){
       columns=w;rows=h;return new Map(saved);
     }
@@ -224,52 +225,16 @@ document.querySelectorAll('[data-preset]').forEach(a=>a.onclick=e=>{
   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
   e.preventDefault();resetPlacement();remember();columns=rows=defaultSize;garden=new Map(presets[a.dataset.preset]);motion=null;save();refresh();builder.scrollIntoView();find('[data-turn]').focus({preventScroll:true});
 });
-const sprites=new Map(), photographs=new Map();
-const seedlingCutouts=new Set(['broccoli','radish-rambo']);
-function foliage(slug){
-  if(!seedlingCutouts.has(slug))return null;
-  if(!photographs.has(slug)){
-    photographs.set(slug,null);
-    const image=new Image();
-    image.onload=()=>{
-      photographs.set(slug,[image]);
-      for(const id of sprites.keys()) if(id.startsWith(slug+'/')) sprites.delete(id);
-      draw();
-    };
-    image.src='assets/virelis/tuft-'+slug+'.webp';
-  }
-  return photographs.get(slug);
+const renderParts=kitRenderer(draw);
+function modelView(w,h,scale,oy,cx=(columns-1)/2,cy=(rows-1)/2){
+  const r=cameraTurn.position*Math.PI/2-.48;
+  return {w,h,cx,cy,pitch:100,px:scale*1.13,c:Math.cos(r),s:Math.sin(r),
+    depth:depth()*63/113,lift:lift()*82/90.4,offset:oy-h/2};
 }
-const movingSprites=new Map();
+const blank=document.createElement('canvas');
 function sprite(t,i){
-  if(cameraTurn.active){
-    const key=[t.crop,t.finish,i%2].join('/');
-    let item=movingSprites.get(key);
-    if(!item){
-      const canvas=document.createElement('canvas');
-      canvas.width=canvas.height=240;
-      item={canvas,brush:canvas.getContext('2d')};
-      if(movingSprites.size>=40)movingSprites.delete(movingSprites.keys().next().value);
-      movingSprites.set(key,item);
-    }
-    if(item.turn!==cameraTurn.position||item.tilt!==cameraTurn.tilt){
-      const brush=item.brush;
-      brush.setTransform(1.5,0,0,1.5,120,127.2);
-      brush.clearRect(-80,-85,160,161);
-      drawTray(brush,false,Boolean(t.crop),cropById.get(t.crop),i%2,finishes[t.finish],foliage(t.crop),cameraTurn.position,depth(),lift());
-      item.turn=cameraTurn.position;item.tilt=cameraTurn.tilt;
-    }
-    return item.canvas;
-  }
-  const id=[t.crop,t.finish,i%2,rotation,elevation].join('/');
-  if(!sprites.has(id)){
-    const c=document.createElement('canvas');c.width=c.height=400;
-    const brush=c.getContext('2d');brush.setTransform(2.5,0,0,2.5,200,212);
-    drawTray(brush,false,Boolean(t.crop),cropById.get(t.crop),i%2,finishes[t.finish],foliage(t.crop),rotation,depth(),lift());
-    if(sprites.size>40)sprites.delete(sprites.keys().next().value);
-    sprites.set(id,c);
-  }
-  return sprites.get(id);
+  const parts=trayModels({x:0,y:0,z:0,t},1,0,i%4);
+  return renderParts(null,0,parts,modelView(320,320,2,169.6,0,0))||blank;
 }
 function rotated(x,y){
   x-=(columns-1)/2;y-=(rows-1)/2;
@@ -281,7 +246,9 @@ function projection(x,y,z){
   const [a,b]=rotated(x,y);
   return [(ca*a-sa*b)*113,(sa*a+ca*b)*63*depth()-z*82*lift()];
 }
-let assembly, transitions=new Map();
+let assembly, hardware=new Map();
+const transitions=new Map();
+const hardwareId=p=>[p.k,p.x,p.y,p.z,p.turn].join('/');
 function allowed(candidate){
   for(const pos of unsupported(candidate)){
     if(!assembly.invalid.has(pos)) return false;
@@ -570,39 +537,15 @@ function draw(){
       ctx.beginPath();
       ctx.roundRect(0,0,columns+.16,rows+.16,.09);ctx.restore();ctx.fillStyle=fill;ctx.fill();
     }
-    ctx.shadowColor='rgba(77,54,29,.38)';ctx.shadowBlur=8*scale;ctx.shadowOffsetX=-5*scale;ctx.shadowOffsetY=6*scale;
-    plateFace(4,'#8b906f');ctx.shadowColor='transparent';
-    for(let edge=3;edge>0;edge--)plateFace(edge,'#a5a985');
+    // Keep the planning grid visually separate from the physical bases.
     const surface=ctx.createLinearGradient(-extentX,-extentY,extentX,extentY);
-    surface.addColorStop(0,'#bbc1a2');surface.addColorStop(.64,'#d9dec0');surface.addColorStop(1,'#e3e5cb');
+    surface.addColorStop(0,'#ede7da');surface.addColorStop(.64,'#f7f4ea');surface.addColorStop(1,'#faf8f1');
     plateFace(0,surface);
     for(let y=0;y<=rows;y++)for(let x=0;x<=columns;x++){
       const [u,v]=projection(x-.5,y-.5,0);
       ctx.beginPath();ctx.ellipse(u,v,3,1.65,0,0,Math.PI*2);ctx.fillStyle='#9ca88f';ctx.fill();
     }
     ctx.restore();
-  }
-  function boxMember(a,b,post,halfWidth=post?.027:.044){
-    const x0=Math.min(a[0],b[0])-(a[0]===b[0]?halfWidth:0),x1=Math.max(a[0],b[0])+(a[0]===b[0]?halfWidth:0);
-    const y0=Math.min(a[1],b[1])-(a[1]===b[1]?halfWidth:0),y1=Math.max(a[1],b[1])+(a[1]===b[1]?halfWidth:0);
-    const z0=Math.min(a[2],b[2])-(post?0:.075), z1=Math.max(a[2],b[2]);
-    const corners=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]];
-    function face(points,ink){
-      ctx.beginPath(); points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=ink;ctx.fill();
-    }
-    const base=corners.map(([x,y])=>projection(x,y,z0)), cap=corners.map(([x,y])=>projection(x,y,z1));
-    const faces=corners.map((_,i)=>[i,(i+1)%4]).sort(([a,b],[c,d])=>base[a][1]+base[b][1]-base[c][1]-base[d][1]);
-    for(const [i,j] of faces){
-      const wood=ctx.createLinearGradient(base[i][0],base[i][1],cap[j][0],cap[j][1]);
-      wood.addColorStop(0,i%2?'#aa8152':'#987349');wood.addColorStop(1,i%2?'#dfbc8b':'#c39a68');
-      face([base[i],base[j],cap[j],cap[i]],post?wood:(i%2?'#798069':'#424a42'));
-      if(post && b[2]-a[2]>.2){
-        ctx.beginPath();ctx.moveTo(base[i][0]*.68+base[j][0]*.32,base[i][1]*.68+base[j][1]*.32);
-        ctx.lineTo(cap[i][0]*.62+cap[j][0]*.38,cap[i][1]*.62+cap[j][1]*.38);
-        ctx.lineWidth=.45;ctx.strokeStyle='rgba(103,70,38,.27)';ctx.stroke();
-      }
-    }
-    face(cap,post?'#e4c69c':'#aeb299');
   }
   {
     // The tabletop light comes from the upper right. Project each upright
@@ -631,76 +574,39 @@ function draw(){
     pieces.push({x,y,z,pos:motion.pos,t:motion.old,joins:[],base:z});
   }
   const progress=motion?Math.min(1,(performance.now()-motion.start)/210):1;
-  // Each footprint paints from back to front in camera space. At a common
-  // footprint, assemble bottom to top. Split a shared reservoir at the grid
-  // boundary so its nearer half cannot cover the insert in its farther half.
-  const queue=[];
-  function enqueue(x,y,z,paint){
-    queue.push({depth:projection(x,y,0)[1],z,paint});
+  const models=[];
+  const now=performance.now();
+  for(const [key,part] of hardware)if(!transitions.has(key))models.push(placing?{...part,alpha:.24}:part);
+  for(const [key,t] of transitions){
+    const fraction=Math.min(1,(now-t.start)/200);
+    models.push({...t.part,alpha:(t.enter?fraction:1-fraction)*(placing ? .24 : 1)});
+    if(fraction===1)transitions.delete(key);
   }
-  const members=[...assembly.parts.values(),...[...transitions.values()].filter(t=>!t.enter).map(t=>t.part)];
-  for(const part of members){
-    const {a,b}=part;
-    enqueue((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,()=>drawMember(part));
-  }
-  function drawMember(part){
-    const tween=transitions.get(part.key);
-    let fraction=1;
-    if(tween){
-      const time=Math.min(1,(performance.now()-tween.start)/200);
-      fraction=tween.enter?time:1-time;
-      if(time>=1) transitions.delete(part.key);
-    }
-    const end=part.a.map((v,i)=>v+(part.b[i]-v)*fraction);
-    ctx.save();
-    ctx.globalAlpha=fraction*(placing ? .24 : 1);
-    const post=part.type==='post';
-    if(part.type==='side-clip'){
-      const [x,y,z]=part.a.map((v,i)=>(v+end[i])/2);
-      boxMember([x,y,z-.075],[x,y,z+.012],true,.072);
-    }else if(part.type==='collar')boxMember(part.a,end,true,.07);
-    else if(post)boxMember(part.a,end,true);
-    else{
-      boxMember(part.a,end,false,.092);
-      // Shallow end stops retain the rim and leave the channel open above.
-      if(fraction>.95)for(const tip of [part.a,end]){
-        const [x,y,z]=tip;
-        boxMember([x,y,z],[x,y,z+.028],true,.038);
-      }
-    }
-    if(post && fraction>.95){
-      const [x,y,z]=end;
-      boxMember([x,y,z-.085],[x,y,z],true,.055);
-    }
-    ctx.restore();
-  }
-  const carryTime=carryMotion?Math.min(1,(performance.now()-carryMotion.start)/520):1;
+  const carryTime=carryMotion?Math.min(1,(now-carryMotion.start)/520):1;
   for(const p of pieces){
+    let alpha=1,rise=0,seat=p;
     if(carryMotion?.pos===p.pos){
       const t=carryMotion.returning?1-carryTime:carryTime;
       const slide=Math.max(0,(t-.2)/.8);
       const [dx,dy,dz]=p.exit;
-      const moved={...p,x:p.x+dx*slide*.52,y:p.y+dy*slide*.52,z:p.z+Math.min(t/.2,1)*.08+dz*slide*.65};
-      enqueue(moved.x,moved.y,moved.z,()=>drawInsert(moved,1-Math.max(0,(t-.68)/.32),p.x+p.y));
-    }else if(p.pos!==carried)enqueue(p.x,p.y,p.z,()=>drawInsert(p));
+      seat={...p,x:p.x+dx*slide*.52,y:p.y+dy*slide*.52};
+      rise=80*(Math.min(t/.2,1)*.08+dz*slide*.65);
+      alpha=1-Math.max(0,(t-.68)/.32);
+    }else if(p.pos===carried)continue;
+    if(placing)alpha*=p.pos===(drag?.source||moveFrom) ? .10 : .28;
+    if(p.pos===motion?.pos){
+      rise+=motion.tool==='remove'?progress*12:(1-progress)**2*18;
+      if(motion.tool==='remove')alpha*=1-progress;
+    }
+    models.push(...trayModels(seat,alpha,rise,(p.x+p.y)%4));
   }
   if(carryTime===1)carryMotion=null;
-  function drawInsert(p,alpha=1,seed=p.x+p.y){
-    const {x,y,z}=p;
-    ctx.save();
-    ctx.globalAlpha=alpha;
-    if(placing)ctx.globalAlpha=p.pos===(drag?.source || moveFrom) ? .10 : .28;
-    const [cx,cy]=projection(x,y,z);
-    let lift=0;
-    if(p.pos===motion?.pos){
-      lift=motion.tool==='remove'?progress*12:(1-progress)**2*18;
-      if(motion.tool==='remove')ctx.globalAlpha*=1-progress;
-    }
-    ctx.drawImage(sprite(p.t,seed),cx-80,cy-84.8-lift,160,160);
-    ctx.restore();
+  const gardenImage=renderParts(null,0,models,modelView(w,h,scale,oy));
+  if(gardenImage)ctx.drawImage(gardenImage,-ox/scale,-oy/scale,w/scale,h/scale);
+  else if(models.length){
+    ctx.save();ctx.fillStyle='#365640';ctx.textAlign='center';ctx.font='500 '+(14/scale)+'px system-ui';
+    ctx.fillText(gardenImage===false?'Garden unavailable. Reload to retry.':'Loading garden...',0,0);ctx.restore();
   }
-  queue.sort((a,b)=>a.depth-b.depth || a.z-b.z);
-  for(const item of queue)item.paint();
   // Draw markers after all tiers so a tray above cannot hide the feedback.
   for(const {x,y,z} of assembly.covered){
     if(placing)continue;
@@ -930,12 +836,14 @@ function refresh(){
   resizePlan=null;
   if(find('[data-resize-confirm]'))find('[data-resize-confirm]').hidden=true;
   widthInput.value=columns;depthInput.value=rows;
-  const oldParts=assembly?.parts;
+  const oldParts=assembly&&hardware;
   assembly=solve(garden);
+  hardware=new Map(frameModels(assembly.pieces).map(p=>[hardwareId(p),p]));
+  transitions.clear();
   if(oldParts && !matchMedia('(prefers-reduced-motion: reduce)').matches){
     const start=performance.now();
-    for(const [key,part] of oldParts) if(!assembly.parts.has(key)) transitions.set(key,{part,start,enter:false});
-    for(const [key,part] of assembly.parts) if(!oldParts.has(key)) transitions.set(key,{part,start,enter:true});
+    for(const [key,part] of oldParts) if(!hardware.has(key)) transitions.set(key,{part,start,enter:false});
+    for(const [key,part] of hardware) if(!oldParts.has(key)) transitions.set(key,{part,start,enter:true});
   }
   updateLightCheck();
   available=dragMounts(moveFrom);
