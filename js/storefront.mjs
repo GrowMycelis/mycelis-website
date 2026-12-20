@@ -199,7 +199,7 @@ function productPage(p){
   section.append(node('h2',name(p)));
   const story=stories[p.id];
   if(story){
-    const copy=node('div');copy.className='garden-story';
+    const copy=node('div');copy.className='garden-story';copy.dataset.garden=p.id;
     const hook=node('p',story.hook),close=node('p',story.close);
     hook.className='story-hook';close.className='story-close';
     copy.append(hook,node('p',story.body),close);
