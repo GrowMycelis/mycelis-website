@@ -56,12 +56,6 @@
 .mix-ticket > * + * { margin-top: .7rem; }
 .mix-ticket ul { padding-left: 1.4rem; }
 .mix-ticket button { padding: .6rem .8rem; }
-.oyster-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.5rem; }
-.oyster-row article { padding: 1.25rem; border: 1px solid var(--warm-grey); border-radius: var(--panel-radius); }
-.oyster-row svg { width: 4rem; height: 4rem; color: var(--forest); }
-.oyster-row .blue { background: #e8edef; }
-.oyster-row .apricot { background: #f1ece3; }
-.oyster-row .rose { background: #f6e7e4; }
 .finish-studio { border: 1px solid var(--warm-grey); }
 .swatches { margin: 1rem 0; }
 .swatches i { width: 1.1rem; height: 1.1rem; border: 1px solid #78806f; border-radius: 50%; }
@@ -74,7 +68,6 @@
   .mix-ticket { position: static; }
 }
 @media (max-width: 600px) {
-  .oyster-row { grid-template-columns: 1fr; }
   .variety-rows li { grid-template-columns: 2.5rem minmax(0, 1fr); }
   .counter { grid-column: 2; }
   .counter button { width: 2.75rem; height: 2.75rem; }

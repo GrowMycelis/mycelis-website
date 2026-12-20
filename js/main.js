@@ -43,6 +43,16 @@ if (waitlistEmbed) {
   const setWaitlistLabel = () => {
     const submit = waitlistEmbed.querySelector('input[type="submit"], button[type="submit"]');
     if (!submit) return false;
+    // The page supplies its own introduction above the provider form.
+    for (const block of waitlistEmbed.querySelectorAll('.text-block.fr-inner')) {
+      if (block.textContent.includes('Be first to hear about launch dates')) block.remove();
+    }
+    const interest = waitlistEmbed.querySelector('[role="combobox"]');
+    if (interest) {
+      interest.setAttribute('aria-label', 'Signup interest (optional)');
+      const toggle = interest.querySelector('button');
+      if (toggle && !toggle.hasAttribute('aria-label')) toggle.setAttribute('aria-label', 'Show signup choices');
+    }
     labelObserver?.disconnect();
     const label = document.querySelector("#launch-form") ? "Subscribe to updates" : "Join the Waitlist";
     if (submit.tagName === "INPUT") submit.value = label;

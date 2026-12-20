@@ -3,9 +3,7 @@
   const states = Object.freeze({
     'virelis-starter-kit': 'coming-soon',
     'virelis-base': 'in-development',
-    'virelis-pro': 'in-development',
-    'mycelis-base': 'in-development',
-    'mycelis-pro': 'in-development'
+    'virelis-pro': 'in-development'
   });
   const labels = Object.freeze({
     'coming-soon': 'Coming soon',
