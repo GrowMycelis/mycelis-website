@@ -125,7 +125,7 @@
 /* Eight builds */
 #main [data-store-kits] article .item-preview:has(.kit-finish-picture),#main #parts .pack-options article>img{height:auto;aspect-ratio:4/3;max-height:none;width:100%;background:#e9e6e0;overflow:hidden}
 #main [data-store-kits] article .kit-finish-picture img,#main #parts .pack-options article>img{object-fit:cover}
-#main #parts .pack-options article>img{aspect-ratio:1.8;object-fit:contain;background:#e5e4df}
+#main #parts .pack-options article>img{aspect-ratio:36/25;object-fit:contain;background:#e5e4df}
 #main #parts .pack-options{max-width:1020px;margin-inline:auto}
 #main #parts .pack-fit li{line-height:1.55}
 #main #parts .pack-fit>div{min-width:0}

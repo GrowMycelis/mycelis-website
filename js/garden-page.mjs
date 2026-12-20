@@ -1,8 +1,8 @@
-import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=daylight2'
-import {cart,change} from './store-cart.mjs?v=direct1'
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=pair128'
+import {cart,change} from './store-cart.mjs?v=pair128'
 import {dollars,packPolicy} from './pack-pricing.mjs?v=starter29'
 import {crops} from './modular-catalog.mjs?v=15'
-import {illustratedContents} from './kit-box.mjs?v=daylight2'
+import {illustratedContents} from './kit-box.mjs?v=pair128'
 import {signal} from './discovery-events.mjs'
 
 const el=id=>document.getElementById(id)
@@ -64,7 +64,7 @@ function extra(id,label,src,expansion=false){
  caption.append(name)
  if(expansion){
    const hint=document.createElement('small')
-   hint.textContent='Two trays, covers and a frame. Mats sold separately.'
+   hint.textContent='Two trays, covers and two joining rails. Mats sold separately.'
    caption.append(hint)
  }
  const price=expansion?part.price:packPolicy.tiers[0].cents

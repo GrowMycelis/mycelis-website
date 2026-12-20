@@ -1,6 +1,6 @@
 import {currentParts} from './current-parts.mjs?v=r46';
 import {gardenKits} from './garden-kits.mjs?v=spire1';
-import {catalogue} from './store-quote.mjs?v=spire1';
+import {catalogue} from './store-quote.mjs?v=pair128';
 
 const kitNames=new Map(gardenKits.map(p=>[p.id,p.name]));
 const packNames=[...new Set(currentParts.flatMap(p=>p.packs))];
@@ -39,7 +39,7 @@ export function partsBrowser({section,shopTile,node,button,packs}){
       return;
     }
     if(!selected){
-      advice.textContent=garden.value==='solo'?'All supports and bases are included. Joining parts are optional.':'';
+      advice.textContent=garden.value==='solo'?'Use either expansion on its own. Keep the two extra rails for joining later.':'';
       return;
     }
     const selectedKit=gardenKits.find(p=>p.id===selected);
@@ -65,7 +65,9 @@ export function partsBrowser({section,shopTile,node,button,packs}){
       list.append(line);
     }
     const where={'watermill':'Swap the complete left and right wings first, so the taller shelves are outside. Fit B16 at the right end.',citadel:'Replace B11 under the rear tower with B15.','alderwick-village':'Use the outer landing on the right-hand terrace. Keep the original terrace.'};
-    advice.replaceChildren(node('strong','Optional joining parts for '+selectedKit.name),list,
+    advice.replaceChildren(node('strong','Clip onto '+selectedKit.name),
+      node('p','Use the two extra rails in your expansion. Line up two pairs of exposed posts with free grooves at the same height. Clip one rail across each pair. Check that both ends seat without forcing them.'),
+      node('strong','Optional path between bases'),node('p','Prefer a path at the base instead? These separate parts are for the path only.'),list,
       node('p',where[selected]||(base==='B17'?'Replace the right wing B05 with B17.':'Replace the right end B02 with B16.')),
       node('small','On Rise replace B11 with B15. Face the landings towards each other and bridge them with one Moss path. Fit checked digitally. Physical testing is pending.'));
   }

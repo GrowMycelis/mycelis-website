@@ -1,5 +1,5 @@
 import {comingSoon} from './release-status.mjs';
-import {expansionPacks} from './expansion-packs.mjs?v=r46';
+import {expansionPacks} from './expansion-packs.mjs?v=pair128';
 import {designComponents} from './garden-components.mjs?v=r46';
 import {products,partIds as coloured} from './store-products.mjs?v=spire1';
 import {currentParts} from './current-parts.mjs?v=r46';

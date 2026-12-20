@@ -1,18 +1,18 @@
-import {illustratedContents,partImage} from './kit-box.mjs?v=spire1';
+import {illustratedContents,partImage} from './kit-box.mjs?v=pair128';
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
 
-import {partsBrowser,partFit} from './parts-browser.mjs?v=spire1';
+import {partsBrowser,partFit} from './parts-browser.mjs?v=pair128';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
 import {products} from './store-products.mjs?v=spire1';
-import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=spire1';
-import {add,cart,change} from './store-cart.mjs?v=direct1';
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=pair128';
+import {add,cart,change} from './store-cart.mjs?v=pair128';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=starter29';
 import {commerce} from './retail.mjs?v=direct1';
 
 
-import {mixControls,coloured} from './mix-controls.mjs?v=spire1';
-import {expansionPacks} from './expansion-packs.mjs?v=r46';
+import {mixControls,coloured} from './mix-controls.mjs?v=pair128';
+import {expansionPacks} from './expansion-packs.mjs?v=pair128';
 import {matchedKit} from './kit-layouts.mjs?v=r46';
 const find=s=>document.querySelector(s);
 const node=(tag,text)=>Object.assign(document.createElement(tag),text==null?{}:{textContent:text});
@@ -173,16 +173,15 @@ function addedMix(){
 }
 function contents(p){
   const details=node('details');details.append(node('summary',p.heights?'Inside the pack · '+p.pieces+' pieces':'Included in this kit'));
-  if(p.group==='Growing kits'||p.id==='expand-rise-duo'){
+  if(p.group==='Growing kits'||p.heights){
     details.append(illustratedContents(p))
-    if(p.heights)details.append(node('p',p.layout),node('p','One cover per tray. Seed mats, sprayer and joining parts are sold separately.'))
+    if(p.heights)details.append(node('p',p.layout),node('p','Clip the extra rails between matching posts at the same height. Seed mats and sprayers are sold separately.'))
     return details
   }
   const list=node('ul');
   for(const [part,variant,n] of p.contents)list.append(node('li',n+' × '+part+' · '+(['Removable growing tray','Nestable germination cover'].includes(part)?'White':variant)));
   if(p.group==='Growing kits'&&!p.held)list.append(node('li','1 × 120 ml mini trigger sprayer · optional at checkout'));
   details.append(list);
-  if(p.heights)details.append(node('p',p.layout),node('p','Includes one cover per tray. Seed mats, sprayer and optional joining parts are sold separately.'));
   return details;
 }
 function productPage(p){
@@ -433,7 +432,7 @@ function renderCart(){
       offer('Your next harvest',seeds,()=>garden?'One extra pack of three, separate from your included mats.':'One pack of three seed mats for your trays.');
     }
     if(garden&&!extra){
-      offer('More growing space',expansionPacks.filter(p=>!catalogue.get(p.id).held),()=> 'Includes a cover for every tray. Works on its own. Mats and joining parts sold separately.');
+      offer('More growing space',expansionPacks.filter(p=>!catalogue.get(p.id).held),()=> 'Includes covers and two extra rails to clip onto a garden. Seed mats sold separately.');
     }
     if(extras.childElementCount){
       const heading=node('h4',repair?'One delivery for parts and refills':'Optional extras');
@@ -522,18 +521,18 @@ if(find('.shop')){
     kitGrid.after(node('h2','Planned for later'),previews);
   }
   const expansion=find('#expansions');
-  expansion.append(node('p','Rise adds two trays. The six-tray Canopy is coming soon. Both packs stand alone and include a cover per tray. Seed mats and sprayers are sold separately.'));
+  expansion.append(node('p','Use either pack on its own or clip it to an existing garden with the two extra rails included. Each tray comes with a cover. Seed mats and sprayers are sold separately.'));
   const packGrid=node('div');
   for(const pack of expansionPacks){
     const p=catalogue.get(pack.id);
     const tile=node('article'),cost=node('div'),save=p.loose-p.price;
     tile.dataset.packId=p.id;
-    const picture=Object.assign(node('img'),{src:p.image,loading:'lazy',alt:p.name+' assembled with '+p.positions+' growing positions'});
+    const picture=Object.assign(node('img'),{src:p.image,loading:'lazy',alt:p.name+' with '+p.positions+' empty trays and two joining rails alongside'});
     cost.className='pack-price';
     cost.append(node('strong',dollars(p.price)),node('span','Save '+Math.round(100*save/p.loose)+'%'),node('small',dollars(p.loose)+' separately'));
     const detail=contents(p);
     detail.append(link('Browse individual parts for '+p.name+' →','storefront.html?kit='+encodeURIComponent(p.name)+'#individual-parts'));
-    tile.append(picture,node('small',p.positions+(p.positions===1?' tray':' trays')+' · '+p.covers+' covers · '+p.pieces+' pieces'),node('h3',p.name),p.comingSoon?soonLabel():cost,node('p',p.description),detail,
+    tile.append(picture,node('small',p.positions+' trays · '+p.covers+' covers · '+p.pieces+' pieces'),node('h3',p.name),p.comingSoon?soonLabel():cost,node('p',p.description),detail,
       p.comingSoon?link('Preview pack →',url(p)):
       button('Add to cart',()=>{if(mutate(()=>add(p.id)))addedMix();}));
     packGrid.append(tile);

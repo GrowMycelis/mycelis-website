@@ -51,7 +51,10 @@ export function illustratedContents(kit){
    const finish=kit.fixedPalette&&displayedFinish[model]||variant
    const image=crop?'assets/virelis/varieties/greens/'+crop.slug+'.webp':model?partImage(model,finish):null
    const colour=({chalk:'White',sage:'Sage',driftwood:'Driftwood',tangerine:'Tangerine','sky-blue':'Sky blue',grey:'Grey',purple:'Purple'})[finish]||variant
-   row(n+' × '+part+' · '+colour,image)
+   if(kit.heights&&model==='Cradle'){
+     row((n-2)+' × Cradle shelf rail · '+colour,image)
+     row('2 × Cradle rail for joining · '+colour,image)
+   }else row(n+' × '+part+' · '+colour,image)
  }
  if(kit.curated)row('1 × 120 mL sprayer · optional','assets/accessories/trigger-120.webp')
  return list
