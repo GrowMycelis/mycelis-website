@@ -1,5 +1,5 @@
 import {stories} from './garden-stories.mjs?v=stories1'
-import {loadVideo} from './video-quality.mjs?v=steady1'
+import {loadVideo} from './video-quality.mjs?v=sharp1'
 import {gardenKits} from './garden-kits.mjs?v=glint1'
 import {catalogue,quoteStore} from './store-quote.mjs?v=pair128'
 import {dollars} from './pack-pricing.mjs?v=starter29'
@@ -110,7 +110,7 @@ function render(onlySaved){
    video.muted=true;video.loop=true;video.playsInline=true;video.preload='none'
    const story=stories[k.id]
    video.dataset.src='gardens/'+story.slug
-   video.poster='assets/'+video.dataset.src+'-cover.webp?v=steady1'
+   video.poster='assets/'+video.dataset.src+'-cover.webp?v=sharp1'
    video.setAttribute('aria-label',k.name+' garden viewed from different angles')
    stage.append(video)
    const progress=create('div','kf-progress')
@@ -242,7 +242,28 @@ document.addEventListener('visibilitychange',()=>{
    clip.play().catch(()=>{})
  }
 })
-opener.innerHTML=icon('play')+opener.textContent
+const isGallery = !opener.closest('.photo')
+const disc=create('span','kf-play-disc')
+disc.innerHTML=icon('play')
+const watchLabel=create('span','kf-invite-title','Watch kits')
+const duration=create('span','kf-invite-time',isGallery ? kits.length+' gardens · 7 seconds each' : '7 sec')
+opener.replaceChildren(disc)
+if(isGallery){
+  opener.classList.add('kf-invite')
+  const copy=create('span','kf-invite-copy'),stills=create('span','kf-stills')
+  copy.append(watchLabel,duration)
+  for(const slug of ['starter','watermill','lantern-district']){
+    const thumb=create('img','')
+    thumb.src='assets/gardens/watch-'+slug+'.webp?v=sharp1'
+    thumb.alt='';thumb.width=thumb.height=112;thumb.decoding='async';thumb.fetchPriority='low'
+    stills.append(thumb)
+  }
+  opener.append(copy,stills)
+}else{
+  opener.append(watchLabel,duration)
+  const name=kits.find(k=>k.id===current)?.name
+  if(name)opener.setAttribute('aria-label','Watch kits, starting with '+name+' · 7 seconds each')
+}
 opener.hidden=false
 opener.onclick=()=>openFeed(current)
 document.addEventListener('watch-garden',event=>openFeed(event.detail))

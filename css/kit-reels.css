@@ -3,9 +3,6 @@
 .kf-links{flex-wrap:wrap;justify-content:center}
 #kits .kf-heading h2{margin:0}
 #kits .kf-heading{margin-bottom:12px}
-body button[data-watch-kits]{display:inline-flex;align-items:center;justify-content:center;gap:6px;flex:none;width:auto;height:42px;min-height:42px;padding:0 16px;border-radius:24px;border:0;background:#1f4935;color:#fff;font-size:14px;line-height:1.2;font-weight:700;letter-spacing:normal;white-space:nowrap;cursor:pointer;text-transform:none;box-shadow:none}
-body button[data-watch-kits]:hover{background:#133622;color:white}
-button[data-watch-kits] svg{width:16px;height:16px}
 .photo figure{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;row-gap:.55rem;background:none;overflow:visible;border-radius:0}
 .photo figure #hero,.photo figure .garden-intro{grid-area:1/1/2/-1;width:100%;min-width:0;object-fit:cover;aspect-ratio:1024/614;height:auto;border-radius:.8rem}
 .photo figure figcaption{grid-area:2/1;position:static;padding:0;background:none;text-wrap:balance}
@@ -16,7 +13,6 @@ button[data-watch-kits] svg{width:16px;height:16px}
 }
 .photo figure .garden-intro{visibility:hidden;pointer-events:none}
 .photo figure .garden-intro.ready{visibility:visible}
-.photo figure button[data-watch-kits]{grid-area:2/2;height:38px;min-height:38px;font-size:13px}
 html.kf-open{overflow:hidden}
 dialog.kit-film[open]{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;margin:auto;padding:0;width:min(460px,100vw);height:min(850px,96vh);height:min(850px,96dvh);max-width:100%;max-height:100%;border:0;border-radius:22px;background:#faf9f4;color:#193b2a;font:16px/1.4 Open,"Open Sans",Arial,sans-serif;text-align:left;box-shadow:0 16px 100px #10241944}
 dialog.kit-film::backdrop{background:#0a1b14bd}
@@ -62,7 +58,6 @@ dialog.kit-film .kf-terms{font-size:12px;text-align:center;text-wrap:balance}
  #growing-kits .kf-links a{font-size:14px}
  #kits .kf-heading{gap:6px}
  #kits .kf-heading h2{font-size:clamp(20px,6vw,28px)}
- body button[data-watch-kits]{padding-inline:12px;font-size:13px}
 }
 @media(max-width:550px),(max-height:560px){
  dialog.kit-film[open]{height:100vh;height:100dvh;border-radius:0;padding-bottom:env(safe-area-inset-bottom)}
@@ -150,3 +145,98 @@ body[data-kit="corner-nook"] .garden-story p.story-hook,
 #product .garden-story[data-garden="corner-nook"] p.story-hook,
 dialog.kit-film .kf-slide[data-id="corner-nook"] .kf-highlight {color:var(--corner-nook-berry)}
 .kit-film .kf-slide[data-id="corner-nook"] .kf-progress i {background:var(--corner-nook-berry)}
+
+/* A single, quiet invitation in each shopping context. */
+body button[data-watch-kits],#product button.story-watch{
+  filter:none;
+  box-sizing:border-box;display:inline-flex;align-items:center;justify-content:flex-start;gap:12px;
+  min-height:48px;height:auto;width:auto;max-width:100%;padding:8px 15px 8px 9px;
+  border:1px solid #153f2e;border-radius:14px;background:#194632;color:#fff;
+  font:700 16px/1.2 Open,"Open Sans",Arial,sans-serif;letter-spacing:normal;
+  text-align:left;text-transform:none;white-space:normal;cursor:pointer;
+  box-shadow:0 3px 7px #153d2720;
+}
+body button[data-watch-kits] .kf-play-disc{
+  flex:none;display:grid;place-items:center;width:40px;height:40px;
+  background:#f9f5e7;border-radius:50%;color:#194632;
+}
+body button[data-watch-kits] svg{display:block;width:20px;height:20px;margin:0 0 0 2px}
+body button[data-watch-kits] .kf-invite-copy{display:grid;gap:3px}
+body button[data-watch-kits] .kf-invite-title{font-size:18px;line-height:1.22;letter-spacing:-.02em}
+body button[data-watch-kits] .kf-invite-time{font-size:12px;font-weight:500;line-height:1.35;color:#e0ecda;white-space:nowrap}
+body button[data-watch-kits] .kf-stills{display:flex;align-items:center;margin-left:auto;padding-left:2px}
+body button[data-watch-kits] .kf-stills img{
+  display:block;box-sizing:border-box;width:45px;height:48px;object-fit:cover;
+  margin:0;border-radius:7px;box-shadow:0 2px 5px #10231940;border:2px solid #fffdf3;
+}
+body button[data-watch-kits] .kf-stills img:first-child{transform:rotate(-8deg)}
+body button[data-watch-kits] .kf-stills img+img{margin-left:-13px}
+body button[data-watch-kits] .kf-stills img:last-child{transform:rotate(8deg)}
+.world-copy .kf-invite,#kits .kf-invite{container:watch / inline-size;width:min(100%,358px);padding:12px 16px 12px 13px}
+.world-copy .kf-invite{margin-top:.2rem}
+.world-copy .kf-invite:not([hidden])+.actions{margin-block:-.5rem;gap:5px 1.3rem;font-size:.97rem}
+.world-copy .kf-invite:not([hidden])+.actions .cta{
+  padding:0;background:none;color:#1c422f;min-height:44px;font-weight:700;text-decoration:underline;text-underline-offset:4px;
+}
+.world-copy .kf-invite:not([hidden])+.actions a:last-child{text-decoration:underline;text-underline-offset:4px}
+#kits .kf-heading{flex-wrap:wrap;gap:12px}
+#kits .kf-invite{flex:none}
+@media(max-width:700px){
+  #kits .kf-invite{width:100%}
+  #kits .kf-heading{justify-content:flex-start}
+}
+@media(min-width:900px) and (max-width:1119px),(max-width:374px){
+  .world-copy .kf-invite,#kits .kf-invite{gap:9px;padding:10px}
+  body button[data-watch-kits] .kf-stills img{width:38px;height:42px}
+  body button[data-watch-kits] .kf-stills img+img{margin-left:-14px}
+  body button[data-watch-kits] .kf-play-disc{width:34px;height:34px}
+  body button[data-watch-kits] .kf-invite-time{font-size:11px}
+}
+@media(min-width:900px) and (max-width:999px),(max-width:334px){
+  body button[data-watch-kits] .kf-stills img:nth-child(2){display:none}
+  .world-copy .kf-invite:not([hidden])+.actions{font-size:.88rem;gap:0 1rem}
+}
+.photo figure{position:relative}
+.photo figure button[data-watch-kits]{position:static;grid-area:2/2;gap:8px;min-height:46px;height:auto;padding:6px 13px 6px 7px;border-radius:30px}
+.photo figure button[data-watch-kits] .kf-play-disc{width:31px;height:31px}
+.photo figure button[data-watch-kits] svg{width:16px;height:16px}
+.photo figure button[data-watch-kits] .kf-invite-title{font-size:15px}
+.photo figure button[data-watch-kits] .kf-invite-time{padding-left:9px;border-left:1px solid #ffffff6b}
+.photo figure button[data-watch-kits]::after{
+  content:"";position:absolute;grid-area:1/1/2/-1;inset:0;cursor:pointer;
+}
+@media(max-width:580px){
+  .photo figure button[data-watch-kits]::after{width:100vw;left:50%;right:auto;transform:translateX(-50%)}
+}
+@container watch (max-width:317px){
+  body button[data-watch-kits] .kf-stills img{width:38px;height:42px}
+  body button[data-watch-kits] .kf-stills img+img{margin-left:-14px}
+  body button[data-watch-kits] .kf-invite-time{font-size:11px}
+}
+@container watch (max-width:266px){
+  body button[data-watch-kits] .kf-stills img:nth-child(2){display:none}
+}
+@container watch (max-width:248px){
+  body button[data-watch-kits] .kf-stills img:first-child{display:none}
+  body button[data-watch-kits] .kf-stills img:last-child{margin:0;transform:none}
+}
+@container watch (max-width:220px){
+  body button[data-watch-kits] .kf-stills{display:none}
+}
+@media(max-width:360px){
+  .photo figure button[data-watch-kits]{gap:6px;padding-right:10px}
+  .photo figure button[data-watch-kits] .kf-invite-title{font-size:14px}
+  .photo figure button[data-watch-kits] .kf-invite-time{font-size:11px;padding-left:6px}
+  .photo figure figcaption{max-width:95%}
+}
+#product button.story-watch{min-height:48px;border-radius:28px;padding:7px 15px 7px 8px;gap:9px;font-size:15px}
+#product button.story-watch::before{display:grid;place-items:center;flex:none;width:32px;height:32px;margin:0;color:#194632;background:#faf6e9;border-radius:50%}
+#product button.story-watch::after{content:"7 sec";font-weight:500;border-left:1px solid #ffffff6b;padding-left:9px;color:#e0ecda;font-size:12px;white-space:nowrap}
+body button[data-watch-kits]:focus-visible,#product button.story-watch:focus-visible{outline:3px solid #9f4821;outline-offset:4px}
+@media(hover:hover){
+  body button[data-watch-kits]:hover,#product button.story-watch:hover{background:#103524;color:#fff}
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+  body button[data-watch-kits] .kf-play-disc{transition:transform .18s ease}
+  body button[data-watch-kits]:hover .kf-play-disc{transform:scale(1.06)}
+}

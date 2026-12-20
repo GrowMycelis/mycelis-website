@@ -1,19 +1,34 @@
 // Every encode shares the same 30 Hz timeline. Limit only the current page,
 // and only after evidence that playback or the connection cannot keep up.
-let ceiling = 720
+const ceiling = new Map()
 const next = level => level > 540 ? 540 : 360
-function choose(width, square) {
+function choose(width, square, group) {
   const net = navigator.connection
-  if (net?.saveData || ['slow-2g','2g'].includes(net?.effectiveType) || net?.downlink < 2.3) return 360
-  // Square reels are never wider than the dialog. Reserve 720 for high-DPI screens.
-  const pixels = width * Math.min(devicePixelRatio || 1, 2)
-  const fit = square ? (pixels > 565 ? 720 : 540) : (pixels > 940 ? 720 : 540)
-  return Math.min(fit, ceiling, net?.effectiveType === '3g' || net?.downlink < 5 ? 540 : 720)
+  if (net?.saveData || ['slow-2g','2g'].includes(net?.effectiveType)) return 360
+  // The browser's initial connection estimate may be stale. Only trust a
+  // faster rate if non-cached resources have already arrived that quickly.
+  let speed = net?.downlink ?? Infinity
+  if (net?.effectiveType === '4g' && speed < 5) {
+    const recent = performance.getEntriesByType('resource').filter(e =>
+      e.transferSize > 0 && e.encodedBodySize >= 24000 && e.responseEnd > e.requestStart &&
+      performance.now() - e.responseEnd < 15000 && e.name.startsWith(location.origin + '/'))
+    const bytes = recent.reduce((n,e) => n + e.encodedBodySize, 0)
+    const ms = recent.reduce((n,e) => n + e.responseEnd - e.requestStart, 0)
+    if (bytes >= 90000 && ms > 0) speed = Math.max(speed, bytes * .005 / ms)
+  }
+  if (speed < 2.3) return 360
+  // Keep fine leaves at source resolution on fast connections. A slow
+  // background animation should not cap a deliberately opened film.
+  const pixels = width * (devicePixelRatio || 1)
+  const fit = pixels && pixels < (square ? 300 : 350) ? 540 : 720
+  const network = net?.effectiveType === '3g' || speed < 5 ? 540 : 720
+  return Math.min(fit, ceiling.get(group) || 720, network)
 }
 
 export function loadVideo(film, path, width = film.clientWidth, square = false) {
-  const revision = path.startsWith('gardens/') ? 'steady1' : path === 'home/alderwick-rebuild' ? 'spire1' : 'daylight2'
-  let level = choose(width, square)
+  const revision = 'sharp1'
+  const group = square ? 'reels' : path.startsWith('gardens/') ? 'intro' : path
+  let level = choose(width, square, group)
   let timer, sample, consecutive = 0
   function select() {
     const suffix = level === 720 ? '' : '-' + level + 'p'
@@ -32,8 +47,8 @@ export function loadVideo(film, path, width = film.clientWidth, square = false) 
     if (!playing() || level === 360) return
     const position = film.currentTime, rate = film.playbackRate
     reset()
-    level = Math.min(ceiling, next(level))
-    ceiling = level
+    level = Math.min(ceiling.get(group) || 720, next(level))
+    ceiling.set(group, level)
     select()
     // Set the pending seek before play() so a swipe or a pause during loading
     // cannot be undone by an asynchronous metadata handler.
