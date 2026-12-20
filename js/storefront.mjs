@@ -1,3 +1,4 @@
+import {stories} from './garden-stories.mjs?v=stories1'
 import {illustratedContents,partImage} from './kit-box.mjs?v=pair128';
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
 
@@ -83,7 +84,7 @@ function photo(p){
   if(p.id==='spray-bottle')return Object.assign(node('img'),{src:'assets/accessories/trigger-120.webp',alt:'Illustration of a clear 120 ml bottle with a mini trigger',loading:'lazy'});
   if(p.group==='Growing kits'&&p.image){
     const frame=node('span');frame.className='kit-finish-picture';
-    const light=Object.assign(node('img'),{src:p.image,alt:p.imageCaption||p.name+' garden layout',loading:'lazy'});
+    const light=Object.assign(node('img'),{src:p.id==='watermill'?'assets/range44/watermill.webp?v=glint1':p.image,alt:p.imageCaption||p.name+' garden layout',loading:'lazy'});
     light.width=1200;light.height=900;
     frame.append(light);return frame;
   }
@@ -195,7 +196,17 @@ function productPage(p){
   document.title=name(p)+' | Mycelis storefront';
   const display=createItemPreview(photo,catalogue,p);page.append(display.box,section);
   if(p.imageCaption&&p.group!=='Growing kits')section.append(node('small',p.imageCaption));
-  section.append(node('h2',name(p)),node('p',p.description));
+  section.append(node('h2',name(p)));
+  const story=stories[p.id];
+  if(story){
+    const copy=node('div');copy.className='garden-story';
+    const hook=node('p',story.hook),close=node('p',story.close);
+    hook.className='story-hook';close.className='story-close';
+    copy.append(hook,node('p',story.body),close);
+    const film=button('Watch '+p.name,()=>document.dispatchEvent(new CustomEvent('watch-garden',{detail:p.id})));
+    film.className='story-watch';film.setAttribute('aria-haspopup','dialog');
+    section.append(copy,film);
+  }else section.append(node('p',p.description));
   if(p.model)section.append(node('small',partFit(p)));
 
   if(p.group==='Growing kits')section.append(node('strong',p.positions+' trays · '+p.covers+' covers · '+p.mats+' seed mats'));
@@ -222,7 +233,7 @@ function shopTile(product){
     view.append(display.box);tile.append(view,title);
   }else tile.append(display.box,title);
   if(bottleNames[product.id])tile.append(node('small',product.description));
-  if(product.group==='Growing kits')tile.append(node('p',product.description),node('small',product.positions+' trays · '+product.covers+' covers · '+product.mats+' seed mats'));
+  if(product.group==='Growing kits')tile.append(Object.assign(node('p',stories[product.id]?.hook||product.description),{className:'story-short'}),node('small',product.positions+' trays · '+product.covers+' covers · '+product.mats+' seed mats'));
   tile.append(productControls(product,false,display));
   return tile;
 }

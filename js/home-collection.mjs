@@ -1,3 +1,4 @@
+import {stories} from './garden-stories.mjs?v=stories1'
 import {comingSoon} from './release-status.mjs';
 import {gardenKits} from './garden-kits.mjs?v=spire1';
 import {dollars as money} from './pack-pricing.mjs?v=starter29';
@@ -12,6 +13,6 @@ for(const kit of gardenKits.filter(item=>!comingSoon(item))){
   image.alt=kit.imageCaption;image.loading='lazy';image.src=kit.image;photo.append(image);
   const title=document.createElement('h3');title.textContent=kit.name;
   const meta=document.createElement('strong');meta.textContent=money(kit.price)+' · '+kit.positions+'\u00a0trays · '+kit.mats+'\u00a0mats';
-  const desc=document.createElement('p');desc.textContent=kit.description;
+  const desc=document.createElement('p');desc.textContent=stories[id].hook;desc.className='story-short';
   link.append(photo,title,meta,desc);picks.append(link);
 }

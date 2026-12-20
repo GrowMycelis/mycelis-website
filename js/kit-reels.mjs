@@ -1,17 +1,15 @@
+import {stories} from './garden-stories.mjs?v=stories1'
 import {loadVideo} from './video-quality.mjs?v=spire1'
-import {gardenKits} from './garden-kits.mjs?v=spire1'
+import {gardenKits} from './garden-kits.mjs?v=glint1'
 import {catalogue,quoteStore} from './store-quote.mjs?v=pair128'
 import {dollars} from './pack-pricing.mjs?v=starter29'
 import {signal} from './discovery-events.mjs'
 
-const kits=gardenKits.filter(k=>k.shopPage&&!catalogue.get(k.id).held)
+const kits=gardenKits.filter(k=>stories[k.id] && (catalogue.get(k.id)?.comingSoon || (k.shopPage&&!catalogue.get(k.id)?.held)))
+const productLink=k=>k.shopPage||'storefront.html?product='+encodeURIComponent(k.id)+'#product'
+const watchLink=k=>productLink(k).split('#')[0]+'#watch'
 const key='mycelis-saved-kits-v1', opener=document.querySelector('[data-watch-kits]')
-const current=document.body.dataset.kit
-const highlights={
- 'half-landing':'Sow a few days apart for two harvests.',
- 'corner-nook':'Turn a spare kitchen corner into a garden.',
- 'lantern-district':'Can you spot the tiny hanging lanterns?'
-}
+const current=document.body.dataset.kit||new URLSearchParams(location.search).get('product')
 const icons={
   heart:'<path d="M20.8 5.8a5.4 5.4 0 0 0-7.6 0L12 7l-1.2-1.2a5.4 5.4 0 1 0-7.6 7.6L12 22l8.8-8.6a5.4 5.4 0 0 0 0-7.6Z"/>',
   share:'<path d="M12 15V2m-5 5 5-5 5 5M5 10H3v11h18V10h-2"/>',
@@ -61,7 +59,7 @@ function save(id,b){
  if(filter)render(saved.size>0)
 }
 async function share(k){
- const url='https://mycelis.co.nz/'+k.shopPage+'#watch'
+ const url='https://mycelis.co.nz/'+watchLink(k)
  try{
    if(navigator.share)await navigator.share({title:k.name+' | Mycelis',url})
    else {await navigator.clipboard.writeText(url);message('Kit link copied')}
@@ -110,7 +108,8 @@ function render(onlySaved){
    const stage=create('div','kf-stage')
    const video=create('video','kf-clip')
    video.muted=true;video.loop=true;video.playsInline=true;video.preload='none'
-   video.dataset.src='gardens/'+k.shopPage.replace('.html','')
+   const story=stories[k.id]
+   video.dataset.src='gardens/'+story.slug
    video.poster='assets/'+video.dataset.src+'-cover.webp?v=daylight2'
    video.setAttribute('aria-label',k.name+' garden viewed from different angles')
    stage.append(video)
@@ -129,23 +128,34 @@ function render(onlySaved){
    const love=button(actions,'heart','Save '+k.name,()=>save(k.id,love),'kf-heart')
    love.setAttribute('aria-pressed',String(saved.has(k.id)))
    button(actions,'share','Share '+k.name,()=>share(k))
-   const quote=quoteStore({items:{[k.id]:1}})
+   const preview=!!catalogue.get(k.id).comingSoon
+   const quote=preview?null:quoteStore({items:{[k.id]:1}})
    const info=create('div','kf-info')
-   info.append(create('small','kf-count','KIT RENDER   /   '+(i+1)+' OF '+list.length))
+   info.append(create('small','kf-count',(preview?'DESIGN PREVIEW':'KIT RENDER')+'   /   '+(i+1)+' OF '+list.length))
    const row=create('div','kf-title')
-   row.append(create('h2','',k.name),create('strong','',dollars(quote.subtotal)))
-   info.append(row,create('p','kf-highlight',highlights[k.id]),create('p','kf-facts',k.positions+' trays · '+k.mats+' seed mats · 1 sprayer'))
+   row.append(create('h2','',k.name))
+   if(!preview)row.append(create('strong','',dollars(quote.subtotal)))
+   const highlight=create('p','kf-highlight',story.hook)
+   video.addEventListener('timeupdate',()=>{
+     const message=video.currentTime>=2.75&&!motion.matches?story.close:story.hook
+     if(highlight.textContent!==message)highlight.textContent=message
+   })
+   info.append(row,highlight,create('p','kf-facts',k.positions+' trays · '+k.mats+' seed mats'+(preview?'':' · 1 sprayer')))
    const foot=create('div','kf-actions')
-   const open=create('a','kf-main','View kit')
-   open.href=k.shopPage
-   const start=create('a','kf-add','Plan my pre-order →')
-   start.href=k.shopPage+'#preorder'
+   const open=create('a','kf-main',preview?'View design':'View kit')
+   open.href=productLink(k)
+   const start=create('a','kf-add',preview?'Get release updates →':'Plan my pre-order →')
+   start.href=preview?'index.html#waitlist':k.shopPage+'#preorder'
    if(current===k.id){
-     open.onclick=e=>{e.preventDefault();modal.close();document.getElementById('pick')?.scrollIntoView({block:'center'})}
-     start.onclick=e=>{e.preventDefault();modal.close();location.hash='preorder'}
+     open.onclick=e=>{e.preventDefault();modal.close()
+       if(!document.getElementById('pick'))location.hash='product'
+       else document.getElementById('pick').scrollIntoView({block:'center'})
+     }
+     if(!preview&&document.getElementById('pick'))start.onclick=e=>{e.preventDefault();modal.close();location.hash='preorder'}
    }
    foot.append(open,start)
-   info.append(foot,create('p','kf-terms',dollars(quote.subtotal+quote.delivery)+' with standard NZ delivery · Preview only'))
+   const terms=preview?'Coming soon · Not available to order':dollars(quote.subtotal+quote.delivery)+' with standard NZ delivery · Preview only'
+   info.append(foot,create('p','kf-terms',terms))
    const nav=create('div','kf-nav')
    button(nav,'up','Previous kit',()=>move(-1)).disabled=i===0
    nav.append(create('span','',list.length===1?'Saved kit':i===list.length-1?'Previous kit':'Next kit'))
@@ -234,8 +244,10 @@ document.addEventListener('visibilitychange',()=>{
 })
 opener.innerHTML=icon('play')+opener.textContent
 opener.hidden=false
-opener.onclick=()=>{
- const idx=Math.max(0,kits.findIndex(k=>k.id===current))
+opener.onclick=()=>openFeed(current)
+document.addEventListener('watch-garden',event=>openFeed(event.detail))
+function openFeed(id){
+ const idx=Math.max(0,kits.findIndex(k=>k.id===id))
  firstOrder=[...kits.slice(idx),...kits.slice(0,idx)]
  document.documentElement.classList.add('kf-open')
  modal.showModal();render(false);find('.kf-close').focus({preventScroll:true});showCue()
@@ -246,7 +258,7 @@ opener.onclick=()=>{
 // A watch link or an order deep link never needs a second video download.
 const hero=document.querySelector('.photo #hero')
 const landing=kits.find(k=>k.id===current)
-if(hero && landing && !location.hash && !motion.matches && !navigator.connection?.saveData &&
+if(hero && landing?.shopPage && !location.hash && !motion.matches && !navigator.connection?.saveData &&
    !['2g','slow-2g'].includes(navigator.connection?.effectiveType) && !(navigator.connection?.downlink<.85)){
  const clip=create('video','garden-intro')
  clip.muted=clip.defaultMuted=clip.playsInline=true
@@ -290,6 +302,7 @@ if(hero && landing && !location.hash && !motion.matches && !navigator.connection
 
 // Leave ordinary campaign links on the product. A watch link opens the matching film.
 if(location.hash==='#watch'){
- history.replaceState(history.state,'',location.pathname+location.search)
+ history.replaceState(history.state,'',location.pathname+location.search+(current&&!hero?'#product':''))
+ if(current&&!hero)window.dispatchEvent(new Event('hashchange'))
  opener.click()
 }
