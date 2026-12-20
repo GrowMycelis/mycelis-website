@@ -1,5 +1,5 @@
 import {stories} from './garden-stories.mjs?v=stories1'
-import {loadVideo} from './video-quality.mjs?v=spire1'
+import {loadVideo} from './video-quality.mjs?v=steady1'
 import {gardenKits} from './garden-kits.mjs?v=glint1'
 import {catalogue,quoteStore} from './store-quote.mjs?v=pair128'
 import {dollars} from './pack-pricing.mjs?v=starter29'
@@ -110,7 +110,7 @@ function render(onlySaved){
    video.muted=true;video.loop=true;video.playsInline=true;video.preload='none'
    const story=stories[k.id]
    video.dataset.src='gardens/'+story.slug
-   video.poster='assets/'+video.dataset.src+'-cover.webp?v=daylight2'
+   video.poster='assets/'+video.dataset.src+'-cover.webp?v=steady1'
    video.setAttribute('aria-label',k.name+' garden viewed from different angles')
    stage.append(video)
    const progress=create('div','kf-progress')
@@ -137,7 +137,7 @@ function render(onlySaved){
    if(!preview)row.append(create('strong','',dollars(quote.subtotal)))
    const highlight=create('p','kf-highlight',story.hook)
    video.addEventListener('timeupdate',()=>{
-     const message=video.currentTime>=2.75&&!motion.matches?story.close:story.hook
+     const message=video.currentTime>=3.9&&!motion.matches?story.close:story.hook
      if(highlight.textContent!==message)highlight.textContent=message
    })
    info.append(row,highlight,create('p','kf-facts',k.positions+' trays · '+k.mats+' seed mats'+(preview?'':' · 1 sprayer')))

@@ -12,7 +12,7 @@ function choose(width, square) {
 }
 
 export function loadVideo(film, path, width = film.clientWidth, square = false) {
-  const revision = path === 'home/alderwick-rebuild' ? 'spire1' : 'daylight2'
+  const revision = path.startsWith('gardens/') ? 'steady1' : path === 'home/alderwick-rebuild' ? 'spire1' : 'daylight2'
   let level = choose(width, square)
   let timer, sample, consecutive = 0
   function select() {
