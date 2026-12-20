@@ -10,11 +10,13 @@ function choose(width, square, group) {
   let speed = net?.downlink ?? Infinity
   if (net?.effectiveType === '4g' && speed < 5) {
     const recent = performance.getEntriesByType('resource').filter(e =>
-      e.transferSize > 0 && e.encodedBodySize >= 24000 && e.responseEnd > e.requestStart &&
+      e.transferSize > 0 && e.encodedBodySize >= 24000 && e.responseStart > 0 && e.responseEnd >= e.responseStart &&
       performance.now() - e.responseEnd < 15000 && e.name.startsWith(location.origin + '/'))
     const bytes = recent.reduce((n,e) => n + e.encodedBodySize, 0)
-    const ms = recent.reduce((n,e) => n + e.responseEnd - e.requestStart, 0)
-    if (bytes >= 90000 && ms > 0) speed = Math.max(speed, bytes * .005 / ms)
+    // Measure the transfer itself. Waiting for the first byte is a one-off
+    // delay, not the sustained bitrate. Reserve headroom for other traffic.
+    const ms = recent.reduce((n,e) => n + Math.max(25, e.responseEnd - e.responseStart), 0)
+    if (bytes >= 60000 && ms > 0) speed = Math.max(speed, bytes * 8 / (ms * 1000) * .65)
   }
   if (speed < 2.3) return 360
   // Keep fine leaves at source resolution on fast connections. A slow

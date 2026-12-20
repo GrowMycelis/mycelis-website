@@ -1,5 +1,5 @@
 import {stories} from './garden-stories.mjs?v=stories1'
-import {loadVideo} from './video-quality.mjs?v=sharp1'
+import {loadVideo} from './video-quality.mjs?v=sharp2'
 import {gardenKits} from './garden-kits.mjs?v=glint1'
 import {catalogue,quoteStore} from './store-quote.mjs?v=pair128'
 import {dollars} from './pack-pricing.mjs?v=starter29'

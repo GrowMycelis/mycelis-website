@@ -1,4 +1,4 @@
-import { loadVideo } from './video-quality.mjs?v=sharp1';
+import { loadVideo } from './video-quality.mjs?v=sharp2';
 
 const stage=document.querySelector('.rebuild');
 const film=stage.querySelector('video'),play=stage.querySelector('.rebuild-frame');
