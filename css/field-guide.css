@@ -1,0 +1,263 @@
+/* Mycelis field guide */
+html:has(.page-field) {scroll-padding-top:var(--nav-height)}
+.page-field {
+  --paper:#fbfaf4;
+  --ink:#183e2d;
+  --line:#d5d9ca;
+  --inset:clamp(20px,5.8vw,92px);
+  --berry:#7e3444;
+  --index:72px;
+  color:var(--ink);
+  background:var(--paper);
+}
+.page-field .site-footer {background:var(--paper)}
+.field {max-width:none;font-size:clamp(1rem,1.2vw,1.125rem);line-height:1.58}
+.field [hidden] {display:none!important}
+.field .frame {width:min(1220px,100% - 2 * var(--inset));margin-inline:auto}
+.field :where(section,article,div)[id] {scroll-margin-top:var(--index)}
+.field :is(a,button,summary):focus-visible {outline:3px solid #96582c;outline-offset:4px}
+.field :is(button,summary) {cursor:pointer}
+.field button {font-family:inherit}
+.field .pen {width:1.18em;height:1.18em;flex:none}
+.field h1,.field h2,.field .recipe h3,.field .notes h3 {
+  font-family:Georgia,'Times New Roman',serif;
+  font-weight:400;letter-spacing:-.048em;line-height:1.04;
+  text-wrap:balance;
+}
+.field h2 {font-size:clamp(2.6rem,4.9vw,4.8rem)}
+.field em {font-weight:400;letter-spacing:-.052em}
+.field p {text-wrap:pretty}
+.opening {
+  background:radial-gradient(ellipse at 74% 48%,#f4f6d5 0%,transparent 52%),linear-gradient(116deg,#f0f2df,#e5ecd2 57%,#dce7c3);
+  overflow:hidden;
+}
+.opening .frame {
+  display:grid;grid-template-columns:46% 54%;align-items:center;
+  min-height:clamp(485px,43vw,660px);
+}
+.welcome {padding:clamp(40px,5vw,72px) 0;position:relative;z-index:1}
+.field .strap,.field .chapter-tag,.dish-crop,.field .taste{
+  display:flex;align-items:center;gap:.7rem;font-size:.76rem;
+  font-weight:700;letter-spacing:.13em;text-transform:uppercase;line-height:1.4;
+}
+.field .strap .pen {width:1.65rem;height:1.65rem;stroke-width:1.5}
+.field h1 {font-size:clamp(4rem,7.6vw,7.35rem);line-height:.97;margin:1.35rem 0 1.55rem}
+.field h1 em {display:block}
+.field .intro {max-width:39ch;font-size:clamp(1rem,1.38vw,1.25rem)}
+.field .start {display:flex;align-items:center;gap:12px clamp(20px,2.2vw,38px);flex-wrap:wrap;margin-top:1.8rem}
+.field :is(.action,.text-link) {
+  display:inline-flex;align-items:center;justify-content:center;gap:.7rem;min-height:44px;
+  font-size:1rem;font-weight:600;line-height:1.28;
+}
+.field .action {background:var(--ink);color:white;border-radius:40px;padding:1rem 1.5rem;transition:background .2s}
+.field .action:hover {background:#37634a}
+.field .text-link:hover,.field .ink:hover {text-decoration:underline;text-underline-offset:.26em}
+.specimens {position:relative;align-self:end;aspect-ratio:1.18;isolation:isolate}
+.specimens img {position:absolute;max-width:none;width:65%;height:94%;object-fit:contain;object-position:center bottom;bottom:-4%;transform-origin:center 90%}
+.specimens .green {left:5%;transform:rotate(-9deg)}
+.specimens .red {right:-6%;bottom:-5%;transform:rotate(9deg);width:66%}
+.ink {font:italic clamp(1.1rem,1.69vw,1.6rem)/1.1 Georgia,serif;position:absolute;white-space:nowrap;padding:.4em;color:var(--ink)}
+.ink svg {position:absolute;width:3.1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.green-ink {top:17%;left:12%;transform:rotate(-7deg)}
+.green-ink svg {left:86%;top:72%}
+.red-ink {top:17%;right:-4%;transform:rotate(6deg);color:#66213b}
+.red-ink svg {right:64%;top:96%;transform:scaleY(-1) rotate(13deg)}
+.field-index {position:sticky;top:var(--nav-height);z-index:15;background:var(--paper);border-block:1px solid var(--line)}
+.field-index .frame {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:var(--index)}
+.field-index a {position:relative;display:flex;align-items:center;justify-content:center;gap:.7rem;font-weight:600;font-size:1.03rem;line-height:1.2}
+.field-index a + a:before {content:'';position:absolute;left:0;top:30%;height:40%;width:1px;background:var(--line)}
+.field-index a:after {content:'';position:absolute;inset:auto 10% -1px;height:3px;transform:scaleX(0);background:currentColor;transition:transform .22s}
+.field-index a:is(:hover,[aria-current]):after {transform:scaleX(1)}
+.field-index .pen {width:1.65rem;height:1.65rem;stroke-width:1.45}
+.chapter {padding-block:clamp(58px,6.8vw,102px)}
+.heading {display:flex;align-items:end;justify-content:space-between;gap:1.6rem;margin-bottom:clamp(30px,3vw,48px)}
+.heading>p {max-width:min(39%,42ch);margin-bottom:.18em}
+.chapter-tag {margin-bottom:1.05rem}
+.chapter-tag span {font-family:Georgia,serif;font-style:italic;font-size:1.05rem;font-weight:400;letter-spacing:0;display:inline-flex;align-items:center;gap:.7rem}
+.chapter-tag span:after {content:'';width:2.3rem;height:1px;background:currentColor}
+.specimen-list {display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-bottom:2.1rem}
+.specimen-list button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;background:none;border:none;font-size:1rem;font-weight:600;line-height:1.4;padding:6px}
+.specimen-list img {width:min(100% - 10px,108px);aspect-ratio:1;object-fit:cover;border-radius:50%;outline:2px solid transparent;outline-offset:4px;transition:outline-color .2s,transform .2s}
+.specimen-list button[aria-pressed=true] img {outline:3px solid var(--ink)}
+.specimen-list button:hover img {transform:translateY(-3px);outline-color:#7a8e6f}
+.profile {display:grid;grid-template-columns:45% auto;background:#f0ecdf;border-radius:1.25rem;overflow:hidden;align-items:stretch}
+.profile:not([hidden])+.profile:not([hidden]) {margin-top:1.1rem}
+.profile[data-profile=radish-rambo],.profile[data-profile=garnet-red-amaranth] {background:#f6e8df}
+.profile[data-profile=broccoli],.profile[data-profile=cress-moss]{background:#e9eedf}
+.portrait {position:relative;min-height:300px}
+.portrait img {position:absolute;width:100%;height:100%;object-fit:cover}
+.notes {padding:clamp(32px,4.2vw,64px)}
+.notes h3 {font-size:clamp(2.3rem,3.5vw,3.6rem);margin:.65rem 0 1rem}
+.notes .taste,.dish-crop {color:var(--berry)}
+.matches {margin-top:1.1rem}
+.matches strong {display:block;font-size:.9rem}
+.field .notes .start {gap:.5rem 1.2rem}
+.kitchen {background:#f2efe6}
+.meal-filter {display:flex;gap:4px;border-radius:40px;border:1px solid #bdc5b5;padding:4px}
+.meal-filter button {font-size:.95rem;font-weight:600;background:none;border:none;border-radius:30px;padding:.68rem 1.05rem;line-height:1.35}
+.meal-filter button:hover {background:#dfe3d4}
+.meal-filter button[aria-pressed=true] {color:white;background:var(--ink)}
+.recipes {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2.65rem clamp(18px,2.4vw,40px);align-items:start}
+.recipe>img {width:100%;aspect-ratio:1.56;object-fit:cover;border-radius:1rem}
+.serving {padding-top:1.15rem}
+.field .recipe h3 {font-size:clamp(1.75rem,2.45vw,2.5rem);letter-spacing:-.038em;margin:.45rem 0 .85rem;text-wrap:wrap}
+.field :is(.help,.recipe) details {border-top:1px solid #c6cdbd}
+.field :is(.help,.recipe) summary {display:flex;align-items:center;justify-content:space-between;gap:.8rem;list-style:none;font-weight:600;min-height:50px;line-height:1.4}
+.field summary::-webkit-details-marker {display:none}
+.field :is(.help,.recipe) summary:after {content:'+';font-size:1.45rem;font-weight:400}
+.field :is(.help,.recipe) details[open]>summary:after {content:'−'}
+.field :is(.help,.recipe) details>p {margin:0 0 .85rem}
+.field .recipe :is(p:not(.dish-crop),summary) {font-size:1rem}
+.field .recipe details strong {display:block}
+.field .recipe {position:relative}
+.field .recipe summary:before {content:'';position:absolute;inset:0}
+.field .recipe details[open] summary:before {content:none}
+.field .recipe summary:hover {color:var(--berry)}
+.field .specimen-list {scroll-margin-top:calc(var(--index) + 16px)}
+.field .profiles {overflow-anchor:none}
+.credits,.grow-spread figcaption {font-size:.86rem;margin-top:1.6rem;color:#465b4e}
+.field :is(.credits,.method-notes) a:not(.text-link){text-decoration:underline;text-underline-offset:.2em}
+/* Reserve the scene, tabs and tools so the guide below stays anchored during loading. */
+.field [data-field-studio] {
+  --scene-height:clamp(400px,61vh,760px);
+  --tools:250px;
+  min-height:calc(var(--scene-height) + var(--tools));
+}
+.field .classic-panel .play-world,.field .studio-scene {height:var(--scene-height)}
+@media (max-width:760px) {
+  .field [data-field-studio] {--scene-height:clamp(265px,81vw,390px);--tools:265px}
+}
+@media (max-width:365px) {
+  .field [data-field-studio] {--tools:320px}
+}
+.field .load-studio {display:grid;place-items:center;background:#f5eee1;position:relative;border-radius:1rem;overflow:hidden}
+.load-studio img {max-height:530px;width:100%;height:auto;object-fit:contain}
+.load-studio span {position:absolute;bottom:1rem;background:var(--ink);color:white;padding:.7rem 1.2rem;border-radius:2rem}
+.field .studio-foot {flex-wrap:wrap;gap:1rem}
+.field .studio-foot a {display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.growing {background:#e8ecdc}
+.grow-spread,.own,.help {display:grid;grid-template-columns:.93fr 1.07fr;gap:clamp(35px,6vw,94px)}
+.grow-spread {align-items:center}
+.grow-spread img {width:100%;height:auto;border-radius:1.2rem}
+.grow-spread figcaption {margin-top:.55rem}
+.field :is(.own,.method-notes) ol {list-style:none;counter-reset:steps;padding:0;margin:0}
+.field :is(.own,.method-notes) li {counter-increment:steps;position:relative;padding-left:3.3rem}
+.field :is(.own,.method-notes) li:before {
+  content:counter(steps);display:grid;place-items:center;position:absolute;left:0;top:0;width:2.15rem;height:2.15rem;border:1px solid #819179;border-radius:50%;font:italic 1.25rem Georgia,serif
+}
+.method-notes h3 {font-size:1.3rem;margin-bottom:.5rem;line-height:1.3}
+.field :is(.own,.method-notes) li+li {margin-top:1.55rem}
+.method-notes .text-link {margin-top:1.75rem}
+.own .strap {margin-bottom:1.4rem}
+.own h2,.help h2 {font-size:clamp(2.35rem,4.35vw,4.35rem)}
+.own h2 {margin-bottom:1.3rem;max-width:12ch}
+.help {border-top:1px solid var(--line)}
+.field .help summary {padding-block:1.05rem}
+.finish {background:#dce7c9}
+.finish .frame {display:flex;align-items:center;justify-content:space-between;gap:1.3rem;padding-block:clamp(45px,5vw,80px)}
+.finish .start {margin:0}
+
+@media (max-width:1080px) {
+  .field .welcome .start {gap:8px 18px}
+  .field .start :is(.action,.text-link) {font-size:.92rem;gap:.45rem}
+  .field .action {padding:.92rem 1.12rem}
+  .specimens {align-self:end}
+  .green-ink {left:15%;top:13%}
+  .red-ink {top:14%}
+  .ink {font-size:1.04rem}
+  .field .meal-filter button {padding-inline:.8rem}
+  .heading {flex-wrap:wrap}
+  .recipes {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .field .studio-foot {font-size:.95rem}
+}
+@media (max-width:850px) {
+  .page-field {--inset:4.6vw;--index:65px}
+  .opening .frame {min-height:auto}
+  .field h1 {font-size:8.25vw}
+  .field-index a {font-size:.94rem;gap:.45rem}
+  .field-index .pen {width:1.3rem;height:1.3rem}
+  .heading {gap:1rem}
+  .heading>p {max-width:100%}
+  .field .heading {align-items:start;flex-direction:column}
+  .specimen-list {gap:6px}
+  .specimen-list button {font-size:.9rem}
+  .profile {grid-template-columns:40% auto}
+  .notes {padding:26px}
+  .grow-spread,.own,.help {gap:30px;grid-template-columns:.86fr 1.14fr}
+  .finish .frame {flex-wrap:wrap}
+}
+@media (max-width:700px) {
+  .page-field {--inset:5.35vw;--index:64px}
+  .opening .frame {display:block}
+  .welcome {text-align:center;padding:36px 0 0}
+  .welcome .strap,.welcome .start {justify-content:center}
+  .welcome .strap {font-size:.68rem}
+  .field h1 {font-size:clamp(3.2rem,14.7vw,5.45rem);margin:1.05rem 0 1.2rem}
+  .field .intro {max-width:35ch;margin-inline:auto;line-height:1.48}
+  .field .welcome .start {margin-top:1.25rem}
+  .specimens {width:min(100%,420px);aspect-ratio:1.28;margin:12px auto 0}
+  .specimens img {width:64%;height:95%;bottom:-6%}
+  .specimens .green {left:1%}
+  .specimens .red {right:0;bottom:-4%;width:63%}
+  .ink {font-size:clamp(.94rem,4vw,1.2rem)}
+  .green-ink {top:4%;left:4%}
+  .green-ink svg {top:80%;width:2.45em}
+  .red-ink {right:-1%;top:6%}
+  .red-ink svg {width:2.2em;right:58%;top:84%}
+  .field-index .frame {width:100%}
+  .field-index a {font-size:clamp(.7rem,3.16vw,.9rem);flex-direction:column;gap:5px;text-align:center;letter-spacing:-.02em}
+  .field-index a+a:before {height:52%;top:24%}
+  .field .chapter-tag {margin-bottom:.65rem;font-size:.68rem}
+  .chapter {padding-block:46px}
+  .field h2 {font-size:clamp(2.15rem,9.7vw,3.3rem)}
+  .heading {margin-bottom:24px}
+  .specimen-list {grid-template-columns:repeat(3,1fr);gap:12px 6px;margin-bottom:1.2rem}
+  .specimen-list button {padding:5px 0;gap:.65rem}
+  .specimen-list img {width:clamp(58px,17vw,86px)}
+  .profile {display:block;border-radius:14px}
+  .portrait {min-height:0;aspect-ratio:2.3}
+  .specimen-list:not([hidden])+.profiles .portrait {display:none}
+  .field .notes h3 {font-size:2rem}
+  .notes {padding:22px}
+  .field .notes .start {margin-top:1.15rem;gap:.45rem 1.1rem}
+  .field .meal-filter {width:100%;margin-top:5px}
+  .field .meal-filter button {font-size:clamp(.8rem,3.6vw,1rem);padding:.65rem .3rem;flex:auto}
+  .recipes {grid-template-columns:1fr;gap:1.5rem}
+  .recipe {display:grid;grid-template-columns:34% 1fr;gap:16px;align-items:start}
+  .serving {display:contents}
+  .recipe>img {aspect-ratio:1/1;grid-row:1/4;border-radius:.7rem}
+  .field .dish-crop {font-size:.66rem;letter-spacing:.08em}
+  .field .recipe h3 {font-size:clamp(1.48rem,6vw,2rem);margin:0}
+  .field .recipe {row-gap:6px}
+  .field .recipe details {grid-column:2}
+  .field .recipe details[open] {grid-column:1/-1;margin-top:5px}
+  .field .recipe:has(details[open])>img {grid-row:1/3}
+  .field .recipe summary {min-height:44px;font-size:.9rem}
+  .field .recipe details[open] summary {min-height:54px}
+  .field .recipe:has(details[open]) .dish-crop {align-self:end}
+  .field .studio-foot {gap:4px}
+  .field .studio-switch>.studio-tabs {width:100%;justify-content:space-between}
+  .field .studio-switch>.studio-tabs button {flex:auto;line-height:1.15;padding:6px 4px;letter-spacing:-.015em}
+  .field .classic-actions {flex-wrap:wrap}
+  .field .classic-info {flex-wrap:wrap}
+
+  .grow-spread,.own,.help {grid-template-columns:1fr;gap:25px}
+  .grow-spread img {aspect-ratio:1.25;object-fit:cover}
+  .field :is(.own,.method-notes) li {padding-left:2.75rem}
+  .field :is(.own,.method-notes) li:before {width:1.9rem;height:1.9rem;font-size:1.1rem}
+  .method-notes h3 {font-size:1.17rem}
+  .own h2 {max-width:16ch}
+  .field .finish .start {gap:8px 16px}
+  .field .finish .start a {font-size:.88rem}
+}
+@media (max-width:385px) {
+  .field .welcome .start a {font-size:.85rem}
+  .field .welcome .start {column-gap:12px}
+  .field .welcome .text-link .pen {display:none}
+  .field .welcome .start .action {padding:.85rem .75rem}
+  .field .welcome .start a {font-size:.82rem}
+}
+@media (prefers-reduced-motion:reduce) {
+  html {scroll-behavior:auto}
+  .field * {transition:none!important;animation:none!important}
+}

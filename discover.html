@@ -3,32 +3,33 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Discover microgreens for everyday meals | Mycelis</title>
-    <meta name="description" content="Meet microgreens, explore their flavours and find seed mats for toast, tacos, salads, hummus and miso soup.">
+    <title>Discover microgreens | Flavours, meals &amp; growing guides | Mycelis</title>
+    <meta name="description" content="Taste your way through six microgreens, find a meal to make, design your garden and grow your first tray with a seed mat or your own seeds.">
     <link rel="canonical" href="https://mycelis.co.nz/discover.html">
     <link rel="icon" href="assets/branding/mycelis-home-192.png?v=rounded1" type="image/png" sizes="192x192">
     <link rel="icon" href="assets/branding/mycelis-home-icon.svg?v=rounded1" type="image/svg+xml" sizes="any">
     <link rel="apple-touch-icon" href="assets/branding/mycelis-home-180.png?v=leaf4a" sizes="180x180">
     <link rel="manifest" href="site.webmanifest?v=rounded1">
-    <meta name="theme-color" content="#232a27">
+    <meta name="theme-color" content="#f5f1e8">
     <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mycelis">
-    <meta property="og:title" content="Discover microgreens for everyday meals | Mycelis">
-    <meta property="og:description" content="Meet microgreens, explore their flavours and find seed mats for toast, tacos, salads, hummus and miso soup.">
+    <meta property="og:title" content="Discover microgreens | Flavours, meals &amp; growing guides | Mycelis">
+    <meta property="og:description" content="Taste your way through six microgreens, find a meal to make, design your garden and grow your first tray with a seed mat or your own seeds.">
     <meta property="og:url" content="https://mycelis.co.nz/discover.html">
-    <meta property="og:image" content="https://mycelis.co.nz/assets/virelis/varieties/broccoli.webp">
+    <meta property="og:image" content="https://mycelis.co.nz/assets/gardens/corner-nook-intro.webp">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Discover microgreens for everyday meals | Mycelis">
-    <meta name="twitter:description" content="Meet microgreens, explore their flavours and find seed mats for toast, tacos, salads, hummus and miso soup.">
-    <meta name="twitter:image" content="https://mycelis.co.nz/assets/virelis/varieties/broccoli.webp">
+    <meta name="twitter:title" content="Discover microgreens | Flavours, meals &amp; growing guides | Mycelis">
+    <meta name="twitter:description" content="Taste your way through six microgreens, find a meal to make, design your garden and grow your first tray with a seed mat or your own seeds.">
+    <meta name="twitter:image" content="https://mycelis.co.nz/assets/gardens/corner-nook-intro.webp">
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="css/brand.css">
     <link rel="stylesheet" href="css/header-cart.css?v=badge1">
-    <link rel="stylesheet" href="css/discover-kitchen.css">
+    <link rel="stylesheet" href="css/garden-studio.css?v=homeview1">
+    <link rel="stylesheet" href="css/field-guide.css?v=grow1">
     <script src="js/main.js?v=shop2" defer></script>
-    <script type="module" src="js/discover-kitchen.mjs"></script>
+    <script type="module" src="js/field-guide.mjs?v=grow1"></script>
   <link rel="stylesheet" href="css/navigation.css?v=launch-next"></head>
-  <body class="page-home page-discover">
+  <body class="page-field">
     <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="site-header" data-header>
@@ -39,107 +40,270 @@
         <button class="menu-button" type="button" aria-expanded="false" aria-controls="primary-nav" data-menu-button>
           <span class="menu-label">Menu</span><span class="menu-lines" aria-hidden="true"></span>
         </button>
-        <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation" data-menu><a href="storefront.html#kits">Gardens</a><a href="builder.html">Build your own</a><a href="refills.html">Seed mats</a><a href="storefront.html#parts">Parts &amp; expansions</a><a href="discover.html" aria-current="page">Discover</a></nav><a class="header-cart" href="storefront.html#cart" aria-label="Cart" title="Cart"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l2.8 12h11l2.1-9H6"/><circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg></a>
+        <nav class="primary-nav" id="primary-nav" aria-label="Primary navigation" data-menu><a href="storefront.html#kits">Gardens</a><a href="discover.html" aria-current="page">Discover</a><a href="refills.html">Seed mats</a><a href="storefront.html#parts">Parts &amp; expansions</a></nav><a class="header-cart" href="storefront.html#cart" aria-label="Cart" title="Cart"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l2.8 12h11l2.1-9H6"/><circle cx="9" cy="20" r="1.3"/><circle cx="18" cy="20" r="1.3"/></svg></a>
       </div>
     </header>
 
-<main id="main" class="discover">
-  <section id="flavours" aria-labelledby="taste-title">
-    <div class="taste-intro">
-      <div class="taste-copy">
-        <p class="kicker">Discover microgreens</p>
-        <h1 id="taste-title">Find your flavour.</h1>
-        <div class="taste-switch" role="group" aria-label="Choose a flavour" hidden>
-          <button type="button" aria-pressed="true" data-taste="0">Peppery</button>
-          <button type="button" aria-pressed="false" data-taste="1">Mild</button>
-        </div>
-        <div aria-live="polite" aria-atomic="true">
-          <div data-note="0">
-            <h2>Radish Rambo</h2>
-            <p>Crisp purple shoots with a sharp radish kick. Tuck a few into a warm taco just before you fold it.</p>
-            <a class="taste-link" href="refills.html?q=Radish%20Rambo#bundle">Shop this variety →</a>
-          </div>
-          <div data-note="1" hidden>
-            <h2>Broccoli for Micros</h2>
-            <p>Tender leaves with a gentle broccoli flavour. Pile them on avocado toast with a squeeze of lemon.</p>
-            <a class="taste-link" href="refills.html?q=Broccoli%20for%20Micros#bundle">Shop this variety →</a>
-          </div>
-        </div>
+
+<main id="main" class="field">
+  <section class="opening" id="first-leaves" aria-labelledby="guide-title">
+    <div class="frame">
+      <div class="welcome">
+        <p class="strap"><svg class="pen" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M12 21v-6Q12 7 3 8q0 8 9 7Zm0-3Q12 3 21 3q0 9-9 9Z"/></svg> The Mycelis field guide</p>
+        <h1 id="guide-title">Discover <em>microgreens.</em></h1>
+        <p class="intro">Microgreens are the tender stems and first leaves of young plants. Grow them on a windowsill and snip a handful for your next meal.</p>
+        <div class="start"><a class="action" href="#flavours">Find your flavour <svg class="pen" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M5 13l7 7 7-7"/></svg></a><a class="text-link" href="#mats">Grow your first tray <svg class="pen" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a></div>
       </div>
-      <div class="botanical">
-        <img data-shoot="0" src="assets/virelis/tuft-radish-rambo.webp" alt="Radish Rambo shoots" fetchpriority="high">
-        <img data-shoot="1" src="assets/virelis/tuft-broccoli.webp" alt="Broccoli for Micros shoots" hidden>
-      </div>
+      <figure class="specimens" aria-label="Two varieties to explore">
+        <img class="green" src="assets/virelis/tuft-broccoli.webp" fetchpriority="high" alt="Fresh green broccoli shoots">
+        <img class="red" src="assets/virelis/tuft-radish-rambo.webp" fetchpriority="high" alt="Purple radish shoots on wine-red stems">
+        <a href="#crop-broccoli" data-sample="broccoli" class="ink green-ink">Broccoli<svg viewBox="0 0 70 48" aria-hidden="true"><path d="M3 3q41-2 63 41m-1-12 1 12-11-5"/></svg></a>
+        <a href="#crop-radish-rambo" data-sample="radish-rambo" class="ink red-ink">Radish Rambo<svg viewBox="0 0 70 48" aria-hidden="true"><path d="M68 44Q28 49 5 4m1 12L5 4l11 5"/></svg></a>
+      </figure>
     </div>
   </section>
-  <section id="meals" class="kitchen">
-    <div class="meal-heading">
-      <div><p class="kicker">From the kitchen</p><h2>What’s on the menu?</h2></div>
-      <a class="taste-link" href="refills.html#bundle">All 6 varieties →</a>
+  <nav class="field-index" aria-label="On this page">
+    <div class="frame">
+      <a href="#flavours"><svg class="pen" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21 16 9M7 18C1 6 14 6 21 3c0 12-3 18-14 15Z"/></svg>Flavours</a>
+      <a href="#meals"><svg class="pen" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v6c0 3 6 3 6 0V3M7 3v18M19 21V3c-4 1-5 7-5 11h5"/></svg>Meal ideas</a>
+      <a href="#builder"><svg class="pen" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M2 20h20M4 20v-5h8v5m0 0V9h8v11M11 9h10M3 15h10M6 15v-3m10-3V6M5 12l-2-2m4 2 2-2m6-4-2-2m4 2 2-3"/></svg>Garden editor</a>
+      <a href="#mats"><svg class="pen" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6C8 3 5 4 2 4v15q5-2 10 1 5-3 10-1V4q-5-1-10 2v14M6 9h2m-2 4h2m8-4h2m-2 4h2"/></svg>Growing guide</a>
     </div>
-    <div class="dishes">
-      <article>
-        <img src="assets/virelis/varieties/broccoli.webp" width="520" height="320" loading="lazy" alt="Eggs on toast">
-        <h3>Eggs on toast</h3>
-        <p>Top soft eggs and avocado with mild broccoli shoots for a little crunch.</p>
-        <div class="pairings"><a class="taste-link" href="refills.html?q=Broccoli%20for%20Micros#bundle">Broccoli for Micros ↗</a></div>
-      </article>
-      <article>
-        <img src="assets/virelis/varieties/radish-rambo.webp" width="520" height="320" loading="lazy" alt="Tacos with lime">
+  </nav>
+<section class="frame chapter" id="flavours" aria-labelledby="flavour-title">
+  <div class="heading">
+    <div><p class="chapter-tag"><span>01</span> The flavour finder</p><h2 id="flavour-title">Meet the <em>greens.</em></h2></div>
+    <p>Choose a shoot to see how it tastes and what to eat it with.</p>
+  </div>
+  <div class="specimen-list" role="group" aria-label="Choose a microgreen" hidden>
+    <button type="button" data-crop-id="radish-rambo" aria-controls="crop-radish-rambo" aria-pressed="true"><img src="assets/virelis/varieties/greens/radish-rambo.webp" alt="" loading="lazy" ><span>Radish</span></button>
+    <button type="button" data-crop-id="broccoli" aria-controls="crop-broccoli" aria-pressed="false"><img src="assets/virelis/varieties/greens/broccoli.webp" alt="" loading="lazy" ><span>Broccoli</span></button>
+    <button type="button" data-crop-id="cress-moss" aria-controls="crop-cress-moss" aria-pressed="false"><img src="assets/virelis/varieties/greens/cress-moss.webp" alt="" loading="lazy" ><span>Cress</span></button>
+    <button type="button" data-crop-id="kohlrabi-purple" aria-controls="crop-kohlrabi-purple" aria-pressed="false"><img src="assets/virelis/varieties/greens/kohlrabi-purple.webp" alt="" loading="lazy" ><span>Kohlrabi</span></button>
+    <button type="button" data-crop-id="micro-pak-choy" aria-controls="crop-micro-pak-choy" aria-pressed="false"><img src="assets/virelis/varieties/greens/micro-pak-choy.webp" alt="" loading="lazy" ><span>Pak choi</span></button>
+    <button type="button" data-crop-id="garnet-red-amaranth" aria-controls="crop-garnet-red-amaranth" aria-pressed="false"><img src="assets/virelis/varieties/greens/garnet-red-amaranth.webp" alt="" loading="lazy" ><span>Amaranth</span></button>
+  </div>
+  <div class="profiles" aria-live="polite">
+    <article id="crop-radish-rambo" class="profile" data-profile="radish-rambo">
+      <div class="portrait"><img src="assets/virelis/varieties/greens/radish-rambo.webp" alt="Radish Rambo microgreens" loading="lazy" ></div>
+      <div class="notes">
+        <p class="taste">Peppery</p>
+        <h3>Radish Rambo</h3>
+        <p>Crisp purple stems with a sharp radish kick. Try a few shoots against something rich and creamy.</p>
+        <p class="matches"><strong>Pairs well with</strong> Avocado, lime, black beans</p>
+        <div class="start"><a class="action" href="#dish-radish-rambo">Tacos with lime <svg class="pen" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M5 13l7 7 7-7"/></svg></a><a class="text-link" href="refills.html?q=Radish%20Rambo#bundle">See seed mats <svg class="pen" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a></div>
+      </div>
+    </article>
+    <article id="crop-broccoli" class="profile" data-profile="broccoli">
+      <div class="portrait"><img src="assets/virelis/varieties/greens/broccoli.webp" alt="Broccoli for Micros microgreens" loading="lazy" ></div>
+      <div class="notes">
+        <p class="taste">Mild</p>
+        <h3>Broccoli for Micros</h3>
+        <p>Tender green leaves with a gentle broccoli taste. A good first choice when you want crunch without much heat.</p>
+        <p class="matches"><strong>Pairs well with</strong> Eggs, lemon, avocado</p>
+        <div class="start"><a class="action" href="#dish-broccoli">Eggs on toast <svg class="pen" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M5 13l7 7 7-7"/></svg></a><a class="text-link" href="refills.html?q=Broccoli%20for%20Micros#bundle">See seed mats <svg class="pen" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a></div>
+      </div>
+    </article>
+    <article id="crop-cress-moss" class="profile" data-profile="cress-moss">
+      <div class="portrait"><img src="assets/virelis/varieties/greens/cress-moss.webp" alt="Moss Curled Cress microgreens" loading="lazy" ></div>
+      <div class="notes">
+        <p class="taste">Peppery</p>
+        <h3>Moss Curled Cress</h3>
+        <p>Small leaves with a lively mustard bite. Snip a little at a time and taste as you go.</p>
+        <p class="matches"><strong>Pairs well with</strong> Eggs, potatoes, cucumber</p>
+        <div class="start"><a class="action" href="#dish-cress-moss">Egg and cress salad <svg class="pen" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M5 13l7 7 7-7"/></svg></a><a class="text-link" href="refills.html?q=Moss%20Curled%20Cress#bundle">See seed mats <svg class="pen" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a></div>
+      </div>
+    </article>
+    <article id="crop-kohlrabi-purple" class="profile" data-profile="kohlrabi-purple">
+      <div class="portrait"><img src="assets/virelis/varieties/greens/kohlrabi-purple.webp" alt="Purple Kohlrabi microgreens" loading="lazy" ></div>
+      <div class="notes">
+        <p class="taste">Mild</p>
+        <h3>Purple Kohlrabi</h3>
+        <p>Purple stems with a light cabbage flavour and a crisp snap. Scatter them over a smooth dip for contrast.</p>
+        <p class="matches"><strong>Pairs well with</strong> Chickpeas, tahini, lemon</p>
+        <div class="start"><a class="action" href="#dish-kohlrabi-purple">Lemon hummus <svg class="pen" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M5 13l7 7 7-7"/></svg></a><a class="text-link" href="refills.html?q=Purple%20Kohlrabi#bundle">See seed mats <svg class="pen" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a></div>
+      </div>
+    </article>
+    <article id="crop-micro-pak-choy" class="profile" data-profile="micro-pak-choy">
+      <div class="portrait"><img src="assets/virelis/varieties/greens/micro-pak-choy.webp" alt="Dark Dragon Pak Choi microgreens" loading="lazy" ></div>
+      <div class="notes">
+        <p class="taste">Gentle mustard</p>
+        <h3>Dark Dragon Pak Choi</h3>
+        <p>Soft mustard notes and a fresh bite. Add the shoots to a warm bowl at the table to keep the stems crisp.</p>
+        <p class="matches"><strong>Pairs well with</strong> Miso, tofu, rice noodles</p>
+        <div class="start"><a class="action" href="#dish-micro-pak-choy">Tofu miso soup <svg class="pen" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M5 13l7 7 7-7"/></svg></a><a class="text-link" href="refills.html?q=Dark%20Dragon%20Pak%20Choi#bundle">See seed mats <svg class="pen" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a></div>
+      </div>
+    </article>
+    <article id="crop-garnet-red-amaranth" class="profile" data-profile="garnet-red-amaranth">
+      <div class="portrait"><img src="assets/virelis/varieties/greens/garnet-red-amaranth.webp" alt="Amaranth Garnet Red microgreens" loading="lazy" ></div>
+      <div class="notes">
+        <p class="taste">Earthy</p>
+        <h3>Amaranth Garnet Red</h3>
+        <p>Fine crimson leaves with an earthy flavour. A small pinch brings colour to a simple slice of toast.</p>
+        <p class="matches"><strong>Pairs well with</strong> Tomato, basil, garlic</p>
+        <div class="start"><a class="action" href="#dish-garnet-red-amaranth">Tomato bruschetta <svg class="pen" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16M5 13l7 7 7-7"/></svg></a><a class="text-link" href="refills.html?q=Amaranth%20Garnet%20Red#bundle">See seed mats <svg class="pen" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a></div>
+      </div>
+    </article>
+  </div>
+</section>
+<section id="meals" class="kitchen" aria-labelledby="meals-title">
+  <div class="frame chapter">
+    <div class="heading">
+      <div><p class="chapter-tag"><span>02</span> Meal ideas</p><h2 id="meals-title">From tray <em>to table.</em></h2></div>
+      <div class="meal-filter" role="group" aria-label="Show meals by time of day" hidden>
+        <button type="button" aria-pressed="true">All</button>
+        <button type="button" aria-pressed="false">Breakfast</button>
+        <button type="button" aria-pressed="false">Lunch</button>
+        <button type="button" aria-pressed="false">Dinner</button>
+      </div>
+    </div>
+    <div class="recipes">
+    <article class="recipe" id="dish-radish-rambo" data-time="Dinner">
+      <img src="assets/virelis/varieties/radish-rambo.webp" alt="Tacos with lime" loading="lazy" >
+      <div class="serving">
+        <p class="dish-crop">Radish · Peppery</p>
         <h3>Tacos with lime</h3>
-        <p>Fold peppery radish shoots into a warm tortilla and finish with a squeeze of lime.</p>
-        <div class="pairings"><a class="taste-link" href="refills.html?q=Radish%20Rambo#bundle">Radish Rambo ↗</a></div>
-      </article>
-      <article>
-        <img src="assets/virelis/varieties/kohlrabi-purple.webp" width="520" height="320" loading="lazy" alt="Lemon hummus">
-        <h3>Lemon hummus</h3>
-        <p>Swirl olive oil into lemony hummus and scatter crisp kohlrabi shoots on top.</p>
-        <div class="pairings"><a class="taste-link" href="refills.html?q=Purple%20Kohlrabi#bundle">Purple Kohlrabi ↗</a></div>
-      </article>
-      <article>
-        <img src="assets/virelis/varieties/micro-pak-choy.webp" width="520" height="320" loading="lazy" alt="Tofu miso soup">
-        <h3>Tofu miso soup</h3>
-        <p>Add a handful of pak choi shoots just before serving for a gentle mustard bite.</p>
-        <div class="pairings"><a class="taste-link" href="refills.html?q=Dark%20Dragon%20Pak%20Choi#bundle">Dark Dragon Pak Choi ↗</a></div>
-      </article>
-      <article>
-        <img src="assets/virelis/varieties/cress-moss.webp" width="520" height="320" loading="lazy" alt="Egg and cress salad">
+        <details>
+          <summary aria-label="How to make Tacos with lime">How to make it</summary>
+          <p><strong>Gather</strong> Black beans, avocado, lime, small tortillas and radish shoots.</p>
+          <p>Warm the tortillas and spoon in hot black beans. Add sliced avocado, squeeze over the lime and tuck in the radish just before folding.</p>
+          <a class="text-link" href="refills.html?q=Radish%20Rambo#bundle">Radish Rambo <svg class="pen" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a>
+        </details>
+      </div>
+    </article>
+    <article class="recipe" id="dish-broccoli" data-time="Breakfast">
+      <img src="assets/virelis/varieties/broccoli.webp" alt="Eggs on toast" loading="lazy" >
+      <div class="serving">
+        <p class="dish-crop">Broccoli · Mild</p>
+        <h3>Eggs on toast</h3>
+        <details>
+          <summary aria-label="How to make Eggs on toast">How to make it</summary>
+          <p><strong>Gather</strong> Toast, avocado, lemon, cooked eggs and broccoli shoots.</p>
+          <p>Mash avocado onto hot toast with a squeeze of lemon. Add the eggs and finish with a loose handful of broccoli greens.</p>
+          <a class="text-link" href="refills.html?q=Broccoli%20for%20Micros#bundle">Broccoli for Micros <svg class="pen" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a>
+        </details>
+      </div>
+    </article>
+    <article class="recipe" id="dish-cress-moss" data-time="Lunch">
+      <img src="assets/virelis/varieties/cress-moss.webp" alt="Egg and cress salad" loading="lazy" >
+      <div class="serving">
+        <p class="dish-crop">Cress · Peppery</p>
         <h3>Egg and cress salad</h3>
-        <p>Fold chopped eggs with a spoonful of mayo and a pinch of peppery cress.</p>
-        <div class="pairings"><a class="taste-link" href="refills.html?q=Moss%20Curled%20Cress#bundle">Moss Curled Cress ↗</a></div>
-      </article>
-      <article>
-        <img src="assets/virelis/varieties/garnet-red-amaranth.webp" width="520" height="320" loading="lazy" alt="Tomato bruschetta">
+        <details>
+          <summary aria-label="How to make Egg and cress salad">How to make it</summary>
+          <p><strong>Gather</strong> Hard-boiled eggs, mayonnaise, cucumber, cress and a little lemon.</p>
+          <p>Chop the eggs and mix with a spoonful of mayo and lemon juice. Fold in the cress and serve with thin slices of cucumber.</p>
+          <a class="text-link" href="refills.html?q=Moss%20Curled%20Cress#bundle">Moss Curled Cress <svg class="pen" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a>
+        </details>
+      </div>
+    </article>
+    <article class="recipe" id="dish-kohlrabi-purple" data-time="Lunch">
+      <img src="assets/virelis/varieties/kohlrabi-purple.webp" alt="Lemon hummus" loading="lazy" >
+      <div class="serving">
+        <p class="dish-crop">Kohlrabi · Mild</p>
+        <h3>Lemon hummus</h3>
+        <details>
+          <summary aria-label="How to make Lemon hummus">How to make it</summary>
+          <p><strong>Gather</strong> Hummus, cooked chickpeas, lemon, olive oil, flatbread and kohlrabi shoots.</p>
+          <p>Spread hummus on a plate and make a swirl with a spoon. Add the chickpeas, oil and lemon zest. Scatter the greens on top and scoop with warm flatbread.</p>
+          <a class="text-link" href="refills.html?q=Purple%20Kohlrabi#bundle">Purple Kohlrabi <svg class="pen" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a>
+        </details>
+      </div>
+    </article>
+    <article class="recipe" id="dish-micro-pak-choy" data-time="Dinner">
+      <img src="assets/virelis/varieties/micro-pak-choy.webp" alt="Tofu miso soup" loading="lazy" >
+      <div class="serving">
+        <p class="dish-crop">Pak choi · Gentle mustard</p>
+        <h3>Tofu miso soup</h3>
+        <details>
+          <summary aria-label="How to make Tofu miso soup">How to make it</summary>
+          <p><strong>Gather</strong> Prepared miso soup, cooked tofu, spring onion and pak choi shoots.</p>
+          <p>Divide the warm tofu between bowls and ladle over the soup. Top with thinly sliced spring onion and pak choi shoots just before serving.</p>
+          <a class="text-link" href="refills.html?q=Dark%20Dragon%20Pak%20Choi#bundle">Dark Dragon Pak Choi <svg class="pen" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a>
+        </details>
+      </div>
+    </article>
+    <article class="recipe" id="dish-garnet-red-amaranth" data-time="Breakfast">
+      <img src="assets/virelis/varieties/garnet-red-amaranth.webp" alt="Tomato bruschetta" loading="lazy" >
+      <div class="serving">
+        <p class="dish-crop">Amaranth · Earthy</p>
         <h3>Tomato bruschetta</h3>
-        <p>Spoon ripe tomatoes onto garlic toast. Finish with the fine red leaves of amaranth.</p>
-        <div class="pairings"><a class="taste-link" href="refills.html?q=Amaranth%20Garnet%20Red#bundle">Amaranth Garnet Red ↗</a></div>
-      </article>
+        <details>
+          <summary aria-label="How to make Tomato bruschetta">How to make it</summary>
+          <p><strong>Gather</strong> Ripe tomatoes, garlic, olive oil, toasted bread and red amaranth.</p>
+          <p>Dice the tomatoes and dress with oil and a pinch of salt. Rub the toast with cut garlic. Spoon on the tomatoes and finish with a few red leaves.</p>
+          <a class="text-link" href="refills.html?q=Amaranth%20Garnet%20Red#bundle">Amaranth Garnet Red <svg class="pen" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a>
+        </details>
+      </div>
+    </article>
     </div>
-    <small>Photos illustrate the dishes. <a href="assets/virelis/varieties/credits.html">Photo credits</a></small>
-  </section>
-  <section id="first-leaves">
-    <div class="first-copy">
-      <h2>What are microgreens?</h2>
-      <div><p>They’re young plants you eat for their stems and first leaves. Snip them just above the mat. Try a few on their own before adding them to a meal.</p>
-      <p>Radish can be ready in about a week. Light and temperature matter, so check the directions on your mat.</p>
-      <a class="taste-link" href="guides.html#mats">Grow your first tray →</a>
-      <small>Growing references · <a href="https://extension.psu.edu/the-abcs-of-microgreens">Penn State Extension</a> and <a href="https://www.johnnyseeds.com/growers-library/vegetables/microgreens/year-round-micro-greens-production.html">Johnny’s Selected Seeds</a></small></div>
+    <p class="credits">Serving suggestions. Photos illustrate the dishes. <a href="assets/virelis/varieties/credits.html">Food and plant photo credits</a></p>
+  </div>
+</section>
+<section class="frame chapter" id="builder" aria-labelledby="design-title">
+  <div class="heading" id="inspiration">
+    <div><p class="chapter-tag"><span>03</span> Garden editor</p><h2 id="design-title">Design your <em>garden.</em></h2></div>
+    <p>Try a low tray for broccoli and a raised one for radish. Leave space above every tray for light and a pair of scissors.</p>
+  </div>
+  <div data-field-studio>
+    <a class="load-studio" href="builder.html"><img src="assets/home/builder.webp?v=white1" alt="Preview of the garden editor" width="900" height="550" loading="lazy"><span>Open garden editor →</span></a>
+  </div>
+  <p class="credits">Design preview. Fit and load testing are still underway. <a href="builder.html">Open the standalone editor</a></p>
+</section>
+<section id="mats" class="growing" aria-labelledby="grow-title">
+  <div class="frame chapter">
+    <div class="heading">
+      <div><p class="chapter-tag"><span>04</span> Growing guide</p><h2 id="grow-title">Your first <em>harvest.</em></h2></div>
+      <p>Start one tray today and the next a few days later. Check the sleeve for your variety’s covering, watering and harvest instructions.</p>
     </div>
-  </section>
-  <section id="inspiration" class="garden-pair">
-    <img src="assets/range44/half-landing.webp?v=daylight2" loading="lazy" width="1200" height="900" alt="Starter garden with two trays of microgreens at different heights">
-    <div><p class="kicker">Garden inspiration</p><h2>Two trays, two tastes.</h2>
-      <p>Try mellow broccoli in one tray and peppery radish in the other. Snip a little of each for a sandwich, or keep them separate for different meals.</p>
-      <div class="garden-links"><a class="taste-link" href="storefront.html?product=half-landing#product">Explore Starter →</a><a class="taste-link" href="builder.html">Build your own →</a></div>
+    <div class="grow-spread">
+      <figure>
+        <img src="assets/gardens/starter-cover.webp?v=daylight2" alt="Two removable white trays on a green and Driftwood Starter garden, one at the base and one on a raised shelf" width="900" height="900" loading="lazy">
+        <figcaption>Starter · Two trays · Design render</figcaption>
+      </figure>
+      <div class="method-notes">
+        <ol>
+          <li><h3>Prepare one tray</h3><p>Wash your hands and start with a clean tray. Fit one 80&nbsp;×&nbsp;80&nbsp;mm seed mat or <a href="#compatibility">use your own seeds</a>.</p></li>
+          <li><h3>Moisten the mat</h3><p>Use drinking water. Follow the mat instructions for the first fill and whether to cover the seeds. Check daily for roots and shoots.</p></li>
+          <li><h3>Give the shoots light</h3><p>When it’s time to uncover, tip off any pooled water. Move the tray into bright, indirect light. Feel the mat each day and keep it damp.</p></li>
+          <li><h3>Snip above the mat</h3><p>When the leaves are ready, cut the stems with clean scissors. Rinse the greens before eating. Wash the tray and use a fresh mat for the next crop.</p></li>
+        </ol>
+        <a class="text-link" href="get-started/">Find your kit and variety guides <svg class="pen" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a>
+      </div>
     </div>
-  </section>
+  </div>
+</section>
+<section class="frame chapter own" id="compatibility" aria-labelledby="own-title">
+  <div id="own-seeds">
+    <p class="strap"><svg class="pen" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18M12 21v-6Q12 7 3 8q0 8 9 7Zm0-3Q12 3 21 3q0 9-9 9Z"/></svg> Beyond the seed mat</p>
+    <h2 id="own-title">Grow with <em>your own seeds.</em></h2>
+    <p>Refills are optional. Cut a grow mat to 80&nbsp;×&nbsp;80&nbsp;mm or try a small crop on kitchen paper.</p>
+  </div>
+  <ol>
+    <li><strong>Line the tray.</strong> Cut plain, unscented, food-safe kitchen paper to fit a clean tray. Dampen it with drinking water and pour off any puddles.</li>
+    <li><strong>Sow a single layer.</strong> Use untreated seeds sold for edible microgreens, such as radish or broccoli. Spread them evenly and follow the packet’s germination directions.</li>
+    <li><strong>Check morning and evening.</strong> Once the shoots emerge, follow the packet’s light guidance. Add a little water at the edge if the paper starts to dry. Snip above the paper and replace it after each crop.</li>
+  </ol>
+</section>
+<section class="frame chapter help" aria-labelledby="care-title">
+  <h2 id="care-title">At the <em>windowsill.</em></h2>
+  <div>
+    <details><summary>How can I tell if the tray needs water?</summary><p>Feel the mat at the edge and near the centre with clean hands. If a spot feels dry, add a little water there and let it soak in before adding more. Check more often on a sunny sill.</p></details>
+    <details><summary>When should I take the cover off?</summary><p>Use the germination instructions on your sleeve or seed packet. Check the shoots daily. Once you uncover the tray, tip off standing water and give the shoots light.</p></details>
+    <details><summary>When can I harvest?</summary><p>Look for the leaf stage on your growing guide. Some greens are ready as their first leaves open, others need longer. Temperature and light can change the timing.</p></details>
+    <details><summary>What if I suspect mould?</summary><p>Discard the entire crop and its mat or paper. Clean the tray thoroughly before starting again. Check that water can drain away and air can move around the next crop.</p></details>
+    <details><summary>Can I grow different greens together?</summary><p>Give each variety its own tray so you can uncover, water and harvest it separately. Try a mild green and a peppery one, then mix them on the plate.</p></details>
+    <p class="credits">Further reading from Penn State Extension · <a href="https://extension.psu.edu/a-step-by-step-guide-for-growing-microgreens-at-home">Growing at home</a> and <a href="https://extension.psu.edu/ensuring-food-safety-in-microgreens-production">food safety</a>.</p>
+  </div>
+</section>
+<div class="finish"><div class="frame"><h2>Ready to <em>grow?</em></h2><div class="start"><a class="action" href="storefront.html#kits">Compare gardens <svg class="pen" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a><a class="text-link" href="refills.html">Browse seed mats <svg class="pen" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18m-7-7 7 7-7 7"/></svg></a></div></div></div>
 </main>
 <footer class="site-footer">
       <div class="footer-primary">
         <div>
 <a class="footer-mark" href="index.html" aria-label="Mycelis home"><img src="assets/branding/dome-symbol.svg?v=leaf4a" alt="" width="28" height="28"><span class="wordmark-text">Mycelis</span></a><p class="brand-footer-note">Modular Microgreens</p>
 </div>
-        <nav class="footer-directory" aria-label="Footer navigation"><div><strong>Shop</strong><a href="storefront.html#kits">Growing kits</a><a href="storefront.html#parts">Parts &amp; expansions</a><a href="refills.html">Seed mats</a><a href="storefront.html#accessories">Accessories</a></div><div><strong>Explore</strong><a href="discover.html" aria-current="page">Discover microgreens</a><a href="discover.html#meals">Meal ideas</a><a href="builder.html">Garden editor</a><a href="guides.html">Growing guides</a></div><div><strong>Help</strong><a href="shopping-info.html">Delivery &amp; ordering</a><a href="contact.html">Contact</a><a href="about.html">About Mycelis</a><a href="privacy.html">Privacy</a></div></nav>
+        <nav class="footer-directory" aria-label="Footer navigation"><div><strong>Shop</strong><a href="storefront.html#kits">Growing kits</a><a href="storefront.html#parts">Parts &amp; expansions</a><a href="refills.html">Seed mats</a><a href="storefront.html#accessories">Accessories</a></div><div><strong>Explore</strong><a href="discover.html" aria-current="page">Discover</a><a href="get-started/index.html">Kit instructions</a></div><div><strong>Help</strong><a href="shopping-info.html">Delivery &amp; ordering</a><a href="contact.html">Contact</a><a href="about.html">About Mycelis</a><a href="privacy.html">Privacy</a></div></nav>
       </div>
       <div class="footer-meta">
 <span>Designed in Christchurch, New Zealand</span><span>© 2026</span>

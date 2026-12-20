@@ -1,6 +1,6 @@
 import {kitRenderer} from './kit-mesh.js?v=white1';
 import {orbit} from './garden-orbit.js?v=scroll1';
-const root=document.querySelector('[data-mini-studio]')||document.querySelector('#builder');
+const root=document.querySelector('[data-mini-studio],[data-field-studio]')||document.querySelector('#builder');
 const mini=root.hasAttribute('data-mini-studio');
 const asset=(key,i=0)=>new URL('../assets/garden-studio/'+key+i+'.webp?v=white1',import.meta.url).href;
 const names={low:'Low shelf',mid:'High shelf',arch:'Garden arch',bower:'Tall bower',plain:'Terrace',orchard:'Orchard roof',gate:'Cloister',window:'Bay window',hall:'Seed hall',spire:'Crown spire'};
@@ -36,6 +36,7 @@ root.innerHTML=mini?`<section class="studio" aria-label="Try the garden builder"
 <div class="studio-scene"><div class="studio-row"></div></div>
 <div class="studio-tip"><strong role="status"></strong><span></span></div></section>
 <div class="studio-foot"><span><a href="builder.html?editor=trays#builder">Open separate tray planner →</a></span><a href="storefront.html#kits">Explore kits →</a></div>`;
+if(root.hasAttribute('data-field-studio'))root.querySelector('.bench-heading')?.remove();
 const studio=root.querySelector('.studio');
 const classic=document.createElement('div');
 classic.dataset.classic='';
