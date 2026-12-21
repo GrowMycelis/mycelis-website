@@ -1,3 +1,4 @@
+import {kitAction,rememberKit,preferredKit} from './kit-opening.mjs?v=batch1'
 import {comingSoon} from './release-status.mjs';
 import {gardenKits} from './garden-kits.mjs?v=daylight2'
 
@@ -6,7 +7,11 @@ const result = document.querySelector('#launch-result')
 const button = form.querySelector('button')
 const labelText = button.textContent
 const selected = form.querySelector('[name=kit][type=hidden]')
-if (!selected) for (const kit of gardenKits.filter(item => !comingSoon(item))) {
+const release=gardenKits.filter(item => !comingSoon(item) && item.shopPage)
+const choices=release.filter(kit=>!kitAction(kit).open)
+const selectedKit=release.find(kit=>kit.id===selected?.value)
+const showSignup=selected ? !!selectedKit && !kitAction(selectedKit).open : choices.length>0
+if (!selected) for (const kit of choices) {
   const choice = document.createElement('label')
   const input = document.createElement('input')
   input.type = 'radio'
@@ -21,10 +26,28 @@ if (!selected) for (const kit of gardenKits.filter(item => !comingSoon(item))) {
   form.querySelector('.launch-kits').append(choice)
 }
 
+function restoreChoice(){
+  if(selected) return
+  const saved=preferredKit()
+  const match=[...form.querySelectorAll('[name=kit]')].find(item=>item.value===saved)
+  if(match) match.checked=true
+}
+restoreChoice()
+window.addEventListener('pageshow',restoreChoice)
+form.addEventListener('change',e=>{
+  if(e.target.name==='kit') rememberKit(e.target.value)
+})
+// A product visit alone never replaces a previously chosen favourite.
+form.addEventListener('focusin',()=>{
+  if(selectedKit && showSignup) rememberKit(selectedKit.id)
+})
 form.addEventListener('submit', async event => {
   event.preventDefault()
-  if (button.disabled) return
+  if (!showSignup || button.disabled || form.hidden) return
   const data = Object.fromEntries(new FormData(form))
+  const choice=choices.find(item=>item.id===data.kit)
+  if(!choice) return
+  rememberKit(choice.id)
   data.consent = 'shop-opening-only-v1'
   const controller = new AbortController()
   const timer = setTimeout(()=>controller.abort(),15000)
@@ -39,9 +62,11 @@ form.addEventListener('submit', async event => {
       credentials:'omit', signal:controller.signal
     })
     if (response.ok && (await response.json()).ok === true) {
+      const returnLink=document.querySelector('.return-to-kit')
+      if(returnLink)returnLink.hidden=true
       form.reset()
       form.hidden = true
-      result.textContent = 'You’re on the waitlist. We’ll email you once when the Mycelis shop opens.'
+      result.textContent = 'You’re on the list for '+choice.name+'. We’ll email you once when orders open.'
       result.focus({preventScroll:true})
       result.scrollIntoView({block:'nearest'})
     } else if (response.status === 429) {
@@ -60,6 +85,23 @@ form.addEventListener('submit', async event => {
   }
 })
 document.querySelector('#launch-fallback').hidden = true
-form.hidden = false
+form.hidden = !showSignup
+if(!showSignup && !selected){
+  const section=document.getElementById('shop-opening')
+  section.querySelector('.launch-panel').hidden=true
+  section.querySelector('small').textContent='Orders open'
+  section.querySelector('h2').textContent='Choose your garden'
+  section.querySelector('p').textContent=kitAction(release[0]).note
+  section.querySelector('a').href='#growing-kits'
+}
+if(!selected){
+  const feature=release.find(kit=>kit.id==='lantern-district')
+  const action=kitAction(feature)
+  const link=document.querySelector('[data-feature-action]')
+  link.textContent=action.label
+  link.href=action.href
+  if(action.open)document.querySelector('[data-feature-status]').textContent=action.note
+  else link.addEventListener('click',()=>rememberKit(feature.id))
+}
 // Preserve old bookmarked section links without mixing signup permissions.
 if (location.hash === '#kickstarter' && !selected) document.querySelector('#shop-opening')?.scrollIntoView()

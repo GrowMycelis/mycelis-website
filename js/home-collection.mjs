@@ -4,7 +4,9 @@ import {gardenKits} from './garden-kits.mjs?v=spire1';
 import {dollars as money} from './pack-pricing.mjs?v=starter29';
 document.querySelector('[data-start-price]').textContent='Garden kits from '+money(Math.min(...gardenKits.filter(item=>!comingSoon(item)).map(kit=>kit.price)))+'.';
 const picks=document.querySelector('#garden-picks');
-for(const kit of gardenKits.filter(item=>!comingSoon(item))){
+const available=gardenKits.filter(item=>!comingSoon(item))
+available.sort((a,b)=>Number(b.id==='lantern-district')-Number(a.id==='lantern-district'))
+for(const kit of available){
   const {id}=kit;
   const link=document.createElement('a');
   link.href=kit.shopPage||'storefront.html?product='+encodeURIComponent(id)+'#product';

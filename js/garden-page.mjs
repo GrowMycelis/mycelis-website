@@ -1,3 +1,4 @@
+import {kitAction} from './kit-opening.mjs?v=batch1'
 import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=pair128'
 import {cart,change} from './store-cart.mjs?v=pair128'
 import {dollars,packPolicy} from './pack-pricing.mjs?v=starter29'
@@ -12,7 +13,18 @@ const items={[kit.id]:1}
 const resetExtras=[]
 const originalTitle=document.title
 // The password gate remains on the checkout service. Keep its preview link off campaign pages.
-document.querySelector('.testing').hidden=new URLSearchParams(location.search).get('test')!=='1'
+const testing=new URLSearchParams(location.search).get('test')==='1'
+document.querySelector('.testing').hidden=!testing
+const action=kitAction(kit)
+const returnLink=document.querySelector('.return-to-kit')
+if(action.open){
+ returnLink.href=action.href
+ returnLink.textContent=action.label
+ el('notify').hidden=true
+ el('preorder-link').href=action.href
+ el('preorder-link').textContent=action.label
+ el('batch-note').textContent=action.note
+}
 let saved=false
 if (new URLSearchParams(location.search).has('utm_source')) signal('campaign_landing',tag)
 el('all-pieces').append(illustratedContents(kit))
@@ -44,7 +56,7 @@ function show(){
   el('total').textContent=dollars(quote.subtotal+quote.delivery)
   el('ship').textContent=quote.rural?'Rural NZ delivery':'NZ delivery'
   el('delivery-cost').textContent=dollars(quote.delivery)
-  el('preorder-link').hidden=false
+  el('preorder-link').hidden=!(testing||action.open)
   el('cart').disabled=el('quick').disabled=false
   el('error').textContent=''
  }catch{
@@ -103,16 +115,23 @@ const rise=catalogue.get('expand-rise-duo')
 extra(rise.id,'Rise expansion',rise.image,true)
 el('plan').onchange=show
 function route(focus=true){
- const step=location.hash==='#preorder'?'plan':(saved&&location.hash==='#saved'?'saved':'kit')
+ const legacy=!testing && ['#preorder','#saved'].includes(location.hash)
+ if(legacy)history.replaceState(history.state,'',action.open?'#pick':'#notify')
+ const step=testing&&location.hash==='#preorder'?'plan':(saved&&location.hash==='#saved'?'saved':'kit')
  for(const id of ['kit','plan','saved'])el(id).hidden=step!==id
  document.title=step==='kit'?originalTitle:kit.name+(step==='plan'?' pre-order preview':' saved')+' | Mycelis'
  if(step==='plan'){
    signal('preorder_preview',tag)
    show()
  }
+ if(step==='kit' && location.hash && location.hash!=='#kit'){
+   const target=location.hash==='#notify' && action.open?'pick':location.hash.slice(1)
+   if(legacy || focus || target==='notify')el(target)?.scrollIntoView({block:'center'})
+   return
+ }
  if(focus){
    window.scrollTo({top:0,behavior:'instant'})
-   el(step==='kit'?'preorder-link':step+'-name').focus({preventScroll:true})
+   if(step!=='kit' || testing)el(step==='kit'?'preorder-link':step+'-name').focus({preventScroll:true})
  }
 }
 window.addEventListener('hashchange',()=>route())

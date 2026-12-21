@@ -1,3 +1,4 @@
+import {kitAction} from './kit-opening.mjs?v=batch1'
 import {stories} from './garden-stories.mjs?v=stories1'
 import {illustratedContents,partImage} from './kit-box.mjs?v=pair128';
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
@@ -22,6 +23,14 @@ const button=(label,fn)=>{
   const b=node('button',label);b.type='button';b.onclick=fn;return b;
 };
 const kits=products.filter(p=>p.group==='Growing kits').map(p=>catalogue.get(p.id));
+const planSizes={
+  'half-landing':['22 × 12 × 10','2–3','about the width of the short edge of A4 paper'],
+  'corner-nook':['22 × 22 × 10','2–3','a square just wider than the short edge of A4 paper'],
+  'lantern-district':['22 × 14 × 18','3–5','about the width of the short edge of A4 paper'],
+  watermill:['56 × 19 × 19','4–6','a little smaller than two landscape A4 sheets side by side'],
+  citadel:['35 × 31 × 25','4–7','slightly deeper than the long edge of A4 paper'],
+  'alderwick-village':['57 × 55 × 33','5–10','about two lengths of A4 paper across']
+};
 function soonLabel(){
   const status=node('span','Coming soon');
   status.className='release-label';
@@ -108,7 +117,8 @@ function mutate(action){
   try{action();return true;}catch{notice('Could not save that selection. Check the quantity or allow browser storage and try again.');return false;}
 }
 function chooseKit(p){
-  return link('View kit →',url(p));
+  const action=kitAction(p)
+  return action.open?link(action.label,action.href):link('View kit →',url(p));
 }
 function quantity(start,label,min=1){
   const input=Object.assign(node('input'),{type:'number',min,max:1000,step:1,value:start,required:true});
@@ -142,10 +152,19 @@ function productControls(p,detail,display){
   }
   if(p.group==='Growing kits'){
     panel.append(node('p',dollars(p.price)+' per kit'));
-    if(!detail){const a=chooseKit(p);a.className='go-cart';panel.append(a);return panel;}
+    if(!detail){
+      const action=kitAction(p)
+      if(action.open)panel.append(node('small',action.note))
+      const a=chooseKit(p)
+      a.className='go-cart'
+      panel.append(a)
+      return panel
+    }
     panel.append(node('p',p.mats/3+' of each · Radish Rambo, Broccoli for Micros and Moss Curled Cress.'));
     if(p.curated&&p.shopPage){
-      const a=link('Plan my pre-order →',p.shopPage+'#preorder')
+      const action=kitAction(p)
+      const a=link(action.label,action.href)
+      if(action.open)panel.append(node('p',action.note))
       a.className='go-cart';panel.append(a);return panel
     }
     const qty=quantity(1,p.name+' kit quantity'),label=node('label','Kits ');
@@ -210,10 +229,29 @@ function productPage(p){
   if(p.model)section.append(node('small',partFit(p)));
 
   if(p.group==='Growing kits')section.append(node('strong',p.positions+' trays · '+p.covers+' covers · '+p.mats+' seed mats'));
+  const plan=planSizes[p.id];
+  if(plan){
+    const [size,minutes,scale]=plan;
+    const facts=node('div');facts.className='shop-facts';
+    const status=p.comingSoon?'3D design preview · No dispatch date yet':kitAction(p).note+' · 3D preview';
+    facts.append(node('small',status),node('strong','Approx. '+size+' cm'),
+      node('p','Model width × depth × height. The footprint is '+scale+'. Allow room for growth.'),
+      node('p','Allow '+minutes+' minutes a day. Radish can be ready in about 7–10 days.'),
+      link('See harvest times and grow with your own seeds ↓','#grow-again'),
+      node('small','Mycelis Limited · Christchurch, New Zealand'));
+    facts.querySelector('a').onclick=event=>{
+      event.preventDefault()
+      const guide=find('#grow-again')
+      guide.focus({preventScroll:true})
+      guide.scrollIntoView({block:'start'})
+    }
+    section.append(facts);
+  }
   section.append(productControls(p,true,display));
   if(!p.comingSoon)section.append(node('small',dollars(p.group==='Growing kits'?commerce.delivery:commerce.nonKitDelivery)+' shipping · Rural +NZ$5. Shipping is NZ$8 per order with a garden kit.'));
-  if(p.group==='Growing kits')section.append(node('p','Start with the covered tray off the frame. Once uncovered, gently tilt the tray to pour off any pooled water before shelving it. Keep the mat damp.'),link('How to grow your first tray','discover.html#mats'));
+  if(p.group==='Growing kits'&&!plan)section.append(node('p','Start with the covered tray off the frame. Once uncovered, gently tilt the tray to pour off any pooled water before shelving it. Keep the mat damp.'),link('How to grow your first tray','discover.html#mats'));
 
+  if(plan)section.append(find('#grow-again-template').content.cloneNode(true));
   if(p.contents)section.append(contents(p));
   if(p.group==='Growing kits'){
     const materials=find('#kit-mats .mat-materials');
@@ -511,18 +549,32 @@ function renderCart(){
     window.dispatchEvent(new CustomEvent('mycelis:discovery',{detail:{event:'test_checkout_start'}}));
     location.assign(url);
   });
-  const join=link('Join the waitlist →','index.html#shop-opening');
+  const gardens=ordered.filter(kit=>kit?.curated && kit.shopPage)
+  const chosen=gardens.length===1?gardens[0]:null
+  const action=chosen && kitAction(chosen)
+  const join=link(action?.label||'Notify me when available',action?.href||'index.html#shop-opening');
   join.className='launch-action';
   const testing=node('details');
+  testing.hidden=new URLSearchParams(location.search).get('test')!=='1'
   testing.append(node('summary','Tester access'),node('small','Password required. No payment or shipment.'),checkout);
   checkout.disabled=!!bill.held.length||!amount;
   if(checkout.disabled)summary.append(node('p','Remove unavailable items to continue.'));
-  summary.append(join,node('small','This is a preview. Joining the waitlist won’t place an order or reserve your cart.'),testing);
+  summary.append(join,node('small',action?.open?action.note:'One shop opening email. Your cart stays on this device.'),testing);
 }
 if(find('.shop')){
   const kitGrid=find('[data-store-kits]');
   kitGrid.className='purchase-grid';
-  kitGrid.append(...kits.filter(p=>!p.held&&!p.comingSoon).map(shopTile));
+  const firstBatch=kits.filter(p=>!p.held&&!p.comingSoon)
+  const accepting=firstBatch.filter(p=>kitAction(p).open)
+  if(accepting.length){
+    const bar=find('.shop-preview')
+    bar.querySelector('span').textContent=kitAction(accepting[0]).note
+    const link=bar.querySelector('a')
+    link.href='#kits'
+    link.textContent='See available kits →'
+  }
+  firstBatch.sort((a,b)=>Number(b.id==='lantern-district')-Number(a.id==='lantern-district'))
+  kitGrid.append(...firstBatch.map(shopTile));
   const future=kits.filter(p=>p.comingSoon);
   if(future.length){
     const previews=node('div');

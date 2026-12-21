@@ -1,3 +1,4 @@
+import {kitAction} from './kit-opening.mjs?v=batch1'
 import {stories} from './garden-stories.mjs?v=stories1'
 import {loadVideo} from './video-quality.mjs?v=sharp2'
 import {gardenKits} from './garden-kits.mjs?v=glint1'
@@ -10,6 +11,7 @@ const productLink=k=>k.shopPage||'storefront.html?product='+encodeURIComponent(k
 const watchLink=k=>productLink(k).split('#')[0]+'#watch'
 const key='mycelis-saved-kits-v1', opener=document.querySelector('[data-watch-kits]')
 const current=document.body.dataset.kit||new URLSearchParams(location.search).get('product')
+const firstKit=opener.dataset.startKit||current
 const icons={
   heart:'<path d="M20.8 5.8a5.4 5.4 0 0 0-7.6 0L12 7l-1.2-1.2a5.4 5.4 0 1 0-7.6 7.6L12 22l8.8-8.6a5.4 5.4 0 0 0 0-7.6Z"/>',
   share:'<path d="M12 15V2m-5 5 5-5 5 5M5 10H3v11h18V10h-2"/>',
@@ -144,17 +146,21 @@ function render(onlySaved){
    const foot=create('div','kf-actions')
    const open=create('a','kf-main',preview?'View design':'View kit')
    open.href=productLink(k)
-   const start=create('a','kf-add',preview?'Get release updates →':'Plan my pre-order →')
-   start.href=preview?'index.html#waitlist':k.shopPage+'#preorder'
+   const action=preview?null:kitAction(k)
+   const start=create('a','kf-add',preview?'Get release updates →':action.label)
+   start.href=preview?'index.html#waitlist':action.href
    if(current===k.id){
      open.onclick=e=>{e.preventDefault();modal.close()
        if(!document.getElementById('pick'))location.hash='product'
        else document.getElementById('pick').scrollIntoView({block:'center'})
      }
-     if(!preview&&document.getElementById('pick'))start.onclick=e=>{e.preventDefault();modal.close();location.hash='preorder'}
+     if(!preview&&!action.open&&document.getElementById('pick'))start.onclick=e=>{
+       e.preventDefault();modal.close();location.hash='notify'
+       document.getElementById('notify').scrollIntoView({block:'center'})
+     }
    }
    foot.append(open,start)
-   const terms=preview?'Coming soon · Not available to order':dollars(quote.subtotal+quote.delivery)+' with standard NZ delivery · Preview only'
+   const terms=preview?'Coming soon · Not available to order':dollars(quote.subtotal+quote.delivery)+' with standard NZ delivery · '+action.note
    info.append(foot,create('p','kf-terms',terms))
    const nav=create('div','kf-nav')
    button(nav,'up','Previous kit',()=>move(-1)).disabled=i===0
@@ -265,11 +271,11 @@ if(isGallery){
   if(name)opener.setAttribute('aria-label','Watch kits, starting with '+name+' · 7 seconds each')
 }
 opener.hidden=false
-opener.onclick=()=>openFeed(current)
+opener.onclick=()=>openFeed(firstKit)
 document.addEventListener('watch-garden',event=>openFeed(event.detail))
 function openFeed(id){
  const idx=Math.max(0,kits.findIndex(k=>k.id===id))
- firstOrder=[...kits.slice(idx),...kits.slice(0,idx)]
+ firstOrder=opener.dataset.startKit && id===firstKit ? [kits[idx],...kits.filter(k=>k!==kits[idx])] : [...kits.slice(idx),...kits.slice(0,idx)]
  document.documentElement.classList.add('kf-open')
  modal.showModal();render(false);find('.kf-close').focus({preventScroll:true});showCue()
 }
@@ -277,8 +283,8 @@ function openFeed(id){
 
 // One short, silent establishing shot. Keep the still until a frame is ready.
 // A watch link or an order deep link never needs a second video download.
-const hero=document.querySelector('.photo #hero')
-const landing=kits.find(k=>k.id===current)
+const hero=document.querySelector('.photo #hero, .feature-shot #hero')
+const landing=kits.find(k=>k.id===firstKit)
 if(hero && landing?.shopPage && !location.hash && !motion.matches && !navigator.connection?.saveData &&
    !['2g','slow-2g'].includes(navigator.connection?.effectiveType) && !(navigator.connection?.downlink<.85)){
  const clip=create('video','garden-intro')
