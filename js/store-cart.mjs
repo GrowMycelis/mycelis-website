@@ -1,13 +1,23 @@
-import {varieties as crops} from './modular-catalog.mjs?v=15';
-import {quoteStore,catalogue} from './store-quote.mjs?v=trio2';
+import {quoteStore,catalogue} from './store-quote.mjs?v=studioOnly1';
 const key='mycelis-store-cart-v1';
-const empty=()=>({items:{},gardens:[]});
+const empty=()=>({items:{}});
 export function cart(){
   const saved=localStorage.getItem(key);
   if(!saved)return empty();
   const value=JSON.parse(saved);
-  let changed=false;
-  // Earlier carts could contain multiple tray colours. Keep quantities and crops.
+  // Discard retired planner fields before validation, even for malformed old
+  // layouts. Keep a local recovery copy, never turn designs into paid items.
+  const removedPlanner=Object.hasOwn(value,'gardens')||Object.hasOwn(value,'owned');
+  if(removedPlanner){
+    if((value.gardens?.length||value.owned)&&!localStorage.getItem(key+'-before-studio')){
+      try{localStorage.setItem(key+'-before-studio',saved);}catch{}
+    }
+    delete value.gardens;
+    delete value.owned;
+    value.items??={};
+  }
+  let changed=removedPlanner;
+  // Earlier carts could contain multiple tray colours. Keep quantities.
   for(const id of Object.keys(value.items||{})){
     if(/^shelf-2-(?:0[.]){1,4}1(?:[.]0){0,3}-/.test(id)){
       const next='shelf-2-1.0.0.0.0-'+id.split('-').at(-1);
@@ -40,30 +50,22 @@ export function cart(){
     delete value.items[id];
     revised=true;
   }
-  for(const layout of value.gardens||[])for(const [,tray] of layout.trays||[]){
-    if(tray.finish!=="chalk"){tray.finish="chalk";changed=true;}
-    if(tray.crop&&!crops.includes(tray.crop)){tray.crop='';revised=true;}
-  }
   if(revised){
     changed=true;
     sessionStorage.setItem('mycelis-mats-changed','1');
-    if(!Object.keys(value.items).length&&!value.gardens?.length)delete value.rural;
+    if(!Object.keys(value.items).length)delete value.rural;
   }
-  if(changed&&!localStorage.getItem(key+'-before-r44'))localStorage.setItem(key+'-before-r44',saved);
-  if(value.owned||value.skipSprayers){
-    const {required,sprayers}=quoteStore({...value,owned:{},skipSprayers:0});
-    for(const [id,count] of Object.entries(value.owned||{})){
-      if(!required[id]){delete value.owned[id];changed=true;}
-      else if(count>required[id]){value.owned[id]=required[id];changed=true;}
-    }
+  if(changed&&!removedPlanner&&!localStorage.getItem(key+'-before-r44'))localStorage.setItem(key+'-before-r44',saved);
+  if(value.skipSprayers){
+    const {sprayers}=quoteStore({...value,skipSprayers:0});
     if(value.skipSprayers>sprayers.kits){value.skipSprayers=sprayers.kits;changed=true;}
   }
-  if(!Object.keys(value.items||{}).length&&!value.gardens?.length)delete value.rural;
+  if(!Object.keys(value.items||{}).length)delete value.rural;
   quoteStore(value);if(changed)localStorage.setItem(key,JSON.stringify(value));
   return value;
 }
 export function change(update){
-  const value=cart(), units=c=>Object.values(c.items||{}).reduce((sum,n)=>sum+n,0),before=units(value),designs=value.gardens.length;
+  const value=cart(), units=c=>Object.values(c.items||{}).reduce((sum,n)=>sum+n,0),before=units(value);
   const previous={...value.items};
   update(value);
   for(const [id,n] of Object.entries(value.items)){
@@ -74,7 +76,7 @@ export function change(update){
     if(kits)value.skipSprayers=Math.min(value.skipSprayers,kits);
     else delete value.skipSprayers;
   }
-  if(!units(value)&&!value.gardens.length)delete value.rural;
+  if(!units(value))delete value.rural;
   quoteStore(value);localStorage.setItem(key,JSON.stringify(value));
   if(typeof window!=='undefined'){
     const added=units(value)>before?Object.entries(value.items)
@@ -82,13 +84,7 @@ export function change(update){
     window.dispatchEvent(new CustomEvent('mycelis:cart-changed',{detail:{added}}));
   }
   if(typeof window!=='undefined' && units(value)>before)window.dispatchEvent(new CustomEvent('mycelis:discovery',{detail:{event:'add_to_cart',quantity:units(value)-before}}));
-  if(typeof window!=='undefined' && value.gardens.length>designs)window.dispatchEvent(new CustomEvent('mycelis:discovery',{detail:{event:'design_review'}}));
 }
 export function add(id,n=1){
   change(c=>{c.items[id]=(c.items[id]||0)+n;});
-}
-export function addGarden(layout){
-  change(c=>c.gardens.push(layout));
-  try{sessionStorage.setItem('mycelis-design-added',String(Date.now()));}catch{}
-  location.assign('storefront.html#cart');
 }

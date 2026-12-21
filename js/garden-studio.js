@@ -35,7 +35,7 @@ root.innerHTML=mini?`<section class="studio" aria-label="Try the garden builder"
 <div class="studio-actions"><button data-mode="full">＋ Add</button><button data-mode="remove">− Remove</button><button data-turn>Reset view</button><button data-undo>↶ Undo</button></div></div>
 <div class="studio-scene"><div class="studio-row"></div></div>
 <div class="studio-tip"><strong role="status"></strong><span></span></div></section>
-<div class="studio-foot"><span><a href="builder.html?editor=trays#builder">Open separate tray planner →</a></span><a href="storefront.html#kits">Explore kits →</a></div>`;
+<div class="studio-foot"><small>Design preview only. <a href="assets/virelis/varieties/credits.html">Plant photo credits</a></small><a href="storefront.html#kits">Explore kits →</a></div>`;
 if(root.hasAttribute('data-field-studio'))root.querySelector('.bench-heading')?.remove();
 const studio=root.querySelector('.studio');
 const classic=document.createElement('div');
@@ -248,14 +248,12 @@ function showClassic(active){
  if(active){
   if(!started){
    started=true;
-   import('./bench-builder.js?v=parts140').catch(error=>{
+   import('./bench-builder.js?v=studioOnly1').catch(error=>{
     console.error(error);showClassic(false);
    });
   }
   else classic.dispatchEvent(new Event('studio-refresh'));
  }else{
-  const editor=root.querySelector('.studio-foot a');
-  if(editor){editor.href='builder.html?editor=trays#builder';editor.textContent='Open separate tray planner →'}
   draw();
  }
 }

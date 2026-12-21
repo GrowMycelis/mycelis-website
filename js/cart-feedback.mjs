@@ -1,5 +1,5 @@
-import {cart} from './store-cart.mjs?v=direct1';
-import {catalogue,quoteStore} from './store-quote.mjs?v=direct1';
+import {cart} from './store-cart.mjs?v=studioOnly1';
+import {catalogue,quoteStore} from './store-quote.mjs?v=studioOnly1';
 import {packPolicy,dollars} from './pack-pricing.mjs';
 
 const icon=document.querySelector('.header-cart');
@@ -111,8 +111,3 @@ window.addEventListener('mycelis:cart-changed',({detail})=>{
   }else show(n+' × '+p.name+(p.variant?' · '+p.variant:''));
 });
 window.addEventListener('pagehide',()=>{clearTimeout(timer);flash.classList.remove('shown');});
-try{
-  const saved=Number(sessionStorage.getItem('mycelis-design-added'));
-  sessionStorage.removeItem('mycelis-design-added');
-  if(location.hash==='#cart'&&Date.now()-saved<15000)show('Custom garden · review parts','Design saved');
-}catch{}

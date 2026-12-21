@@ -68,12 +68,12 @@ window.addEventListener('resize', schedule);
 window.addEventListener('pageshow', schedule);
 schedule();
 
-// Share the shop's working editor and saved layouts. Skip its 3D assets until needed.
+// Load the shared garden studio only when it approaches the viewport.
 const stage = document.querySelector('[data-field-studio]');
 async function loadEditor() {
   const fallback = stage.firstElementChild;
   try {
-    await import('./garden-studio.js?v=parts140');
+    await import('./garden-studio.js?v=studioOnly1');
     schedule();
   } catch {
     stage.replaceChildren(fallback);

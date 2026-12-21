@@ -1,11 +1,10 @@
 import {comingSoon} from './release-status.mjs';
 import {expansionPacks} from './expansion-packs.mjs?v=pair128';
-import {designComponents} from './garden-components.mjs?v=r46';
 import {products,partIds as coloured} from './store-products.mjs?v=trio2';
 import {currentParts} from './current-parts.mjs?v=r46';
 const currentByName=new Map(currentParts.map(p=>[p.name,p.id]));
 import {packPolicy,packQuote} from './pack-pricing.mjs?v=starter29';
-import {validate,finishes} from './modular-catalog.mjs?v=15';
+import {finishes} from './modular-catalog.mjs?v=15';
 
 import {bundles,tax,commerce} from './retail.mjs?v=direct1';
 export function bundleSku(index,items){
@@ -44,28 +43,13 @@ for(const p of currentParts.filter(p=>p.fixedFinish)){
 export const stockKey=id=>id.endsWith('::chalk')?id.slice(0,-7):id;
 const record=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 export function quoteStore(input){
-  if(!record(input)||Object.keys(input).some(k=>!['items','gardens','gifts','owned','rural','skipSprayers'].includes(k)))throw Error('Unexpected cart fields');
+  if(!record(input)||Object.keys(input).some(k=>!['items','gifts','rural','skipSprayers'].includes(k)))throw Error('Unexpected cart fields');
   const {rural=false}=input;
   if(typeof rural!=='boolean')throw Error('Invalid delivery option');
   const ruralAmount=rural?commerce.ruralSurcharge:0;
-  const {items={},gardens=[],gifts={},owned={}}=input;
-  if(!record(items)||!record(gifts)||Object.keys(gifts).length||!record(owned))throw Error('Invalid selections');
-  if(!Array.isArray(gardens)||gardens.length>20)throw Error('Invalid garden count');
-  const designs=gardens.map(validate);
-  if(designs.some(d=>!d.trays.length))throw Error('Place a tray before adding a garden');
-  const required={};
-  for(const layout of designs)for(const [id,n] of Object.entries(designComponents(layout)))required[id]=(required[id]||0)+n;
-  let unknownBase=false;
-  for(const d of designs){
-    const size=[d.columns,d.rows].sort((a,b)=>b-a).join('x');
-    const tiles={'1x1':['part-b11'],'2x1':['part-b01','part-b02']}[size];
-    if(tiles)for(const tile of tiles)required[tile]=(required[tile]||0)+1;
-    else unknownBase=true;
-  }
-  for(const [id,n] of Object.entries(owned)){
-    if(!Object.hasOwn(required,id)||!Number.isSafeInteger(n)||n<0||n>required[id])throw Error('Invalid owned quantity');
-  }
-  let subtotal=0,packs=0,pending=designs.length>0,hardware=designs.some(g=>g.trays.length);
+  const {items={},gifts={}}=input;
+  if(!record(items)||!record(gifts)||Object.keys(gifts).length)throw Error('Invalid selections');
+  let subtotal=0,packs=0,pending=false,hardware=false;
   const lines=[],held=[];
   for(const [id,n] of Object.entries(items)){
     const p=catalogue.get(id);
@@ -117,15 +101,6 @@ export function quoteStore(input){
       addStock(name==='Grid base'?'grid-base-'+variant.replaceAll(' × ','-x-'):name==='Small base connector'?'small-base-connector':bom[name]??name+'::'+variant,n*qty);
     }else addStock(p.fixedFinish?(p.base||id)+'::'+p.fixedFinish:id,n);
   }
-  const additional={};
-  function need(id,n){if(n)additional[id]=(additional[id]||0)+n;}
-  const trayId='removable-growing-tray';
-  let ownedTrays=owned[trayId]||0;
-  for(const layout of designs)for(const [,tray] of layout.trays){
-    if(ownedTrays){ownedTrays--;continue;}need(trayId+'::chalk',1);
-  }
-  for(const [id,n] of Object.entries(required))if(id!==trayId)need(id,n-(owned[id]||0));
-  for(const [id,n] of Object.entries(additional))addStock(id,n);
   for(const [id,n] of Object.entries(allocation)){
     const stock=catalogue.get(id)?.stock;
     if(Number.isSafeInteger(stock)&&n>stock)throw Error('Insufficient stock');
@@ -140,11 +115,9 @@ export function quoteStore(input){
     if(p.contents)for(const [part,variant,q] of p.contents)count(part,variant,n*q);
     else count(p.name,p.variant,n*(p.group==='Seed mats'?packPolicy.mats:1));
   }
-  for(const [id,n] of Object.entries(additional))count(catalogue.get(id).name,catalogue.get(id).variant||'Custom garden estimate',n);
   if(sprayers.included)count(catalogue.get('spray-bottle').name,'',sprayers.included);
-  const estimate=Object.entries(additional).reduce((sum,[id,n])=>sum+catalogue.get(id).price*n,0);
-  const refillsOnly=designs.length===0 && lines.length>0 && lines.every(line=>line.matCount>0);
+  const refillsOnly=lines.length>0 && lines.every(line=>line.matCount>0);
   const containsKit=lines.some(line=>catalogue.get(line.id)?.group==='Growing kits');
   const standardDelivery=containsKit?commerce.delivery:commerce.nonKitDelivery;
-  return {sprayers,unknownBase,held,rural,ruralAmount,refillsOnly,containsKit,standardDelivery,delivery:standardDelivery+ruralAmount,tax,additional,allocation,componentEstimate:estimate,required,packing:[...packing].map(([key,n])=>[...JSON.parse(key),n]),lines,designs,refill,subtotal:pending?null:subtotal,orderable:false};
+  return {sprayers,held,rural,ruralAmount,refillsOnly,containsKit,standardDelivery,delivery:standardDelivery+ruralAmount,tax,allocation,packing:[...packing].map(([key,n])=>[...JSON.parse(key),n]),lines,refill,subtotal:pending?null:subtotal,orderable:false};
 }

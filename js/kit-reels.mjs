@@ -2,7 +2,7 @@ import {kitAction} from './kit-opening.mjs?v=batch1'
 import {stories} from './garden-stories.mjs?v=stories1'
 import {loadVideo} from './video-quality.mjs?v=sharp2'
 import {gardenKits} from './garden-kits.mjs?v=trio2'
-import {catalogue,quoteStore} from './store-quote.mjs?v=trio2'
+import {catalogue,quoteStore} from './store-quote.mjs?v=studioOnly1'
 import {dollars} from './pack-pricing.mjs?v=starter29'
 import {signal} from './discovery-events.mjs'
 

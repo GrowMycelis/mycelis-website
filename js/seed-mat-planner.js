@@ -1,7 +1,7 @@
 import {packPolicy,packQuote,dollars} from './pack-pricing.mjs?v=2';
 import {createVarietyPhoto} from './variety-photo.js?v=20261208-greens';
 import {signal} from './discovery-events.mjs';
-import {change} from './store-cart.mjs?v=direct1';
+import {change} from './store-cart.mjs?v=studioOnly1';
 import {products} from './store-products.mjs?v=direct1';
 
 const planner=document.querySelector('.bundle-layout'), rows=[...planner.querySelectorAll('[data-name]')];

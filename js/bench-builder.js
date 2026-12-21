@@ -1,14 +1,12 @@
 import {orbit} from './garden-orbit.js?v=scroll1';
-import { solve as assemble, unsupported as missing, size as side, height } from './tray-structure.js?v=studio6';
+import { solve as assemble, unsupported as missing, size as side } from './tray-structure.js?v=studio6';
 import {kitRenderer} from './kit-mesh.js?v=parts140';
 import {frameModels,trayModels} from './garden-parts.js?v=parts140';
-import {addGarden} from './store-cart.mjs?v=direct1';
-import { sharedGarden } from './garden-store.mjs?v=15';
-import { revision,crops,finishes } from './modular-catalog.mjs?v=15';
+import { crops,finishes } from './modular-catalog.mjs?v=15';
 
-const embedded=document.querySelector('[data-classic]');
-const builder=embedded || document.querySelector('#builder');
-const levels=embedded?6:height;
+// Only the Trays tab of the shared studio hosts this preview.
+const builder=document.querySelector('[data-classic]');
+const levels=6;
 const solve=g=>assemble(g,levels), unsupported=g=>missing(g,levels);
 const find = selector => builder.querySelector(selector);
 const intro = builder.dataset.builder === 'intro';
@@ -25,13 +23,13 @@ const presets = {
   trays:[tile(1,1,0,''),tile(2,1,0,'')],
   playground:[tile(1,1,0,'broccoli'),tile(1,2,0,'radish-rambo'),tile(2,1,1,'cress-moss')]
 };
-const storage = embedded?'studio-classic-v1':'mycelis-baseplate-1';
+const storage = 'studio-classic-v1';
 const defaultSize=4;
 let columns=intro?3:defaultSize, rows=intro?3:defaultSize;
 const cropById = new Map(crops.map(c=>[c.slug,c]));
 function readGarden() {
   try {
-    const snapshot=JSON.parse(sessionStorage.getItem(storage)) || (embedded&&JSON.parse(sessionStorage.getItem('mycelis-baseplate-1')));
+    const snapshot=JSON.parse(sessionStorage.getItem(storage));
     const saved=snapshot?snapshot.trays:JSON.parse(sessionStorage.getItem('mycelis-playground-1'));
     const w=snapshot?snapshot.columns:defaultSize, h=snapshot?snapshot.rows:defaultSize;
     if([w,h].every(n=>Number.isInteger(n) && n>=1 && n<=side) && Array.isArray(saved) &&
@@ -48,14 +46,9 @@ function readGarden() {
   } catch { /* Storage is optional. */ }
   return new Map(presets.playground.map(([pos,t])=>[pos,intro?randomTray():t]));
 }
-const setup = new URLSearchParams(location.search).get('setup');
-let garden = setup && Object.hasOwn(presets,setup) ? new Map(presets[setup]) : readGarden();
-const shared=embedded?null:sharedGarden();
-if(shared){columns=shared.columns;rows=shared.rows;garden=new Map(shared.trays);}
+let garden=readGarden();
 for(const tray of garden.values())tray.finish='chalk';
-const view=Number(new URLSearchParams(location.search).get('view'));
-let elevation=0;
-let rotation=shared && Number.isFinite(view) && view>=0 && view<4 ? view : 0;
+let elevation=0,rotation=0;
 function restoreAngle(){
  try{
   const saved=JSON.parse(sessionStorage.getItem(storage));
@@ -63,8 +56,7 @@ function restoreAngle(){
   elevation=Number.isFinite(saved?.elevation)?saved.elevation:0;
  }catch{}
 }
-if(shared)elevation=Math.max(-.25,Math.min(.62,Number(new URLSearchParams(location.search).get('tilt'))||0));
-if(embedded)restoreAngle();
+restoreAngle();
 let tool='build', choosing=false, preview=null;
 let pendingTray=null;
 const lessonSpots=['0,2,0','0,1,0','2,2,0'];
@@ -107,7 +99,7 @@ function glideGuide(from,destination){
 }
 reducedGuideMotion.addEventListener('change',stopGuideFlight);
 window.addEventListener('resize',stopGuideFlight);
-function newTray(){return (intro||embedded)?(pendingTray ||= randomTray()):{crop:select.value,finish:'chalk'};}
+function newTray(){return (pendingTray ||= randomTray());}
 const quickUndo=find('[data-quick-undo]');
 let fadeTimer, hideTimer;
 function hideQuickUndo(){
@@ -199,7 +191,7 @@ const cameraTurn=orbit(world,rotation,elevation,finished=>{
   if(finished)refresh();else draw();
 },(yaw,tilt)=>{
   rotation=yaw;elevation=tilt;
-  if(embedded)save();
+  save();
 },e=>!e.target.closest('button')&&!drag);
 function depth(){return Math.sin(Math.asin(63/113)+cameraTurn.tilt)/(63/113)}
 function lift(){return Math.cos(Math.asin(63/113)+cameraTurn.tilt)/Math.cos(Math.asin(63/113))}
@@ -214,7 +206,7 @@ for(const b of builder.querySelectorAll('[data-tool]')) b.onclick=e=>{
   if(from)glideGuide(guideCentre(b),targets.querySelector('.demo-hand'));
 };
 function cancelPlacement(){
-  if(embedded)tool="build";
+  tool="build";
   const source=moveFrom;
   resetPlacement();refresh();
   (targets.querySelector('[data-pos="'+source+'"]') || find('[data-tool="build"]')).focus({preventScroll:true});
@@ -315,7 +307,7 @@ function validDrop(x,y,z,source){
 }
 function dropAt(x,y,z,source){
   if(!validDrop(x,y,z,source))return;
-  if(embedded)tool='build';
+  tool='build';
   const pos=key(x,y,z), tray=source?garden.get(source):newTray();
   remember();
   if(source)garden.delete(source);
@@ -874,56 +866,18 @@ function refresh(){
   const posts=[...assembly.parts.values()].filter(p=>p.type==='post').length;
   const collars=[...assembly.parts.values()].filter(p=>p.type==='collar').length;
   const guides=[...assembly.parts.values()].filter(p=>p.type==='rail' || p.type==='arm').length;
-  if(find('[data-structure]'))find('[data-structure]').textContent=(embedded?'\u00a0· ':'')+posts+' post sections'+(guides?' · '+guides+' side guides':'')+(collars?' · '+collars+' mid-post clips':'');
-  if(assembly.invalid.size)find('[data-hint]').textContent='This saved garden needs support. Add a frame beneath the unsupported trays or move them.';
+  if(find('[data-structure]'))find('[data-structure]').textContent=posts+' post sections'+(guides?' · '+guides+' side guides':'')+(collars?' · '+collars+' mid-post clips':'');
   updateCropPhoto();updatePlanting();
 
-  if(embedded){
-    find('[data-hint]').textContent=tool==='remove'?'Tap a tray to remove it. Shared supports stay in place.':'Tap + to add a tray. Drag sideways to turn the garden.';
-    const editor=!builder.hidden && document.querySelector('.studio-foot a');
-    if(editor){
-      const fits=[...garden.keys()].every(k=>+k.split(',')[2]<height);
-      editor.textContent=fits?'Choose plants & see price →':'Open separate tray editor';
-      editor.href='builder.html?editor=trays#builder';
-      if(fits && garden.size){
-        const url=new URL('builder.html',location.href);
-        url.searchParams.set('garden',btoa(JSON.stringify({version:1,revision,columns,rows,frame:'minimal',trays:[...garden]})));
-        url.searchParams.set('view',String(rotation));url.searchParams.set('tilt',String(elevation));editor.href=url.href;
-      }
-    }
-  }
-  const continuation=find('[data-continue]');
-  if(continuation){
-    const url=new URL('builder.html',location.href);
-    url.searchParams.set('garden',btoa(JSON.stringify({version:1,revision,columns,rows,frame:shared?.frame || 'minimal',trays:[...garden]})));
-    url.searchParams.set('view',String(rotation));url.searchParams.set('tilt',String(elevation));
-    continuation.href=url.href;
-  }
-
+  find('[data-hint]').textContent=tool==='remove'?'Tap a tray to remove it. Shared supports stay in place.':'Tap + to add a tray. Drag sideways to turn the garden.';
+  if(assembly.invalid.size)find('[data-hint]').textContent='This layout needs support. Move the unsupported trays or add a tray below them.';
   draw();
-}
-if(setup && Object.hasOwn(presets,setup)){
-  save();
-  const url=new URL(location.href);
-  url.searchParams.delete('setup');
-  history.replaceState(history.state,'',url);
 }
 find('.playground').hidden=false;
 refresh(); new ResizeObserver(draw).observe(world);
-if(intro)save();
-if(embedded){
-  builder.addEventListener('studio-refresh',()=>{resetPlacement();tool='build';refresh();});
-  window.addEventListener('pageshow',e=>{
-    if(!e.persisted)return;
-    garden=readGarden();restoreAngle();cameraTurn.reset(rotation,elevation);previous.length=next.length=0;
-    resetPlacement();tool='build';refresh();
-  });
-}
-find('[data-review]')?.addEventListener('click',()=>{carried=null;carryMotion=null;draw();},true);
-find('[data-review]')?.addEventListener('click',()=>{if(!garden.size){find('[data-hint]').textContent='Place a tray to take your garden to the storefront.';return;}try{addGarden({version:1,revision,columns,rows,frame:shared?.frame || 'minimal',trays:[...garden]});}catch{find('[data-hint]').textContent='Could not save this garden. Check browser storage or remove a saved garden.';}});
-if(shared){
-  if(!intro && new URLSearchParams(location.search).has('view'))find('[data-editor-intro]').textContent='Choose Plant, then tap a tray to pick what grows there.';
-  save();
-  try{sessionStorage.setItem('mycelis-frame-mode',shared.frame);}catch{}
-  const url=new URL(location.href);url.searchParams.delete('garden');url.searchParams.delete('review');history.replaceState(history.state,'',url);
-}else if(shared===false)find('[data-hint]').textContent='This shared design could not be loaded. Your current garden is shown.';
+builder.addEventListener('studio-refresh',()=>{resetPlacement();tool='build';refresh();});
+window.addEventListener('pageshow',e=>{
+  if(!e.persisted)return;
+  garden=readGarden();restoreAngle();cameraTurn.reset(rotation,elevation);previous.length=next.length=0;
+  resetPlacement();tool='build';refresh();
+});

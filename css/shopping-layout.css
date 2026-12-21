@@ -24,8 +24,6 @@
 #bundle.direct-pick .field-cards{display:block;max-width:32rem;margin:auto}
 #bundle.direct-pick .all-varieties{display:block;width:100%;max-width:32rem;text-align:left;padding:.7rem 0;background:none;border:0;color:#294936;cursor:pointer;margin:auto;font:inherit}
 #bundle.direct-pick article .mat-buy{margin-top:.8rem}
-.studio-foot span a,#builder button[data-review]{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:.7rem 1rem;background:#294936;color:white;border-radius:.5rem;font-size:1rem;text-decoration:none;font-weight:650}
-.studio-foot span a:hover,#builder button[data-review]:hover{background:#41644b}
 @media(max-width:839px){
  .shop #product:not([hidden]),.shop #product>div,.shop #product .kit-layouts{gap:.65rem}
  .shop #product .kit-layouts:has(>img[hidden])>p{display:none}
@@ -38,7 +36,6 @@
  .shop .departments:not([hidden]){justify-content:space-between;font-size:clamp(.8rem,3.7vw,1rem);gap:0}
  #parts .part-inputs :is(input,select){padding:0 .35rem;font-size:1rem}
  #parts .part-status{gap:.5rem}
- .studio-foot span,.studio-foot span a{width:100%;box-sizing:border-box}
 }
 .mat-progress .harvest-steps span{display:grid;gap:.15rem;align-content:center}
 .mat-progress .harvest-steps{margin:0}
