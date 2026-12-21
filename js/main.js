@@ -39,30 +39,36 @@ if (menuButton && menu) {
 // Submission, validation and confirmation remain entirely with EmailOctopus.
 const waitlistEmbed = document.querySelector(".waitlist-embed");
 if (waitlistEmbed) {
-  let labelObserver;
+  // The provider mounts the optional picker separately from the submit input.
+  function labelInterest() {
+    const interest = waitlistEmbed.querySelector('[role="combobox"]');
+    if (!interest) return;
+    const name = 'Signup interest (optional)';
+    if (interest.getAttribute('aria-label') !== name) interest.setAttribute('aria-label', name);
+    const toggle = interest.querySelector('button, [role="button"]');
+    const action = interest.getAttribute('aria-expanded') === 'true' ? 'Hide signup choices' : 'Show signup choices';
+    if (toggle && toggle.getAttribute('aria-label') !== action) toggle.setAttribute('aria-label', action);
+  }
+  const pickerObserver = new MutationObserver(labelInterest);
+  pickerObserver.observe(waitlistEmbed, {
+    childList: true, subtree: true, attributes: true, attributeFilter: ['aria-expanded', 'aria-label']
+  });
+  labelInterest();
   const setWaitlistLabel = () => {
-    const submit = waitlistEmbed.querySelector('input[type="submit"], button[type="submit"]');
-    if (!submit) return false;
     // The page supplies its own introduction above the provider form.
     for (const block of waitlistEmbed.querySelectorAll('.text-block.fr-inner')) {
       if (block.textContent.includes('Be first to hear about launch dates')) block.remove();
     }
-    const interest = waitlistEmbed.querySelector('[role="combobox"]');
-    if (interest) {
-      interest.setAttribute('aria-label', 'Signup interest (optional)');
-      const toggle = interest.querySelector('button');
-      if (toggle && !toggle.hasAttribute('aria-label')) toggle.setAttribute('aria-label', 'Show signup choices');
-    }
-    labelObserver?.disconnect();
+    const submit = waitlistEmbed.querySelector('input[type="submit"], button[type="submit"]');
+    if (!submit) return;
+    labelObserver.disconnect();
     const label = document.querySelector("#launch-form") ? "Subscribe to updates" : "Join the Waitlist";
     if (submit.tagName === "INPUT") submit.value = label;
     else submit.textContent = label;
-    return true;
   };
-  if (!setWaitlistLabel()) {
-    labelObserver = new MutationObserver(setWaitlistLabel);
-    labelObserver.observe(waitlistEmbed, { childList: true, subtree: true });
-  }
+  const labelObserver = new MutationObserver(setWaitlistLabel);
+  labelObserver.observe(waitlistEmbed, { childList: true, subtree: true });
+  setWaitlistLabel();
 }
 
 const finePointerMotion = window.matchMedia(
