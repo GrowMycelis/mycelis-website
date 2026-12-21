@@ -1,6 +1,6 @@
 import {stories} from './garden-stories.mjs?v=stories1'
 import {comingSoon} from './release-status.mjs';
-import {gardenKits} from './garden-kits.mjs?v=spire1';
+import {gardenKits} from './garden-kits.mjs?v=trio2';
 import {dollars as money} from './pack-pricing.mjs?v=starter29';
 document.querySelector('[data-start-price]').textContent='Garden kits from '+money(Math.min(...gardenKits.filter(item=>!comingSoon(item)).map(kit=>kit.price)))+'.';
 const picks=document.querySelector('#garden-picks');

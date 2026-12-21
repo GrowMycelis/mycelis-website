@@ -1,6 +1,6 @@
 import {kitAction} from './kit-opening.mjs?v=batch1'
-import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=pair128'
-import {cart,change} from './store-cart.mjs?v=pair128'
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=trio2'
+import {cart,change} from './store-cart.mjs?v=trio2'
 import {dollars,packPolicy} from './pack-pricing.mjs?v=starter29'
 import {crops} from './modular-catalog.mjs?v=15'
 import {illustratedContents} from './kit-box.mjs?v=pair128'
@@ -107,7 +107,7 @@ function extra(id,label,src,expansion=false){
  refresh()
  el(expansion?'expansion':'extra-crops').append(btn)
 }
-for(const [code,label] of [['ko','Kohlrabi'],['pa','Pak choi'],['am','Amaranth']]){
+for(const [code,label] of [['ra','Radish'],['pa','Pak choi'],['am','Amaranth']]){
  const id=varieties[code],plant=crops.find(c=>c.name===catalogue.get(id)?.variant)
  if(plant)extra(id,label,'assets/virelis/varieties/greens/'+plant.slug+'.webp')
 }

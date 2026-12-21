@@ -5,9 +5,9 @@ import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
 
 import {partsBrowser,partFit} from './parts-browser.mjs?v=pair128';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
-import {products} from './store-products.mjs?v=spire1';
-import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=pair128';
-import {add,cart,change} from './store-cart.mjs?v=pair128';
+import {products} from './store-products.mjs?v=trio2';
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=trio2';
+import {add,cart,change} from './store-cart.mjs?v=trio2';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=starter29';
 import {commerce} from './retail.mjs?v=direct1';
@@ -160,7 +160,7 @@ function productControls(p,detail,display){
       panel.append(a)
       return panel
     }
-    panel.append(node('p',p.mats/3+' of each · Radish Rambo, Broccoli for Micros and Moss Curled Cress.'));
+    panel.append(node('p',p.mats/3+' of each · Purple Kohlrabi, Broccoli for Micros and Moss Curled Cress.'));
     if(p.curated&&p.shopPage){
       const action=kitAction(p)
       const a=link(action.label,action.href)
@@ -236,7 +236,7 @@ function productPage(p){
     const status=p.comingSoon?'3D design preview · No dispatch date yet':kitAction(p).note+' · 3D preview';
     facts.append(node('small',status),node('strong','Approx. '+size+' cm'),
       node('p','Model width × depth × height. The footprint is '+scale+'. Allow room for growth.'),
-      node('p','Allow '+minutes+' minutes a day. Radish can be ready in about 7–10 days.'),
+      node('p','Allow '+minutes+' minutes a day. Kohlrabi and broccoli can be ready in about 10–14 days.'),
       link('See harvest times and grow with your own seeds ↓','#grow-again'),
       node('small','Mycelis Limited · Christchurch, New Zealand'));
     facts.querySelector('a').onclick=event=>{
@@ -476,8 +476,9 @@ function renderCart(){
       extras.append(card);
     };
     if(!bill.refill.packs){
-      const included=new Set(ordered.flatMap(p=>p.curated?['br','ra','cr']:[]));
-      const seeds=Object.entries(varieties).sort(([a],[b])=>Number(included.has(a))-Number(included.has(b))).map(([,id])=>catalogue.get(id));
+      const included=new Set(ordered.filter(p=>p.curated).flatMap(p=>
+        p.contents.filter(([part])=>part==='Seed mat').map(([,variety])=>variety)));
+      const seeds=Object.values(varieties).map(id=>catalogue.get(id)).sort((a,b)=>Number(included.has(a.variant))-Number(included.has(b.variant)));
       offer('Your next harvest',seeds,()=>garden?'One extra pack of three, separate from your included mats.':'One pack of three seed mats for your trays.');
     }
     if(garden&&!extra){
