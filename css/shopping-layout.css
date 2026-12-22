@@ -91,6 +91,12 @@
 #parts #accessories .product-controls{margin-top:auto}
 #parts #accessories .item-preview{height:10rem;width:100%;background:#edf0e4;border-radius:.75rem}
 #parts #accessories .item-preview img{object-fit:contain}
+@media(min-width:760px){
+ #parts #accessories article:only-child{display:grid;grid-template-columns:minmax(14rem,30%) minmax(0,1fr);column-gap:1.5rem;row-gap:.4rem;align-items:center}
+ #parts #accessories article:only-child .item-preview{grid-row:1 / 4;margin:0;height:100%;min-height:10rem}
+ #parts #accessories article:only-child h3{margin:0}
+ #parts #accessories article:only-child .product-controls{max-width:24rem;width:100%;margin:0}
+}
 #parts .pack-fit{margin-bottom:1.3rem}
 #parts .expansions article>img{height:clamp(9rem,13vw,13rem)}
 @media(min-width:1050px){

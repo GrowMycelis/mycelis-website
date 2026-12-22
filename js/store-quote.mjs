@@ -1,12 +1,12 @@
 import {comingSoon} from './release-status.mjs';
 import {expansionPacks} from './expansion-packs.mjs?v=pair128';
-import {products,partIds as coloured} from './store-products.mjs?v=garden147';
+import {products,partIds as coloured} from './store-products.mjs?v=accessory1';
 import {currentParts,lanternTrim} from './current-parts.mjs?v=lantern144';
 const currentByName=new Map([...currentParts,...lanternTrim].map(p=>[p.name,p.id]));
 import {packPolicy,packQuote} from './pack-pricing.mjs?v=starter29';
 import {finishes} from './modular-catalog.mjs?v=15';
 
-import {bundles,tax,commerce} from './retail.mjs?v=direct1';
+import {bundles,tax,commerce} from './retail.mjs?v=accessory1';
 export function bundleSku(index,items){
  const groups=bundles[index][2];
  return 'shelf-'+index+'-'+Object.keys(groups).map(base=>finishes.map(f=>items[base+'::'+f]||0).join('.')).join('-');
@@ -60,7 +60,7 @@ export function quoteStore(input){
     if(refill)packs+=n;
     else if(unit!==null)subtotal+=unit*n;
     else pending=true;
-    if(['Parts','Bases','Growing kits','Replacement parts','Expansion parts'].includes(p.group)||p.name==='Variety tag'){
+    if(['Parts','Bases','Growing kits','Replacement parts','Expansion parts'].includes(p.group)){
       hardware=true;
     }
     const line={id,n,unit,name:[p.name,p.variant].filter(Boolean).join(' · '),total:unit===null?null:n*unit};

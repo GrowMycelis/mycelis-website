@@ -3,17 +3,17 @@ import {stories} from './garden-stories.mjs?v=garden147'
 import {illustratedContents,partImage} from './kit-box.mjs?v=lantern144';
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
 
-import {partsBrowser,partFit} from './parts-browser.mjs?v=garden147';
+import {partsBrowser,partFit} from './parts-browser.mjs?v=accessory1';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
-import {products} from './store-products.mjs?v=garden147';
-import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=garden147';
-import {add,cart,change} from './store-cart.mjs?v=garden147';
+import {products} from './store-products.mjs?v=accessory1';
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=accessory1';
+import {add,cart,change} from './store-cart.mjs?v=accessory1';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=starter29';
-import {commerce} from './retail.mjs?v=direct1';
+import {commerce} from './retail.mjs?v=accessory1';
 
 
-import {mixControls,coloured} from './mix-controls.mjs?v=garden147';
+import {mixControls,coloured} from './mix-controls.mjs?v=accessory1';
 import {expansionPacks} from './expansion-packs.mjs?v=pair128';
 const find=s=>document.querySelector(s);
 const node=(tag,text)=>Object.assign(document.createElement(tag),text==null?{}:{textContent:text});
@@ -46,14 +46,13 @@ function partIcon(id){
     bottle:'M25 8h12v7H25z M28 15v8l-8 8v22h24V31l-9-8v-8',
     rod:'M18 47l26-35 5 4-26 35z',
     rail:'M8 37l41-16 6 5-41 16z M15 40v5l39-16v-4',
-    tag:'M18 14h28v19H34l-3 19-3-19H18z M24 23h16',
     connector:'M12 40q22 1 27-24l10 2q-7 32-37 32z',
     base:'M6 35l28-17 24 12-29 19z M17 40l28-17 M19 27l25 13',
     holder:'M7 32l25-15 25 12-24 17z M17 32l15-9 15 7-15 10z',
     tray:'M6 29l24-13 27 12-25 16z M6 29l5 13 21 10 21-14 4-10 M32 44v8',
     garden:'M5 36l17-9 17 8-17 10z M29 20l14-8 16 7-16 10z M33 23v11 M53 23v17 M43 29v15'
   };
-  const kind=id==='cart'?'cart':id==='spray-bottle'?'spray':id.includes('bottle')?'bottle':id.includes('rod')?'rod':id.includes('rail')?'rail':id.includes('tag')?'tag':id.includes('connector')?'connector':id.includes('holder')?'holder':id.includes('tray')?'tray':id==='garden'?'garden':'base';
+  const kind=id==='cart'?'cart':id==='spray-bottle'?'spray':id.includes('bottle')?'bottle':id.includes('rod')?'rod':id.includes('rail')?'rail':id.includes('connector')?'connector':id.includes('holder')?'holder':id.includes('tray')?'tray':id==='garden'?'garden':'base';
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
   svg.setAttribute('viewBox','0 0 64 64');svg.setAttribute('aria-hidden','true');svg.classList.add('part-icon');
   const path=document.createElementNS(svg.namespaceURI,'path');path.setAttribute('d',shapes[kind]);svg.append(path);return svg;
@@ -81,12 +80,6 @@ const cadParts=new Set([
   "treehouse-base-panel-right-wing",
   "treehouse-base-panel-tail-extension",
   "universal-support-rod",
-  "variety-tag-amaranth-garnet-red",
-  "variety-tag-broccoli-for-micros",
-  "variety-tag-dark-dragon-pak-choi",
-  "variety-tag-moss-curled-cress",
-  "variety-tag-purple-kohlrabi",
-  "variety-tag-radish-rambo",
 ]);
 function photo(p){
   if(p.id==='spray-bottle')return Object.assign(node('img'),{src:'assets/accessories/trigger-120.webp',alt:'Illustration of a clear 120 ml bottle with a mini trigger',loading:'lazy'});
@@ -146,8 +139,8 @@ function productControls(p,detail,display){
     return panel;
   }
   if(p.held){panel.append(node('p',dollars(p.price)+' · Currently unavailable'));return panel;}
-  if(coloured.includes(p.base||p.id)||p.name==='Variety tag'){
-    panel.append(node('p',dollars(p.price)+' each'),mixControls(p.name==='Variety tag'?{labels:p.id}:{[p.base||p.id]:1},addedMix,null,display.update,p.id));return panel;
+  if(coloured.includes(p.base||p.id)){
+    panel.append(node('p',dollars(p.price)+' each'),mixControls({[p.base||p.id]:1},addedMix,null,display.update,p.id));return panel;
   }
   if(p.group==='Growing kits'){
     panel.append(node('p',dollars(p.price)+' per kit'));
@@ -270,7 +263,7 @@ function productPage(p){
 function shopTile(product){
   const tile=node('article');
   const title=node('h3');
-  title.append(link(product.name==='Variety tag'?'Variety labels':product.group==='Seed mats'?product.variant:name(product),url(product)));
+  title.append(link(product.group==='Seed mats'?product.variant:name(product),url(product)));
   const display=createItemPreview(photo,catalogue,product);
   if(product.group==='Growing kits'){
     const view=link('',url(product));
@@ -304,10 +297,10 @@ function renderCart(){
     sessionStorage.removeItem('mycelis-kit-resized');
   }
   if(sessionStorage.getItem('mycelis-mats-changed')){
-    notice('Some saved varieties are unavailable. We removed those mats and labels. Please review your kit choices before checkout.');
+    notice('Some saved seed mats are no longer available. Please review your selections.');
     sessionStorage.removeItem('mycelis-mats-changed');
   }
-  if(sessionStorage.getItem('mycelis-retired-set')){notice('A discontinued item was removed. Your other selections are still in your cart.');sessionStorage.removeItem('mycelis-retired-set');}
+  if(sessionStorage.getItem('mycelis-retired-set')){notice(Object.keys(c.items).length?'Discontinued items were removed. Your other selections are still in your cart.':'The items you saved are no longer available.');sessionStorage.removeItem('mycelis-retired-set');}
   const q=quoteStore(c);
   const order={items:c.items||{},rural:q.rural};
   if(q.sprayers.skipped)order.skipSprayers=q.sprayers.skipped;
@@ -392,7 +385,7 @@ function renderCart(){
   const ordered=q.lines.map(line=>catalogue.get(line.id));
   const garden=ordered.some(p=>p.group==='Growing kits'&&!p.held);
   const extra=ordered.some(p=>p.heights);
-  const repair=ordered.some(p=>p.model||p.name==='Variety tag')&&!garden&&!extra;
+  const repair=ordered.some(p=>p.model)&&!garden&&!extra;
   if((garden||extra||repair)&&q.subtotal!==null){
     const extras=node('section');extras.className='garden-extras';
     const offer=(title,choices,copy)=>{
@@ -545,8 +538,7 @@ if(find('.shop')){
   }
   packGrid.className='purchase-grid pack-options';expansion.append(packGrid);
   const enterParts=partsBrowser({section:find('#individual-parts'),shopTile,node,button,packs:expansion});
-  const labels=products.filter(p=>p.name==='Variety tag');
-  department('accessories',products.filter(p=>p.group==='Accessories'&&(p.name!=='Variety tag'||p===labels[0])));
+  department('accessories',products.filter(p=>p.group==='Accessories'));
   const departments=find('.departments');
   const aisles=[...departments.querySelectorAll('a')].map(a=>document.querySelector(a.hash));
   const library=find('#parts'),header=find('.site-header');
@@ -580,7 +572,14 @@ if(find('.shop')){
     const a=e.target.closest('a');
     if(a&&a.hash===location.hash){e.preventDefault();visit(a.hash.slice(1));}
   });
-  const requestedId=new URL(location.href).searchParams.get('product');
+  const currentUrl=new URL(location.href);
+  if(currentUrl.searchParams.get('product')?.startsWith('variety-tag-')){
+    currentUrl.searchParams.delete('product');
+    if(!currentUrl.hash||currentUrl.hash==='#product')currentUrl.hash='accessories';
+    history.replaceState(history.state,'',currentUrl);
+    notice('This product has been discontinued.');
+  }
+  const requestedId=currentUrl.searchParams.get('product');
   const id=requestedId==='starter'?'half-landing':requestedId;
   const product=catalogue.get(id);
   if(product?.group==='Seed mats'&&location.hash==='#product')location.replace(url(product));

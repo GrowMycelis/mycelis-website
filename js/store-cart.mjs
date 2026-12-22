@@ -1,4 +1,4 @@
-import {quoteStore,catalogue} from './store-quote.mjs?v=garden147';
+import {quoteStore,catalogue} from './store-quote.mjs?v=accessory1';
 const key='mycelis-store-cart-v1';
 const empty=()=>({items:{}});
 export function cart(){
@@ -44,7 +44,7 @@ export function cart(){
       const base=id.split('~')[1];
       if(catalogue.get(base)?.group!=='Growing kits'){delete value.items[id];changed=true;sessionStorage.setItem('mycelis-retired-set','1');continue;}
       value.items[base]=(value.items[base]||0)+value.items[id];
-    }else if(!/^(microgreen-seed-mats|variety-tag)-/.test(id)){
+    }else if(!id.startsWith('microgreen-seed-mats-')){
       delete value.items[id];changed=true;sessionStorage.setItem('mycelis-retired-set','1');continue;
     }
     delete value.items[id];
