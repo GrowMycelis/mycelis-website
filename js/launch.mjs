@@ -1,6 +1,6 @@
 import {kitAction,rememberKit,preferredKit} from './kit-opening.mjs?v=batch1'
 import {comingSoon} from './release-status.mjs';
-import {gardenKits} from './garden-kits.mjs?v=mat146'
+import {gardenKits} from './garden-kits.mjs?v=garden147'
 
 const form = document.querySelector('#launch-form')
 const result = document.querySelector('#launch-result')

@@ -1,19 +1,19 @@
 import {kitAction} from './kit-opening.mjs?v=batch1'
-import {stories} from './garden-stories.mjs?v=lantern144'
+import {stories} from './garden-stories.mjs?v=garden147'
 import {illustratedContents,partImage} from './kit-box.mjs?v=lantern144';
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
 
-import {partsBrowser,partFit} from './parts-browser.mjs?v=mat146';
+import {partsBrowser,partFit} from './parts-browser.mjs?v=garden147';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
-import {products} from './store-products.mjs?v=mat146';
-import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=mat146';
-import {add,cart,change} from './store-cart.mjs?v=mat146';
+import {products} from './store-products.mjs?v=garden147';
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=garden147';
+import {add,cart,change} from './store-cart.mjs?v=garden147';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=starter29';
 import {commerce} from './retail.mjs?v=direct1';
 
 
-import {mixControls,coloured} from './mix-controls.mjs?v=mat146';
+import {mixControls,coloured} from './mix-controls.mjs?v=garden147';
 import {expansionPacks} from './expansion-packs.mjs?v=pair128';
 const find=s=>document.querySelector(s);
 const node=(tag,text)=>Object.assign(document.createElement(tag),text==null?{}:{textContent:text});
@@ -27,8 +27,8 @@ const planSizes={
   'corner-nook':['22 × 22 × 10','2–3','a square just wider than the short edge of A4 paper'],
   'lantern-district':['22 × 14 × 22','3–5','about the width of the short edge of A4 paper'],
   watermill:['56 × 19 × 19','4–6','a little smaller than two landscape A4 sheets side by side'],
-  citadel:['35 × 31 × 25','4–7','slightly deeper than the long edge of A4 paper'],
-  'alderwick-village':['57 × 55 × 33','5–10','about two lengths of A4 paper across']
+  citadel:['51 × 29 × 28','4–8','about as deep as the long edge of A4 paper'],
+  'alderwick-village':['57 × 55 × 39','5–10','about two lengths of A4 paper across, allowing height for the flower to open']
 };
 function soonLabel(){
   const status=node('span','Coming soon');
@@ -92,7 +92,7 @@ function photo(p){
   if(p.id==='spray-bottle')return Object.assign(node('img'),{src:'assets/accessories/trigger-120.webp',alt:'Illustration of a clear 120 ml bottle with a mini trigger',loading:'lazy'});
   if(p.group==='Growing kits'&&p.image){
     const frame=node('span');frame.className='kit-finish-picture';
-    const light=Object.assign(node('img'),{src:p.id==='watermill'?'assets/range44/watermill.webp?v=glint1':p.image,alt:p.imageCaption||p.name+' garden layout',loading:'lazy'});
+    const light=Object.assign(node('img'),{src:p.image,alt:p.imageCaption||p.name+' garden layout',loading:'lazy'});
     light.width=1200;light.height=900;
     frame.append(light);return frame;
   }
@@ -222,7 +222,7 @@ function productPage(p){
     hook.className='story-hook';close.className='story-close';
     copy.append(hook,node('p',story.body),close);
     const film=button('Watch '+p.name,()=>document.dispatchEvent(new CustomEvent('watch-garden',{detail:p.id})));
-    film.className='story-watch';film.setAttribute('aria-haspopup','dialog');
+    film.className='story-watch';film.dataset.time=['watermill','citadel','alderwick-village'].includes(p.id)?'10 sec':'7 sec';film.setAttribute('aria-haspopup','dialog');
     section.append(copy,film);
   }else section.append(node('p',p.description));
   if(p.model)section.append(node('small',partFit(p)));

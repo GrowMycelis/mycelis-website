@@ -225,7 +225,7 @@ body button[data-watch-kits] .kf-stills img:last-child{transform:rotate(8deg)}
 }
 #product button.story-watch{min-height:48px;border-radius:28px;padding:7px 15px 7px 8px;gap:9px;font-size:15px}
 #product button.story-watch::before{display:grid;place-items:center;flex:none;width:32px;height:32px;margin:0;color:#194632;background:#faf6e9;border-radius:50%}
-#product button.story-watch::after{content:"7 sec";font-weight:500;border-left:1px solid #ffffff6b;padding-left:9px;color:#e0ecda;font-size:12px;white-space:nowrap}
+#product button.story-watch::after{content:attr(data-time);font-weight:500;border-left:1px solid #ffffff6b;padding-left:9px;color:#e0ecda;font-size:12px;white-space:nowrap}
 body button[data-watch-kits]:focus-visible,#product button.story-watch:focus-visible{outline:3px solid #9f4821;outline-offset:4px}
 @media(hover:hover){
   body button[data-watch-kits]:hover,#product button.story-watch:hover{background:#103524;color:#fff}

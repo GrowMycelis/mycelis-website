@@ -19,19 +19,19 @@ export const stories = {
   },
   "watermill": {
     "hook": "A little escape, right in your kitchen.",
-    "body": "Six growing trays nestled around a charming watermill. Timber-style frames, a sky-blue roof and a winding little stream.",
+    "body": "Six trays step down towards the ends of the riverbank. Give the little blue wheel a spin and follow the dry stream under the bridge.",
     "close": "Because even the busiest mornings deserve a moment of calm.",
     "slug": "watermill"
   },
   "citadel": {
     "hook": "Your kitchen. Your kingdom.",
-    "body": "Seven growing trays. Stone-grey turrets. Arched gateways surrounding a courtyard of fresh greens. A little fortress to call your own.",
+    "body": "Eight trays behind stone-grey towers. Raise the drawbridge and watch the grille slide down over the entrance to your courtyard.",
     "close": "Because there’s still a little imagination in all of us.",
     "slug": "citadel"
   },
   "alderwick-village": {
     "hook": "Go on. Get the whole village.",
-    "body": "Ten growing trays. Winding staircases. Little bridges and soaring spires. Our most elaborate garden yet, crowned with a touch of purple.",
+    "body": "Ten growing trays. A winding staircase. Sun and moon arches. At the top of the village, six lilac petals open to reveal a tiny bee.",
     "close": "Because sometimes it’s worth treating yourself.",
     "slug": "alderwick-village"
   }

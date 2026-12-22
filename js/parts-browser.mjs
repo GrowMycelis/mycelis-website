@@ -1,6 +1,6 @@
 import {currentParts} from './current-parts.mjs?v=lantern144';
-import {gardenKits} from './garden-kits.mjs?v=mat146';
-import {catalogue} from './store-quote.mjs?v=mat146';
+import {gardenKits} from './garden-kits.mjs?v=garden147';
+import {catalogue} from './store-quote.mjs?v=garden147';
 
 const kitNames=new Map(gardenKits.map(p=>[p.id,p.name]));
 const packNames=[...new Set(currentParts.flatMap(p=>p.packs))];
@@ -64,7 +64,7 @@ export function partsBrowser({section,shopTile,node,button,packs}){
       line.append(' · NZ$'+(items.reduce((n,k)=>n+model(k).price,0)/100).toFixed(2));
       list.append(line);
     }
-    const where={'watermill':'Swap the complete left and right wings first, so the taller shelves are outside. Fit B16 at the right end.',citadel:'Replace B11 under the rear tower with B15.','alderwick-village':'Use the outer landing on the right-hand terrace. Keep the original terrace.'};
+    const where={'watermill':'Leave both outer trays at base level. Expansion fit is still being tested.',citadel:'Keep the four square bases in place. Expansion fit is still being tested.','alderwick-village':'Keep the outer terraces clear of the sun and moon arches. Expansion fit is still being tested.'};
     advice.replaceChildren(node('strong','Clip onto '+selectedKit.name),
       node('p','Use the two extra rails in your expansion. Line up two pairs of exposed posts with free grooves at the same height. Clip one rail across each pair. Check that both ends seat without forcing them.'),
       node('strong','Optional path between bases'),node('p','Prefer a path at the base instead? These separate parts are for the path only.'),list,

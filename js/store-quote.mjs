@@ -1,6 +1,6 @@
 import {comingSoon} from './release-status.mjs';
 import {expansionPacks} from './expansion-packs.mjs?v=pair128';
-import {products,partIds as coloured} from './store-products.mjs?v=mat146';
+import {products,partIds as coloured} from './store-products.mjs?v=garden147';
 import {currentParts,lanternTrim} from './current-parts.mjs?v=lantern144';
 const currentByName=new Map([...currentParts,...lanternTrim].map(p=>[p.name,p.id]));
 import {packPolicy,packQuote} from './pack-pricing.mjs?v=starter29';

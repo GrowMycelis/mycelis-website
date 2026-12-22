@@ -1,4 +1,4 @@
-import { loadVideo } from './video-quality.mjs?v=lantern144'
+import { loadVideo } from './video-quality.mjs?v=garden147'
 
 const box = document.querySelector('.assembly')
 const stage = box.querySelector('.assembly-stage')

@@ -1,8 +1,8 @@
 import {kitAction} from './kit-opening.mjs?v=batch1'
-import {stories} from './garden-stories.mjs?v=lantern144'
-import {loadVideo} from './video-quality.mjs?v=lantern144'
-import {gardenKits} from './garden-kits.mjs?v=mat146'
-import {catalogue,quoteStore} from './store-quote.mjs?v=mat146'
+import {stories} from './garden-stories.mjs?v=garden147'
+import {loadVideo} from './video-quality.mjs?v=garden147'
+import {gardenKits} from './garden-kits.mjs?v=garden147'
+import {catalogue,quoteStore} from './store-quote.mjs?v=garden147'
 import {dollars} from './pack-pricing.mjs?v=starter29'
 import {signal} from './discovery-events.mjs'
 
@@ -112,7 +112,7 @@ function render(onlySaved){
    video.muted=true;video.loop=true;video.playsInline=true;video.preload='none'
    const story=stories[k.id]
    video.dataset.src='gardens/'+story.slug
-   video.poster='assets/'+video.dataset.src+'-cover.webp?v='+(story.slug==='lantern-district'?'lantern144':'sharp1')
+   video.poster='assets/'+video.dataset.src+'-cover.webp?v='+(story.slug==='lantern-district'?'lantern144':/watermill|citadel|alderwick/.test(story.slug)?'147':'sharp1')
    video.setAttribute('aria-label',k.name+' garden viewed from different angles')
    stage.append(video)
    const progress=create('div','kf-progress')
@@ -252,7 +252,7 @@ const isGallery = !opener.closest('.photo')
 const disc=create('span','kf-play-disc')
 disc.innerHTML=icon('play')
 const watchLabel=create('span','kf-invite-title','Watch kits')
-const duration=create('span','kf-invite-time',isGallery ? kits.length+' gardens · 7 seconds each' : '7 sec')
+const duration=create('span','kf-invite-time',isGallery ? kits.length+' gardens · 7–10 sec' : '7 sec')
 opener.replaceChildren(disc)
 if(isGallery){
   opener.classList.add('kf-invite')
@@ -260,7 +260,7 @@ if(isGallery){
   copy.append(watchLabel,duration)
   for(const slug of ['starter','watermill','lantern-district']){
     const thumb=create('img','')
-    thumb.src='assets/gardens/watch-'+slug+'.webp?v='+(slug==='lantern-district'?'lantern144':'sharp1')
+    thumb.src='assets/gardens/watch-'+slug+'.webp?v='+(slug==='lantern-district'?'lantern144':slug==='watermill'?'147':'sharp1')
     thumb.alt='';thumb.width=thumb.height=112;thumb.decoding='async';thumb.fetchPriority='low'
     stills.append(thumb)
   }
@@ -268,7 +268,7 @@ if(isGallery){
 }else{
   opener.append(watchLabel,duration)
   const name=kits.find(k=>k.id===current)?.name
-  if(name)opener.setAttribute('aria-label','Watch kits, starting with '+name+' · 7 seconds each')
+  if(name)opener.setAttribute('aria-label','Watch kits, starting with '+name+' · 7–10 seconds each')
 }
 opener.hidden=false
 opener.onclick=()=>openFeed(firstKit)
