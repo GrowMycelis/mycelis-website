@@ -7,7 +7,7 @@ a.nz-shipping {
   text-align: center;
   gap: 8px;
   padding: 6px 4px;
-  font: 600 13px/18px "Open", "Segoe UI", Arial, sans-serif;
+  font: 600 13px/18px var(--site-font);
   color: #fffdf4;
   background: var(--band);
   text-decoration: none;

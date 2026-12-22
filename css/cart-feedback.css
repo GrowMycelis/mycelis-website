@@ -11,7 +11,7 @@
   .cart-flash.shown{transition-delay:0s;transform:translateY(0)}
 }
 
-.harvest-pop{position:fixed;z-index:46;pointer-events:none;user-select:none;display:flex;align-items:center;gap:.5rem;padding:8px 13px;white-space:nowrap;background:#214735;color:#fff;border:1px solid #e6efce;border-radius:2rem;font:650 14px/20px system-ui;box-shadow:0 4px 14px #13302430;animation:harvest-bounce var(--time) both}
+.harvest-pop{position:fixed;z-index:46;pointer-events:none;user-select:none;display:flex;align-items:center;gap:.5rem;padding:8px 13px;white-space:nowrap;background:#214735;color:#fff;border:1px solid #e6efce;border-radius:2rem;font:650 14px/20px var(--site-font);box-shadow:0 4px 14px #13302430;animation:harvest-bounce var(--time) both}
 .harvest-pop span{height:20px;overflow:hidden;color:#eff4ad;font-variant-numeric:tabular-nums}
 .harvest-pop br{display:none}.harvest-pop b{display:block;animation:harvest-roll .32s .1s both}
 .harvest-pop i{position:absolute;left:50%;top:50%;width:8px;height:13px;background:#93b56e;border-radius:90% 0 90% 0;animation:harvest-leaf var(--time) both}

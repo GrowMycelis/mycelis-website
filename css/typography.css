@@ -1,0 +1,43 @@
+/* Mycelis web typography. Keep the three weights local and shared by every page. */
+@font-face {
+  font-family: "Open Sans";
+  src: url("../assets/branding/open-sans-regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Open Sans";
+  src: url("../assets/branding/open-sans-medium.woff2") format("woff2");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Open Sans";
+  src: url("../assets/branding/open-sans-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --site-font: "Open Sans", Arial, sans-serif;
+  --body-font: var(--site-font);
+  --display-font: var(--site-font);
+  font-family: var(--site-font);
+}
+
+/* Native controls have their own default fonts. Keep their local sizes and weights. */
+button, input, select, optgroup, option, textarea, dialog, code, kbd, samp, pre {
+  font-family: inherit;
+}
+::file-selector-button { font-family: inherit; }
+
+.wordmark-text, header .brand {
+  font-family: var(--display-font);
+  font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+  font-weight: 700;
+  line-height: 1.08;
+  letter-spacing: -.045em;
+}

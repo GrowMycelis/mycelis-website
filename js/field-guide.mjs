@@ -73,7 +73,7 @@ const stage = document.querySelector('[data-field-studio]');
 async function loadEditor() {
   const fallback = stage.firstElementChild;
   try {
-    await import('./garden-studio.js?v=studioOnly1');
+    await import('./garden-studio.js?v=type1');
     schedule();
   } catch {
     stage.replaceChildren(fallback);

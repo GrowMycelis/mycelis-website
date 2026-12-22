@@ -248,7 +248,7 @@ function showClassic(active){
  if(active){
   if(!started){
    started=true;
-   import('./bench-builder.js?v=studioOnly1').catch(error=>{
+   import('./bench-builder.js?v=type1').catch(error=>{
     console.error(error);showClassic(false);
    });
   }

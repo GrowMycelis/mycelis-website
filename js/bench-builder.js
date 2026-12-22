@@ -124,6 +124,7 @@ let moveFrom=null, drag=null, camera=null;
 const mountNames=['Baseplate','Lower post clip','Raised frame','Middle post clip','Frame extension','Upper post clip','Top frame'];
 const mountName=z=>mountNames[z*2] || 'Level '+(z+1);
 const canvas=find('canvas'), ctx=canvas.getContext('2d'), world=find('.play-world');
+const labelFont=getComputedStyle(canvas).fontFamily;
 const targets=find('.play-targets'), select=find('[data-crop]') || document.createElement('select');
 select.add(new Option('Empty tray',''));
 for(const crop of crops) select.add(new Option(crop.name,crop.slug));
@@ -596,7 +597,7 @@ function draw(){
   const gardenImage=renderParts(null,0,models,modelView(w,h,scale,oy));
   if(gardenImage)ctx.drawImage(gardenImage,-ox/scale,-oy/scale,w/scale,h/scale);
   else if(models.length){
-    ctx.save();ctx.fillStyle='#365640';ctx.textAlign='center';ctx.font='500 '+(14/scale)+'px system-ui';
+    ctx.save();ctx.fillStyle='#365640';ctx.textAlign='center';ctx.font='500 '+(14/scale)+'px '+labelFont;
     ctx.fillText(gardenImage===false?'Garden unavailable. Reload to retry.':'Loading garden...',0,0);ctx.restore();
   }
   // Draw markers after all tiers so a tray above cannot hide the feedback.
@@ -606,7 +607,7 @@ function draw(){
     const r=Math.min(13,6/scale+3);
     ctx.fillStyle='#ffe2a1';ctx.strokeStyle='#775119';ctx.lineWidth=1.6;
     ctx.beginPath();ctx.arc(cx,cy+20,r,0,Math.PI*2);ctx.fill();ctx.stroke();
-    ctx.fillStyle='#52360c';ctx.font='bold '+(r*1.55)+'px system-ui';ctx.textAlign='center';
+    ctx.fillStyle='#52360c';ctx.font='bold '+(r*1.55)+'px '+labelFont;ctx.textAlign='center';
     ctx.fillText('☀',cx,cy+20+r*.52);
   }
   for(const {x,y,z,button} of buttons){
@@ -875,6 +876,11 @@ function refresh(){
 }
 find('.playground').hidden=false;
 refresh(); new ResizeObserver(draw).observe(world);
+// Canvas labels are pixels. Paint them again once the site's font files are ready.
+if (document.fonts) {
+  Promise.all([500,700].map(weight=>document.fonts.load(weight+' 14px '+labelFont)))
+    .then(()=>{ if (canvas.isConnected) draw(); }).catch(()=>{ /* Keep the fallback if offline. */ });
+}
 builder.addEventListener('studio-refresh',()=>{resetPlacement();tool='build';refresh();});
 window.addEventListener('pageshow',e=>{
   if(!e.persisted)return;

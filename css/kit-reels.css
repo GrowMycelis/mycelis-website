@@ -14,10 +14,10 @@
 .photo figure .garden-intro{visibility:hidden;pointer-events:none}
 .photo figure .garden-intro.ready{visibility:visible}
 html.kf-open{overflow:hidden}
-dialog.kit-film[open]{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;margin:auto;padding:0;width:min(460px,100vw);height:min(850px,96vh);height:min(850px,96dvh);max-width:100%;max-height:100%;border:0;border-radius:22px;background:#faf9f4;color:#193b2a;font:16px/1.4 Open,"Open Sans",Arial,sans-serif;text-align:left;box-shadow:0 16px 100px #10241944}
+dialog.kit-film[open]{position:fixed;inset:0;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;margin:auto;padding:0;width:min(460px,100vw);height:min(850px,96vh);height:min(850px,96dvh);max-width:100%;max-height:100%;border:0;border-radius:22px;background:#faf9f4;color:#193b2a;font:16px/1.4 var(--site-font);text-align:left;box-shadow:0 16px 100px #10241944}
 dialog.kit-film::backdrop{background:#0a1b14bd}
 dialog.kit-film *{box-sizing:border-box;letter-spacing:normal}
-dialog.kit-film :is(button,a){display:inline-flex;align-items:center;justify-content:center;cursor:pointer;background:none;color:inherit;text-decoration:none;box-shadow:none;border:0;margin:0;padding:0;width:auto;min-width:0;height:44px;min-height:0;border-radius:50%;font:700 15px/1.2 Open,"Open Sans",Arial,sans-serif;letter-spacing:normal;text-transform:none;touch-action:manipulation}
+dialog.kit-film :is(button,a){display:inline-flex;align-items:center;justify-content:center;cursor:pointer;background:none;color:inherit;text-decoration:none;box-shadow:none;border:0;margin:0;padding:0;width:auto;min-width:0;height:44px;min-height:0;border-radius:50%;font:700 15px/1.2 var(--site-font);letter-spacing:normal;text-transform:none;touch-action:manipulation}
 dialog.kit-film :focus-visible,button[data-watch-kits]:focus-visible{outline:3px solid #d5a235;outline-offset:-3px}
 dialog.kit-film svg{display:block;width:21px;height:21px}
 .kit-film .kf-top{display:flex;align-items:center;gap:4px;padding:8px 12px;background:#173e2a;color:#fff}
@@ -38,7 +38,7 @@ dialog.kit-film .kf-slide{display:grid;grid-template-rows:minmax(0,1fr) auto;wid
 .kit-film .kf-info{padding:18px 22px 10px;align-self:center;min-width:0}
 .kit-film .kf-count{display:block;color:#56684f;letter-spacing:.12em;font-size:11px;font-weight:bold}
 .kit-film .kf-title{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-top:4px}
-dialog.kit-film .kf-title h2{margin:0;padding:0;font:700 clamp(21px,6vw,28px)/1.2 Open,"Open Sans",Arial,sans-serif;letter-spacing:-.055em;color:inherit;text-align:left}
+dialog.kit-film .kf-title h2{margin:0;padding:0;font:700 clamp(21px,6vw,28px)/1.2 var(--site-font);letter-spacing:-.055em;color:inherit;text-align:left}
 .kit-film .kf-title strong{font-size:clamp(18px,5vw,22px);letter-spacing:-.04em;white-space:nowrap}
 dialog.kit-film .kf-facts,dialog.kit-film .kf-terms{margin:6px 0 0;padding:0;color:#445b49;line-height:1.45;font-size:15px}
 .kit-film .kf-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0 8px}
@@ -127,13 +127,13 @@ body .kit-box-list li img[src*="/greens/"],.shop .kit-box-list li img[src*="/gre
 .garden-story {max-width:48ch; text-wrap:pretty}
 .garden-story p, #product .garden-story p {margin:.45rem 0;line-height:1.48}
 .garden-story p.story-hook, #product .garden-story p.story-hook {
-  margin-top:.75rem;font:normal clamp(1.28rem,2.4vw,1.62rem)/1.18 Georgia,serif;color:#1b462f;text-wrap:balance
+  margin-top:.75rem;font:700 clamp(1.16rem,2.2vw,1.48rem)/1.24 var(--display-font);letter-spacing:-.03em;color:#1b462f;text-wrap:balance
 }
 .garden-story .story-close, #product .garden-story .story-close {font-style:italic;color:#365b40}
-#kits .story-short,#garden-picks .story-short {font:normal 1.14rem/1.38 Georgia,serif;color:#264934;text-wrap:pretty}
-#product button.story-watch{width:fit-content;min-height:42px;margin:10px 0;padding:8px 18px;background:#224a35;color:#fff;font:700 .94rem/1.25 Open,Arial,sans-serif;border-radius:24px;white-space:normal}
+#kits .story-short,#garden-picks .story-short {font:500 1.07rem/1.38 var(--body-font);color:#264934;text-wrap:pretty}
+#product button.story-watch{width:fit-content;min-height:42px;margin:10px 0;padding:8px 18px;background:#224a35;color:#fff;font:700 .94rem/1.25 var(--site-font);border-radius:24px;white-space:normal}
 #product button.story-watch::before{content:'▶';margin-right:.5em;font-size:.78em}
-dialog.kit-film .kf-highlight{min-height:2.7em;text-wrap:pretty;font-family:Georgia,serif;font-size:17px}
+dialog.kit-film .kf-highlight{min-height:2.7em;text-wrap:pretty;font-family:var(--site-font);font-size:17px}
 @media(max-width:380px),(max-height:650px){dialog.kit-film .kf-highlight{font-size:15px}}
 @media(max-width:365px){.kit-film .kf-actions a{font-size:12px}}
 
@@ -152,7 +152,7 @@ body button[data-watch-kits],#product button.story-watch{
   box-sizing:border-box;display:inline-flex;align-items:center;justify-content:flex-start;gap:12px;
   min-height:48px;height:auto;width:auto;max-width:100%;padding:8px 15px 8px 9px;
   border:1px solid #153f2e;border-radius:14px;background:#194632;color:#fff;
-  font:700 16px/1.2 Open,"Open Sans",Arial,sans-serif;letter-spacing:normal;
+  font:700 16px/1.2 var(--site-font);letter-spacing:normal;
   text-align:left;text-transform:none;white-space:normal;cursor:pointer;
   box-shadow:0 3px 7px #153d2720;
 }

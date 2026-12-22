@@ -20,12 +20,12 @@ html:has(.page-field) {scroll-padding-top:var(--nav-height)}
 .field button {font-family:inherit}
 .field .pen {width:1.18em;height:1.18em;flex:none}
 .field h1,.field h2,.field .recipe h3,.field .notes h3 {
-  font-family:Georgia,'Times New Roman',serif;
-  font-weight:400;letter-spacing:-.048em;line-height:1.04;
+  font-family:var(--display-font);
+  font-weight:700;letter-spacing:-.045em;line-height:1.08;
   text-wrap:balance;
 }
 .field h2 {font-size:clamp(2.6rem,4.9vw,4.8rem)}
-.field em {font-weight:400;letter-spacing:-.052em}
+.field em {font-weight:inherit;letter-spacing:inherit}
 .field p {text-wrap:pretty}
 .opening {
   background:radial-gradient(ellipse at 74% 48%,#f4f6d5 0%,transparent 52%),linear-gradient(116deg,#f0f2df,#e5ecd2 57%,#dce7c3);
@@ -41,7 +41,7 @@ html:has(.page-field) {scroll-padding-top:var(--nav-height)}
   font-weight:700;letter-spacing:.13em;text-transform:uppercase;line-height:1.4;
 }
 .field .strap .pen {width:1.65rem;height:1.65rem;stroke-width:1.5}
-.field h1 {font-size:clamp(4rem,7.6vw,7.35rem);line-height:.97;margin:1.35rem 0 1.55rem}
+.field h1 {font-size:clamp(3.4rem,6.35vw,6.2rem);line-height:1.06;margin:1.35rem 0 1.55rem}
 .field h1 em {display:block}
 .field .intro {max-width:39ch;font-size:clamp(1rem,1.38vw,1.25rem)}
 .field .start {display:flex;align-items:center;gap:12px clamp(20px,2.2vw,38px);flex-wrap:wrap;margin-top:1.8rem}
@@ -56,7 +56,7 @@ html:has(.page-field) {scroll-padding-top:var(--nav-height)}
 .specimens img {position:absolute;max-width:none;width:65%;height:94%;object-fit:contain;object-position:center bottom;bottom:-4%;transform-origin:center 90%}
 .specimens .green {left:5%;transform:rotate(-9deg)}
 .specimens .red {right:-6%;bottom:-5%;transform:rotate(9deg);width:66%}
-.ink {font:italic clamp(1.1rem,1.69vw,1.6rem)/1.1 Georgia,serif;position:absolute;white-space:nowrap;padding:.4em;color:var(--ink)}
+.ink {font:italic clamp(1.1rem,1.69vw,1.6rem)/1.1 var(--site-font);position:absolute;white-space:nowrap;padding:.4em;color:var(--ink)}
 .ink svg {position:absolute;width:3.1em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
 .green-ink {top:17%;left:12%;transform:rotate(-7deg)}
 .green-ink svg {left:86%;top:72%}
@@ -73,7 +73,7 @@ html:has(.page-field) {scroll-padding-top:var(--nav-height)}
 .heading {display:flex;align-items:end;justify-content:space-between;gap:1.6rem;margin-bottom:clamp(30px,3vw,48px)}
 .heading>p {max-width:min(39%,42ch);margin-bottom:.18em}
 .chapter-tag {margin-bottom:1.05rem}
-.chapter-tag span {font-family:Georgia,serif;font-style:italic;font-size:1.05rem;font-weight:400;letter-spacing:0;display:inline-flex;align-items:center;gap:.7rem}
+.chapter-tag span {font-family:var(--site-font);font-style:italic;font-size:1.05rem;font-weight:400;letter-spacing:0;display:inline-flex;align-items:center;gap:.7rem}
 .chapter-tag span:after {content:'';width:2.3rem;height:1px;background:currentColor}
 .specimen-list {display:grid;grid-template-columns:repeat(6,1fr);gap:16px;margin-bottom:2.1rem}
 .specimen-list button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;background:none;border:none;font-size:1rem;font-weight:600;line-height:1.4;padding:6px}
@@ -143,7 +143,7 @@ html:has(.page-field) {scroll-padding-top:var(--nav-height)}
 .field :is(.own,.method-notes) ol {list-style:none;counter-reset:steps;padding:0;margin:0}
 .field :is(.own,.method-notes) li {counter-increment:steps;position:relative;padding-left:3.3rem}
 .field :is(.own,.method-notes) li:before {
-  content:counter(steps);display:grid;place-items:center;position:absolute;left:0;top:0;width:2.15rem;height:2.15rem;border:1px solid #819179;border-radius:50%;font:italic 1.25rem Georgia,serif
+  content:counter(steps);display:grid;place-items:center;position:absolute;left:0;top:0;width:2.15rem;height:2.15rem;border:1px solid #819179;border-radius:50%;font:italic 1.25rem var(--site-font)
 }
 .method-notes h3 {font-size:1.3rem;margin-bottom:.5rem;line-height:1.3}
 .field :is(.own,.method-notes) li+li {margin-top:1.55rem}
@@ -173,7 +173,7 @@ html:has(.page-field) {scroll-padding-top:var(--nav-height)}
 @media (max-width:850px) {
   .page-field {--inset:4.6vw;--index:65px}
   .opening .frame {min-height:auto}
-  .field h1 {font-size:8.25vw}
+  .field h1 {font-size:6.55vw}
   .field-index a {font-size:.94rem;gap:.45rem}
   .field-index .pen {width:1.3rem;height:1.3rem}
   .heading {gap:1rem}
@@ -192,9 +192,11 @@ html:has(.page-field) {scroll-padding-top:var(--nav-height)}
   .welcome {text-align:center;padding:36px 0 0}
   .welcome .strap,.welcome .start {justify-content:center}
   .welcome .strap {font-size:.68rem}
-  .field h1 {font-size:clamp(3.2rem,14.7vw,5.45rem);margin:1.05rem 0 1.2rem}
+  .field h1 {font-size:clamp(2.35rem,12.1vw,5.15rem);margin:1.05rem 0 1.2rem}
   .field .intro {max-width:35ch;margin-inline:auto;line-height:1.48}
-  .field .welcome .start {margin-top:1.25rem}
+  .field .welcome .start {margin-top:1.25rem;column-gap:14px}
+  .field .welcome .start a {font-size:.875rem}
+  .field .welcome .start .action {padding-inline:1rem}
   .specimens {width:min(100%,420px);aspect-ratio:1.28;margin:12px auto 0}
   .specimens img {width:64%;height:95%;bottom:-6%}
   .specimens .green {left:1%}
@@ -251,7 +253,6 @@ html:has(.page-field) {scroll-padding-top:var(--nav-height)}
   .field .finish .start a {font-size:.88rem}
 }
 @media (max-width:385px) {
-  .field .welcome .start a {font-size:.85rem}
   .field .welcome .start {column-gap:12px}
   .field .welcome .text-link .pen {display:none}
   .field .welcome .start .action {padding:.85rem .75rem}
