@@ -8,7 +8,10 @@ for (const kit of kits) {
 }
 const details = Array.from(document.querySelectorAll('article details'))
 function showKit() {
-  const selected = kits.find(kit => '#'+kit.dataset.slug === location.hash) || kits[0]
+  const key = location.hash.slice(1)
+  const slug = key === 'waterway' ? 'watermill' : key === 'alderwick' ? 'alderwick-village' : key
+  const article = document.getElementById(slug)?.closest('article')
+  const selected = article?.closest('section') || kits.find(kit => kit.dataset.slug === slug) || kits[0]
   document.documentElement.dataset.kit = selected.dataset.slug
   for (const kit of kits) kit.hidden = kit !== selected
   for (const a of links) {
@@ -16,6 +19,7 @@ function showKit() {
     else a.removeAttribute('aria-current')
   }
   document.title = selected.querySelector('h2').textContent + ' alternative builds | Mycelis'
+  if (article) article.scrollIntoView({block:'start'})
 }
 for (const a of links) a.addEventListener('click',e => {
   if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.button !== 0) return
@@ -27,14 +31,22 @@ window.addEventListener('hashchange',showKit)
 showKit()
 for (const btn of document.querySelectorAll('.compare')) {
   btn.hidden=false
-  const img=btn.parentElement.querySelector('img'), alt=img.alt, src=img.getAttribute('src'), sources=img.srcset
+  const figure=btn.closest('figure')
+  const img=figure.querySelector('img'), alt=img.alt, src=img.getAttribute('src'), sources=img.srcset
+  const zoom=figure.querySelector('.enlarge'), zoomLabel=zoom?.getAttribute('aria-label')
+  const size=figure.querySelector('[data-size]'), dimensions=size?.textContent
   btn.addEventListener('click',()=>{
     const original=btn.getAttribute('aria-pressed')==='false'
     btn.setAttribute('aria-pressed',String(original))
     btn.querySelector('span').textContent=original?'See alternative':'See original'
     img.srcset=original?'':sources
     img.src=original?btn.dataset.original:src
-    img.alt=original?'Original '+btn.closest('section').querySelector('h2').textContent+' from the booklet':alt
+    img.alt=original?'Original layout for '+btn.closest('section').querySelector('h2').textContent:alt
+    if (size) size.textContent=original?size.dataset.originalSize:dimensions
+    if (zoom) {
+      zoom.href=img.src
+      zoom.setAttribute('aria-label',original?'Enlarge original layout':zoomLabel)
+    }
   })
 }
 for (const group of details) {
@@ -55,7 +67,8 @@ for (const group of details) {
 if (typeof dialog.showModal==='function') {
   for (const a of document.querySelectorAll('[data-zoom]')) a.addEventListener('click',e=>{
     e.preventDefault()
-    const label=a.closest('article').querySelector('h3').textContent+' · '+a.querySelector('img').alt
+    const description=a.querySelector('img').alt
+    const label=a.classList.contains('enlarge')?description:a.closest('article').querySelector('h3').textContent+' · '+description
     dialog.querySelector('img').src=a.href
     dialog.querySelector('img').alt=label
     dialog.querySelector('p').textContent=label
@@ -71,7 +84,7 @@ addEventListener('beforeprint',()=>{
   comparisons=Array.from(document.querySelectorAll('.compare[aria-pressed="true"]'))
   for (const btn of comparisons) btn.click()
   for (const group of details) if (!group.closest('section').hidden) {
-    for(const image of group.querySelectorAll('img'))image.loading='eager'
+    for(const image of group.closest('article').querySelectorAll('img'))image.loading='eager'
     group.open=true
   }
 })

@@ -248,6 +248,10 @@ function productPage(p){
       guide.focus({preventScroll:true})
       guide.scrollIntoView({block:'start'})
     }
+    if (p.group==='Growing kits') {
+      const kit=p.id==='half-landing'?'starter':p.id;
+      facts.append(link('See two alternative builds →','builds.html#'+kit));
+    }
     section.append(facts);
   }
   section.append(productControls(p,true,display));
