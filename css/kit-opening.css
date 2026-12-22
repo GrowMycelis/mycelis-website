@@ -22,7 +22,7 @@
 .lantern-cinema [data-action="Pause"] .pause,
 .lantern-cinema [data-action="Play"] .play,
 .lantern-cinema [data-action="Replay"] .again{display:block}
-.feature-shot :is(img,video){
+.feature-shot :is(img,video,canvas){
   grid-area:1/1;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;min-width:0;
 }
 .feature-shot video{visibility:hidden;pointer-events:none}

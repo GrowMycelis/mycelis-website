@@ -27,7 +27,7 @@ function choose(width, square, group) {
   return Math.min(fit, ceiling.get(group) || 720, network)
 }
 
-export function loadVideo(film, path, width = film.clientWidth, square = false) {
+export function loadVideo(film, path, width = film.clientWidth, square = false, beforeSwitch) {
   const revision = 'sharp1'
   const group = square ? 'reels' : path.startsWith('gardens/') ? 'intro' : path
   let level = choose(width, square, group)
@@ -49,6 +49,7 @@ export function loadVideo(film, path, width = film.clientWidth, square = false) 
     if (!playing() || level === 360) return
     const position = film.currentTime, rate = film.playbackRate
     reset()
+    if (position > 0 && beforeSwitch?.() === false) return
     level = Math.min(ceiling.get(group) || 720, next(level))
     ceiling.set(group, level)
     select()
