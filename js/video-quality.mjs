@@ -5,8 +5,8 @@ const next = level => level > 540 ? 540 : 360
 function choose(width, square, group) {
   const net = navigator.connection
   if (net?.saveData || ['slow-2g','2g'].includes(net?.effectiveType)) return 360
-  // The browser's initial connection estimate may be stale. Only trust a
-  // faster rate if non-cached resources have already arrived that quickly.
+  // On a cached page there may be no local evidence for the network estimate.
+  // A sharp initial film can still step down if it stalls or drops frames.
   let speed = net?.downlink ?? Infinity
   if (net?.effectiveType === '4g' && speed < 5) {
     const recent = performance.getEntriesByType('resource').filter(e =>
@@ -16,7 +16,11 @@ function choose(width, square, group) {
     // Measure the transfer itself. Waiting for the first byte is a one-off
     // delay, not the sustained bitrate. Reserve headroom for other traffic.
     const ms = recent.reduce((n,e) => n + Math.max(25, e.responseEnd - e.responseStart), 0)
-    if (bytes >= 60000 && ms > 0) speed = Math.max(speed, bytes * 8 / (ms * 1000) * .65)
+    if (bytes >= 60000 && ms > 0) {
+      speed = Math.max(speed, bytes * 8 / (ms * 1000) * .65)
+    } else if (group === 'reels' || group.startsWith('layouts/')) {
+      speed = 5
+    }
   }
   if (speed < 2.3) return 360
   // Keep fine leaves at source resolution on fast connections. A slow

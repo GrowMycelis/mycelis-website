@@ -1,4 +1,4 @@
-import {loadVideo} from './video-quality.mjs?v=film150'
+import {loadVideo} from './video-quality.mjs?v=film150hd'
 
 export const layouts = {
   starter:['Starter','Low Step','Harvest Station'],

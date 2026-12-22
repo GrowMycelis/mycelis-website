@@ -1,4 +1,4 @@
-import {productFilm,seconds} from './layout-films.mjs?v=film150'
+import {productFilm,seconds} from './layout-films.mjs?v=film150hd'
 import {kitAction} from './kit-opening.mjs?v=batch1'
 import {stories} from './garden-stories.mjs?v=film150'
 import {illustratedContents,partImage} from './kit-box.mjs?v=film150';
