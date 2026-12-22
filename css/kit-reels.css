@@ -137,14 +137,8 @@ dialog.kit-film .kf-highlight{min-height:2.7em;text-wrap:pretty;font-family:var(
 @media(max-width:380px),(max-height:650px){dialog.kit-film .kf-highlight{font-size:15px}}
 @media(max-width:365px){.kit-film .kf-actions a{font-size:12px}}
 
-/* Corner Nook uses the same berry ink as the box band. */
-:root {--corner-nook-berry:#b23b60}
-#garden-picks a[href="corner-nook.html"] .story-short,
-#kits article:has(.garden-photo[href="corner-nook.html"]) .story-short,
-body[data-kit="corner-nook"] .garden-story p.story-hook,
-#product .garden-story[data-garden="corner-nook"] p.story-hook,
-dialog.kit-film .kf-slide[data-id="corner-nook"] .kf-highlight {color:var(--corner-nook-berry)}
-.kit-film .kf-slide[data-id="corner-nook"] .kf-progress i {background:var(--corner-nook-berry)}
+/* Match the box band on the progress bar. All kit taglines share the same ink. */
+.kit-film .kf-slide[data-id="corner-nook"] .kf-progress i {background:#b23b60}
 
 /* A single, quiet invitation in each shopping context. */
 body button[data-watch-kits],#product button.story-watch{
