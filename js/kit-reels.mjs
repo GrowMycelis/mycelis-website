@@ -1,8 +1,8 @@
 import {kitAction} from './kit-opening.mjs?v=batch1'
 import {stories} from './garden-stories.mjs?v=lantern144'
 import {loadVideo} from './video-quality.mjs?v=lantern144'
-import {gardenKits} from './garden-kits.mjs?v=lantern144'
-import {catalogue,quoteStore} from './store-quote.mjs?v=lantern144'
+import {gardenKits} from './garden-kits.mjs?v=mat146'
+import {catalogue,quoteStore} from './store-quote.mjs?v=mat146'
 import {dollars} from './pack-pricing.mjs?v=starter29'
 import {signal} from './discovery-events.mjs'
 

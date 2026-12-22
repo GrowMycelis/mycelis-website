@@ -3,17 +3,17 @@ import {stories} from './garden-stories.mjs?v=lantern144'
 import {illustratedContents,partImage} from './kit-box.mjs?v=lantern144';
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
 
-import {partsBrowser,partFit} from './parts-browser.mjs?v=lantern144';
+import {partsBrowser,partFit} from './parts-browser.mjs?v=mat146';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
-import {products} from './store-products.mjs?v=lantern144';
-import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=lantern144';
-import {add,cart,change} from './store-cart.mjs?v=lantern144';
+import {products} from './store-products.mjs?v=mat146';
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=mat146';
+import {add,cart,change} from './store-cart.mjs?v=mat146';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=starter29';
 import {commerce} from './retail.mjs?v=direct1';
 
 
-import {mixControls,coloured} from './mix-controls.mjs?v=lantern144';
+import {mixControls,coloured} from './mix-controls.mjs?v=mat146';
 import {expansionPacks} from './expansion-packs.mjs?v=pair128';
 const find=s=>document.querySelector(s);
 const node=(tag,text)=>Object.assign(document.createElement(tag),text==null?{}:{textContent:text});
@@ -227,7 +227,11 @@ function productPage(p){
   }else section.append(node('p',p.description));
   if(p.model)section.append(node('small',partFit(p)));
 
-  if(p.group==='Growing kits')section.append(node('strong',p.positions+' trays · '+p.covers+' covers · '+p.mats+' seed mats'));
+  if(p.group==='Growing kits'){
+    section.append(node('strong',p.positions+' trays · '+p.covers+' covers · '+p.mats+' seed mats'));
+    const spare=p.mats-p.positions;
+    section.append(node('p','One mat per tray'+(spare?', plus '+spare+' spare'+(spare===1?'':'s')+'.':'.')));
+  }
   const plan=planSizes[p.id];
   if(plan){
     const [size,minutes,scale]=plan;
