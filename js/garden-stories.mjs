@@ -31,7 +31,7 @@ export const stories = {
   },
   "alderwick-village": {
     "hook": "Go on. Get the whole village.",
-    "body": "Ten growing trays. A winding staircase. Sun and moon arches. At the top of the village, six lilac petals open to reveal a tiny bee.",
+    "body": "Ten growing trays. A winding staircase. Sun and moon arches. At the top of the village, six lilac petals open to reveal a tiny star.",
     "close": "Because sometimes it’s worth treating yourself.",
     "slug": "alderwick-village"
   }

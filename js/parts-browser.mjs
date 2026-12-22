@@ -1,7 +1,7 @@
-import {currentParts,finishName,partImage} from './current-parts.mjs?v=parts148'
-import {gardenKits} from './garden-kits.mjs?v=parts148'
-import {expansionPacks} from './expansion-packs.mjs?v=parts148'
-import {catalogue} from './store-quote.mjs?v=parts148'
+import {currentParts,finishName,partImage} from './current-parts.mjs?v=film149'
+import {gardenKits} from './garden-kits.mjs?v=film149'
+import {expansionPacks} from './expansion-packs.mjs?v=film149'
+import {catalogue} from './store-quote.mjs?v=film149'
 import {dollars} from './pack-pricing.mjs?v=starter29'
 
 const kits=[...gardenKits,...expansionPacks]
@@ -14,7 +14,7 @@ const searchWords={
   TimberPair:'timber plug cap dual',Bough:'clasp hook eave lantern rail',BalconyRail:'clasp shelf clip',Arch:'archway snap',
   SweptEave:'facade fascia pagoda',KeepShutter:'gate portcullis drawbridge',KeepLiftgate:'portcullis drawbridge',
   Waterwheel:'wheel paddle',AxleKeeper:'retaining fork spindle',GroveStar:'sun star',GroveMoon:'moon crescent',
-  BloomPetal:'lilac purple blossom',BloomBee:'purple flower',BloomRam:'stem piston'
+  BloomPetal:'lilac purple blossom',BloomStar:'purple flower',BloomRam:'stem piston'
 }
 const matchWords=p=>normalize([p.name,p.category,p.model,p.model.replace(/([a-z])([A-Z])/g,'$1 $2'),p.id,p.finish,finishName(p.finish),
   p.description,...(p.aliases||[]),...Object.keys(p.counts).map(id=>labels.get(id)),searchWords[p.model]||'',

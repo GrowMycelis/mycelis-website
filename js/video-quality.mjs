@@ -28,7 +28,7 @@ function choose(width, square, group) {
 }
 
 export function loadVideo(film, path, width = film.clientWidth, square = false, beforeSwitch) {
-  const revision = /watermill|citadel|alderwick/.test(path) ? '147' : 'sharp1'
+  const revision = path.startsWith('layouts/') ? 'film149' : /watermill|citadel|alderwick/.test(path) ? '147' : 'sharp1'
   const group = square ? 'reels' : path.startsWith('gardens/') ? 'intro' : path
   let level = choose(width, square, group)
   let timer, sample, consecutive = 0

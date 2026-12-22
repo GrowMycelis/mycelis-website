@@ -1,21 +1,22 @@
+import {productFilm,seconds} from './layout-films.mjs?v=film149'
 import {kitAction} from './kit-opening.mjs?v=batch1'
-import {stories} from './garden-stories.mjs?v=garden147'
-import {illustratedContents,partImage} from './kit-box.mjs?v=parts148';
+import {stories} from './garden-stories.mjs?v=film149'
+import {illustratedContents,partImage} from './kit-box.mjs?v=film149';
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
 
-import {retiredParts} from './current-parts.mjs?v=parts148';
-import {partsBrowser,partDetails} from './parts-browser.mjs?v=parts148';
+import {retiredParts} from './current-parts.mjs?v=film149';
+import {partsBrowser,partDetails} from './parts-browser.mjs?v=film149';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
-import {products} from './store-products.mjs?v=parts148';
-import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=parts148';
-import {add,cart,change} from './store-cart.mjs?v=parts148';
+import {products} from './store-products.mjs?v=film149';
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=film149';
+import {add,cart,change} from './store-cart.mjs?v=film149';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=starter29';
 import {commerce} from './retail.mjs?v=accessory1';
 
 
-import {mixControls,coloured} from './mix-controls.mjs?v=parts148';
-import {expansionPacks} from './expansion-packs.mjs?v=parts148';
+import {mixControls,coloured} from './mix-controls.mjs?v=film149';
+import {expansionPacks} from './expansion-packs.mjs?v=film149';
 const find=s=>document.querySelector(s);
 const node=(tag,text)=>Object.assign(document.createElement(tag),text==null?{}:{textContent:text});
 const link=(label,href)=>Object.assign(node('a',label),{href});
@@ -215,8 +216,9 @@ function productPage(p){
     hook.className='story-hook';close.className='story-close';
     copy.append(hook,node('p',story.body),close);
     const film=button('Watch '+p.name,()=>document.dispatchEvent(new CustomEvent('watch-garden',{detail:p.id})));
-    film.className='story-watch';film.dataset.time=['watermill','citadel','alderwick-village'].includes(p.id)?'10 sec':'7 sec';film.setAttribute('aria-haspopup','dialog');
+    film.className='story-watch';film.dataset.time=seconds(story.slug)+' sec';film.setAttribute('aria-haspopup','dialog');
     section.append(copy,film);
+    if(p.comingSoon)productFilm(display.box,story.slug);
   }else section.append(node('p',p.description));
   if(p.model)partDetails(p,page,section,display);
 
