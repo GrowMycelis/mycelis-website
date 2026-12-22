@@ -1,9 +1,9 @@
-import {caption,seconds} from './layout-films.mjs?v=film149'
+import {caption,seconds} from './layout-films.mjs?v=film150'
 import {kitAction} from './kit-opening.mjs?v=batch1'
-import {stories} from './garden-stories.mjs?v=film149'
-import {loadVideo} from './video-quality.mjs?v=film149'
-import {gardenKits} from './garden-kits.mjs?v=film149'
-import {catalogue,quoteStore} from './store-quote.mjs?v=film149'
+import {stories} from './garden-stories.mjs?v=film150'
+import {loadVideo} from './video-quality.mjs?v=film150'
+import {gardenKits} from './garden-kits.mjs?v=film150'
+import {catalogue,quoteStore} from './store-quote.mjs?v=film150'
 import {dollars} from './pack-pricing.mjs?v=starter29'
 import {signal} from './discovery-events.mjs'
 
@@ -113,7 +113,7 @@ function render(onlySaved){
    video.muted=true;video.loop=true;video.playsInline=true;video.preload='none'
    const story=stories[k.id]
    video.dataset.src='layouts/'+story.slug
-   video.poster='assets/'+video.dataset.src+'.webp?v=film149'
+   video.poster='assets/'+video.dataset.src+'.webp?v=film150'
    video.setAttribute('aria-label',k.name+' cycling through all its layouts')
    stage.append(video)
    caption(stage,video,story.slug)
@@ -254,7 +254,7 @@ const isGallery = !opener.closest('.photo')
 const disc=create('span','kf-play-disc')
 disc.innerHTML=icon('play')
 const watchLabel=create('span','kf-invite-title','Watch kits')
-const duration=create('span','kf-invite-time',isGallery ? kits.length+' gardens · 12–20 sec' : seconds(stories[current]?.slug||'starter')+' sec')
+const duration=create('span','kf-invite-time',isGallery ? kits.length+' gardens · 8–16 sec' : seconds(stories[current]?.slug||'starter')+' sec')
 opener.replaceChildren(disc)
 if(isGallery){
   opener.classList.add('kf-invite')
@@ -270,7 +270,7 @@ if(isGallery){
 }else{
   opener.append(watchLabel,duration)
   const name=kits.find(k=>k.id===current)?.name
-  if(name)opener.setAttribute('aria-label','Watch kits, starting with '+name+' · 12–20 seconds each')
+  if(name)opener.setAttribute('aria-label','Watch kits, starting with '+name+' · 8–16 seconds each')
 }
 opener.hidden=false
 opener.onclick=()=>openFeed(firstKit)

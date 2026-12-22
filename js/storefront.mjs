@@ -1,22 +1,22 @@
-import {productFilm,seconds} from './layout-films.mjs?v=film149'
+import {productFilm,seconds} from './layout-films.mjs?v=film150'
 import {kitAction} from './kit-opening.mjs?v=batch1'
-import {stories} from './garden-stories.mjs?v=film149'
-import {illustratedContents,partImage} from './kit-box.mjs?v=film149';
+import {stories} from './garden-stories.mjs?v=film150'
+import {illustratedContents,partImage} from './kit-box.mjs?v=film150';
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
 
-import {retiredParts} from './current-parts.mjs?v=film149';
-import {partsBrowser,partDetails} from './parts-browser.mjs?v=film149';
+import {retiredParts} from './current-parts.mjs?v=film150';
+import {partsBrowser,partDetails} from './parts-browser.mjs?v=film150';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
-import {products} from './store-products.mjs?v=film149';
-import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=film149';
-import {add,cart,change} from './store-cart.mjs?v=film149';
+import {products} from './store-products.mjs?v=film150';
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=film150';
+import {add,cart,change} from './store-cart.mjs?v=film150';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=starter29';
 import {commerce} from './retail.mjs?v=accessory1';
 
 
-import {mixControls,coloured} from './mix-controls.mjs?v=film149';
-import {expansionPacks} from './expansion-packs.mjs?v=film149';
+import {mixControls,coloured} from './mix-controls.mjs?v=film150';
+import {expansionPacks} from './expansion-packs.mjs?v=film150';
 const find=s=>document.querySelector(s);
 const node=(tag,text)=>Object.assign(document.createElement(tag),text==null?{}:{textContent:text});
 const link=(label,href)=>Object.assign(node('a',label),{href});
@@ -245,7 +245,7 @@ function productPage(p){
     }
     if (p.group==='Growing kits') {
       const kit=p.id==='half-landing'?'starter':p.id;
-      facts.append(link(kit==='citadel'?'See all five layouts →':'See two alternative builds →','builds.html#'+kit));
+      facts.append(link('See two alternative builds →','builds.html#'+kit));
     }
     section.append(facts);
   }

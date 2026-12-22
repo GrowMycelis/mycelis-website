@@ -22,13 +22,13 @@ function choose(width, square, group) {
   // Keep fine leaves at source resolution on fast connections. A slow
   // background animation should not cap a deliberately opened film.
   const pixels = width * (devicePixelRatio || 1)
-  const fit = pixels && pixels < (square ? 300 : 350) ? 540 : 720
+  const fit = pixels && pixels < 285 ? 540 : 720
   const network = net?.effectiveType === '3g' || speed < 5 ? 540 : 720
   return Math.min(fit, ceiling.get(group) || 720, network)
 }
 
 export function loadVideo(film, path, width = film.clientWidth, square = false, beforeSwitch) {
-  const revision = path.startsWith('layouts/') ? 'film149' : /watermill|citadel|alderwick/.test(path) ? '147' : 'sharp1'
+  const revision = path.startsWith('layouts/') ? 'film150' : /watermill|citadel|alderwick/.test(path) ? '147' : 'sharp1'
   const group = square ? 'reels' : path.startsWith('gardens/') ? 'intro' : path
   let level = choose(width, square, group)
   let timer, sample, consecutive = 0

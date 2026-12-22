@@ -8,6 +8,10 @@ for (const kit of kits) {
 }
 const details = Array.from(document.querySelectorAll('article details'))
 function showKit() {
+  // Bookmarks for retired castle designs open the current courtyard.
+  if (/^#(?:name-)?(?:long-wall|watchtower-bend)$/.test(location.hash)) {
+    history.replaceState(history.state,'','#citadel')
+  }
   const key = location.hash.slice(1)
   const slug = key === 'waterway' ? 'watermill' : key === 'alderwick' ? 'alderwick-village' : key
   const article = document.getElementById(slug)?.closest('article')

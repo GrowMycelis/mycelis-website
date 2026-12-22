@@ -1,17 +1,25 @@
-import {loadVideo} from './video-quality.mjs?v=film149'
+import {loadVideo} from './video-quality.mjs?v=film150'
 
 export const layouts = {
   starter:['Starter','Low Step','Harvest Station'],
   'corner-nook':['Corner Nook','Window Seat','Front Porch'],
   'lantern-district':['Lantern District','Sky Balcony','Garden Gate'],
   watermill:['Waterway','Mill Court','Double Wharf'],
-  citadel:['The Citadel','The Long Wall','Watchtower Bend','Crownwall','High Keep'],
+  citadel:['The Citadel','Crownwall','High Keep'],
   'alderwick-village':['Alderwick Village','Alderwick Promenade','Lantern Court']
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const automatic=()=>!reduced.matches && !navigator.connection?.saveData && !['slow-2g','2g'].includes(navigator.connection?.effectiveType)
-const extra=slug=>slug==='alderwick-village'?4:0
-export const seconds=slug=>4*layouts[slug].length+extra(slug)
+// Frame numbers in the 30 fps edits. Detail shots belong to the same kit.
+const shots = {
+  'starter':{"seconds":8,"jump":[2,62,146],"change":[47,129,209],"detail":[]},
+  'corner-nook':{"seconds":9,"jump":[2,69,160],"change":[52,143,233],"detail":[]},
+  'lantern-district':{"seconds":11,"jump":[2,120,222],"change":[99,201,297],"detail":[[26,63,"Hanging lanterns"]]},
+  'watermill':{"seconds":12,"jump":[2,133,236],"change":[112,215,319],"detail":[[25,74,"The waterwheel"]]},
+  'citadel':{"seconds":14,"jump":[2,80,271],"change":[57,209,356],"detail":[[155,258,"Drawbridge & gate"]]},
+  'alderwick-village':{"seconds":16,"jump":[2,215,335],"change":[189,309,429],"detail":[[24,141,"The blooming spire"]]}
+}
+export const seconds=slug=>shots[slug].seconds
 const el=(tag,cls)=>Object.assign(document.createElement(tag),{className:cls})
 export function caption(stage,film,slug,buttons){
   const list=layouts[slug],label=el('span','layout-caption')
@@ -21,15 +29,28 @@ export function caption(stage,film,slug,buttons){
   label.append(number,title)
   stage.append(label)
   const show=()=>{
-    const t=film.currentTime
-    const n=Math.max(0,Math.floor((t-extra(slug)+1.62)/4))%list.length
-    const name=slug==='alderwick-village' && t>1.1 && t<3.94?'The blooming spire':list[n]
-    if(title.textContent===name)return
-    number.textContent=(n+1)+' / '+list.length
+    const frame=Math.round(film.currentTime*30)
+    const {change,detail}=shots[slug]
+    const n=change.filter(f=>frame>=f).length%list.length
+    const feature=detail.find(([start,end])=>frame>=start && frame<end)
+    const name=feature?.[2]??list[n]
+    if(title.textContent===name && label.dataset.layout===String(n))return
+    label.dataset.layout=String(n)
+    number.textContent=feature?'Detail':(n+1)+' / '+list.length
     title.textContent=name
     buttons?.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)))
   }
   for(const event of ['timeupdate','seeked','loadedmetadata'])film.addEventListener(event,show)
+  // Update the label on a cut even when timeupdate fires only a few times a second.
+  if(film.requestVideoFrameCallback){
+    let token
+    const tick=()=>{
+      token=undefined
+      show()
+      if(!film.paused && film.isConnected)token=film.requestVideoFrameCallback(tick)
+    }
+    film.addEventListener('playing',()=>{if(token===undefined)tick()})
+  }
   show()
 }
 export function showFilm(box,slug,select=false){
@@ -95,7 +116,7 @@ export function showFilm(box,slug,select=false){
       button.onclick=()=>{
         video.preload='auto'
         load()
-        video.currentTime=index===0 ? .12 : index*4+extra(slug)+.35
+        video.currentTime=shots[slug].jump[index]/30
         if(reduced.matches || navigator.connection?.saveData){manual=false;video.pause()}
       }
       buttons.push(button)
@@ -120,7 +141,7 @@ export function showFilm(box,slug,select=false){
 function stage(slug){
   const box=el('div','layout-frame')
   const poster=el('img','layout-still')
-  poster.src='assets/layouts/'+slug+'.webp?v=film149'
+  poster.src='assets/layouts/'+slug+'.webp?v=film150'
   poster.loading='lazy'
   poster.alt=layouts[slug][0]+' in its original layout'
   box.append(poster)
