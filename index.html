@@ -18,7 +18,7 @@
     <meta property="og:url" content="https://mycelis.co.nz/">
     <meta property="og:image" content="https://mycelis.co.nz/assets/gardens/lantern-district.png?v=lantern144">
     <meta property="og:image:alt" content="3D preview of Lantern District with five trays of microgreens">
-    <link rel="preload" as="image" href="assets/gardens/lantern-district-intro.webp?v=lantern144">
+    <link rel="preload" as="image" href="assets/home/lantern-bloom.webp?v=bloom1">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Mycelis | Modular microgreen gardens">
     <meta name="twitter:description" content="Meet Lantern District, a five-tray microgreen garden from Christchurch. Compare kits, see what fits your bench and get one email when orders open.">
@@ -29,7 +29,9 @@
 <script type="module" src="js/assembly.mjs?v=lantern144"></script>
 <link rel="stylesheet" href="css/garden-studio.css?v=homeview1">
 <script type="module" src="js/garden-studio.js?v=studioOnly1"></script>
-<link rel="stylesheet" href="css/navigation.css?v=launch-next"><link rel="stylesheet" href="css/rebuild.css?v=tap1"><script type="module" src="js/rebuild.mjs?v=lantern144"></script><link rel='stylesheet' href='css/launch.css?v=direct1'><script type='module' src='js/launch.mjs?v=lantern144'></script><link rel="stylesheet" href="css/own-seeds.css?v=grow1"><link rel="stylesheet" href="css/kit-reels.css?v=greens1"><script type="module" src="js/kit-reels.mjs?v=lantern144"></script><link rel="stylesheet" href="css/kit-opening.css?v=batch1"></head>
+<link rel="stylesheet" href="css/navigation.css?v=launch-next"><link rel="stylesheet" href="css/rebuild.css?v=tap1"><script type="module" src="js/rebuild.mjs?v=lantern144"></script><link rel='stylesheet' href='css/launch.css?v=direct1'><script type='module' src='js/launch.mjs?v=lantern144'></script><link rel="stylesheet" href="css/own-seeds.css?v=grow1"><link rel="stylesheet" href="css/kit-reels.css?v=greens1"><script type="module" src="js/kit-reels.mjs?v=lantern144"></script><link rel="stylesheet" href="css/kit-opening.css?v=bloom1">
+<script type="module" src="js/lantern-rebuild.mjs?v=bloom1"></script>
+</head>
   <body class="page-home">
     <a class="skip-link" href="#main">Skip to content</a>
 
@@ -47,10 +49,21 @@
 
     <main id="main" class="editorial">
 <section class="lantern-feature" aria-labelledby="world-title">
-  <figure class="feature-shot">
-    <a href="lantern-district.html" aria-label="Explore Lantern District">
-      <img id="hero" src="assets/gardens/lantern-district-intro.webp?v=lantern144" width="1024" height="614" fetchpriority="high" alt="Five trays of microgreens on two towers with little tangerine lanterns">
-    </a>
+  <figure class="feature-shot" id="hero">
+    <div class="lantern-cinema">
+      <a href="lantern-district.html" aria-label="Explore Lantern District">
+        <img src="assets/home/lantern-bloom.webp?v=bloom1" width="1152" height="864" fetchpriority="high" alt="Five trays of microgreens on two towers with little tangerine lanterns">
+        <video id="lantern-film" class="garden-intro" width="1152" height="864" muted playsinline preload="none" aria-hidden="true"></video>
+      </a>
+      <button type="button" data-lantern-play hidden aria-label="Play Lantern District rebuild" aria-controls="lantern-film" aria-describedby="lantern-scene">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path class="play" d="M6 3.5L21 12 6 20.5Z"/>
+          <path class="pause" d="M5.5 4h5v16h-5zM14 4h5v16h-5z"/>
+          <path class="again" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="M4.5 10a8 8 0 1 1 1.2 7M4.5 4v6h6"/>
+        </svg>
+      </button>
+    </div>
+    <span hidden id="lantern-scene">The five trays fan into a flower, rebuild with the balcony on top, then return to the original layout.</span>
     <figcaption>3D preview · Example crop</figcaption>
     <button type="button" class="kf-invite" data-watch-kits data-start-kit="lantern-district" aria-haspopup="dialog" hidden>Watch kits</button>
   </figure>
