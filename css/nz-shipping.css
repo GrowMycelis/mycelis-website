@@ -1,0 +1,40 @@
+/* Keep the announcement in the page flow above the sticky menu. */
+a.nz-shipping {
+  --band: #1d4533;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 8px;
+  padding: 6px 4px;
+  font: 600 13px/18px "Open", "Segoe UI", Arial, sans-serif;
+  color: #fffdf4;
+  background: var(--band);
+  text-decoration: none;
+  text-underline-offset: 3px;
+  /* Continue the colour through the side margins on narrow product layouts. */
+  box-shadow: 0 0 0 100vmax var(--band);
+  clip-path: inset(0 -100vmax);
+}
+a.nz-shipping::before {
+  content: "";
+  flex: 0 0 18px;
+  height: 18px;
+  background: center / contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e5efce' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 17H2V5h12v12H8m6 0h2m4 0h2v-5l-3-4h-5m0 4h8'/%3E%3Ccircle cx='6' cy='17' r='2'/%3E%3Ccircle cx='18' cy='17' r='2'/%3E%3C/svg%3E");
+}
+a.nz-shipping::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  flex: none;
+  border: solid currentColor;
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+}
+a.nz-shipping:is(:hover,:focus-visible) {color: white;text-decoration: underline}
+a.nz-shipping:focus-visible {outline: 2px solid #f8ebaf;outline-offset: -3px}
+@media (max-width: 380px) {a.nz-shipping {font-size: 12px;gap: 6px}}
+@media (max-width: 820px) {
+  .nz-shipping + .site-header .primary-nav {position: absolute;top: 100%}
+}
+@media print {a.nz-shipping {display: none}}
