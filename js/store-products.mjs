@@ -1,5 +1,5 @@
-import {gardenKits} from './garden-kits.mjs?v=trio2';
-import {currentParts} from './current-parts.mjs?v=r46';
+import {gardenKits} from './garden-kits.mjs?v=lantern144';
+import {currentParts} from './current-parts.mjs?v=lantern144';
 export const extras = [
   {"id":"variety-tag-broccoli-for-micros","group":"Accessories","name":"Variety tag","variant":"Broccoli for Micros","unit":"1 tag","description":"A removable Broccoli for Micros label for a centre hole on the tray holder.","price":80,"status":"Awaiting validation","stock":null},
   {"id":"variety-tag-radish-rambo","group":"Accessories","name":"Variety tag","variant":"Radish Rambo","unit":"1 tag","description":"A removable Radish Rambo label for a centre hole on the tray holder.","price":80,"status":"Awaiting validation","stock":null},

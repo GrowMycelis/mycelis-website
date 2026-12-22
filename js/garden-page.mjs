@@ -1,9 +1,9 @@
 import {kitAction} from './kit-opening.mjs?v=batch1'
-import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=studioOnly1'
-import {cart,change} from './store-cart.mjs?v=studioOnly1'
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=lantern144'
+import {cart,change} from './store-cart.mjs?v=lantern144'
 import {dollars,packPolicy} from './pack-pricing.mjs?v=starter29'
 import {crops} from './modular-catalog.mjs?v=15'
-import {illustratedContents} from './kit-box.mjs?v=pair128'
+import {illustratedContents} from './kit-box.mjs?v=lantern144'
 import {signal} from './discovery-events.mjs'
 
 const el=id=>document.getElementById(id)

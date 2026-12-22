@@ -1,6 +1,6 @@
-import {currentParts} from './current-parts.mjs?v=r46'
+import {currentParts,lanternTrim} from './current-parts.mjs?v=lantern144'
 import {crops} from './modular-catalog.mjs?v=15'
-const parts=new Map(currentParts.map(p=>[p.name,p.model]))
+const parts=new Map([...currentParts,...lanternTrim].map(p=>[p.name,p.model]))
 // Match the rendered kit without changing stock codes used by the test checkout.
 const displayedFinish={
   "PodLarge": "tangerine",
@@ -29,6 +29,7 @@ const displayedFinish={
   "StairLanding": "driftwood"
 }
 export function partImage(model,finish){
+ if(['Arch','Balcony','BalconyRail','Bough','PodLarge','PodSmall','SweptEave'].includes(model))return 'assets/range44/'+model+'-'+finish+'.webp?v=lantern144'
  return 'assets/range44/'+model+'-'+finish+'.webp'+(finish==='driftwood'||model==='OrchardRoof'?'?v=spire1':'')
 }
 export function illustratedContents(kit){

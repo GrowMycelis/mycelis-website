@@ -1,6 +1,6 @@
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
-import {cart,change} from './store-cart.mjs?v=studioOnly1';
-import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=studioOnly1';
+import {cart,change} from './store-cart.mjs?v=lantern144';
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=lantern144';
 import {dollars,packPolicy,packQuote,rewardHint} from './pack-pricing.mjs?v=starter29';
 
 const el=(tag,value)=>Object.assign(document.createElement(tag),{textContent:value});

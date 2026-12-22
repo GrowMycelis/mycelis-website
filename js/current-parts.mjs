@@ -16,7 +16,7 @@ export const currentParts = [
   {"id":"part-b15","model":"B15","name":"Path tile · single B15","category":"Solid tiles","fits":["citadel"],"packs":["Rise"],"price":495,"description":"Optional replacement for B11. The recessed landing takes a Moss path bridge.","optional":true},
   {"id":"part-b16","model":"B16","name":"Path tile · end B16","category":"Solid tiles","fits":["half-landing","lantern-district","watermill"],"packs":[],"price":495,"description":"Optional replacement for B02. The recessed landing takes a Moss path bridge.","optional":true},
   {"id":"part-b17","model":"B17","name":"Path tile · corner B17","category":"Solid tiles","fits":["corner-nook"],"packs":["Canopy"],"price":495,"description":"Optional replacement for B05. The recessed landing takes a Moss path bridge.","optional":true},
-  {"id":"part-bough","model":"Bough","name":"Lantern shelf rail","category":"Shelves","fits":["lantern-district"],"packs":[],"price":150,"description":"A curved front rail with a recess for a hanging lantern."},
+  {"id":"part-bough","model":"Bough","name":"Lantern shelf rail","category":"Shelves","fits":["lantern-district"],"packs":[],"price":150,"description":"A slotted front rail for each upper shelf. Clip the arch underneath, then fit the lantern and swept eave."},
   {"id":"part-branch-gallery","model":"BranchGallery","name":"Branch gallery","category":"Walls & arches","fits":["alderwick-village"],"packs":[],"price":340,"description":"Replacement for Alderwick Village. Match the shape and part code before ordering."},
   {"id":"part-bud-spire","model":"BudSpire","name":"Bud spire","category":"Details","fits":["alderwick-village"],"packs":[],"price":525,"description":"Replacement for Alderwick Village. Match the shape and part code before ordering.","driftwood":true},
   {"id":"part-cloister-vault","model":"CloisterVault","name":"Cloister vault","category":"Walls & arches","fits":["alderwick-village"],"packs":[],"price":450,"description":"Replacement for Alderwick Village. Match the shape and part code before ordering."},
@@ -43,8 +43,15 @@ export const currentParts = [
   {"id":"part-seed-hall","model":"SeedHall","name":"Seed hall","category":"Walls & arches","fits":["alderwick-village"],"packs":[],"price":525,"description":"Replacement for Alderwick Village. Match the shape and part code before ordering.","driftwood":true},
   {"id":"part-spiral-turret","model":"SpiralTurret","name":"Spiral turret","category":"Paths & stairs","fits":["alderwick-village"],"packs":[],"price":350,"description":"Replacement for Alderwick Village. Match the shape and part code before ordering."},
   {"id":"part-stair-landing","model":"StairLanding","name":"Stair landing","category":"Paths & stairs","fits":["alderwick-village"],"packs":[],"price":165,"description":"Replacement for Alderwick Village. Match the shape and part code before ordering."},
-  {"id":"part-swept-eave","model":"SweptEave","name":"Swept lantern eave","category":"Architecture","fits":["lantern-district"],"packs":[],"price":195,"description":"Hang one swept eave over the centre of each lantern rail, above the pendant."},
+  {"id":"part-swept-eave","model":"SweptEave","name":"Swept lantern eave","category":"Architecture","fits":["lantern-district"],"packs":[],"price":195,"description":"With the tips up, press one eave onto the two centre tabs of each upper front rail."},
   {"id":"part-timber-pair","model":"TimberPair","name":"Paired timber trim","category":"Trim & fittings","fits":["half-landing","corner-nook","citadel","alderwick-village"],"packs":[],"price":45,"description":"One strip caps a pair of unused sockets.","driftwood":true},
   {"id":"part-waterwheel","model":"Waterwheel","name":"Mill waterwheel","category":"Architecture","fits":["watermill"],"packs":[],"price":625,"description":"Spoked display wheel with twelve paddles. No pump or irrigation function.","driftwood":true},
   {"id":"part-wheel-axle","model":"WheelAxle","name":"Wheel spindle","category":"Architecture","fits":["watermill"],"packs":[],"price":165,"description":"Passes through the wheel and both trestles. Retention needs a fit trial."}
 ];
+
+// Included only in Lantern District. No standalone price or purchase route.
+export const lanternTrim = [
+  {id:'part-balcony-rail',model:'BalconyRail',name:'Balcony shelf rail'},
+  {id:'part-front-arch',model:'Arch',name:'Snap-on front arch'},
+  {id:'part-balcony',model:'Balcony',name:'Lattice balcony'}
+]

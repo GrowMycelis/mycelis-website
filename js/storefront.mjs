@@ -1,19 +1,19 @@
 import {kitAction} from './kit-opening.mjs?v=batch1'
-import {stories} from './garden-stories.mjs?v=stories1'
-import {illustratedContents,partImage} from './kit-box.mjs?v=pair128';
+import {stories} from './garden-stories.mjs?v=lantern144'
+import {illustratedContents,partImage} from './kit-box.mjs?v=lantern144';
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
 
-import {partsBrowser,partFit} from './parts-browser.mjs?v=studioOnly1';
+import {partsBrowser,partFit} from './parts-browser.mjs?v=lantern144';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
-import {products} from './store-products.mjs?v=trio2';
-import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=studioOnly1';
-import {add,cart,change} from './store-cart.mjs?v=studioOnly1';
+import {products} from './store-products.mjs?v=lantern144';
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=lantern144';
+import {add,cart,change} from './store-cart.mjs?v=lantern144';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=starter29';
 import {commerce} from './retail.mjs?v=direct1';
 
 
-import {mixControls,coloured} from './mix-controls.mjs?v=studioOnly1';
+import {mixControls,coloured} from './mix-controls.mjs?v=lantern144';
 import {expansionPacks} from './expansion-packs.mjs?v=pair128';
 const find=s=>document.querySelector(s);
 const node=(tag,text)=>Object.assign(document.createElement(tag),text==null?{}:{textContent:text});
@@ -25,7 +25,7 @@ const kits=products.filter(p=>p.group==='Growing kits').map(p=>catalogue.get(p.i
 const planSizes={
   'half-landing':['22 × 12 × 10','2–3','about the width of the short edge of A4 paper'],
   'corner-nook':['22 × 22 × 10','2–3','a square just wider than the short edge of A4 paper'],
-  'lantern-district':['22 × 14 × 18','3–5','about the width of the short edge of A4 paper'],
+  'lantern-district':['22 × 14 × 22','3–5','about the width of the short edge of A4 paper'],
   watermill:['56 × 19 × 19','4–6','a little smaller than two landscape A4 sheets side by side'],
   citadel:['35 × 31 × 25','4–7','slightly deeper than the long edge of A4 paper'],
   'alderwick-village':['57 × 55 × 33','5–10','about two lengths of A4 paper across']
