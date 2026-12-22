@@ -1,20 +1,21 @@
 import {kitAction} from './kit-opening.mjs?v=batch1'
 import {stories} from './garden-stories.mjs?v=garden147'
-import {illustratedContents,partImage} from './kit-box.mjs?v=lantern144';
+import {illustratedContents,partImage} from './kit-box.mjs?v=parts147a';
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
 
-import {partsBrowser,partFit} from './parts-browser.mjs?v=accessory1';
+import {retiredParts} from './current-parts.mjs?v=parts147a';
+import {partsBrowser,partDetails} from './parts-browser.mjs?v=parts147a';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
-import {products} from './store-products.mjs?v=accessory1';
-import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=accessory1';
-import {add,cart,change} from './store-cart.mjs?v=accessory1';
+import {products} from './store-products.mjs?v=parts147a';
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=parts147a';
+import {add,cart,change} from './store-cart.mjs?v=parts147a';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=starter29';
 import {commerce} from './retail.mjs?v=accessory1';
 
 
-import {mixControls,coloured} from './mix-controls.mjs?v=accessory1';
-import {expansionPacks} from './expansion-packs.mjs?v=pair128';
+import {mixControls,coloured} from './mix-controls.mjs?v=parts147a';
+import {expansionPacks} from './expansion-packs.mjs?v=parts147a';
 const find=s=>document.querySelector(s);
 const node=(tag,text)=>Object.assign(document.createElement(tag),text==null?{}:{textContent:text});
 const link=(label,href)=>Object.assign(node('a',label),{href});
@@ -90,7 +91,7 @@ function photo(p){
     frame.append(light);return frame;
   }
   if(p.model){
-    const finish=p.fixedFinish||p.variant||'chalk';
+    const finish=p.fixedFinish||p.variant||p.finish;
     const src=partImage(p.model,finish);
     return Object.assign(node('img'),{src,alt:name(p),loading:'lazy'});
   }
@@ -127,15 +128,14 @@ function productControls(p,detail,display){
   const showQuantity=n=>display.update({[p.id]:Number(n)});
   showQuantity(1);
   const panel=node('div');panel.className='product-controls';
+  if(p.model&&p.comingSoon){
+    const note=node('p',p.kitOnly?'Included in Lantern District. This piece isn’t sold separately.':'Design preview only. This part isn’t available to order yet.');
+    note.className='part-note';panel.append(note);return panel;
+  }
   if(p.comingSoon){
     panel.append(soonLabel());
     if(detail&&p.group!=='Parts')panel.append(link('Get release updates →','index.html#waitlist'));
     else if(!detail&&p.group==='Growing kits')panel.append(link('Preview kit →',url(p)));
-    return panel;
-  }
-  // Remove this display guard once test checkout supports the new architectural replacement IDs.
-  if(p.model==='SweptEave'){
-    panel.append(node('p','Included in the kit. Coming soon as a standalone replacement.'));
     return panel;
   }
   if(p.held){panel.append(node('p',dollars(p.price)+' · Currently unavailable'));return panel;}
@@ -207,7 +207,7 @@ function productPage(p){
   document.title=name(p)+' | Mycelis storefront';
   const display=createItemPreview(photo,catalogue,p);page.append(display.box,section);
   if(p.imageCaption&&p.group!=='Growing kits')section.append(node('small',p.imageCaption));
-  section.append(node('h2',name(p)));
+  section.append(node('h2',p.model?p.name:name(p)));
   const story=stories[p.id];
   if(story){
     const copy=node('div');copy.className='garden-story';copy.dataset.garden=p.id;
@@ -218,7 +218,7 @@ function productPage(p){
     film.className='story-watch';film.dataset.time=['watermill','citadel','alderwick-village'].includes(p.id)?'10 sec':'7 sec';film.setAttribute('aria-haspopup','dialog');
     section.append(copy,film);
   }else section.append(node('p',p.description));
-  if(p.model)section.append(node('small',partFit(p)));
+  if(p.model)partDetails(p,page,section,display);
 
   if(p.group==='Growing kits'){
     section.append(node('strong',p.positions+' trays · '+p.covers+' covers · '+p.mats+' seed mats'));
@@ -537,7 +537,7 @@ if(find('.shop')){
     packGrid.append(tile);
   }
   packGrid.className='purchase-grid pack-options';expansion.append(packGrid);
-  const enterParts=partsBrowser({section:find('#individual-parts'),shopTile,node,button,packs:expansion});
+  const enterParts=partsBrowser({section:find('#individual-parts'),button,packs:expansion});
   department('accessories',products.filter(p=>p.group==='Accessories'));
   const departments=find('.departments');
   const aisles=[...departments.querySelectorAll('a')].map(a=>document.querySelector(a.hash));
@@ -573,6 +573,13 @@ if(find('.shop')){
     if(a&&a.hash===location.hash){e.preventDefault();visit(a.hash.slice(1));}
   });
   const currentUrl=new URL(location.href);
+  const outdated=currentUrl.searchParams.get('product')?.split('::')[0];
+  if(retiredParts.has(outdated)){
+    currentUrl.searchParams.delete('product');
+    if(!currentUrl.hash||currentUrl.hash==='#product')currentUrl.hash='individual-parts';
+    history.replaceState(history.state,'',currentUrl);
+    find('#individual-parts h2').after(node('p','That earlier design has been retired. Choose your kit to see its current parts.'));
+  }
   if(currentUrl.searchParams.get('product')?.startsWith('variety-tag-')){
     currentUrl.searchParams.delete('product');
     if(!currentUrl.hash||currentUrl.hash==='#product')currentUrl.hash='accessories';

@@ -1,9 +1,9 @@
 import {kitAction} from './kit-opening.mjs?v=batch1'
-import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=accessory1'
-import {cart,change} from './store-cart.mjs?v=accessory1'
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=parts147a'
+import {cart,change} from './store-cart.mjs?v=parts147a'
 import {dollars,packPolicy} from './pack-pricing.mjs?v=starter29'
 import {crops} from './modular-catalog.mjs?v=15'
-import {illustratedContents} from './kit-box.mjs?v=lantern144'
+import {illustratedContents} from './kit-box.mjs?v=parts147a'
 import {signal} from './discovery-events.mjs'
 
 const el=id=>document.getElementById(id)
@@ -27,7 +27,10 @@ if(action.open){
 }
 let saved=false
 if (new URLSearchParams(location.search).has('utm_source')) signal('campaign_landing',tag)
-el('all-pieces').append(illustratedContents(kit))
+const browse=document.createElement('a')
+browse.href='storefront.html?kit='+encodeURIComponent(kit.id)+'#individual-parts'
+browse.textContent='Find parts for '+kit.name+' →'
+el('all-pieces').append(browse,illustratedContents(kit))
 try{el('rural').checked=!!cart().rural}catch{}
 function current(){
  const order={items:{...items},rural:el('rural').checked,skipSprayers:Number(el('skip').checked)}

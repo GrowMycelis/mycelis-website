@@ -1,4 +1,4 @@
-import {quoteStore,catalogue} from './store-quote.mjs?v=accessory1';
+import {quoteStore,catalogue} from './store-quote.mjs?v=parts147a';
 const key='mycelis-store-cart-v1';
 const empty=()=>({items:{}});
 export function cart(){
@@ -32,7 +32,8 @@ export function cart(){
   if(Object.hasOwn(value,'gifts')){delete value.gifts;changed=true;}
   let revised=false;
   for(const id of Object.keys(value.items||{})){
-    if(catalogue.get(id))continue;
+    const product=catalogue.get(id);
+    if(product&&!(product.model&&product.held))continue;
     // Older configurable kits now get the standard curated mix. Keep all paid extras.
     const base=id.split('~')[1];
     if(id.startsWith('garden~')&&catalogue.get(base)?.curated){

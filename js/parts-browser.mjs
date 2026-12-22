@@ -1,180 +1,238 @@
-import {currentParts} from './current-parts.mjs?v=lantern144';
-import {gardenKits} from './garden-kits.mjs?v=garden147';
-import {catalogue} from './store-quote.mjs?v=accessory1';
+import {currentParts,finishName,partImage} from './current-parts.mjs?v=parts147a'
+import {gardenKits} from './garden-kits.mjs?v=parts147a'
+import {expansionPacks} from './expansion-packs.mjs?v=parts147a'
+import {catalogue} from './store-quote.mjs?v=parts147a'
+import {dollars} from './pack-pricing.mjs?v=starter29'
 
-const kitNames=new Map(gardenKits.map(p=>[p.id,p.name]));
-const packNames=[...new Set(currentParts.flatMap(p=>p.packs))];
-export function partFit(p){
-  const kit=p.locations?.join(' · ')||(p.fits.length===kitNames.size?'All six kits':p.fits.map(id=>kitNames.get(id)).join(' · '));
-  const pack=p.packs.length===packNames.length?'Both packs':p.packs.join(' · ');
-  return [p.optional?'Optional connection':'',kit,pack,p.custom?'Custom grids':''].filter(Boolean).join(' · ');
+const kits=[...gardenKits,...expansionPacks]
+const labels=new Map(kits.map(k=>[k.id,k.name]))
+const viewNames={waterway:'watermill',starter:'half-landing',alderwick:'alderwick-village',Rise:'expand-rise-duo',Canopy:'expand-canopy'}
+const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,' ').trim()
+const searchWords={
+  Cover:'lid germination dome vent',Tray:'dish tub',Cradle:'reversible clasp clip shelves',Holder:'frame support cradle',
+  End80:'timber rod closed',End40:'timber rod closed',Join80:'timber rod socket open joiner stack',
+  TimberPair:'timber plug cap dual',Bough:'clasp hook eave lantern rail',BalconyRail:'clasp shelf clip',Arch:'archway snap',
+  SweptEave:'facade fascia pagoda',KeepShutter:'gate portcullis drawbridge',KeepLiftgate:'portcullis drawbridge',
+  Waterwheel:'wheel paddle',AxleKeeper:'retaining fork spindle',GroveStar:'sun star',GroveMoon:'moon crescent',
+  BloomPetal:'lilac purple blossom',BloomBee:'purple flower',BloomRam:'stem piston'
 }
-export function partsBrowser({section,shopTile,node,button,packs}){
-  const kits=new Map(gardenKits.map(p=>[p.id,p.name]));
-  const tools=node('div'), filters=node('div'), grid=node('div'), count=node('span');
-  tools.className='part-tools'; filters.className='parts-filters'; grid.className='purchase-grid current-grid';
-  filters.setAttribute('role','group'); filters.setAttribute('aria-label','Compatibility');
-  const inputs=node('div'); inputs.className='part-inputs';
-  function select(label,options){
-    const menu=node('select');menu.setAttribute('aria-label',label);
-    for(const [id,text] of options)menu.add(new Option(text,id));
-    return menu;
+const matchWords=p=>normalize([p.name,p.category,p.model,p.model.replace(/([a-z])([A-Z])/g,'$1 $2'),p.id,p.finish,finishName(p.finish),
+  p.description,...(p.aliases||[]),...Object.keys(p.counts).map(id=>labels.get(id)),searchWords[p.model]||'',
+  p.fits.includes('citadel')?'castle':'',p.fits.includes('watermill')?'watermill waterway':'',p.finish==='driftwood'?'wooden timber':'',p.finish==='lilac'?'purple':''
+].join(' '))
+const index=new Map(currentParts.map(p=>[p.id,matchWords(p)]))
+const make=(tag,cls,text='')=>Object.assign(document.createElement(tag),{className:cls,textContent:text})
+export function partFit(p){
+  if(p.fits.length===6&&p.packs.length===2)return 'All kits and expansions'
+  const names=Object.keys(p.counts).map(id=>labels.get(id))
+  return names.length<=2?names.join(' · '):p.fits.length+' kits'+(p.packs.length?' + '+p.packs.length+' pack'+(p.packs.length===1?'':'s'):'')
+}
+export function partDetails(p,page,section,display){
+  page.classList.add('part-detail')
+  const gallery=make('div','part-gallery'),photo=make('img','part-hero')
+  const caption=make('small','part-caption')
+  let selected=p.finish
+  const controls=make('div','part-angles')
+  controls.setAttribute('role','group')
+  controls.setAttribute('aria-label','Picture angle')
+  display.box.replaceWith(gallery)
+  gallery.append(photo,controls,caption)
+  for(const [angle,text] of [['main','Kit view'],['reverse','Other side']]){
+    const btn=make('button','',text)
+    btn.type='button'
+    btn.onclick=()=>{
+      const reverse=angle==='reverse'
+      const finish=reverse?p.finish:selected
+      photo.src=partImage(p.model,reverse?'reverse':finish)
+      photo.alt=p.name+' in '+finishName(finish)+(reverse?', second angle':'')
+      caption.textContent='3D render · '+finishName(finish)+' · '+p.model
+      for(const b of controls.children)b.setAttribute('aria-pressed',String(b===btn))
+    }
+    controls.append(btn)
   }
-  const kit=select('Filter by kit',[['','All kits & packs'],...kits,...packNames.map(k=>[k,k]),['custom','Custom grids']]);
-  const fitBox=node('div'),fitLabel=node('label','Connecting to a garden?');
-  const garden=select('Expansion pack fit',[['','Choose a kit'],...kits,['solo','No kit yet']]);
-  const advice=node('div');advice.setAttribute('role','status');
-  fitBox.className='pack-fit';fitLabel.append(garden);fitBox.append(fitLabel,advice);packs.lastElementChild.before(fitBox);
-  garden.onchange=()=>{
-    const url=new URL(location.href);
-    url.searchParams.set('setup',garden.value);
-    history.replaceState(history.state,'',url.pathname+url.search+'#expansions');
-    showFit();
-  };
-  function showFit(){
-    const selected=garden.value==='solo'?'':garden.value;
-    advice.hidden=!garden.value;
-    if(catalogue.get(selected)?.comingSoon){
-      advice.textContent=kitNames.get(selected)+' is coming soon. You can grow with Rise on its own.';
-      return;
-    }
-    if(!selected){
-      advice.textContent=garden.value==='solo'?'Use either expansion on its own. Keep the two extra rails for joining later.':'';
-      return;
-    }
-    const selectedKit=gardenKits.find(p=>p.id===selected);
-    const base=selectedKit.landing;
-    const needed=[['Rise','B15']];
-    const model=k=>currentParts.find(p=>p.model===k);
-    function part(k){
-      const a=node('a',model(k).name);
-      a.href='storefront.html?product='+model(k).id+'&setup='+selected+'&from=expansions#product';
-      return a;
-    }
-    const list=node('ul');
-    for(const [pack,tile] of needed){
-      const line=node('li');
-      const items=[base,tile,'MossPath'].filter(Boolean);
-      line.append(node('strong',pack+' · '));
-      for(const [j,k] of [...new Set(items)].entries()){
-        if(j)line.append(' + ');
-        if(items.filter(x=>x===k).length===2)line.append('2 × ');
-        line.append(part(k));
-      }
-      line.append(' · NZ$'+(items.reduce((n,k)=>n+model(k).price,0)/100).toFixed(2));
-      list.append(line);
-    }
-    const where={'watermill':'Leave both outer trays at base level. Expansion fit is still being tested.',citadel:'Keep the four square bases in place. Expansion fit is still being tested.','alderwick-village':'Keep the outer terraces clear of the sun and moon arches. Expansion fit is still being tested.'};
-    advice.replaceChildren(node('strong','Clip onto '+selectedKit.name),
-      node('p','Use the two extra rails in your expansion. Line up two pairs of exposed posts with free grooves at the same height. Clip one rail across each pair. Check that both ends seat without forcing them.'),
-      node('strong','Optional path between bases'),node('p','Prefer a path at the base instead? These separate parts are for the path only.'),list,
-      node('p',where[selected]||(base==='B17'?'Replace the right wing B05 with B17.':'Replace the right end B02 with B16.')),
-      node('small','On Rise replace B11 with B15. Face the landings towards each other and bridge them with one Moss path. Fit checked digitally. Physical testing is pending.'));
+  controls.firstElementChild.click()
+  const rows=make('ul','part-usage')
+  for(const [id,n] of Object.entries(p.counts)){
+    const li=make('li','')
+    const a=make('a','',labels.get(id))
+    a.href='storefront.html?kit='+encodeURIComponent(id)+'#individual-parts'
+    li.append(a,make('span','',n+' per '+(id.startsWith('expand-')?'pack':'kit')))
+    rows.append(li)
   }
-  const category=select('Part type',[['','All types'],...[...new Set(currentParts.map(p=>p.category))].map(c=>[c,c])]);
-  const sort=select('Sort by',[['','Featured'],['name','Name A–Z'],['low','Price ↑'],['high','Price ↓']]);
-  const search=Object.assign(node('input'),{type:'search',placeholder:'Search parts'});
-  search.setAttribute('aria-label','Search parts or kits');
-  const reset=button('Clear filters',()=>{kit.value=category.value=sort.value=search.value=scope='';render();});
-  const status=node('div');status.className='part-status';count.setAttribute('role','status');status.append(count,reset);
-  const more=node('details'),options=node('div'),pager=node('nav');
-  options.className='part-inputs';options.append(category,sort);
-  more.append(node('summary','Compatibility, type & sorting'),filters,options);
-  inputs.append(search,kit);tools.append(inputs,more,status);
-  pager.className='parts-pages';pager.setAttribute('aria-label','Part results');
-  let page=1;
-  const size=12;
-  function jump(n){
-    page=n;render(true);
-    count.tabIndex=-1;count.focus({preventScroll:true});tools.scrollIntoView({block:'start'});
-  }
-  section.append(tools,grid,pager);
-  let scope='';
-  for(const [id,label] of [['','Any fit'],['all','Fits every kit'],['shared','Shared by kits'],['specific','Kit-specific']]){
-    const b=button(label,()=>{
-      scope=id;
-      render();
-    });b.dataset.scope=id;filters.append(b);
-  }
-  const cache=new Map();
-  function card(p){
-    if(!cache.has(p.id)){
-      const tile=shopTile(catalogue.get(p.id));
-      tile.dataset.part=p.id;
-      const fit=node('small',partFit(p));
-      fit.className='part-fit';tile.querySelector('h3').after(fit);
-      cache.set(p.id,tile);
-    }
-    return cache.get(p.id);
-  }
-  const clean=s=>s.toLowerCase().replaceAll('cresent','crescent').replace(/[-·×]/g,' ').trim();
-  function render(keepPage){
-    if(keepPage!==true)page=1;
-
-    const params=new URLSearchParams();
-    if(garden.value||kit.value)params.set('setup',garden.value);
-    for(const [key,value] of Object.entries({kit:kit.value,type:category.value,sort:sort.value,search:search.value,scope})){
-      if(value)params.set(key,value);
-    }
-    function saveFilters(){
-      if(!entering){
-        history.replaceState(history.state,'',location.pathname+(params.size?'?'+params:'')+'#individual-parts');
-      }
-    }
-
-    for(const b of filters.children)b.setAttribute('aria-pressed',String(scope===b.dataset.scope));
-
-    const terms=clean(search.value).split(/\s+/);
-    const rows=currentParts.filter(p=>{
-      const n=p.fits.length;
-      if(scope==='shared'&&!n)return false;
-      if(scope==='specific'&&n!==1||scope==='all'&&n!==kits.size||scope==='shared'&&(n===1||n===kits.size))return false;
-      if(kit.value&&!(kit.value==='custom'?p.custom:p.fits.includes(kit.value)||p.packs.includes(kit.value))||category.value&&category.value!==p.category)return false;
-      const text=clean([p.name,p.category,p.model,p.description,partFit(p),...p.fits.map(k=>kits.get(k))].join(' '));
-      return terms.every(word=>text.includes(word));
-    });
-    if(sort.value)rows.sort((a,b)=>sort.value==='name'?a.name.localeCompare(b.name):(a.price-b.price)*(sort.value==='low'?1:-1));
-    else if(search.value.trim()){
-      // Product names take precedence over mentions in compatibility notes.
-      const rank=p=>terms.filter(term=>clean(p.name).includes(term)).length;
-      rows.sort((a,b)=>rank(b)-rank(a));
-    }
-    else rows.sort((a,b)=>Number(!!catalogue.get(a.id).comingSoon)-Number(!!catalogue.get(b.id).comingSoon));
-    const pages=Math.ceil(rows.length/size);
-    if(page>pages)page=1;
-    if(page>1)params.set('page',page);
-    saveFilters();
-    const offset=(page-1)*size;
-    pager.hidden=pages<=1;
-    const prev=button('← Previous',()=>jump(page-1)),next=button('Next →',()=>jump(page+1));
-    prev.disabled=page<=1;next.disabled=page>=pages;
-    pager.replaceChildren(prev,node('span',page+' / '+pages),next);
-    count.textContent=rows.length?(pages>1?(offset+1)+'–'+Math.min(offset+size,rows.length)+' of ':'')+rows.length+(rows.length===1?' part':' parts')+(kit.value?' for '+(kit.selectedOptions[0].text):''):'No matches. Try another kit or clear filters.';
-    reset.hidden=!(kit.value||category.value||sort.value||scope||search.value);
-    grid.replaceChildren(...rows.slice(offset,offset+size).map(card));
-    for(const a of grid.querySelectorAll('a[href*="?product="]')){
-      const u=new URL(a.href);
-      u.search=new URLSearchParams({product:u.searchParams.get('product')});
-      for(const [key,value] of params)u.searchParams.set(key,value);
-      a.href=u.href;
+  section.append(make('h3','usage-title','Where it goes'),rows)
+  if(!p.comingSoon&&!p.fixedFinish){
+    const summary=make('div','part-selection')
+    summary.hidden=true
+    summary.append(display.box)
+    section.append(summary)
+    const update=display.update
+    display.update=items=>{
+      update(items)
+      const chosen=Object.keys(items).filter(id=>items[id]>0)
+      selected=chosen.length===1?catalogue.get(chosen[0]).variant||p.finish:p.finish
+      controls.firstElementChild.textContent=selected===p.finish?'Kit view':'Selected colour'
+      controls.firstElementChild.click()
+      summary.hidden=chosen.length<2
     }
   }
-  search.oninput=kit.onchange=sort.onchange=category.onchange=render;
-  let entering=false;
-  return function enter(){
-    entering=true;
-    const params=new URLSearchParams(location.search);
-    const chosen=params.get('setup')??params.get('kit');
-    garden.value=chosen==='solo'||kits.has(chosen)?chosen:'';
-    showFit();
-    for(const [key,menu] of [['kit',kit],['type',category],['sort',sort]]){
-      const value=params.get(key);
-      menu.value=[...menu.options].some(o=>o.value===value)?value:'';
+}
+function fitPicker(packs){
+ const wrap=make('div','pack-fit'),label=make('label','','Connecting to a garden?')
+ const select=make('select',''),advice=make('div','')
+ select.setAttribute('aria-label','Expansion pack fit')
+ select.add(new Option('Choose a kit',''))
+ for(const k of gardenKits)select.add(new Option(k.name,k.id))
+ select.add(new Option('No kit yet','solo'))
+ advice.setAttribute('role','status')
+ label.append(select);wrap.append(label,advice);packs.lastElementChild.before(wrap)
+ function update(){
+    const id=select.value
+    advice.hidden=!id
+    if(!id||id==='solo'){
+      advice.textContent=id?'Use Rise on its own. Keep the extra pair of rails for joining later.':''
+    }else if(catalogue.get(id).comingSoon){
+      advice.textContent='Expansion fit for '+labels.get(id)+' is still being tested. Rise can stand on its own.'
+    }else{
+      advice.replaceChildren(make('strong','','Joining Rise to '+labels.get(id)),make('p','','Use the two spare rails supplied with Rise. Line up two pairs of exposed posts with free grooves at the same height. Clip one rail across each pair. Both ends should seat without forcing them.'))
     }
-    search.value=params.get('search')||'';
-    scope=['all','shared','specific'].includes(params.get('scope'))?params.get('scope'):'';
-    more.open=!!(scope||category.value||sort.value);
-    page=Math.max(1,parseInt(params.get('page'),10)||1);
-    render(true);entering=false;
-  };
+ }
+ select.onchange=()=>{
+   const url=new URL(location.href)
+   if(select.value)url.searchParams.set('setup',select.value)
+   else url.searchParams.delete('setup')
+   url.hash='expansions';history.replaceState(history.state,'',url);update()
+ }
+ return id=>{select.value=labels.has(id)&&!id.startsWith('expand-')||id==='solo'?id:'';update()}
+}
+export function partsBrowser({section,packs,button}){
+ const showFit=fitPicker(packs)
+ const tools=make('div','library-tools'), choices=make('div','library-kits'), bar=make('div','library-bar')
+ const status=make('div','library-status'),count=make('span',''),grid=make('div','library-grid')
+ const pager=make('nav','library-pager')
+ pager.setAttribute('aria-label','Part results')
+ choices.setAttribute('role','group');choices.setAttribute('aria-label','Choose a kit or expansion')
+ count.setAttribute('role','status')
+ const fields=make('div','library-fields')
+ const search=make('input','')
+ search.type='search';search.placeholder='Name, code or kit'
+ search.setAttribute('aria-label','Search parts or kits')
+ function select(label,options){
+    const s=make('select','')
+    s.setAttribute('aria-label',label)
+    for(const [value,name] of options)s.add(new Option(name,value))
+    return s
+ }
+ const category=select('Part type',[['','All types'],...[...new Set(currentParts.map(p=>p.category))].map(c=>[c,c])])
+ const scope=select('Availability and fit',[['','All parts'],['loose','Sold separately'],['included','Kit only'],['preview','Previews'],['all','Fits every kit'],['shared','Shared by kits'],['specific','Kit-specific']])
+ const sort=select('Sort by',[['','Featured'],['name','Name A–Z'],['low','Price ↑'],['high','Price ↓']])
+ const reset=button('Clear filters',()=>{kit=category.value=scope.value=sort.value=search.value='';render()})
+ const all=button('All kits & packs',()=>{kit='';render()})
+ const focusTitle=make('strong','','Find your garden')
+ bar.append(focusTitle,all)
+ let kit='',page=1
+ const size=12
+ for(const p of kits){
+    const b=button('',()=>{kit=kit===p.id?'':p.id;render()})
+    b.dataset.kit=p.id
+    const img=make('img','');img.src=p.image;img.alt='';img.loading='lazy';img.decoding='async'
+    b.append(img,make('span','',p.name));choices.append(b)
+ }
+ const expand=button('Filters',()=>{
+    const open=fields.classList.toggle('show-options')
+    expand.setAttribute('aria-expanded',String(open))
+ })
+ expand.className='library-expand'
+ expand.setAttribute('aria-expanded','false')
+ fields.append(search,expand,category,scope,sort);status.append(count,reset)
+ tools.append(bar,choices,fields,status)
+ section.append(tools,grid,pager)
+ function card(p,params){
+    const tile=make('article','part-card'),a=make('a','part-link')
+    const url=new URL('storefront.html',location.href)
+    url.search=new URLSearchParams(params);url.searchParams.set('product',p.id);url.hash='product'
+    a.href=url.href
+    tile.dataset.part=p.id
+    const shot=make('div','part-shot')
+    const img=make('img','')
+    img.alt='';img.loading='lazy';img.decoding='async';img.src=partImage(p.model,p.finish)
+    shot.append(img)
+    if(kit)shot.append(make('span','part-qty','× '+p.counts[kit]))
+    const meta=make('div','part-meta')
+    meta.append(make('h3','',p.name),make('span','part-where',kit?finishName(p.finish)+' · '+p.category:partFit(p)))
+    a.append(shot,meta);tile.append(a)
+    const foot=make('div','part-foot')
+    if(p.price==null){
+      foot.append(make('span','part-state',p.kitOnly?'Kit only':'Design preview'))
+    }else{
+      foot.append(make('strong','',dollars(p.price)))
+    }
+    const info=make('a','part-more',p.price==null?'Details →':'Choose →')
+    info.href=a.href;info.setAttribute('aria-label','View '+p.name)
+    foot.append(info)
+    tile.append(foot)
+    return tile
+ }
+ function jump(n){
+   page=n;render(true)
+   count.tabIndex=-1;count.focus({preventScroll:true});status.scrollIntoView({block:'start'})
+ }
+ function render(keep=false,entering=false){
+   if(keep!==true)page=1
+   const applied=[category,scope,sort].filter(m=>m.value).length
+   expand.textContent=applied?'Filters ('+applied+')':'Filters'
+   const chosen=!!kit
+   all.setAttribute('aria-pressed',String(!chosen))
+   for(const b of choices.children)b.setAttribute('aria-pressed',String(b.dataset.kit===kit))
+   const terms=normalize(search.value).split(/\s+/).filter(Boolean)
+   const rows=currentParts.filter(p=>{
+     if(kit&&!p.counts[kit]||category.value&&category.value!==p.category)return false
+     const n=p.fits.length
+     switch(scope.value){
+      case 'shared':if(n<=1||n===6)return false;break
+      case 'specific':if(n!==1)return false;break
+      case 'all':if(n!==6)return false;break
+      case 'loose':if(p.price==null)return false;break
+      case 'included':if(!p.kitOnly)return false;break
+      case 'preview':if(p.price!=null||p.kitOnly)return false;break
+     }
+     return terms.every(t=>index.get(p.id).includes(t))
+   })
+   if(sort.value==='name')rows.sort((a,b)=>a.name.localeCompare(b.name))
+   else if(sort.value)rows.sort((a,b)=>Number(a.price==null)-Number(b.price==null)||(a.price-b.price)*(sort.value==='low'?1:-1))
+   else if(terms.length){
+     const score=p=>terms.filter(t=>normalize(p.name+' '+p.model).includes(t)).length
+     rows.sort((a,b)=>score(b)-score(a))
+   }else if(!kit)rows.sort((a,b)=>Number(a.price==null)-Number(b.price==null))
+   else rows.sort((a,b)=>Object.keys(a.counts).length-Object.keys(b.counts).length)
+   const pages=Math.ceil(rows.length/size)
+   if(!Number.isSafeInteger(page)||page<1||page>pages)page=1
+   const params=new URLSearchParams(location.search)
+   for(const k of ['product','kit','type','scope','sort','search','page','from'])params.delete(k)
+   for(const [key,v] of Object.entries({kit,type:category.value,scope:scope.value,sort:sort.value,search:search.value.trim(),page:page>1?page:''}))if(v)params.set(key,v)
+   if(!entering)history.replaceState(history.state,'',location.pathname+(params.size?'?'+params:'')+'#individual-parts')
+   const total=rows.reduce((n,p)=>n+(p.counts[kit]||0),0)
+   const result=rows.length?rows.length+(kit?(rows.length===1?' design':' designs'):(rows.length===1?' part':' parts'))+(kit?' · '+total+(total===1?' piece':' pieces'):''):'No matching parts'
+   count.replaceChildren(...(kit?[make('span','library-selected',labels.get(kit)+' · ')]:[]),result)
+   reset.hidden=!(kit||category.value||sort.value||scope.value||search.value)
+   grid.replaceChildren(...rows.slice((page-1)*size,page*size).map(p=>card(p,params)))
+   if(!rows.length)grid.append(make('p','part-empty','Try a shorter name or clear the filters to see every part.'))
+   pager.hidden=pages<=1
+   const prev=button('← Previous',()=>jump(page-1)),next=button('Next →',()=>jump(page+1))
+   prev.disabled=page<=1;next.disabled=page>=pages
+   pager.replaceChildren(prev,make('span','',page+' / '+pages),next)
+ }
+ search.oninput=category.onchange=scope.onchange=sort.onchange=()=>render()
+ return function enter(){
+   const u=new URL(location.href),q=u.searchParams
+   const id=q.get('kit')
+   kit=labels.has(id)?id:Object.hasOwn(viewNames,id)?viewNames[id]:''
+   showFit(q.get('setup')??kit)
+   for(const [k,menu] of [['type',category],['scope',scope],['sort',sort]]){
+     const v=q.get(k)
+     menu.value=[...menu.options].some(o=>o.value===v)?v:''
+   }
+   search.value=q.get('search')||''
+   page=Number(q.get('page'))
+   render(true,true)
+ }
 }

@@ -1,8 +1,8 @@
-import {comingSoon} from './release-status.mjs';
-import {expansionPacks} from './expansion-packs.mjs?v=pair128';
-import {products,partIds as coloured} from './store-products.mjs?v=accessory1';
-import {currentParts,lanternTrim} from './current-parts.mjs?v=lantern144';
-const currentByName=new Map([...currentParts,...lanternTrim].map(p=>[p.name,p.id]));
+import {comingSoon} from './release-status.mjs?v=parts147a';
+import {expansionPacks} from './expansion-packs.mjs?v=parts147a';
+import {products,partIds as coloured} from './store-products.mjs?v=parts147a';
+import {currentParts,partsByName} from './current-parts.mjs?v=parts147a';
+
 import {packPolicy,packQuote} from './pack-pricing.mjs?v=starter29';
 import {finishes} from './modular-catalog.mjs?v=15';
 
@@ -30,8 +30,8 @@ class Catalogue extends Map{
  }
 }
 export const catalogue=new Catalogue([...products,...expansionPacks].map(p=>[p.id,comingSoon(p)?{...p,held:true,comingSoon:true}:p]));
-export const partFinishes=base=>catalogue.get(base)?.fixedFinish?[catalogue.get(base).fixedFinish]:catalogue.get(base)?.driftwood?[...finishes,'driftwood']:finishes;
-for(const base of coloured)for(const colour of partFinishes(base)){
+export const partFinishes=base=>catalogue.get(base)?.fixedFinish?[catalogue.get(base).fixedFinish]:catalogue.get(base)?.driftwood?[...finishes,'driftwood']:catalogue.get(base)?.accent?[...finishes,catalogue.get(base).accent]:finishes;
+for(const base of coloured)for(const colour of partFinishes(base).filter(f=>f!=='graphite')){
  const p=catalogue.get(base),id=base+'::'+colour;
  catalogue.set(id,{...p,id,base,variant:colour});
 }
@@ -97,7 +97,8 @@ export function quoteStore(input){
       if(p.curated&&name==='Seed mat')continue;
       if(p.kitId&&name==='Seed mat'){addStock(varieties[p.codes.find(k=>catalogue.get(varieties[k]).variant===variant)],n*qty/3);continue;}
       if(p.kitId&&name==='Growing tray'){addStock(bom[name]+'::'+(p.fixedPalette?variant:p.finish),n*qty);continue;}
-      if(currentByName.has(name)){addStock(currentByName.get(name)+'::'+variant,n*qty);continue;}
+      const piece=partsByName.get(name);
+      if(piece){addStock(piece.id+'::'+piece.finish,n*qty);continue;}
       addStock(name==='Grid base'?'grid-base-'+variant.replaceAll(' × ','-x-'):name==='Small base connector'?'small-base-connector':bom[name]??name+'::'+variant,n*qty);
     }else addStock(p.fixedFinish?(p.base||id)+'::'+p.fixedFinish:id,n);
   }
