@@ -1,21 +1,21 @@
 import {kitAction} from './kit-opening.mjs?v=batch1'
 import {stories} from './garden-stories.mjs?v=garden147'
-import {illustratedContents,partImage} from './kit-box.mjs?v=parts147a';
+import {illustratedContents,partImage} from './kit-box.mjs?v=parts148';
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
 
-import {retiredParts} from './current-parts.mjs?v=parts147a';
-import {partsBrowser,partDetails} from './parts-browser.mjs?v=parts147a';
+import {retiredParts} from './current-parts.mjs?v=parts148';
+import {partsBrowser,partDetails} from './parts-browser.mjs?v=parts148';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
-import {products} from './store-products.mjs?v=parts147a';
-import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=parts147a';
-import {add,cart,change} from './store-cart.mjs?v=parts147a';
+import {products} from './store-products.mjs?v=parts148';
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=parts148';
+import {add,cart,change} from './store-cart.mjs?v=parts148';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=starter29';
 import {commerce} from './retail.mjs?v=accessory1';
 
 
-import {mixControls,coloured} from './mix-controls.mjs?v=parts147a';
-import {expansionPacks} from './expansion-packs.mjs?v=parts147a';
+import {mixControls,coloured} from './mix-controls.mjs?v=parts148';
+import {expansionPacks} from './expansion-packs.mjs?v=parts148';
 const find=s=>document.querySelector(s);
 const node=(tag,text)=>Object.assign(document.createElement(tag),text==null?{}:{textContent:text});
 const link=(label,href)=>Object.assign(node('a',label),{href});
@@ -243,7 +243,7 @@ function productPage(p){
     }
     if (p.group==='Growing kits') {
       const kit=p.id==='half-landing'?'starter':p.id;
-      facts.append(link('See two alternative builds →','builds.html#'+kit));
+      facts.append(link(kit==='citadel'?'See all five layouts →':'See two alternative builds →','builds.html#'+kit));
     }
     section.append(facts);
   }

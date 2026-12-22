@@ -1,7 +1,7 @@
-import {partIds as coloured} from './store-products.mjs?v=parts147a';
+import {partIds as coloured} from './store-products.mjs?v=parts148';
 import {bundles,expansionSaving} from './retail.mjs';
-import {bundleSku,catalogue,quoteStore,partFinishes} from './store-quote.mjs?v=parts147a';
-import {change} from './store-cart.mjs?v=parts147a';
+import {bundleSku,catalogue,quoteStore,partFinishes} from './store-quote.mjs?v=parts148';
+import {change} from './store-cart.mjs?v=parts148';
 import {finishes} from './modular-catalog.mjs?v=15';
 import {dollars} from './pack-pricing.mjs';
 const el=(tag,text)=>Object.assign(document.createElement(tag),text==null?{}:{textContent:text});

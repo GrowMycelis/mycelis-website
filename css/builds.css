@@ -103,3 +103,13 @@ main,footer{width:min(92%,520px)}
 @media(max-width:370px){header nav a:first-child{display:none}.switch a{flex-shrink:1}.actions{font-size:13px}.start{padding:15px}}
 @media(min-width:1000px) and (max-height:960px){.opening{margin:24px auto 16px}h1{font-size:56px}.notice{margin:10px auto 18px}.intro{margin:13px 0}}
 @media print{.switch,header,footer,.actions,button,summary,.kitlink,dialog{display:none!important}.opening{margin:0}h1{font-size:24pt}.choices{display:block}article{break-inside:avoid;page-break-inside:avoid;break-before:page}article:first-child{break-before:auto}body{background:white;font-size:10pt}main{width:100%}figure{float:right;width:26%;margin:0 0 1em 1em}.intro p{min-height:0}h3{font-size:18pt}.start,.finish{margin:10px auto;padding:8px;font-size:10pt}li{clear:both;display:flex;align-items:center;margin:8px 0;gap:14px;break-inside:avoid}.drawing{flex:0 0 27%}.drawing a{padding:4px}.drawing span{display:none}h4{font-size:12pt}}
+
+.castle-original{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:clamp(20px,3vw,40px);padding-bottom:26px;margin:0 0 28px;border-bottom:1px solid #cbd3c5}
+.castle-original img{display:block;width:100%;height:auto}
+.keep-spacing{width:100%;border-collapse:collapse;font-size:.95em;margin:0 0 .85em;text-align:left;font-variant-numeric:tabular-nums}
+.keep-spacing :is(th,td){padding:.32em 0;border-bottom:1px solid #cbd3c5}
+.keep-spacing :is(td,th+th){text-align:right}
+.castle-original h3{font-size:1.45rem;line-height:1.15;margin:0}
+.castle-original p{margin:.6em 0;max-width:50ch;line-height:1.5}
+.castle-original h3+p{font-weight:600;color:#39573f}
+@media(max-width:740px){.castle-original{grid-template-columns:1fr;gap:16px}}
