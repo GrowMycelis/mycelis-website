@@ -1,9 +1,10 @@
-import {currentParts,finishName,partImage} from './current-parts.mjs?v=film150'
-import {gardenKits} from './garden-kits.mjs?v=film150'
-import {expansionPacks} from './expansion-packs.mjs?v=film150'
-import {catalogue} from './store-quote.mjs?v=film150'
+import {currentParts,finishName,partImage} from './current-parts.mjs?v=parts161'
+import {gardenKits} from './garden-kits.mjs?v=parts161'
+import {expansionPacks} from './expansion-packs.mjs?v=parts161'
+import {catalogue} from './store-quote.mjs?v=parts161'
 import {dollars} from './pack-pricing.mjs?v=starter29'
 
+const held=p=>Boolean(catalogue.get(p.id)?.held)
 const kits=[...gardenKits,...expansionPacks]
 const labels=new Map(kits.map(k=>[k.id,k.name]))
 const viewNames={waterway:'watermill',starter:'half-landing',alderwick:'alderwick-village',Rise:'expand-rise-duo',Canopy:'expand-canopy'}
@@ -13,6 +14,7 @@ const searchWords={
   End80:'timber rod closed',End40:'timber rod closed',Join80:'timber rod socket open joiner stack',
   TimberPair:'timber plug cap dual',Bough:'clasp hook eave lantern rail',BalconyRail:'clasp shelf clip',Arch:'archway snap',
   SweptEave:'facade fascia pagoda',KeepShutter:'gate portcullis drawbridge',KeepLiftgate:'portcullis drawbridge',
+  WingLink:'clip mill connector post',KeepFork:'hook gate grille drawbridge',
   Waterwheel:'wheel paddle',AxleKeeper:'retaining fork spindle',GroveStar:'sun star',GroveMoon:'moon crescent',
   BloomPetal:'lilac purple blossom',BloomStar:'purple flower',BloomRam:'stem piston'
 }
@@ -161,12 +163,11 @@ export function partsBrowser({section,packs,button}){
     meta.append(make('h3','',p.name),make('span','part-where',kit?finishName(p.finish)+' · '+p.category:partFit(p)))
     a.append(shot,meta);tile.append(a)
     const foot=make('div','part-foot')
-    if(p.price==null){
-      foot.append(make('span','part-state',p.kitOnly?'Kit only':'Design preview'))
-    }else{
-      foot.append(make('strong','',dollars(p.price)))
-    }
-    const info=make('a','part-more',p.price==null?'Details →':'Choose →')
+    const price=make('div','part-amount')
+    price.append(make('strong','',dollars(p.price)))
+    if(held(p))price.append(make('small','part-state',p.kitOnly?'Kit only':'Preview'))
+    foot.append(price)
+    const info=make('a','part-more',held(p)?'Details →':'Choose →')
     info.href=a.href;info.setAttribute('aria-label','View '+p.name)
     foot.append(info)
     tile.append(foot)
@@ -191,18 +192,18 @@ export function partsBrowser({section,packs,button}){
       case 'shared':if(n<=1||n===6)return false;break
       case 'specific':if(n!==1)return false;break
       case 'all':if(n!==6)return false;break
-      case 'loose':if(p.price==null)return false;break
+      case 'loose':if(held(p))return false;break
       case 'included':if(!p.kitOnly)return false;break
-      case 'preview':if(p.price!=null||p.kitOnly)return false;break
+      case 'preview':if(!held(p)||p.kitOnly)return false;break
      }
      return terms.every(t=>index.get(p.id).includes(t))
    })
    if(sort.value==='name')rows.sort((a,b)=>a.name.localeCompare(b.name))
-   else if(sort.value)rows.sort((a,b)=>Number(a.price==null)-Number(b.price==null)||(a.price-b.price)*(sort.value==='low'?1:-1))
+   else if(sort.value)rows.sort((a,b)=>(a.price-b.price)*(sort.value==='low'?1:-1))
    else if(terms.length){
      const score=p=>terms.filter(t=>normalize(p.name+' '+p.model).includes(t)).length
      rows.sort((a,b)=>score(b)-score(a))
-   }else if(!kit)rows.sort((a,b)=>Number(a.price==null)-Number(b.price==null))
+   }else if(!kit)rows.sort((a,b)=>Number(held(a))-Number(held(b)))
    else rows.sort((a,b)=>Object.keys(a.counts).length-Object.keys(b.counts).length)
    const pages=Math.ceil(rows.length/size)
    if(!Number.isSafeInteger(page)||page<1||page>pages)page=1

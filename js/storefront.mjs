@@ -1,22 +1,22 @@
 import {productFilm,seconds} from './layout-films.mjs?v=flow151'
 import {kitAction} from './kit-opening.mjs?v=batch1'
 import {stories} from './garden-stories.mjs?v=film150'
-import {illustratedContents,partImage} from './kit-box.mjs?v=film150';
+import {illustratedContents,partImage} from './kit-box.mjs?v=parts161';
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
 
-import {retiredParts} from './current-parts.mjs?v=film150';
-import {partsBrowser,partDetails} from './parts-browser.mjs?v=film150';
+import {retiredParts} from './current-parts.mjs?v=parts161';
+import {partsBrowser,partDetails} from './parts-browser.mjs?v=parts161';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
-import {products} from './store-products.mjs?v=film150';
-import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=film150';
-import {add,cart,change} from './store-cart.mjs?v=film150';
+import {products} from './store-products.mjs?v=parts161';
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=parts161';
+import {add,cart,change} from './store-cart.mjs?v=parts161';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=starter29';
-import {commerce} from './retail.mjs?v=accessory1';
+import {commerce} from './retail.mjs?v=parts161';
 
 
-import {mixControls,coloured} from './mix-controls.mjs?v=film150';
-import {expansionPacks} from './expansion-packs.mjs?v=film150';
+import {mixControls,coloured} from './mix-controls.mjs?v=parts161';
+import {expansionPacks} from './expansion-packs.mjs?v=parts161';
 const find=s=>document.querySelector(s);
 const node=(tag,text)=>Object.assign(document.createElement(tag),text==null?{}:{textContent:text});
 const link=(label,href)=>Object.assign(node('a',label),{href});
@@ -131,7 +131,7 @@ function productControls(p,detail,display){
   const panel=node('div');panel.className='product-controls';
   if(p.model&&p.comingSoon){
     const note=node('p',p.kitOnly?'Included in Lantern District. This piece isn’t sold separately.':'Design preview only. This part isn’t available to order yet.');
-    note.className='part-note';panel.append(note);return panel;
+    note.className='part-note';panel.append(node('strong',dollars(p.price)+' each · Guide price'),note);return panel;
   }
   if(p.comingSoon){
     panel.append(soonLabel());
@@ -170,7 +170,7 @@ function productControls(p,detail,display){
   const step=1;
   const qty=quantity(step,name(p)+' quantity',step);qty.step=step;qty.oninput=()=>showQuantity(qty.value);
   const label=node('label','Quantity ');label.append(qty);
-  const price=p.price!==null?dollars(p.price):'Price pending';
+  const price=p.price!==null?dollars(p.price)+(p.model?' each':''):'Price pending';
   const shortcuts={'removable-growing-tray':[1,2,4],'retaining-tray-holder':[1,2,4],'universal-support-rod':[1,4,8,16],'shelf-rail':[1,2,4,8]};
   const options=shortcuts[p.id]||(p.model==='Cover'?[1,2,4]:[]);
   if(!find('.shop') || location.hash==='#product')for(const n of options)label.append(button(String(n),()=>{qty.value=n;showQuantity(n);}));

@@ -1,5 +1,5 @@
-import {cart} from './store-cart.mjs?v=film150';
-import {catalogue,quoteStore} from './store-quote.mjs?v=film150';
+import {cart} from './store-cart.mjs?v=parts161';
+import {catalogue,quoteStore} from './store-quote.mjs?v=parts161';
 import {packPolicy,dollars} from './pack-pricing.mjs';
 
 const icon=document.querySelector('.header-cart');
