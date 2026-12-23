@@ -1,4 +1,4 @@
-import {currentParts} from './current-parts.mjs?v=parts161';
+import {currentParts} from './current-parts.mjs?v=parts162';
 const priceById=new Map(currentParts.map(p=>[p.id,p.price]));
 export const expansionPacks = [
   {"id":"expand-rise-duo","name":"Rise","price":1900,"positions":2,"covers":2,"contents":[["Single tile · B11","sage",1],["Removable growing tray","chalk",2],["Cradle shelf rail","sage",4],["Raised tray holder","sage",1],["80 mm end post","driftwood",4],["Nestable germination cover","chalk",2]],"description":"Grow two crops on a single tile, one at the base and one on an 80 mm shelf.","image":"assets/range44/expand-rise-duo.webp?v=pair128","pieces":14,"variant":"","stock":null,"status":"Design preview","landing":null,"group":"Expansion parts","unit":"1 expansion","heights":[80],"parts":{"part-b11::sage":1,"removable-growing-tray::chalk":2,"shelf-rail::sage":4,"retaining-tray-holder::sage":1,"part-end80::driftwood":4,"part-cover::chalk":2},"layout":"Use two rails for the upper tray and keep the other two for joining."},

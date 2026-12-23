@@ -1,7 +1,7 @@
-import {currentParts,finishName,partImage} from './current-parts.mjs?v=parts161'
-import {gardenKits} from './garden-kits.mjs?v=parts161'
-import {expansionPacks} from './expansion-packs.mjs?v=parts161'
-import {catalogue} from './store-quote.mjs?v=parts161'
+import {currentParts,finishName,partImage} from './current-parts.mjs?v=parts162'
+import {gardenKits} from './garden-kits.mjs?v=parts162'
+import {expansionPacks} from './expansion-packs.mjs?v=parts162'
+import {catalogue} from './store-quote.mjs?v=parts162'
 import {dollars} from './pack-pricing.mjs?v=starter29'
 
 const held=p=>Boolean(catalogue.get(p.id)?.held)
@@ -12,10 +12,10 @@ const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,' ').t
 const searchWords={
   Cover:'lid germination dome vent',Tray:'dish tub',Cradle:'reversible clasp clip shelves',Holder:'frame support cradle',
   End80:'timber rod closed',End40:'timber rod closed',Join80:'timber rod socket open joiner stack',
-  TimberPair:'timber plug cap dual',Bough:'clasp hook eave lantern rail',BalconyRail:'clasp shelf clip',Arch:'archway snap',
+  TimberPair:'timber plug cap dual',Bough:'clasp hook eave lantern balcony rail arch shelf clip',Arch:'archway snap',
   SweptEave:'facade fascia pagoda',KeepShutter:'gate portcullis drawbridge',KeepLiftgate:'portcullis drawbridge',
   WingLink:'clip mill connector post',KeepFork:'hook gate grille drawbridge',
-  Waterwheel:'wheel paddle',AxleKeeper:'retaining fork spindle',GroveStar:'sun star',GroveMoon:'moon crescent',
+  Waterwheel:'wheel paddle',WheelAxle:'split tip retainer spindle',GroveStar:'sun star',GroveMoon:'moon crescent',
   BloomPetal:'lilac purple blossom',BloomStar:'purple flower',BloomRam:'stem piston'
 }
 const matchWords=p=>normalize([p.name,p.category,p.model,p.model.replace(/([a-z])([A-Z])/g,'$1 $2'),p.id,p.finish,finishName(p.finish),
