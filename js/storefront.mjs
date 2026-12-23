@@ -1,4 +1,4 @@
-import {productFilm,seconds} from './layout-films.mjs?v=film150hd'
+import {productFilm,seconds} from './layout-films.mjs?v=flow151'
 import {kitAction} from './kit-opening.mjs?v=batch1'
 import {stories} from './garden-stories.mjs?v=film150'
 import {illustratedContents,partImage} from './kit-box.mjs?v=film150';
@@ -206,7 +206,7 @@ function productPage(p){
   }
   page.append(link('← '+label,back.href));
   document.title=name(p)+' | Mycelis storefront';
-  const display=createItemPreview(photo,catalogue,p);page.append(display.box,section);
+  const display=p.comingSoon && stories[p.id]?{box:node('div'),update(){}}:createItemPreview(photo,catalogue,p);page.append(display.box,section);
   if(p.imageCaption&&p.group!=='Growing kits')section.append(node('small',p.imageCaption));
   section.append(node('h2',p.model?p.name:name(p)));
   const story=stories[p.id];

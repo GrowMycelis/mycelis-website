@@ -11,6 +11,13 @@ const release=gardenKits.filter(item => !comingSoon(item) && item.shopPage)
 const choices=release.filter(kit=>!kitAction(kit).open)
 const selectedKit=release.find(kit=>kit.id===selected?.value)
 const showSignup=selected ? !!selectedKit && !kitAction(selectedKit).open : choices.length>0
+// Some phones fetch even distant lazy images on slow connections.
+const photos=new IntersectionObserver(entries=>{
+  if(!entries.some(e=>e.isIntersecting))return
+  photos.disconnect()
+  for(const photo of form.querySelectorAll('img[data-photo]'))photo.src=photo.dataset.photo
+},{rootMargin:'160px'})
+if(!selected)photos.observe(form)
 if (!selected) for (const kit of choices) {
   const choice = document.createElement('label')
   const input = document.createElement('input')
@@ -21,7 +28,7 @@ if (!selected) for (const kit of choices) {
   const photo = new Image(1200,900)
   photo.alt = ''
   photo.loading = 'lazy'
-  photo.src = kit.image
+  photo.dataset.photo = kit.image
   choice.append(input, photo, kit.name)
   form.querySelector('.launch-kits').append(choice)
 }

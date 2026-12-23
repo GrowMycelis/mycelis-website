@@ -1,4 +1,4 @@
-import { loadVideo } from './video-quality.mjs?v=film150'
+import { loadVideo } from './video-quality.mjs?v=flow151'
 
 const box = document.querySelector('.assembly')
 const stage = box.querySelector('.assembly-stage')
@@ -7,7 +7,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)')
 const film = document.createElement('video')
 film.width = 1280
 film.height = 720
-film.preload = 'metadata'
+film.preload = 'none'
 film.muted = film.defaultMuted = film.playsInline = true
 film.setAttribute('aria-label','Rise assembly with a base, four rods, two rails, a holder and two removable trays')
 const preload = new IntersectionObserver(([entry]) => {
@@ -16,10 +16,10 @@ const preload = new IntersectionObserver(([entry]) => {
   film.addEventListener('loadeddata', start, {once:true})
   film.preload = 'auto'
   loadVideo(film, 'home/low-rise', stage.clientWidth / .675)
-}, {rootMargin:'150px'})
+}, {rootMargin:'70px'})
 preload.observe(box)
 
-// 30 fps. The first and last frames of each move are shared with the holds.
+// 30 fps. The label timing follows the mechanical motion, with a continuous camera move.
 const fps = 30, startBuild = 59, finishBuild = 149, startReturn = 194, finishReturn = 284
 const travel = finishBuild - startBuild
 const pose = frame => Math.max(0, Math.min(frame-startBuild, finishReturn-frame, travel))

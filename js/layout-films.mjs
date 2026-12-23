@@ -1,4 +1,4 @@
-import {loadVideo} from './video-quality.mjs?v=film150hd'
+import {loadVideo,parkVideo,posterFor} from './video-quality.mjs?v=flow151'
 
 export const layouts = {
   starter:['Starter','Low Step','Harvest Station'],
@@ -9,21 +9,20 @@ export const layouts = {
   'alderwick-village':['Alderwick Village','Alderwick Promenade','Lantern Court']
 }
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-const automatic=()=>!reduced.matches && !navigator.connection?.saveData && !['slow-2g','2g'].includes(navigator.connection?.effectiveType)
+const automatic=()=>!reduced.matches && !navigator.connection?.saveData
 // Frame numbers in the 30 fps edits. Detail shots belong to the same kit.
 const shots = {
   'starter':{"seconds":8,"jump":[2,62,146],"change":[47,129,209],"detail":[]},
   'corner-nook':{"seconds":9,"jump":[2,69,160],"change":[52,143,233],"detail":[]},
-  'lantern-district':{"seconds":11,"jump":[2,120,222],"change":[99,201,297],"detail":[[26,63,"Hanging lanterns"]]},
-  'watermill':{"seconds":12,"jump":[2,133,236],"change":[112,215,319],"detail":[[25,74,"The waterwheel"]]},
-  'citadel':{"seconds":14,"jump":[2,80,271],"change":[57,209,356],"detail":[[155,258,"Drawbridge & gate"]]},
-  'alderwick-village':{"seconds":16,"jump":[2,215,335],"change":[189,309,429],"detail":[[24,141,"The blooming spire"]]}
+  'lantern-district':{"seconds":12,"jump":[2,170,265],"change":[149,244,333],"detail":[[38,94,"Hanging lanterns"]]},
+  'watermill':{"seconds":13,"jump":[2,182,277],"change":[161,256,352],"detail":[[37,105,"The waterwheel"]]},
+  'citadel':{"seconds":16,"jump":[2,273,369],"change":[250,346,442],"detail":[[39,191,"Drawbridge & gate"]]},
+  'alderwick-village':{"seconds":17,"jump":[2,214,344],"change":[188,318,448],"detail":[[54,122,"The blooming spire"]]}
 }
 export const seconds=slug=>shots[slug].seconds
 const el=(tag,cls)=>Object.assign(document.createElement(tag),{className:cls})
 export function caption(stage,film,slug,buttons){
   const list=layouts[slug],label=el('span','layout-caption')
-  if(stage.classList.contains('kf-stage'))stage.style.setProperty('--scene','url("'+film.poster+'")')
   label.setAttribute('aria-hidden','true')
   const number=el('span','layout-count'),title=el('span','layout-name')
   label.append(number,title)
@@ -41,7 +40,7 @@ export function caption(stage,film,slug,buttons){
     buttons?.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===n)))
   }
   for(const event of ['timeupdate','seeked','loadedmetadata'])film.addEventListener(event,show)
-  // Update the label on a cut even when timeupdate fires only a few times a second.
+  // Update the label during a transition even when timeupdate fires only a few times a second.
   if(film.requestVideoFrameCallback){
     let token
     const tick=()=>{
@@ -88,9 +87,10 @@ export function showFilm(box,slug,select=false){
     video.play().catch(e=>{if(e.name!=='AbortError'){blocked=true;status()}})
   }
   function sync(){
-    if(!near || document.hidden || document.querySelector('dialog[open]') ||
+    if(!near || location.hash==='#watch' || document.hidden || document.querySelector('dialog[open]') ||
        document.documentElement.classList.contains('kf-open') || blocked || !(manual??automatic())){
-      video.pause()
+      if(!near || document.documentElement.classList.contains('kf-open'))parkVideo(video)
+      else video.pause()
     }else if(video.paused)start()
   }
   const toggle=()=>{
@@ -103,6 +103,7 @@ export function showFilm(box,slug,select=false){
   if(!video.closest('a'))video.onclick=toggle
   video.addEventListener('play',status)
   video.addEventListener('pause',status)
+  video.addEventListener('emptied',()=>box.classList.remove('film-ready'))
   video.addEventListener('loadeddata',()=>box.classList.add('film-ready'))
   video.addEventListener('error',()=>{box.classList.remove('film-ready');play.hidden=true})
   const buttons=[]
@@ -141,7 +142,7 @@ export function showFilm(box,slug,select=false){
 function stage(slug){
   const box=el('div','layout-frame')
   const poster=el('img','layout-still')
-  poster.src='assets/layouts/'+slug+'.webp?v=film150'
+  poster.src=posterFor('layouts/'+slug)
   poster.loading='lazy'
   poster.alt=layouts[slug][0]+' in its original layout'
   box.append(poster)

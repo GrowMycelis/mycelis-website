@@ -6,13 +6,22 @@ document.querySelector('[data-start-price]').textContent='Garden kits from '+mon
 const picks=document.querySelector('#garden-picks');
 const available=gardenKits.filter(item=>!comingSoon(item))
 available.sort((a,b)=>Number(b.id==='lantern-district')-Number(a.id==='lantern-district'))
+// Keep the offscreen gallery out of the first film's download.
+const pictures=new IntersectionObserver(entries=>{
+  for(const entry of entries)if(entry.isIntersecting){
+    const im=entry.target
+    im.src=im.dataset.photo
+    pictures.unobserve(im)
+  }
+},{rootMargin:'95px'})
+for(const photo of document.querySelectorAll('img[data-deferred]'))pictures.observe(photo)
 for(const kit of available){
   const {id}=kit;
   const link=document.createElement('a');
   link.href=kit.shopPage||'storefront.html?product='+encodeURIComponent(id)+'#product';
   const photo=document.createElement('span');photo.className='kit-finish-picture';
   const image=new Image(1200,900);
-  image.alt=kit.imageCaption;image.loading='lazy';image.src=kit.image;photo.append(image);
+  image.alt=kit.imageCaption;image.decoding='async';image.dataset.photo=kit.image;photo.append(image);pictures.observe(image);
   const title=document.createElement('h3');title.textContent=kit.name;
   const meta=document.createElement('strong');meta.textContent=money(kit.price)+' · '+kit.positions+'\u00a0trays · '+kit.mats+'\u00a0mats';
   const desc=document.createElement('p');desc.textContent=stories[id].hook;desc.className='story-short';

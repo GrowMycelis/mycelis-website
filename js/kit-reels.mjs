@@ -1,7 +1,7 @@
-import {caption,seconds} from './layout-films.mjs?v=film150hd'
+import {caption,seconds} from './layout-films.mjs?v=flow151'
 import {kitAction} from './kit-opening.mjs?v=batch1'
 import {stories} from './garden-stories.mjs?v=film150'
-import {loadVideo} from './video-quality.mjs?v=film150hd'
+import {loadVideo,parkVideo,posterFor,connectionLevel} from './video-quality.mjs?v=flow151'
 import {gardenKits} from './garden-kits.mjs?v=film150'
 import {catalogue,quoteStore} from './store-quote.mjs?v=film150'
 import {dollars} from './pack-pricing.mjs?v=starter29'
@@ -68,16 +68,24 @@ async function share(k){
    else {await navigator.clipboard.writeText(url);message('Kit link copied')}
  }catch(e){if(e.name!=='AbortError')message('Open the kit and copy its address to share it.')}
 }
+function cover(item){
+ if(!item)return
+ const video=item.querySelector('video')
+ if(video.poster)return
+ video.poster=posterFor(video.dataset.src)
+ item.querySelector('.kf-stage').style.setProperty('--scene','url("'+video.poster+'")')
+}
 function display(item,force=false){
  if(!modal.open||!item||item.parentNode!==feed||active===item&&!force)return
  active=item
  for(const other of feed.children){
    if(other!==item){
      if(other.contains(document.activeElement))feed.focus({preventScroll:true})
-     other.querySelector('video').pause()
+     parkVideo(other.querySelector('video'))
    }
    other.inert=other!==item
  }
+ cover(item)
  const clip=item.querySelector('video')
  if(!clip.src)loadVideo(clip,clip.dataset.src,Math.min(clip.clientWidth,clip.clientHeight),true)
  if(!motion.matches&&!navigator.connection?.saveData&&!document.hidden)clip.play().catch(()=>{})
@@ -113,8 +121,11 @@ function render(onlySaved){
    video.muted=true;video.loop=true;video.playsInline=true;video.preload='none'
    const story=stories[k.id]
    video.dataset.src='layouts/'+story.slug
-   video.poster='assets/'+video.dataset.src+'.webp?v=film150'
    video.setAttribute('aria-label',k.name+' cycling through all its layouts')
+   // Request the neighbouring cover only when the current clip has a head start.
+   video.addEventListener('playing',()=>{
+     if(card===active && connectionLevel()>360)cover(card.nextElementSibling)
+   })
    stage.append(video)
    caption(stage,video,story.slug)
    const progress=create('div','kf-progress')
@@ -199,11 +210,11 @@ function showCue(){
  cue.innerHTML=icon('up')+'<span>'+(touch?'Swipe up for more':'Scroll for more')+'</span>'
  first.querySelector('.kf-stage').append(cue)
  hideCue=setTimeout(cancelCue,3600)
- if(motion.matches||typeof first.animate!=='function')return
+ if(motion.matches||connectionLevel()<=360||typeof first.animate!=='function')return
  teaser=create('div','kf-peek')
  teaser.setAttribute('aria-hidden','true')
  const preview=new Image(62,48)
- preview.src=next.image;preview.alt=''
+ preview.src='assets/layouts/'+stories[next.id].slug+'-small.webp?v=flow151';preview.alt='';preview.fetchPriority='low'
  teaser.append(preview,create('span','','Up next · '+next.name))
  second.querySelector('.kf-stage').append(teaser)
  const timing={duration:1350,delay:1100,easing:'linear'}
@@ -254,13 +265,13 @@ const isGallery = !opener.closest('.photo')
 const disc=create('span','kf-play-disc')
 disc.innerHTML=icon('play')
 const watchLabel=create('span','kf-invite-title','Watch kits')
-const duration=create('span','kf-invite-time',isGallery ? kits.length+' gardens · 8–16 sec' : seconds(stories[current]?.slug||'starter')+' sec')
+const duration=create('span','kf-invite-time',isGallery ? kits.length+' gardens · 8–17 sec' : seconds(stories[current]?.slug||'starter')+' sec')
 opener.replaceChildren(disc)
 if(isGallery){
   opener.classList.add('kf-invite')
   const copy=create('span','kf-invite-copy'),stills=create('span','kf-stills')
   copy.append(watchLabel,duration)
-  for(const slug of ['starter','watermill','lantern-district']){
+  if(connectionLevel()>360)for(const slug of ['starter','watermill','lantern-district']){
     const thumb=create('img','')
     thumb.src='assets/gardens/watch-'+slug+'.webp?v='+(slug==='lantern-district'?'lantern144':slug==='watermill'?'147':'sharp1')
     thumb.alt='';thumb.width=thumb.height=112;thumb.decoding='async';thumb.fetchPriority='low'
@@ -270,7 +281,7 @@ if(isGallery){
 }else{
   opener.append(watchLabel,duration)
   const name=kits.find(k=>k.id===current)?.name
-  if(name)opener.setAttribute('aria-label','Watch kits, starting with '+name+' · 8–16 seconds each')
+  if(name)opener.setAttribute('aria-label','Watch kits, starting with '+name+' · 8–17 seconds each')
 }
 opener.hidden=false
 opener.onclick=()=>openFeed(firstKit)

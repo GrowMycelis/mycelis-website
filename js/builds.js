@@ -33,13 +33,29 @@ for (const a of links) a.addEventListener('click',e => {
 })
 window.addEventListener('hashchange',showKit)
 showKit()
+// Wait until a comparison is on screen, so offscreen kit photos don't
+// compete with the film when a booklet or a shared link opens this page.
+const photos=new IntersectionObserver(entries=>{
+  for(const e of entries) if(e.isIntersecting) revealPhoto(e.target)
+},{rootMargin:'80px'})
+function revealPhoto(image) {
+  if(!image.dataset.photo)return
+  photos.unobserve(image)
+  if(image.dataset.sources)image.srcset=image.dataset.sources
+  image.src=image.dataset.photo
+  delete image.dataset.photo
+  delete image.dataset.sources
+}
+for(const img of document.querySelectorAll('main img[data-photo]'))photos.observe(img)
+
 for (const btn of document.querySelectorAll('.compare')) {
   btn.hidden=false
   const figure=btn.closest('figure')
-  const img=figure.querySelector('img'), alt=img.alt, src=img.getAttribute('src'), sources=img.srcset
+  const img=figure.querySelector('img'), alt=img.alt, src=img.dataset.photo||img.getAttribute('src'), sources=img.dataset.sources||img.srcset
   const zoom=figure.querySelector('.enlarge'), zoomLabel=zoom?.getAttribute('aria-label')
   const size=figure.querySelector('[data-size]'), dimensions=size?.textContent
   btn.addEventListener('click',()=>{
+    revealPhoto(img)
     const original=btn.getAttribute('aria-pressed')==='false'
     btn.setAttribute('aria-pressed',String(original))
     btn.querySelector('span').textContent=original?'See alternative':'See original'
@@ -84,6 +100,7 @@ let printing=false, prior=[], comparisons=[]
 addEventListener('beforeprint',()=>{
   if (printing) return
   printing=true
+  for(const img of document.querySelectorAll("section:not([hidden]) img[data-photo]"))revealPhoto(img)
   prior=details.map(group=>group.open)
   comparisons=Array.from(document.querySelectorAll('.compare[aria-pressed="true"]'))
   for (const btn of comparisons) btn.click()
