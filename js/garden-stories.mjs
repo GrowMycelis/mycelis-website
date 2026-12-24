@@ -11,6 +11,7 @@ export const stories = {
     "close": "Because home is in the little details.",
     "slug": "corner-nook"
   },
+  "sakura-steps": {"hook":"Cherry blossom, even in July.","body":"Four trays step up beneath a round moon gate and a trailing branch, each dotted with six soft pink blossoms.","close":"A little bit of spring for your kitchen bench.","slug":"sakura-steps"},
   "lantern-district": {
     "hook": "Give them something to talk about.",
     "body": "Three trays sit at the foot of a pagoda. Two more rise above them, framed by a wave arch, a sunrise and four swinging lanterns.",

@@ -1,5 +1,5 @@
-import {cart} from './store-cart.mjs?v=parts163&parts=79';
-import {catalogue,quoteStore} from './store-quote.mjs?v=pagoda166&parts=79';
+import {cart} from './store-cart.mjs?v=parts163&parts=83';
+import {catalogue,quoteStore} from './store-quote.mjs?v=sakura168&parts=83';
 import {packPolicy,dollars} from './pack-pricing.mjs';
 
 const icon=document.querySelector('.header-cart');
