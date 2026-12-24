@@ -10,12 +10,24 @@ function levelFor(mbps){
   return 360
 }
 
-export function connectionLevel(){
+// A fast 4g estimate can come from either Wi-Fi or a metered phone.
+const mobile=navigator.userAgentData?.mobile ||
+  /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+  (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1) ||
+  matchMedia('(hover: none) and (pointer: coarse) and (max-width: 1024px)').matches
+
+function networkLimit(){
   const net=navigator.connection
   if(net?.saveData)return 432
+  if(!mobile||net?.type==='wifi'||net?.type==='ethernet')return 1080
+  return 720
+}
+
+export function connectionLevel(){
+  const net=navigator.connection
   if(/2g/.test(net?.effectiveType))return 360
-  if(net?.downlink>0)return levelFor(net.downlink)
-  return net?.effectiveType==='3g'?432:720
+  if(net?.downlink>0)return Math.min(networkLimit(),levelFor(net.downlink))
+  return net?.effectiveType==='3g'?432:networkLimit()
 }
 
 export function posterFor(path){
@@ -49,7 +61,7 @@ export function loadVideo(film,path,width=film.clientWidth){
   const file=h=>new URL(name+'-'+h+'.mp4',root)
   const nativeAbort=new AbortController()
   const oldURL=()=>{
-    const suffix=level>=1080?'':level>=540?'-540p':'-360p'
+    const suffix=level>=best&&best>=720?'':level>=540?'-540p':'-360p'
     return new URL('../assets/'+path+suffix+'.mp4?v=flow151',import.meta.url)
   }
   // Progressive fallback for browsers without segmented playback. Keep
@@ -74,16 +86,28 @@ export function loadVideo(film,path,width=film.clientWidth){
   film.addEventListener('error',fallback,{capture:true,signal:nativeAbort.signal})
   if(film.canPlayType('application/vnd.apple.mpegurl') && !window.chrome){
     // Native HLS on Apple devices controls the transfer budget itself.
-    film.src=new URL(name+(net?.saveData?'-432':'')+'.m3u8',root)
+    let variant=''
+    if(net?.saveData)variant='-432'
+    else if(tiers[1080]){
+      if(Math.min(best,networkLimit())<=720)variant='-mobile'
+      else if(level===1080)variant='-full'
+    }
+    film.src=new URL(name+variant+'.m3u8',root)
     return
   }
-  if(!window.MediaSource?.isTypeSupported(mime)){progressive();return}
+  if(!window.MediaSource?.isTypeSupported(mime)){
+    // The older progressive set jumps directly from 540p to full size.
+    if(level===720&&best>720)film.src=file(720)
+    else progressive()
+    return
+  }
 
   const ms=new MediaSource()
   const url=URL.createObjectURL(ms)
   const length=tiers[level].length-1
   const loaded=Array(length).fill(0),headers=new Map()
   const on=(obj,type,fn)=>obj?.addEventListener?.(type,fn,{signal:nativeAbort.signal})
+  let limitHeight=Math.min(best,networkLimit())
   let buffer,inflight,timer,started=false,closed=false,parked=false,initLevel=0
   let rate=0,good=0,lastDrop=-Infinity,healthy=0,weak=0
   let frameSample,badFrames=0,decoderCap=best,capSince=0,failed=0
@@ -141,7 +165,7 @@ export function loadVideo(film,path,width=film.clientWidth){
   }
   function budget(speed,seconds){
     rate=rate?rate+(speed-rate)*(speed<rate ? .75 : .48):speed
-    const safe=Math.min(levelFor(rate),best,decoderCap,net?.saveData?432:best)
+    const safe=Math.min(levelFor(rate),limitHeight,decoderCap)
     if(seconds>.94||safe<level){
       good=0
       if(++weak>=2 || seconds>1.12 || (started&&ahead()<.65&&seconds>.88)){
@@ -177,7 +201,7 @@ export function loadVideo(film,path,width=film.clientWidth){
       ((i===0&&h<540)||ahead()>2.4)?2:1
     const offsets=tiers[h],start=offsets[i],end=offsets[i+count]
     const ctl=new AbortController()
-    inflight=ctl
+    inflight={height:h,abort:()=>ctl.abort()}
     const t=now()
     const head=!headers.has(h)
     // Limit a failing request well before it can consume the whole buffer.
@@ -201,8 +225,8 @@ export function loadVideo(film,path,width=film.clientWidth){
       const speed=data.length*.008/Math.max(1,msTaken)
       if(trial){
         // A probe that would play too slowly is never shown.
-        if(msTaken>770 || levelFor(speed)<h || h>decoderCap || net?.saveData)return
-        rate=speed;good=0;level=Math.min(levelFor(speed),decoderCap)
+        if(msTaken>770 || levelFor(speed)<h || h>Math.min(limitHeight,decoderCap) || net?.saveData)return
+        rate=speed;good=0;level=Math.min(levelFor(speed),limitHeight,decoderCap)
       }else if(msTaken>12)budget(speed,msTaken/1000/count)
       // Don't disturb the group of frames the decoder is currently reading.
       if(replacing&&((i-current()+length)%length)<2)return
@@ -245,7 +269,7 @@ export function loadVideo(film,path,width=film.clientWidth){
     }
     if(seekOnly||film.paused)return
     if(decoderCap<best&&healthy>12&&now()-capSince>30000)decoderCap=best
-    const cap=net?.saveData?432:decoderCap
+    const cap=Math.min(limitHeight,decoderCap)
     const target=Math.min(level,cap)
     const allLoaded=loaded.every(Boolean)
     if(allLoaded&&ms.readyState==='open')ms.endOfStream()
@@ -296,8 +320,15 @@ export function loadVideo(film,path,width=film.clientWidth){
     else schedule()
   })
   on(net,'change',()=>{
-    if(net.saveData){level=Math.min(level,432);probe=false}
-    else if(connectionLevel()>level){probe=true;probes=0}
+    const previous=limitHeight
+    limitHeight=Math.min(best,networkLimit())
+    if(limitHeight<previous){
+      // Keep sharper seconds already in memory. Stop spending data on new ones.
+      level=Math.min(level,limitHeight)
+      good=0
+      probe=false
+      if(inflight?.height>limitHeight)inflight.abort()
+    }else if(Math.min(connectionLevel(),limitHeight)>level){probe=true;probes=0}
     schedule()
   })
   film.preload='auto'

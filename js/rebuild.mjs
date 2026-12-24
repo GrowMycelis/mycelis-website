@@ -1,4 +1,4 @@
-import { loadVideo } from './video-quality.mjs?v=motion164';
+import { loadVideo } from './video-quality.mjs?v=motion164b';
 
 const stage=document.querySelector('.rebuild');
 const film=stage.querySelector('video'),play=stage.querySelector('.rebuild-frame');
