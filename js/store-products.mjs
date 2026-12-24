@@ -1,5 +1,5 @@
 import {gardenKits} from './garden-kits.mjs?v=parts163';
-import {currentParts} from './current-parts.mjs?v=parts163';
+import {currentParts} from './current-parts.mjs?v=parts163&parts=75';
 export const extras = [
   {"id":"microgreen-seed-mats-broccoli-for-micros","group":"Seed mats","name":"Microgreen seed mats","variant":"Broccoli for Micros","unit":"80 Ã— 80 mm mats","description":"Grow Broccoli for Micros in your removable Mycelis tray. Choose your varieties when ordering refills.","price":null,"status":"Awaiting validation","stock":null},
   {"id":"microgreen-seed-mats-radish-rambo","group":"Seed mats","name":"Microgreen seed mats","variant":"Radish Rambo","unit":"80 Ã— 80 mm mats","description":"Grow Radish Rambo in your removable Mycelis tray. Choose your varieties when ordering refills.","price":null,"status":"Awaiting validation","stock":null},
@@ -9,5 +9,5 @@ export const extras = [
   {"id":"microgreen-seed-mats-amaranth-garnet-red","group":"Seed mats","name":"Microgreen seed mats","variant":"Amaranth Garnet Red","unit":"80 Ã— 80 mm mats","description":"Grow Amaranth Garnet Red in your removable Mycelis tray. Choose your varieties when ordering refills.","price":null,"status":"Awaiting validation","stock":null},
   {"id":"spray-bottle","group":"Accessories","name":"Spray bottle","variant":"","unit":"1 bottle","description":"Replacement 120 ml mini trigger sprayer. One is included with each complete garden unless you skip it at checkout.","price":500,"stock":null,"status":"Awaiting validation"}
 ];
-export const products=[...gardenKits,...extras,...currentParts.map(part=>({...part,group:'Parts',variant:part.fixedFinish||'',unit:'1 piece',stock:null,status:'Design preview'}))];
+export const products=[...gardenKits,...extras,...currentParts.map(part=>({...part,group:'Parts',variant:part.fixedFinish||'',unit:'1 piece',stock:null,status:'Loose part'}))];
 export const partIds=currentParts.filter(p=>!p.fixedFinish).map(p=>p.id);

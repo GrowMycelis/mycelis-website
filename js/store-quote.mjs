@@ -1,7 +1,7 @@
-import {comingSoon} from './release-status.mjs?v=film150';
-import {expansionPacks} from './expansion-packs.mjs?v=parts163';
-import {products,partIds as coloured} from './store-products.mjs?v=parts163';
-import {currentParts,partsByName} from './current-parts.mjs?v=parts163';
+import {comingSoon} from './release-status.mjs?v=film150&parts=75';
+import {expansionPacks} from './expansion-packs.mjs?v=parts163&parts=75';
+import {products,partIds as coloured} from './store-products.mjs?v=parts163&parts=75';
+import {currentParts,partsByName} from './current-parts.mjs?v=parts163&parts=75';
 
 import {packPolicy,packQuote} from './pack-pricing.mjs?v=starter29';
 import {finishes} from './modular-catalog.mjs?v=15';

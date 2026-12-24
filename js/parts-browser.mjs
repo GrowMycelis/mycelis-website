@@ -1,10 +1,9 @@
-import {currentParts,finishName,partImage} from './current-parts.mjs?v=parts163'
+import {currentParts,finishName,partImage} from './current-parts.mjs?v=parts163&parts=75'
 import {gardenKits} from './garden-kits.mjs?v=parts163'
-import {expansionPacks} from './expansion-packs.mjs?v=parts163'
-import {catalogue} from './store-quote.mjs?v=parts163'
+import {expansionPacks} from './expansion-packs.mjs?v=parts163&parts=75'
+import {catalogue} from './store-quote.mjs?v=parts163&parts=75'
 import {dollars} from './pack-pricing.mjs?v=starter29'
 
-const held=p=>Boolean(catalogue.get(p.id)?.held)
 const kits=[...gardenKits,...expansionPacks]
 const labels=new Map(kits.map(k=>[k.id,k.name]))
 const viewNames={waterway:'watermill',starter:'half-landing',alderwick:'alderwick-village',Rise:'expand-rise-duo',Canopy:'expand-canopy'}
@@ -62,7 +61,7 @@ export function partDetails(p,page,section,display){
     rows.append(li)
   }
   section.append(make('h3','usage-title','Where it goes'),rows)
-  if(!p.comingSoon&&!p.fixedFinish){
+  if(!p.fixedFinish){
     const summary=make('div','part-selection')
     summary.hidden=true
     summary.append(display.box)
@@ -106,7 +105,7 @@ function fitPicker(packs){
  }
  return id=>{select.value=labels.has(id)&&!id.startsWith('expand-')||id==='solo'?id:'';update()}
 }
-export function partsBrowser({section,packs,button}){
+export function partsBrowser({section,packs,button,addOne}){
  const showFit=fitPicker(packs)
  const tools=make('div','library-tools'), choices=make('div','library-kits'), bar=make('div','library-bar')
  const status=make('div','library-status'),count=make('span',''),grid=make('div','library-grid')
@@ -125,7 +124,7 @@ export function partsBrowser({section,packs,button}){
     return s
  }
  const category=select('Part type',[['','All types'],...[...new Set(currentParts.map(p=>p.category))].map(c=>[c,c])])
- const scope=select('Availability and fit',[['','All parts'],['loose','Sold separately'],['included','Kit only'],['preview','Previews'],['all','Fits every kit'],['shared','Shared by kits'],['specific','Kit-specific']])
+ const scope=select('Kit compatibility',[['','Any kit fit'],['all','Fits every kit'],['shared','Shared by kits'],['specific','Kit-specific']])
  const sort=select('Sort by',[['','Featured'],['name','Name A–Z'],['low','Price ↑'],['high','Price ↓']])
  const reset=button('Clear filters',()=>{kit=category.value=scope.value=sort.value=search.value='';render()})
  const all=button('All kits & packs',()=>{kit='';render()})
@@ -160,17 +159,23 @@ export function partsBrowser({section,packs,button}){
     shot.append(img)
     if(kit)shot.append(make('span','part-qty','× '+p.counts[kit]))
     const meta=make('div','part-meta')
-    meta.append(make('h3','',p.name),make('span','part-where',kit?finishName(p.finish)+' · '+p.category:partFit(p)))
+    meta.append(make('h3','',p.name),make('span','part-where',kit?p.category:partFit(p)))
     a.append(shot,meta);tile.append(a)
     const foot=make('div','part-foot')
     const price=make('div','part-amount')
     price.append(make('strong','',dollars(p.price)))
-    if(held(p))price.append(make('small','part-state',p.kitOnly?'Kit only':'Preview'))
-    foot.append(price)
-    const info=make('a','part-more',held(p)?'Details →':'Choose →')
-    info.href=a.href;info.setAttribute('aria-label','View '+p.name)
-    foot.append(info)
-    tile.append(foot)
+    const colour=finishName(p.finish)
+    price.append(make('small','part-finish',colour))
+    const info=make('a','part-more',p.fixedFinish?'Details →':'Colours →')
+    info.href=a.href
+    info.setAttribute('aria-label',(p.fixedFinish?'Details for ':'Colours for ')+p.name)
+    foot.append(price,info)
+    const sku=p.fixedFinish?p.id:p.id+'::'+p.finish
+    const quick=button('Add to cart',()=>addOne(sku))
+    quick.className='part-add'
+    quick.setAttribute('aria-label','Add to cart · '+p.name+' · '+colour)
+    quick.disabled=!!catalogue.get(sku)?.held
+    tile.append(foot,quick)
     return tile
  }
  function jump(n){
@@ -192,9 +197,6 @@ export function partsBrowser({section,packs,button}){
       case 'shared':if(n<=1||n===6)return false;break
       case 'specific':if(n!==1)return false;break
       case 'all':if(n!==6)return false;break
-      case 'loose':if(held(p))return false;break
-      case 'included':if(!p.kitOnly)return false;break
-      case 'preview':if(!held(p)||p.kitOnly)return false;break
      }
      return terms.every(t=>index.get(p.id).includes(t))
    })
@@ -203,8 +205,7 @@ export function partsBrowser({section,packs,button}){
    else if(terms.length){
      const score=p=>terms.filter(t=>normalize(p.name+' '+p.model).includes(t)).length
      rows.sort((a,b)=>score(b)-score(a))
-   }else if(!kit)rows.sort((a,b)=>Number(held(a))-Number(held(b)))
-   else rows.sort((a,b)=>Object.keys(a.counts).length-Object.keys(b.counts).length)
+   }else if(kit)rows.sort((a,b)=>Object.keys(a.counts).length-Object.keys(b.counts).length)
    const pages=Math.ceil(rows.length/size)
    if(!Number.isSafeInteger(page)||page<1||page>pages)page=1
    const params=new URLSearchParams(location.search)

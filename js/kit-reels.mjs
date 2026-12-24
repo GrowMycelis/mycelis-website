@@ -3,7 +3,7 @@ import {kitAction} from './kit-opening.mjs?v=pledgeme1'
 import {stories} from './garden-stories.mjs?v=film150'
 import {loadVideo,parkVideo,releaseVideo,posterFor,connectionLevel} from './video-quality.mjs?v=motion164b'
 import {gardenKits} from './garden-kits.mjs?v=parts163'
-import {catalogue,quoteStore} from './store-quote.mjs?v=parts163'
+import {catalogue,quoteStore} from './store-quote.mjs?v=parts163&parts=75'
 import {dollars} from './pack-pricing.mjs?v=starter29'
 import {signal} from './discovery-events.mjs'
 

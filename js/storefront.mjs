@@ -1,22 +1,22 @@
 import {productFilm,seconds} from './layout-films.mjs?v=motion164b'
 import {kitAction} from './kit-opening.mjs?v=pledgeme1'
 import {stories} from './garden-stories.mjs?v=film150'
-import {illustratedContents,partImage} from './kit-box.mjs?v=parts163';
+import {illustratedContents,partImage} from './kit-box.mjs?v=parts163&parts=75';
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
 
-import {retiredParts} from './current-parts.mjs?v=parts163';
-import {partsBrowser,partDetails} from './parts-browser.mjs?v=parts163';
+import {retiredParts} from './current-parts.mjs?v=parts163&parts=75';
+import {partsBrowser,partDetails} from './parts-browser.mjs?v=parts163&parts=75';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
-import {products} from './store-products.mjs?v=parts163';
-import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=parts163';
-import {add,cart,change} from './store-cart.mjs?v=parts163';
+import {products} from './store-products.mjs?v=parts163&parts=75';
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=parts163&parts=75';
+import {add,cart,change} from './store-cart.mjs?v=parts163&parts=75';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=starter29';
 import {commerce} from './retail.mjs?v=parts163';
 
 
-import {mixControls,coloured} from './mix-controls.mjs?v=parts163';
-import {expansionPacks} from './expansion-packs.mjs?v=parts163';
+import {mixControls,coloured} from './mix-controls.mjs?v=parts163&parts=75';
+import {expansionPacks} from './expansion-packs.mjs?v=parts163&parts=75';
 const find=s=>document.querySelector(s);
 const node=(tag,text)=>Object.assign(document.createElement(tag),text==null?{}:{textContent:text});
 const link=(label,href)=>Object.assign(node('a',label),{href});
@@ -129,10 +129,6 @@ function productControls(p,detail,display){
   const showQuantity=n=>display.update({[p.id]:Number(n)});
   showQuantity(1);
   const panel=node('div');panel.className='product-controls';
-  if(p.model&&p.comingSoon){
-    const note=node('p',p.kitOnly?'Included in Lantern District. This piece isn’t sold separately.':'Design preview only. This part isn’t available to order yet.');
-    note.className='part-note';panel.append(node('strong',dollars(p.price)+' each · Guide price'),note);return panel;
-  }
   if(p.comingSoon){
     panel.append(soonLabel());
     if(detail&&p.group!=='Parts')panel.append(link('Get release updates →','index.html#waitlist'));
@@ -173,8 +169,17 @@ function productControls(p,detail,display){
   const price=p.price!==null?dollars(p.price)+(p.model?' each':''):'Price pending';
   const shortcuts={'removable-growing-tray':[1,2,4],'retaining-tray-holder':[1,2,4],'universal-support-rod':[1,4,8,16],'shelf-rail':[1,2,4,8]};
   const options=shortcuts[p.id]||(p.model==='Cover'?[1,2,4]:[]);
-  if(!find('.shop') || location.hash==='#product')for(const n of options)label.append(button(String(n),()=>{qty.value=n;showQuantity(n);}));
-  panel.append(node('p',price),label,button('Add to cart',()=>{
+  panel.append(node('p',price),label);
+  if(options.length&&(!find('.shop')||location.hash==='#product')){
+    const picks=node('div');picks.className='part-quantities';
+    for(const n of options){
+      const pick=button(String(n),()=>{qty.value=n;showQuantity(n);});
+      pick.setAttribute('aria-label','Set quantity to '+n);
+      picks.append(pick);
+    }
+    panel.append(picks);
+  }
+  panel.append(button('Add to cart',()=>{
     if(!qty.reportValidity())return;
     if(mutate(()=>add(p.id,Number(qty.value)/step)))addedMix();
   }));
@@ -539,7 +544,10 @@ if(find('.shop')){
     packGrid.append(tile);
   }
   packGrid.className='purchase-grid pack-options';expansion.append(packGrid);
-  const enterParts=partsBrowser({section:find('#individual-parts'),button,packs:expansion});
+  const enterParts=partsBrowser({
+    section:find('#individual-parts'),button,packs:expansion,
+    addOne(id){if(mutate(()=>add(id)))addedMix();}
+  });
   department('accessories',products.filter(p=>p.group==='Accessories'));
   const departments=find('.departments');
   const aisles=[...departments.querySelectorAll('a')].map(a=>document.querySelector(a.hash));
