@@ -1,0 +1,19 @@
+.garden-showcase{background:#f4eee1;color:#1e402f}
+.garden-slides{display:grid;overflow:hidden;overflow:clip;touch-action:pan-y pinch-zoom}
+.garden-slides .lantern-feature{grid-area:1/1;min-width:0;padding-bottom:1rem}
+.garden-slides .lantern-feature[inert]{transform:translateX(105%);pointer-events:none}
+.garden-slides .lantern-cinema a{position:absolute;inset:0}
+.garden-slides .lantern-cinema a img{height:100%;width:100%;object-fit:cover}
+.garden-slides .layout-switch path{display:block}
+.garden-controls,.garden-dots{display:flex;align-items:center;justify-content:center}
+.garden-controls{padding:0 0 1.1rem;gap:.35rem}
+.garden-controls button{display:grid;place-items:center;background:none;color:inherit;border:0;border-radius:2rem;padding:0;width:44px;height:44px;font-size:1.45rem;cursor:pointer}
+.garden-controls button:is(:hover,:focus-visible){background:#204b3512}
+.garden-controls button[data-rotate]{font-size:.9rem;font-weight:700}
+.garden-dots button{width:34px}
+.garden-dots button:before{content:'';width:8px;height:8px;border-radius:1rem;background:#204b3559}
+.garden-dots [aria-current=true]:before{width:26px;background:#204b35}
+@media(max-width:860px){
+  .garden-slides .lantern-feature{padding-bottom:.55rem}
+  .garden-controls{padding-bottom:.6rem}
+}
