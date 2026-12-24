@@ -1,7 +1,7 @@
-import {currentParts,finishName,partImage} from './current-parts.mjs?v=parts162'
-import {gardenKits} from './garden-kits.mjs?v=parts162'
-import {expansionPacks} from './expansion-packs.mjs?v=parts162'
-import {catalogue} from './store-quote.mjs?v=parts162'
+import {currentParts,finishName,partImage} from './current-parts.mjs?v=parts163'
+import {gardenKits} from './garden-kits.mjs?v=parts163'
+import {expansionPacks} from './expansion-packs.mjs?v=parts163'
+import {catalogue} from './store-quote.mjs?v=parts163'
 import {dollars} from './pack-pricing.mjs?v=starter29'
 
 const held=p=>Boolean(catalogue.get(p.id)?.held)

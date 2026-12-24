@@ -82,5 +82,5 @@ export const partsByModel=new Map(currentParts.map(p=>[p.model,p]))
 export const finishName=key=>({chalk:"White","sky-blue":"Sky blue","stone-grey":"Stone grey"})[key]||key[0].toUpperCase()+key.slice(1)
 export function partImage(model,finish){
  const p=partsByModel.get(model)
- return "assets/parts147/"+model+"-"+(finish||p.finish).replaceAll(" ","-")+".webp?v=parts162"
+ return "assets/parts147/"+model+"-"+(finish||p.finish).replaceAll(" ","-")+".webp?v=parts163"
 }

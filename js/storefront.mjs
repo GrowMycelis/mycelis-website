@@ -1,22 +1,22 @@
 import {productFilm,seconds} from './layout-films.mjs?v=flow151'
 import {kitAction} from './kit-opening.mjs?v=batch1'
 import {stories} from './garden-stories.mjs?v=film150'
-import {illustratedContents,partImage} from './kit-box.mjs?v=parts162';
+import {illustratedContents,partImage} from './kit-box.mjs?v=parts163';
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
 
-import {retiredParts} from './current-parts.mjs?v=parts162';
-import {partsBrowser,partDetails} from './parts-browser.mjs?v=parts162';
+import {retiredParts} from './current-parts.mjs?v=parts163';
+import {partsBrowser,partDetails} from './parts-browser.mjs?v=parts163';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
-import {products} from './store-products.mjs?v=parts162';
-import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=parts162';
-import {add,cart,change} from './store-cart.mjs?v=parts162';
+import {products} from './store-products.mjs?v=parts163';
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=parts163';
+import {add,cart,change} from './store-cart.mjs?v=parts163';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=starter29';
-import {commerce} from './retail.mjs?v=parts162';
+import {commerce} from './retail.mjs?v=parts163';
 
 
-import {mixControls,coloured} from './mix-controls.mjs?v=parts162';
-import {expansionPacks} from './expansion-packs.mjs?v=parts162';
+import {mixControls,coloured} from './mix-controls.mjs?v=parts163';
+import {expansionPacks} from './expansion-packs.mjs?v=parts163';
 const find=s=>document.querySelector(s);
 const node=(tag,text)=>Object.assign(document.createElement(tag),text==null?{}:{textContent:text});
 const link=(label,href)=>Object.assign(node('a',label),{href});
