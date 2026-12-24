@@ -1,0 +1,51 @@
+#growing-together {
+  display: block;
+  scroll-margin-top: 5rem;
+  color: #fffcf3;
+  background: #203f32;
+}
+.gt-wrap { max-width: 73rem; margin-inline: auto }
+.gt-wrap > p { max-width: 66ch; margin-top: 1rem }
+.gt-wrap fieldset { margin: 2rem 0 0; border: 0; padding: 0; min-width: 0 }
+.gt-wrap legend { font-weight: 650; font-size: clamp(1.35rem, 2.3vw, 2rem); line-height: 1.25; padding: 0 }
+.gt-wrap fieldset p { font-size: 1rem; margin: .6rem 0 0; color: #e4eada }
+.gt-choices { display: grid; gap: 1rem; grid-template-columns: repeat(3,minmax(0,1fr)); margin-block: 1.45rem 1rem }
+.gt-option {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  position: relative;
+  background: #fcfaf3;
+  color: #1d392f;
+  border-radius: 1rem;
+}
+.gt-option label { flex: 1; display: flex; flex-direction: column; cursor: pointer }
+.gt-option img { display:block; width: 100%; height:auto; aspect-ratio: 4/3; object-fit: cover; background: #dedcd2 }
+.gt-option :is(strong,span,a) { margin-inline: 1.1rem; line-height: 1.4 }
+.gt-option strong { margin-top: .9rem; font-size: clamp(1.15rem,2.1vw,1.6rem); letter-spacing: -.035em }
+.gt-option span { margin-top: .5rem; font-size: 1rem }
+.gt-option strong + span { margin-top: .2rem; font-weight: 650; color: #476148 }
+.gt-option a { align-self: flex-start; padding-block: .9rem 1.1rem; color: inherit; font-weight: 600; text-underline-offset: .2em }
+.gt-wrap input { flex: none; width: 1.35rem; height: 1.35rem; margin: 0; accent-color: #214c34; cursor: pointer }
+.gt-option input { position: absolute; top: 1rem; left: 1rem; border-radius: 100%; box-shadow: 0 0 0 4px white }
+.gt-option:has(:checked) { background: #ebf5d4; box-shadow: 0 0 0 4px #bee593 }
+.gt-option:focus-within { outline: 2px solid white; outline-offset: 5px }
+.gt-budget { display: flex; gap: .7rem; align-items: center; cursor:pointer; min-height: 3rem; font-weight: 600; width: fit-content }
+.gt-budget input { accent-color: #d5e6b9 }
+.gt-wrap .gt-status { min-height: 1.6em }
+@media (max-width: 749px) {
+  .gt-choices { grid-template-columns: 1fr }
+  .gt-option label { display: grid; grid-template-columns: 34% 1fr; padding-right: 1.85rem; align-content: center }
+  .gt-option input { left: auto; right: .8rem; top: .9rem; width: 1.1rem; height: 1.1rem }
+  .gt-option img { grid-row: 1 / span 3; align-self: center; margin-left: .65rem; border-radius: .5rem; aspect-ratio: 1/1; object-fit: contain }
+  .gt-option :is(strong,span) { margin-inline: 1.2rem .1rem }
+  .gt-option strong { line-height: 1.15 }
+  .gt-option span { font-size: .9rem }
+  .gt-option a { margin-left: calc(34% + .55rem); padding-block: .55rem .9rem; font-size: .9rem }
+}
+.gt-wrap fieldset > p, .gt-wrap > p { max-width: 73ch }
+.gt-wrap .gt-reset { font: inherit; color: inherit; background: transparent; border: 0; padding: .65rem 0; text-decoration: underline; cursor: pointer }
+.gt-wrap .gt-reset[hidden] { display: none }
+@media (max-width: 749px) {
+  .gt-option img { position: relative; top: 1.2rem }
+}
