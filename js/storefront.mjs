@@ -5,7 +5,7 @@ import {illustratedContents,partImage} from './kit-box.mjs?v=sakura168&parts=83'
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
 
 import {retiredParts} from './current-parts.mjs?v=sakura168&parts=83';
-import {partsBrowser,partDetails} from './parts-browser.mjs?v=sakura168&parts=83';
+import {partsBrowser,partDetails} from './parts-browser.mjs?v=sakura168b&parts=83';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
 import {products} from './store-products.mjs?v=sakura168&parts=83';
 import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=sakura168&parts=83';

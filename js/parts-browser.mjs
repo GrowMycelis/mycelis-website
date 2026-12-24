@@ -24,7 +24,7 @@ const matchWords=p=>normalize([p.name,p.category,p.model,p.model.replace(/([a-z]
 const index=new Map(currentParts.map(p=>[p.id,matchWords(p)]))
 const make=(tag,cls,text='')=>Object.assign(document.createElement(tag),{className:cls,textContent:text})
 export function partFit(p){
-  if(p.fits.length===6&&p.packs.length===2)return 'All kits and expansions'
+  if(gardenKits.every(k=>p.fits.includes(k.id))&&expansionPacks.every(k=>p.packs.includes(k.name)))return 'All kits and expansions'
   const names=Object.keys(p.counts).map(id=>labels.get(id))
   return names.length<=2?names.join(' · '):p.fits.length+' kits'+(p.packs.length?' + '+p.packs.length+' pack'+(p.packs.length===1?'':'s'):'')
 }
