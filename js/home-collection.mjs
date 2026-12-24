@@ -5,7 +5,8 @@ import {dollars as money} from './pack-pricing.mjs?v=starter29';
 document.querySelector('[data-start-price]').textContent='Garden kits from '+money(Math.min(...gardenKits.filter(item=>!comingSoon(item)).map(kit=>kit.price)))+'.';
 const picks=document.querySelector('#garden-picks');
 const available=gardenKits.filter(item=>!comingSoon(item))
-available.sort((a,b)=>Number(b.id==='lantern-district')-Number(a.id==='lantern-district'))
+const priority = new Map(['lantern-district', 'sakura-steps', 'half-landing', 'corner-nook'].map((id, i) => [id, i]))
+available.sort((a,b) => (priority.get(a.id) ?? priority.size) - (priority.get(b.id) ?? priority.size))
 // Keep the offscreen gallery out of the first film's download.
 const pictures=new IntersectionObserver(entries=>{
   for(const entry of entries)if(entry.isIntersecting){
