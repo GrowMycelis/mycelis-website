@@ -1,4 +1,4 @@
-import {currentParts,finishName,partImage} from './current-parts.mjs?v=pagoda166&parts=79'
+import {currentParts,finishName,partImage} from './current-parts.mjs?v=tower167&parts=79'
 import {gardenKits} from './garden-kits.mjs?v=pagoda166'
 import {expansionPacks} from './expansion-packs.mjs?v=parts163&parts=79'
 import {catalogue} from './store-quote.mjs?v=pagoda166&parts=79'

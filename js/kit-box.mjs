@@ -1,4 +1,4 @@
-import {partsByName,finishName,partImage} from './current-parts.mjs?v=pagoda166&parts=79'
+import {partsByName,finishName,partImage} from './current-parts.mjs?v=tower167&parts=79'
 import {crops} from './modular-catalog.mjs?v=15'
 export {partImage}
 export function illustratedContents(kit){

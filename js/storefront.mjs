@@ -4,8 +4,8 @@ import {stories} from './garden-stories.mjs?v=pagoda166'
 import {illustratedContents,partImage} from './kit-box.mjs?v=pagoda166&parts=79';
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
 
-import {retiredParts} from './current-parts.mjs?v=pagoda166&parts=79';
-import {partsBrowser,partDetails} from './parts-browser.mjs?v=parts163&parts=79';
+import {retiredParts} from './current-parts.mjs?v=tower167&parts=79';
+import {partsBrowser,partDetails} from './parts-browser.mjs?v=tower167&parts=79';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
 import {products} from './store-products.mjs?v=pagoda166&parts=79';
 import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=pagoda166&parts=79';
