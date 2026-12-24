@@ -1,6 +1,45 @@
 @media screen {
-  #main .balanced-grid { grid-template-columns: repeat(var(--tracks), minmax(0,1fr)); }
-  #main .balanced-grid > * { grid-column: var(--column) / span 2; min-width: 0; }
+  #garden-picks { --row-cap: 4; }
+  .library-kits { --row-cap: 9; }
+  .library-grid { --row-cap: 4; }
+  .switch, .recipes { --row-cap: 3; }
+  @media (max-width: 1150px) { #garden-picks { --row-cap: 2; } }
+  @media (max-width: 1080px) { .recipes { --row-cap: 2; } }
+  @media (max-width: 1020px) {
+    .library-kits { --row-cap: 5; }
+    .library-grid { --row-cap: 3; }
+  }
+  @media (max-width: 730px) {
+    .library-kits { --row-cap: 3; }
+    .library-grid { --row-cap: 2; }
+  }
+  @media (max-width: 700px) { .recipes { --row-cap: 1; } }
+  @media (max-width: 679px) { #garden-picks { --row-cap: 1; } }
+  @media (max-width: 45rem) {
+    #main.buying nav { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+    #main.buying dl { display:grid; grid-template-columns:1fr; }
+  }
+  .site-footer .footer-primary nav.footer-directory {
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); max-width:none;
+  }
+  @media (max-width: 700px) {
+    .site-footer .footer-primary nav.footer-directory { grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
+    .site-footer .footer-directory > div:last-child { grid-column:1/-1; grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .site-footer .footer-directory > div:last-child strong { grid-column:1/-1; }
+  }
+  @media (max-width: 42rem) {
+    .site-footer .footer-meta { flex-direction:column; align-items:flex-start; }
+  }
+  @media (max-width: 56rem) {
+    .editorial .actions:has(> a:nth-child(3)) { flex-direction:column; align-items:flex-start; gap:.25rem; }
+  }
+  .editorial .village .actions { flex-direction:column; align-items:flex-start; gap:.25rem; }
+  .hub nav:has(> a:nth-child(4):last-child) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  @media (max-width: 25rem) {
+    .hub nav:has(> a:nth-child(4):last-child) { grid-template-columns:1fr; }
+  }
+  main .switch.balanced-grid, main#main .balanced-grid { grid-template-columns: repeat(var(--tracks), minmax(0,1fr)); }
+  main .switch.balanced-grid > *, main#main .balanced-grid > * { grid-column: var(--column) / span 2; min-width: 0; }
   #main [data-optional-mats].balanced-grid article { display:flex; flex-direction:column; }
   #main [data-optional-mats].balanced-grid .pack-stepper { margin-top:auto; }
 }

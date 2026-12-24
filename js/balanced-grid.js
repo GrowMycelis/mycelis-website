@@ -1,11 +1,12 @@
 // Balance visible siblings without moving DOM nodes or changing keyboard order.
 (() => {
-  const groups = '.purchase-grid,.kit-grid,.field-cards,.taste-meals,.refill-grid,.model-visuals,.food-facts,.journey-choices,.kit-varieties,.crop-gallery,[data-optional-mats],.kit-items,.garden-refill-grid,.process-summary ol,.taste-cycle,.home-route-tiles';
+  const groups = '#garden-picks,.library-kits,.library-grid,.recipes,.switch,.purchase-grid,.kit-grid,.field-cards,.taste-meals,.refill-grid,.model-visuals,.food-facts,.journey-choices,.kit-varieties,.crop-gallery,[data-optional-mats],.kit-items,.garden-refill-grid,.process-summary ol,.taste-cycle,.home-route-tiles';
   const known = new Set();
   let frame;
   function schedule() {
     if (!frame) frame = requestAnimationFrame(layout);
   }
+  window.addEventListener("resize", schedule);
   const resize = new ResizeObserver(schedule);
   function layout() {
     frame = 0;
@@ -22,9 +23,15 @@
       const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
       const min = g.matches('.home-route-tiles') ? 5 : g.matches('.kit-varieties,.crop-gallery,.garden-refill-grid') ? 9 : g.matches('[data-optional-mats],.kit-items,.taste-cycle') ? 11 : 14;
       const cap = Number(style.getPropertyValue('--card-limit')) || (n>=10 ? 4 : 3);
-      const limit = Math.max(1, Math.min(n, n===4 ? 2 : cap, Math.floor((width+gap)/(min*rem+gap))));
+      // Compact galleries define their own column capacity at each breakpoint.
+      const capacity = Number(style.getPropertyValue('--row-cap')) ||
+        Math.min(cap, Math.floor((width+gap)/(min*rem+gap)));
+      let limit = Math.max(1, Math.min(n, capacity));
+      if (limit === 3 && n === 4) limit = 2;
+      if (limit === 2 && n === 3 && !g.matches('.library-grid')) limit = 1;
       const rows = Math.ceil(n/limit), base = Math.floor(n/rows), extra = n%rows;
-      const cols = base + Number(extra>0);
+      // Keep a single filtered part at card size, centred in the available space.
+      const cols = n === 1 && g.matches('.library-grid') ? capacity : base + Number(extra>0);
       if (!g.classList.contains('balanced-grid')) g.classList.add('balanced-grid');
       g.style.setProperty('--tracks', cols*2);
       let index=0;
