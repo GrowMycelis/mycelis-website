@@ -1,3 +1,3 @@
-export const layouts={"half-landing":[[0,0,0.0],[1,0,1.0]],"corner-nook":[[0,0,0.5],[0,1,1.0],[1,1,0.0]],"lantern-district":[[0,0,0.0],[1,0,0.0],[0,0,1.0],[0,0,2.5],[1,0,2.0]]};
+export const layouts={"half-landing":[[0,0,0.0],[1,0,1.0]],"corner-nook":[[0,0,0.5],[0,1,1.0],[1,1,0.0]],"lantern-district":[[0,0,0],[1,0,0],[2,0,0],[1,0,1.5],[1,0,2.5]]};
 const sig=p=>{const x=Math.min(...p.map(v=>v[0])),y=Math.min(...p.map(v=>v[1]));return p.map(([a,b,h])=>[a-x,b-y,h].join(',')).sort().join('|');};
 export function matchedKit(d){let p=d.trays.map(([s])=>s.split(',').map(Number));for(let i=0;i<4;i++){for(const [id,v] of Object.entries(layouts))if(sig(p)===sig(v))return id;p=p.map(([x,y,z])=>[-y,x,z]);}}

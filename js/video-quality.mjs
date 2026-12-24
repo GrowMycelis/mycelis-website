@@ -1,4 +1,4 @@
-import index from './motion-index.mjs?v=motion164'
+import index from './motion-index.mjs?v=pagoda166'
 
 const sessions=new WeakMap()
 const mime='video/mp4; codecs="avc1.640029"'
@@ -31,7 +31,7 @@ export function connectionLevel(){
 }
 
 export function posterFor(path){
-  return 'assets/'+path+(connectionLevel()<=540?'-small':'')+'.webp?v=flow151'
+  return 'assets/'+path+(connectionLevel()<=540?'-small':'')+'.webp?v=pagoda166'
 }
 
 export function parkVideo(film){
@@ -62,7 +62,7 @@ export function loadVideo(film,path,width=film.clientWidth){
   const nativeAbort=new AbortController()
   const oldURL=()=>{
     const suffix=level>=best&&best>=720?'':level>=540?'-540p':'-360p'
-    return new URL('../assets/'+path+suffix+'.mp4?v=flow151',import.meta.url)
+    return new URL('../assets/'+path+suffix+'.mp4?v=pagoda166',import.meta.url)
   }
   // Progressive fallback for browsers without segmented playback. Keep
   // the existing fast-start files as a last resort for unsupported codecs.

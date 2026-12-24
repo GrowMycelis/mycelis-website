@@ -1,9 +1,9 @@
-import {loadVideo,parkVideo,posterFor} from './video-quality.mjs?v=motion164b'
+import {loadVideo,parkVideo,posterFor} from './video-quality.mjs?v=pagoda166'
 
 export const layouts = {
   starter:['Starter','Low Step','Harvest Station'],
   'corner-nook':['Corner Nook','Window Seat','Front Porch'],
-  'lantern-district':['Lantern District','Sky Balcony','Garden Gate'],
+  'lantern-district':['Pagoda','Festival Court','Lantern Lane'],
   watermill:['Waterway','Mill Court','Double Wharf'],
   citadel:['The Citadel','Crownwall','High Keep'],
   'alderwick-village':['Alderwick Village','Alderwick Promenade','Lantern Court']
@@ -14,7 +14,7 @@ const automatic=()=>!reduced.matches && !navigator.connection?.saveData
 const shots = {
   'starter':{"seconds":8,"jump":[2,62,146],"change":[47,129,209],"detail":[]},
   'corner-nook':{"seconds":9,"jump":[2,69,160],"change":[52,143,233],"detail":[]},
-  'lantern-district':{"seconds":12,"jump":[2,170,265],"change":[149,244,333],"detail":[[38,94,"Hanging lanterns"]]},
+  'lantern-district':{"seconds":12,"jump":[1,121,241],"change":[95,215,335],"detail":[]},
   'watermill':{"seconds":13,"jump":[2,182,277],"change":[161,256,352],"detail":[[37,105,"The waterwheel"]]},
   'citadel':{"seconds":16,"jump":[2,273,369],"change":[250,346,442],"detail":[[39,191,"Drawbridge & gate"]]},
   'alderwick-village':{"seconds":17,"jump":[2,214,344],"change":[188,318,448],"detail":[[54,122,"The blooming spire"]]}

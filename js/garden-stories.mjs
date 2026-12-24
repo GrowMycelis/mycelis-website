@@ -13,7 +13,7 @@ export const stories = {
   },
   "lantern-district": {
     "hook": "Give them something to talk about.",
-    "body": "Five trays climb two neighbouring towers. Little lanterns hang beneath the swept eaves, and a tangerine balcony peeks through the greens.",
+    "body": "Three trays sit at the foot of a pagoda. Two more rise above them, framed by a wave arch, a sunrise and four swinging lanterns.",
     "close": "Because we all love hearing, “Where did you get that?”",
     "slug": "lantern-district"
   },

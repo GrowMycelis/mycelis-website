@@ -1,22 +1,22 @@
-import {productFilm,seconds} from './layout-films.mjs?v=motion164b'
+import {productFilm,seconds} from './layout-films.mjs?v=pagoda166'
 import {kitAction} from './kit-opening.mjs?v=pledgeme1'
-import {stories} from './garden-stories.mjs?v=film150'
-import {illustratedContents,partImage} from './kit-box.mjs?v=parts163&parts=75';
+import {stories} from './garden-stories.mjs?v=pagoda166'
+import {illustratedContents,partImage} from './kit-box.mjs?v=pagoda166&parts=79';
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
 
-import {retiredParts} from './current-parts.mjs?v=parts163&parts=75';
-import {partsBrowser,partDetails} from './parts-browser.mjs?v=parts163&parts=75';
+import {retiredParts} from './current-parts.mjs?v=pagoda166&parts=79';
+import {partsBrowser,partDetails} from './parts-browser.mjs?v=parts163&parts=79';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
-import {products} from './store-products.mjs?v=parts163&parts=75';
-import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=parts163&parts=75';
-import {add,cart,change} from './store-cart.mjs?v=parts163&parts=75';
+import {products} from './store-products.mjs?v=pagoda166&parts=79';
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=pagoda166&parts=79';
+import {add,cart,change} from './store-cart.mjs?v=parts163&parts=79';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=starter29';
 import {commerce} from './retail.mjs?v=parts163';
 
 
-import {mixControls,coloured} from './mix-controls.mjs?v=parts163&parts=75';
-import {expansionPacks} from './expansion-packs.mjs?v=parts163&parts=75';
+import {mixControls,coloured} from './mix-controls.mjs?v=parts163&parts=79';
+import {expansionPacks} from './expansion-packs.mjs?v=parts163&parts=79';
 const find=s=>document.querySelector(s);
 const node=(tag,text)=>Object.assign(document.createElement(tag),text==null?{}:{textContent:text});
 const link=(label,href)=>Object.assign(node('a',label),{href});
@@ -27,7 +27,7 @@ const kits=products.filter(p=>p.group==='Growing kits').map(p=>catalogue.get(p.i
 const planSizes={
   'half-landing':['22 × 12 × 10','2–3','about the width of the short edge of A4 paper'],
   'corner-nook':['22 × 22 × 10','2–3','a square just wider than the short edge of A4 paper'],
-  'lantern-district':['22 × 14 × 22','3–5','about the width of the short edge of A4 paper'],
+  'lantern-district':['32 × 13 × 23','3–5','a little wider than the long edge of A4 paper'],
   watermill:['56 × 19 × 19','4–6','a little smaller than two landscape A4 sheets side by side'],
   citadel:['51 × 29 × 28','4–8','about as deep as the long edge of A4 paper'],
   'alderwick-village':['57 × 55 × 39','5–10','about two lengths of A4 paper across, allowing height for the flower to open']

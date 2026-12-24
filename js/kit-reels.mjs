@@ -1,9 +1,9 @@
-import {caption,seconds} from './layout-films.mjs?v=motion164b'
+import {caption,seconds} from './layout-films.mjs?v=pagoda166'
 import {kitAction} from './kit-opening.mjs?v=pledgeme1'
-import {stories} from './garden-stories.mjs?v=film150'
-import {loadVideo,parkVideo,releaseVideo,posterFor,connectionLevel} from './video-quality.mjs?v=motion164b'
-import {gardenKits} from './garden-kits.mjs?v=parts163'
-import {catalogue,quoteStore} from './store-quote.mjs?v=parts163&parts=75'
+import {stories} from './garden-stories.mjs?v=pagoda166'
+import {loadVideo,parkVideo,releaseVideo,posterFor,connectionLevel} from './video-quality.mjs?v=pagoda166'
+import {gardenKits} from './garden-kits.mjs?v=pagoda166'
+import {catalogue,quoteStore} from './store-quote.mjs?v=pagoda166&parts=79'
 import {dollars} from './pack-pricing.mjs?v=starter29'
 import {signal} from './discovery-events.mjs'
 
@@ -276,7 +276,7 @@ if(isGallery){
   copy.append(watchLabel,duration)
   if(connectionLevel()>360)for(const slug of ['starter','watermill','lantern-district']){
     const thumb=create('img','')
-    thumb.src='assets/gardens/watch-'+slug+'.webp?v='+(slug==='lantern-district'?'lantern144':slug==='watermill'?'147':'sharp1')
+    thumb.src='assets/gardens/watch-'+slug+'.webp?v='+(slug==='lantern-district'?'pagoda166':slug==='watermill'?'147':'sharp1')
     thumb.alt='';thumb.width=thumb.height=112;thumb.decoding='async';thumb.fetchPriority='low'
     stills.append(thumb)
   }

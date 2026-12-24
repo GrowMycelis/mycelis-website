@@ -1,7 +1,7 @@
-import {currentParts,finishName,partImage} from './current-parts.mjs?v=parts163&parts=75'
-import {gardenKits} from './garden-kits.mjs?v=parts163'
-import {expansionPacks} from './expansion-packs.mjs?v=parts163&parts=75'
-import {catalogue} from './store-quote.mjs?v=parts163&parts=75'
+import {currentParts,finishName,partImage} from './current-parts.mjs?v=pagoda166&parts=79'
+import {gardenKits} from './garden-kits.mjs?v=pagoda166'
+import {expansionPacks} from './expansion-packs.mjs?v=parts163&parts=79'
+import {catalogue} from './store-quote.mjs?v=pagoda166&parts=79'
 import {dollars} from './pack-pricing.mjs?v=starter29'
 
 const kits=[...gardenKits,...expansionPacks]
