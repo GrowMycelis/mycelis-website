@@ -1,4 +1,4 @@
-import { loadVideo } from './video-quality.mjs?v=lift1'
+import { loadVideo } from './video-quality.mjs?v=motion164'
 
 const film = document.querySelector('#lantern-film')
 const control = document.querySelector('[data-lantern-play]')

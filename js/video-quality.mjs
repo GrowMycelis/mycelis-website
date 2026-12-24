@@ -1,123 +1,305 @@
-// Match the first request to the connection. Each file has the same 30 fps clock.
-const ceiling = new Map()
-const sessions = new WeakMap()
-const ladder = [1080,540,360,288,216]
+import index from './motion-index.mjs?v=motion164'
 
-function measuredSpeed(){
-  // Include concurrent same-origin transfers, but never count any interval twice.
-  const end = performance.now()
-  const recent = performance.getEntriesByType('resource').filter(r =>
-    r.name.startsWith(location.origin + '/') && r.transferSize > 0 && r.encodedBodySize > 700 &&
-    r.responseStart > 0 && r.responseEnd >= r.responseStart && end - r.responseEnd < 15000)
-    .sort((a,b)=>a.responseStart-b.responseStart)
-  let bytes=0, elapsed=0, last=0
-  for(const r of recent){
-    bytes+=r.encodedBodySize
-    elapsed+=Math.max(0,r.responseEnd-Math.max(last,r.responseStart))
-    last=Math.max(last,r.responseEnd)
-  }
-  if(bytes<24000 || elapsed<=0)return
-  return bytes*8/(1000*elapsed)
+const sessions=new WeakMap()
+const mime='video/mp4; codecs="avc1.640029"'
+const root=new URL('../assets/motion164/',import.meta.url)
+const levels=[360,432,540,720,1080]
+const targets=[0,.69,1.34,2.65,6.8] // Mbps including headroom for a slow second
+function levelFor(mbps){
+  for(let i=targets.length-1;i>0;i--)if(mbps>=targets[i])return levels[i]
+  return 360
 }
 
 export function connectionLevel(){
-  const net=navigator.connection, kind=net?.effectiveType
-  if(['2g','slow-2g'].includes(kind))return 216
-  if(net?.saveData)return 288
-  const sampled=measuredSpeed()
-  const nominal=net?.downlink
-  // A real download is more useful than a cached 4G estimate. Stay conservative
-  // for explicit slow connections even when a tiny cached file arrived quickly.
-  const limited=kind==='3g'||(nominal>0 && nominal<1.1)
-  let speed=limited ? Math.min(nominal||.8,sampled??Infinity) : sampled
-  if(speed==null && kind==='4g' && nominal>=1.1 && nominal<1.5)speed=nominal
-  if(speed<.40)return 216
-  if(speed<1.05)return 288
-  if(speed<2.5 || kind==='3g')return 360
-  if(speed<6.3)return 540
-  return 1080
+  const net=navigator.connection
+  if(net?.saveData)return 432
+  if(/2g/.test(net?.effectiveType))return 360
+  if(net?.downlink>0)return levelFor(net.downlink)
+  return net?.effectiveType==='3g'?432:720
 }
 
 export function posterFor(path){
   return 'assets/'+path+(connectionLevel()<=540?'-small':'')+'.webp?v=flow151'
 }
 
-// Pause immediately on a swipe. On slow networks also release an unfinished
-// download so that inactive slides do not steal bandwidth from the visible one.
 export function parkVideo(film){
   film.pause()
-  const session=sessions.get(film)
-  if(!session || session.level>360 || !film.src || film.networkState!==2)return
-  const end=film.buffered.length?film.buffered.end(film.buffered.length-1):0
-  if(end>0 && end>=film.duration-.12)return
-  session.resume=film.currentTime
-  session.reset()
+  sessions.get(film)?.stop()
+}
+
+export function releaseVideo(film){
+  sessions.get(film)?.destroy()
+  sessions.delete(film)
+  film.pause()
   film.removeAttribute('src')
   film.load()
 }
 
-export function loadVideo(film,path,width=film.clientWidth,square=false,beforeSwitch){
-  const old=sessions.get(film)
-  if(old){if(!film.src)old.restore();return}
-  const group=square?'reels':path
-  const videoSet=path.startsWith('layouts/')||path==='home/low-rise'
-  const available=videoSet?ladder:[1080,540,360]
-  const pixels=width*(devicePixelRatio||1)
-  const choose=Math.min(connectionLevel(),ceiling.get(group)||1080,pixels&&pixels<280?540:1080)
-  const session={level:available.find(n=>n<=choose)||available.at(-1),resume:0,reset,restore}
-  sessions.set(film,session)
-  let timer,sample,consecutive=0
-  function restore(){
-    const suffix=session.level===1080?'':'-'+session.level+'p'
-    const rev=videoSet?'flow151':/watermill|citadel|alderwick/.test(path)?'147':'sharp1'
-    film.src=new URL('../assets/'+path+suffix+'.mp4?v='+rev,import.meta.url)
-    if(session.resume>0)film.currentTime=session.resume
-    session.resume=0
+// Every tier starts each second on a closed keyframe. Append to the same
+// media timeline so a quality change never resets the loop, chapters or UI.
+export function loadVideo(film,path,width=film.clientWidth){
+  if(sessions.has(film))return
+  const name=path.split('/').at(-1)
+  const tiers=index[name]
+  const net=navigator.connection
+  const max=width>0&&width*(window.devicePixelRatio||1)<280?540:1080
+  const available=levels.filter(h=>tiers?.[h]&&h<=max)
+  const best=available.at(-1)||1080
+  let level=Math.min(connectionLevel(),best)
+  const file=h=>new URL(name+'-'+h+'.mp4',root)
+  const nativeAbort=new AbortController()
+  const oldURL=()=>{
+    const suffix=level>=1080?'':level>=540?'-540p':'-360p'
+    return new URL('../assets/'+path+suffix+'.mp4?v=flow151',import.meta.url)
   }
-  function reset(){
-    clearTimeout(timer)
-    timer=undefined
-    sample=undefined
-    consecutive=0
-  }
-  function playing(){
-    return !film.paused&&!film.ended&&!film.error&&!document.hidden&&film.isConnected
-  }
-  function smaller(stalled){
-    if(!playing()||session.level===available.at(-1))return
-    const position=film.currentTime,rate=film.playbackRate
-    reset()
-    if(position>0 && beforeSwitch?.()===false)return
-    const next=available[available.indexOf(session.level)+1]
-    const limit=stalled?Math.min(next,connectionLevel(),session.level===1080?360:next):next
-    session.level=available.find(n=>n<=limit)||available.at(-1)
-    ceiling.set(group,session.level)
-    session.resume=position
-    restore()
+  // Progressive fallback for browsers without segmented playback. Keep
+  // the existing fast-start files as a last resort for unsupported codecs.
+  function progressive(){
+    const playing=!film.paused,position=film.currentTime,rate=film.playbackRate
+    sessions.get(film)?.destroy()
+    sessions.delete(film)
+    film.src=oldURL()
+    if(position>0)film.currentTime=position
     film.playbackRate=rate
-    film.play().catch(()=>{})
+    if(playing)film.play().catch(()=>{})
   }
-  function waiting(){
-    if(timer||session.level===available.at(-1)||!playing()||film.readyState>=3)return
-    timer=setTimeout(()=>{
-      timer=undefined
-      if(film.readyState<3&&!film.seeking)smaller(true)
-    },film.currentTime>0?800:session.level===288?4600:2400)
+  if(!tiers){progressive();return}
+  function fallback(e){
+    e?.stopImmediatePropagation()
+    level=Math.min(level,540)
+    progressive()
   }
-  function measure(){
-    if(session.level===available.at(-1)||!playing()||film.seeking||film.readyState<3)return
+  const unbind=()=>nativeAbort.abort()
+  sessions.set(film,{stop(){},destroy:unbind})
+  film.addEventListener('error',fallback,{capture:true,signal:nativeAbort.signal})
+  if(film.canPlayType('application/vnd.apple.mpegurl') && !window.chrome){
+    // Native HLS on Apple devices controls the transfer budget itself.
+    film.src=new URL(name+(net?.saveData?'-432':'')+'.m3u8',root)
+    return
+  }
+  if(!window.MediaSource?.isTypeSupported(mime)){progressive();return}
+
+  const ms=new MediaSource()
+  const url=URL.createObjectURL(ms)
+  const length=tiers[level].length-1
+  const loaded=Array(length).fill(0),headers=new Map()
+  const on=(obj,type,fn)=>obj?.addEventListener?.(type,fn,{signal:nativeAbort.signal})
+  let buffer,inflight,timer,started=false,closed=false,parked=false,initLevel=0
+  let rate=0,good=0,lastDrop=-Infinity,healthy=0,weak=0
+  let frameSample,badFrames=0,decoderCap=best,capSince=0,failed=0
+  let lastTry=performance.now(),probe=false,probes=0,seekOnly=false
+  const now=()=>performance.now()
+  const current=()=>Math.min(length-1,Math.floor(film.currentTime))
+  const canFetch=()=>!closed&&!parked&&!document.hidden&&(!started||!film.paused||seekOnly)
+  function ahead(){
+    const t=film.currentTime,r=film.buffered
+    for(let i=0;i<r.length;i++)if(r.start(i)<=t+.035&&r.end(i)>=t)return r.end(i)-t
+    return 0
+  }
+  function stop(){
+    parked=true
+    seekOnly=false
+    clearTimeout(timer)
+    frameSample=undefined
+    inflight?.abort()
+  }
+  function destroy(){
+    closed=true
+    stop()
+    unbind()
+    URL.revokeObjectURL(url)
+  }
+  sessions.set(film,{stop,destroy})
+  function schedule(delay=0){
+    clearTimeout(timer)
+    if(canFetch())timer=setTimeout(pump,delay)
+  }
+  function drop(limit,decode=false){
+    const lower=levels[Math.max(0,levels.indexOf(level)-1)]
+    level=Math.min(lower,limit)
+    good=weak=healthy=badFrames=0
+    lastDrop=now()
+    if(decode){decoderCap=level;capSince=lastDrop}
+  }
+  function sampleFrames(){
+    if(!started||film.paused||film.seeking||film.readyState<3)return
     const q=film.getVideoPlaybackQuality?.()
-    if(!q)return
-    const frames=q.totalVideoFrames-(sample?.totalVideoFrames||0)
-    if(!sample||frames<0){sample=q;return}
-    if(frames<20)return
-    const lost=q.droppedVideoFrames-sample.droppedVideoFrames
-    consecutive=lost>=2 && lost/frames>=.07?consecutive+1:0
-    sample=q
-    if(consecutive>=2)smaller(false)
+    if(!q){healthy=2;return}
+    const diff=q.totalVideoFrames-frameSample?.totalVideoFrames
+    if(diff>=0&&diff<22)return
+    if(diff>=22){
+      const lost=q.droppedVideoFrames-frameSample.droppedVideoFrames
+      badFrames=lost>=2&&lost/diff>.065?badFrames+1:0
+      healthy=lost/diff<.04?healthy+1:0
+      if(badFrames>=2&&level>360&&now()-lastDrop>2400){
+        drop(best,true)
+        inflight?.abort()
+        schedule()
+      }
+    }
+    frameSample=q
   }
-  for(const event of ['play','waiting','stalled'])film.addEventListener(event,waiting)
-  for(const event of ['playing','canplay','pause','seeking','ended','error','emptied'])film.addEventListener(event,reset)
-  film.addEventListener('timeupdate',measure)
-  restore()
+  function budget(speed,seconds){
+    rate=rate?rate+(speed-rate)*(speed<rate ? .75 : .48):speed
+    const safe=Math.min(levelFor(rate),best,decoderCap,net?.saveData?432:best)
+    if(seconds>.94||safe<level){
+      good=0
+      if(++weak>=2 || seconds>1.12 || (started&&ahead()<.65&&seconds>.88)){
+        if(level>360)drop(safe)
+        weak=0
+      }
+    }else{
+      weak=0
+      if(safe>level&&seconds<.78)good++
+      else good=0
+      // Give HD a chance. Require sustained spare bandwidth to step back up.
+      if(good>=3&&healthy>=1&&now()-lastDrop>4200&&ahead()>1.35){
+        level=safe
+        good=0
+      }
+    }
+  }
+  async function chunk(height,start,end,signal){
+    const res=await fetch(file(height),{headers:{Range:'bytes='+start+'-'+(end-1)},signal})
+    if(res.status!==206){
+      res.body?.cancel().catch(()=>{})
+      if(res.status===200)throw new DOMException('Video ranges unavailable','NotSupportedError')
+      throw Error('Video range unavailable')
+    }
+    const bytes=new Uint8Array(await res.arrayBuffer())
+    if(bytes.length!==end-start)throw Error('Incomplete video range')
+    return bytes
+  }
+  async function load(i,h,replacing,trial=false){
+    // Amortise one round trip and build a cushion before first play on
+    // weak connections. On faster ones the first second can start alone.
+    const count=!replacing&&!seekOnly&&h<=540&&i+1<length&&!loaded[i+1]&&
+      ((i===0&&h<540)||ahead()>2.4)?2:1
+    const offsets=tiers[h],start=offsets[i],end=offsets[i+count]
+    const ctl=new AbortController()
+    inflight=ctl
+    const t=now()
+    const head=!headers.has(h)
+    // Limit a failing request well before it can consume the whole buffer.
+    const limit=replacing?1800:!started||seekOnly?(h>=720?1550:2900):
+      Math.max(h<=432?1300:620,Math.min(count*1550,(ahead()-.42)*1000))
+    let expired=false
+    const deadline=setTimeout(()=>{expired=true;ctl.abort()},h===360?7500:limit)
+    try{
+      let data
+      if(head&&i===0){
+        const both=await chunk(h,0,end,ctl.signal)
+        headers.set(h,both.slice(0,start))
+        data=both.subarray(start)
+      }else{
+        const [part,header]=await Promise.all([chunk(h,start,end,ctl.signal),head?chunk(h,0,offsets[0],ctl.signal):null])
+        if(header)headers.set(h,header)
+        data=part
+      }
+      const msTaken=now()-t
+      if(!canFetch()||ctl.signal.aborted)return
+      const speed=data.length*.008/Math.max(1,msTaken)
+      if(trial){
+        // A probe that would play too slowly is never shown.
+        if(msTaken>770 || levelFor(speed)<h || h>decoderCap || net?.saveData)return
+        rate=speed;good=0;level=Math.min(levelFor(speed),decoderCap)
+      }else if(msTaken>12)budget(speed,msTaken/1000/count)
+      // Don't disturb the group of frames the decoder is currently reading.
+      if(replacing&&((i-current()+length)%length)<2)return
+      if(initLevel!==h){
+        const header=headers.get(h),joined=new Uint8Array(header.length+data.length)
+        joined.set(header);joined.set(data,header.length)
+        data=joined
+      }
+      buffer.appendBuffer(data)
+      loaded.fill(h,i,i+count)
+      initLevel=h
+      failed=0
+      lastTry=now()
+    }catch(error){
+      ctl.abort()
+      if(closed||!canFetch())return
+      if(error.name==='NotSupportedError'){fallback();return}
+      if(expired&&h>360){
+        if(!replacing)drop(h>=540?432:360)
+        else{rate=0;good=0;lastDrop=now();lastTry=now();probe=false}
+      }else if(error.name!=='AbortError' || expired){
+        if(++failed>=2){fallback();return}
+        if(level>360)drop(432)
+      }
+    }finally{
+      clearTimeout(deadline)
+      inflight=null
+      if(!buffer?.updating)schedule(failed?180:0)
+    }
+  }
+  function pump(){
+    if(!canFetch()||!buffer||inflight||buffer.updating)return
+    const t=current(),seconds=ahead()
+    // Limit ahead-of-time fetching on a swipe. A chapter seek fetches its
+    // own second first, not every second between it and the current frame.
+    const depth=seekOnly||film.paused?1:5
+    for(let d=0;d<depth;d++){
+      const i=(t+d)%length
+      if(!loaded[i])return load(i,level,false)
+    }
+    if(seekOnly||film.paused)return
+    if(decoderCap<best&&healthy>12&&now()-capSince>30000)decoderCap=best
+    const cap=net?.saveData?432:decoderCap
+    const target=Math.min(level,cap)
+    const allLoaded=loaded.every(Boolean)
+    if(allLoaded&&ms.readyState==='open')ms.endOfStream()
+    if(started&&seconds>=1.8&&(healthy>=2||level<best&&decoderCap<best)){
+      // Once the short loop is fully cached, a connection change or a
+      // bounded trial of one sharper second can still restore HD.
+      const tryUp=allLoaded&&target<cap&&!net?.saveData&&now()-lastDrop>4500&&
+        ((probe&&now()-lastTry>900) || (probes<2&&now()-lastTry>(probes?30000:8500)))
+      for(let d=2;d<length-1;d++){
+        const i=(t+d)%length
+        if(!loaded[i])continue
+        const upgrade=loaded[i]<target&&now()-lastDrop>4000&&allLoaded&&rate>0&&levelFor(rate)>=target
+        const repair=loaded[i]>decoderCap
+        if(repair||upgrade||tryUp&&loaded[i]===target){
+          const h=repair||upgrade?target:Math.min(cap,levels[levels.indexOf(target)+1])
+          if(h>target){probe=false;lastTry=now();probes++}
+          return load(i,h,true,h>target)
+        }
+      }
+    }
+    schedule(260)
+  }
+  on(ms,'sourceopen',()=>{
+    if(buffer||closed)return
+    try{
+      ms.duration=length
+      buffer=ms.addSourceBuffer(mime)
+      on(buffer,'updateend',()=>schedule())
+      on(buffer,'error',fallback)
+      schedule()
+    }catch{fallback()}
+  })
+  on(film,'play',()=>{parked=false;seekOnly=false;schedule()})
+  on(film,'playing',()=>{started=true;frameSample=film.getVideoPlaybackQuality?.();schedule()})
+  on(film,'pause',()=>{if(film.paused&&!seekOnly)stop()})
+  on(film,'seeked',()=>{if(seekOnly){seekOnly=false;if(film.paused)stop()}})
+  on(film,'seeking',()=>{
+    frameSample=undefined
+    if(!loaded[current()]){
+      if(film.paused){seekOnly=true;parked=false}
+      inflight?.abort()
+    }
+    schedule()
+  })
+  on(film,'timeupdate',sampleFrames)
+  on(document,'visibilitychange',()=>{
+    if(document.hidden)inflight?.abort()
+    else schedule()
+  })
+  on(net,'change',()=>{
+    if(net.saveData){level=Math.min(level,432);probe=false}
+    else if(connectionLevel()>level){probe=true;probes=0}
+    schedule()
+  })
+  film.preload='auto'
+  film.src=url
 }

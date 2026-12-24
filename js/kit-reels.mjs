@@ -1,7 +1,7 @@
-import {caption,seconds} from './layout-films.mjs?v=flow151'
+import {caption,seconds} from './layout-films.mjs?v=motion164'
 import {kitAction} from './kit-opening.mjs?v=batch1'
 import {stories} from './garden-stories.mjs?v=film150'
-import {loadVideo,parkVideo,posterFor,connectionLevel} from './video-quality.mjs?v=flow151'
+import {loadVideo,parkVideo,releaseVideo,posterFor,connectionLevel} from './video-quality.mjs?v=motion164'
 import {gardenKits} from './garden-kits.mjs?v=parts163'
 import {catalogue,quoteStore} from './store-quote.mjs?v=parts163'
 import {dollars} from './pack-pricing.mjs?v=starter29'
@@ -75,6 +75,10 @@ function cover(item){
  video.poster=posterFor(video.dataset.src)
  item.querySelector('.kf-stage').style.setProperty('--scene','url("'+video.poster+'")')
 }
+function playClip(clip){
+ if(!clip.src)loadVideo(clip,clip.dataset.src,Math.min(clip.clientWidth,clip.clientHeight))
+ return clip.play()
+}
 function display(item,force=false){
  if(!modal.open||!item||item.parentNode!==feed||active===item&&!force)return
  active=item
@@ -87,8 +91,7 @@ function display(item,force=false){
  }
  cover(item)
  const clip=item.querySelector('video')
- if(!clip.src)loadVideo(clip,clip.dataset.src,Math.min(clip.clientWidth,clip.clientHeight),true)
- if(!motion.matches&&!navigator.connection?.saveData&&!document.hidden)clip.play().catch(()=>{})
+ if(!motion.matches&&!navigator.connection?.saveData&&!document.hidden)playClip(clip).catch(()=>{})
  signal('kit_view',{kit:item.dataset.id})
 }
 function move(by){
@@ -110,7 +113,7 @@ function render(onlySaved){
  filter=onlySaved
  updateTabs()
  listen?.disconnect()
- for(const v of feed.querySelectorAll('video')){v.pause();v.removeAttribute('src');v.load()}
+ for(const v of feed.querySelectorAll('video'))releaseVideo(v)
  feed.replaceChildren();active=null
  const list=firstOrder.filter(k=>!filter||saved.has(k.id))
  for(const [i,k] of list.entries()){
@@ -130,7 +133,7 @@ function render(onlySaved){
    caption(stage,video,story.slug)
    const progress=create('div','kf-progress')
    const fill=create('i','');progress.append(fill);stage.append(progress)
-   const toggle=()=>{if(video.paused)video.play().catch(()=>message('Video unavailable. The kit details are below.'));else video.pause()}
+   const toggle=()=>{if(video.paused)playClip(video).catch(()=>message('Video unavailable. The kit details are below.'));else video.pause()}
    const play=button(stage,'play','Play video',toggle,'kf-toggle')
    video.onclick=toggle
    function playback(){
@@ -244,7 +247,7 @@ modal.addEventListener('keydown',e=>{
 })
 modal.onclose=()=>{
  cancelCue()
- listen?.disconnect();for(const v of feed.querySelectorAll('video')){v.pause();v.removeAttribute('src');v.load()}
+ listen?.disconnect();for(const v of feed.querySelectorAll('video'))releaseVideo(v)
  feed.replaceChildren();active=null;find('.kf-status').textContent=''
  document.documentElement.classList.remove('kf-open')
 }
