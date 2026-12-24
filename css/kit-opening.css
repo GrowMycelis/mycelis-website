@@ -143,3 +143,8 @@
 #product .again svg{display:block;height:auto}
 
 #kit .return-to-kit{grid-column:1/-1;order:4;justify-self:center;align-self:center;font-weight:700;text-underline-offset:.3rem}
+
+#kit #notify .news-choice,.page-home .launch .news-choice{display:flex;align-items:flex-start;gap:.65rem;cursor:pointer;font-size:.93rem;line-height:1.4;font-weight:400;color:inherit;padding:.6rem 0;margin:0}
+#kit #notify .news-choice{padding:.25rem 0 .85rem;font-size:.89rem}
+#kit #notify .news-choice input,.page-home .launch .news-choice input{width:1.15rem;height:1.15rem;min-height:0;flex:none;cursor:pointer;margin:.08rem 0 0;accent-color:#254b38}
+.page-home .launch .news-choice input{accent-color:#d7ecad}

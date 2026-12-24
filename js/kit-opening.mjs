@@ -6,7 +6,7 @@ export function kitAction(kit){
   if(batch.open && batch.dispatch.trim() && /^orders\/[a-z0-9-]+\.html$/.test(page)){
     return {open:true, label:'Pre-order now', href:page, note:'Estimated dispatch · '+batch.dispatch}
   }
-  return {open:false, label:'Notify me when available', href:kit.shopPage+'#notify', note:'Orders not yet open'}
+  return {open:false, label:'Email me at launch', href:kit.shopPage+'#notify', note:'Launching on PledgeMe first'}
 }
 
 const key='mycelis-preferred-garden-v1'

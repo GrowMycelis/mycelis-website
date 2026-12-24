@@ -1,4 +1,4 @@
-import {kitAction} from './kit-opening.mjs?v=batch1'
+import {kitAction} from './kit-opening.mjs?v=pledgeme1'
 import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=parts163'
 import {cart,change} from './store-cart.mjs?v=parts163'
 import {dollars,packPolicy} from './pack-pricing.mjs?v=starter29'

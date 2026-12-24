@@ -1,5 +1,5 @@
 import {productFilm,seconds} from './layout-films.mjs?v=motion164b'
-import {kitAction} from './kit-opening.mjs?v=batch1'
+import {kitAction} from './kit-opening.mjs?v=pledgeme1'
 import {stories} from './garden-stories.mjs?v=film150'
 import {illustratedContents,partImage} from './kit-box.mjs?v=parts163';
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
@@ -490,14 +490,14 @@ function renderCart(){
   const gardens=ordered.filter(kit=>kit?.curated && kit.shopPage)
   const chosen=gardens.length===1?gardens[0]:null
   const action=chosen && kitAction(chosen)
-  const join=link(action?.label||'Notify me when available',action?.href||'index.html#shop-opening');
+  const join=link(action?.label||'Email me at launch',action?.href||'index.html#shop-opening');
   join.className='launch-action';
   const testing=node('details');
   testing.hidden=new URLSearchParams(location.search).get('test')!=='1'
   testing.append(node('summary','Tester access'),node('small','Password required. No payment or shipment.'),checkout);
   checkout.disabled=!!q.held.length||!amount;
   if(checkout.disabled)summary.append(node('p','Remove unavailable items to continue.'));
-  summary.append(join,node('small',action?.open?action.note:'One shop opening email. Your cart stays on this device.'),testing);
+  summary.append(join,node('small',action?.open?action.note:'One email with the PledgeMe launch link. Your cart stays on this device.'),testing);
 }
 if(find('.shop')){
   const kitGrid=find('[data-store-kits]');
