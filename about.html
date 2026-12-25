@@ -30,7 +30,16 @@
 <link rel="stylesheet" href="css/header-cart.css?v=badge1">
 <link rel="stylesheet" href="css/kitchen.css?v=2">
 <link rel="stylesheet" href="css/site-clarity.css?v=type1"><link rel="stylesheet" href="css/balanced-grid.css?v=rows170"><script src="js/balanced-grid.js?v=rows170" defer></script><link rel="stylesheet" href="css/navigation.css?v=launch-next"><link rel="stylesheet" href="css/shopping-layout.css?v=studioOnly1"><link rel="stylesheet" href="css/nz-shipping.css?v=type1">
-</head>
+<style>
+.page-about .garden-hero .dek + p{margin-top:1rem;max-width:49ch}
+.page-about .bench-row p{text-wrap:pretty}
+.page-about :is(#availability,#workshop,#design){scroll-margin-top:7rem}
+.page-about .bench-notes .bench-row{display:grid;grid-template-columns:minmax(12rem,1fr) 2fr;gap:1.5rem;border-top:1px solid #cdd5c6;padding:1.4rem 0}
+.page-about .bench-row h3,.page-about .bench-row p{margin:0;max-width:62ch;line-height:1.55}
+.page-about .bench-row h3{font-size:1.15rem}
+.page-about .bench-notes h2{margin-bottom:1.8rem}
+@media(max-width:680px){.page-about .bench-notes .bench-row{grid-template-columns:1fr;gap:.45rem}}
+</style></head>
   <body class="page-about">
     <a class="skip-link" href="#main">Skip to content</a>
     <a class="nz-shipping" href="shopping-info.html#delivery" aria-label="NZ-wide shipping from Christchurch. View delivery rates.">NZ-wide shipping from Christchurch</a>
@@ -39,11 +48,26 @@
 </div></header>
 
     <main id="main">
-      <section class="garden-hero"><div><p class="eyebrow">Christchurch, New Zealand</p><h1>Modular Microgreens.</h1><p class="dek">We’re designing little kitchen gardens in Christchurch. Start with a flavour you like, find room for a tray, and grow something to snip into dinner.</p><div class="actions"><a class="garden-btn" href="builder.html">Build your own</a></div></div>
+      <section class="garden-hero"><div><p class="eyebrow">Christchurch, New Zealand</p><h1>Hi, I’m Xavier.</h1>
+        <p class="dek">I started Mycelis because I wanted a little garden on the kitchen bench that was as much fun to build as it was to grow.</p>
+        <p>I design, test and make the kits here in Christchurch. If you’ve ever found a step fiddly or wished a piece worked differently, <a class="inline-link" href="mailto:hello@mycelis.co.nz?subject=Garden%20feedback">tell me about it</a>.</p></div>
         <figure class="garden-photo"><img src="assets/gardens/corner-nook-intro.webp" alt="Three trays of microgreens in the Corner Nook garden" fetchpriority="high"><figcaption>Corner Nook · Design render</figcaption></figure></section>
-      <section class="content-split ownership-feature"><h2>Yours to grow with.</h2><div class="prose"><p>Use our seed mats or your own compatible seeds and growing materials. Keep your trays and add or replace individual components as you need them.</p><a class="arrow-link" href="discover.html#compatibility">Check mat fit</a></div></section>
-      <section class="garden-section" id="availability"><h2>What’s next</h2><p>Starter, Corner Nook, Sakura Steps and Lantern District will be available here. We’ll open orders for 10 kits across the four designs, then release more in small batches. We’re designing Waterway, The Citadel and Alderwick Village for a later release.</p><div class="actions"><a class="arrow-link" href="discover.html">Discover the greens</a><a class="arrow-link" href="index.html#shop-opening">Email me at launch</a></div>
-      <p id="research"><a class="inline-link" href="virelis.html">See our earlier microgreen prototypes</a></p></section>
+      <section class="content-split ownership-feature" id="design"><h2>Keep the garden.</h2><div class="prose">
+        <p>After harvest, wash the tray and start again with a seed mat or <a class="inline-link" href="discover.html#compatibility">your own seeds</a>. There’s no subscription.</p>
+        <p>If your space changes, try a <a class="inline-link" href="builds.html">different layout</a> with the pieces you have. I try to keep new parts compatible with earlier kits. If you’re unsure about a fit, <a class="inline-link" href="shopping-info.html#assembly">ask before buying a part</a>.</p>
+        <a class="arrow-link" href="get-started/index.html#manuals">Free kit manuals →</a></div></section>
+      <section class="garden-section bench-notes" id="workshop">
+        <h2>Workshop notes</h2>
+        <div class="bench-row"><h3>When the lid lifts</h3><p>The first covers lifted while the shoots were still tiny. I raised the roof by 6 mm so the shoots have more room. I’m checking when different varieties lift it.</p></div>
+        <div class="bench-row"><h3>Where the shelf snapped</h3><p>A shelf rail snapped where the clip met the frame. I changed the way I make it so the outer walls run continuously around the join. I’ll check how it holds up after several rebuilds.</p></div>
+        <div class="bench-row"><h3>Taking it apart again</h3><p>Some rods lost their grip after a few rebuilds. I’m testing how snugly they fit after being pulled apart and put back together.</p></div>
+        <p id="research"><a class="inline-link" href="virelis.html#virelis-development-title">See the November prototype growing microgreens →</a></p>
+      </section>
+      <section class="garden-section bench-notes" id="availability"><h2>What’s next</h2>
+        <div class="bench-row"><h3>Exploring</h3><p>A smaller garden under NZ$70. <a class="inline-link" href="mailto:hello@mycelis.co.nz?subject=Small%20garden%20idea">What would fit on your windowsill?</a></p></div>
+        <div class="bench-row"><h3>In development</h3><p>Waterway, The Citadel and Alderwick Village are still in testing. <a class="inline-link" href="index.html#growing-together">See the designs and share your pick</a>.</p></div>
+        <div class="bench-row"><h3>Released</h3><p>The <a class="inline-link" href="builds.html">alternative layouts</a> and free digital manuals are available now. The first 10 kits will follow. <a class="inline-link" href="index.html#shop-opening">Get the opening email</a>.</p></div>
+      </section>
     </main><footer class="site-footer"><div class="footer-primary">
 <div>
 <a class="footer-mark" href="index.html" aria-label="Mycelis home"><img src="assets/branding/dome-symbol.svg?v=leaf4a" alt="" width="28" height="28"><span class="wordmark-text">Mycelis</span></a><p class="brand-footer-note">Modular Microgreens</p>
