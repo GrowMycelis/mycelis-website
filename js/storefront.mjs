@@ -8,8 +8,8 @@ import {retiredParts} from './current-parts.mjs?v=sakura168&parts=83';
 import {partsBrowser,partDetails} from './parts-browser.mjs?v=sakura168b&parts=83';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
 import {products} from './store-products.mjs?v=sakura168&parts=83';
-import {catalogue,quoteStore,varieties,firstRelease,kitLimit,refillLimit,firstKits} from './store-quote.mjs?v=direct181';
-import {add,cart,change} from './store-cart.mjs?v=direct181';
+import {catalogue,quoteStore,varieties,firstRelease,openingLimit,kitLimit,refillLimit,firstKits} from './store-quote.mjs?v=first10';
+import {add,cart,change} from './store-cart.mjs?v=first10';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=starter29';
 import {commerce} from './retail.mjs?v=parts163';
@@ -365,7 +365,7 @@ function renderCart(){
       picker.dataset.matLine=id;row.append(detail,picker,refillPrice(total,savings),button('Remove',()=>update(c=>delete c.items[id])));list.append(row);continue;
     }
     const input=quantity(n,name(p)+' cart quantity');
-    if(firstKits.includes(id))input.max=Math.max(kitLimit,n);
+    if(firstKits.includes(id))input.max=Math.max(n,Math.min(kitLimit,n+openingLimit-firstRelease(q).stock['first32:opening']));
     input.onchange=()=>{if(input.reportValidity())update(c=>{c.items[id]=Number(input.value);});};
     const label=node('div');label.className='cart-stepper';
     const adjust=(symbol,delta)=>{

@@ -43,17 +43,19 @@ for(const p of currentParts.filter(p=>p.fixedFinish)){
 export const stockKey=id=>id.endsWith('::chalk')?id.slice(0,-7):id;
 const record=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 export const firstKits=Object.freeze(['half-landing','corner-nook','sakura-steps','lantern-district']);
-export const kitLimit=8, refillLimit=30;
+export const openingLimit=10, kitLimit=8, refillLimit=30;
 export function firstRelease(quote){
   const stock={};
   let warning='';
   for(const {id,n} of quote.lines){
     if(!firstKits.includes(id))continue;
     stock['first32:'+id]=n;
-    if(n>kitLimit)warning='Our first release has only 8 of each kit. Reduce the quantity of '+catalogue.get(id).name+'.';
+    stock['first32:opening']=(stock['first32:opening']||0)+n;
+    if(n>kitLimit)warning='Please reduce the quantity of '+catalogue.get(id).name+'.';
   }
+  if(stock['first32:opening']>openingLimit)warning='The first 10 kits are shared across all four designs. Please reduce your kit quantity.';
   if(quote.refill.packs)stock['first32:refills']=quote.refill.packs;
-  if(quote.refill.packs>refillLimit)warning='Our first release has 30 refill packs across all varieties. Reduce the number of packs.';
+  if(quote.refill.packs>refillLimit)warning='Please reduce the total number of refill packs across all varieties.';
   return {stock,warning};
 }
 export function quoteStore(input){
