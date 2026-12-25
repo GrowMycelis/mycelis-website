@@ -1,4 +1,4 @@
-import {kitAction,rememberKit,preferredKit} from './kit-opening.mjs?v=pledgeme1'
+import {kitAction,rememberKit,preferredKit} from './kit-opening.mjs?v=direct181'
 import {comingSoon} from './release-status.mjs'
 import {gardenKits} from './garden-kits.mjs?v=sakura168'
 
@@ -19,7 +19,7 @@ function connect(target,result,newsOnly=false) {
     const inputs=new FormData(target)
     const news=newsOnly||inputs.has('news')
     const data={email:inputs.get('email').trim(),company:inputs.get('company'),
-      consent:newsOnly?'newsletter-v2':news?'pledgeme-and-news-v1':'pledgeme-launch-v1'}
+      consent:newsOnly?'newsletter-v2':news?'direct-and-news-v1':'direct-opening-v1'}
     const choice=choices.find(kit=>kit.id===inputs.get('kit'))
     if(!newsOnly && choice){
       data.kit=choice.id
@@ -43,8 +43,8 @@ function connect(target,result,newsOnly=false) {
           if(back)back.hidden=true
         }
         result.textContent=newsOnly?'Thanks for requesting Mycelis news.':
-          news?'Thanks for requesting the PledgeMe launch link and occasional Mycelis news.':
-          'Thanks for requesting the PledgeMe launch link. We’ll email you once when the campaign goes live.'
+          news?'Thanks for requesting the shop opening link and occasional Mycelis news.':
+          'Thanks for requesting the shop opening link. We’ll email you once when the shop opens.'
         result.focus({preventScroll:true})
         result.scrollIntoView({block:'nearest'})
       }else if(response.status===429){
@@ -92,5 +92,4 @@ if(fixed){
   else link.addEventListener('click',()=>rememberKit(feature.id))
   connect(document.querySelector('#news-form'),document.querySelector('#news-result'),true)
   document.querySelector('#news-fallback').hidden=true
-  if(['#kickstarter','#pledgeme'].includes(location.hash))document.querySelector('#shop-opening').scrollIntoView()
 }

@@ -1,6 +1,6 @@
-import {kitAction} from './kit-opening.mjs?v=pledgeme1'
-import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=sakura168&parts=83'
-import {cart,change} from './store-cart.mjs?v=parts163&parts=83'
+import {kitAction} from './kit-opening.mjs?v=direct181'
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=direct181'
+import {cart,change} from './store-cart.mjs?v=direct181'
 import {dollars,packPolicy} from './pack-pricing.mjs?v=starter29'
 import {crops} from './modular-catalog.mjs?v=15'
 import {illustratedContents} from './kit-box.mjs?v=sakura168&parts=83'
@@ -167,8 +167,8 @@ el('cart').onclick=()=>{
   el('extras').open=false
   history.replaceState(null,'','#saved')
   route()
- }catch{
+ }catch(err){
   el('cart').disabled=false
-  el('error').textContent='Couldn’t save the selection. Check your existing cart or enable browser storage.'
+  el('error').textContent=err.batch?err.message:'Couldn’t save the selection. Check your existing cart or enable browser storage.'
  }
 }

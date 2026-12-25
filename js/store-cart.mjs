@@ -1,4 +1,4 @@
-import {quoteStore,catalogue} from './store-quote.mjs?v=sakura168&parts=83';
+import {quoteStore,catalogue,firstRelease} from './store-quote.mjs?v=direct181';
 const key='mycelis-store-cart-v1';
 const empty=()=>({items:{}});
 export function cart(){
@@ -78,7 +78,9 @@ export function change(update){
     else delete value.skipSprayers;
   }
   if(!units(value))delete value.rural;
-  quoteStore(value);localStorage.setItem(key,JSON.stringify(value));
+  const {warning}=firstRelease(quoteStore(value));
+  if(warning && units(value)>before)throw Object.assign(Error(warning),{batch:true});
+  localStorage.setItem(key,JSON.stringify(value));
   if(typeof window!=='undefined'){
     const added=units(value)>before?Object.entries(value.items)
       .map(([id,n])=>[id,n-(previous[id]||0)]).filter(([,n])=>n>0):[];

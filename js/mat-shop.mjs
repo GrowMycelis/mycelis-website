@@ -1,10 +1,11 @@
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
-import {cart,change} from './store-cart.mjs?v=parts163&parts=83';
-import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=sakura168&parts=83';
+import {cart,change} from './store-cart.mjs?v=direct181';
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=direct181';
 import {dollars,packPolicy,packQuote,rewardHint} from './pack-pricing.mjs?v=starter29';
 
 const el=(tag,value)=>Object.assign(document.createElement(tag),{textContent:value});
-const {tiers,mats,maxPacks}=packPolicy;
+import {refillLimit as maxPacks} from './store-quote.mjs?v=direct181';
+const {tiers,mats}=packPolicy;
 const total=document.querySelector('.mat-total');
 const status=total.querySelector('[role=status]');
 const entries=new Map(Object.values(varieties).map(id=>[catalogue.get(id).variant,id]));
@@ -40,7 +41,7 @@ function showPrice(n){
     result.textContent='Enter a whole number of packs from 1 to '+maxPacks+'.';
     return;
   }
-  const q=packQuote(n),line=el('div','');
+  const q=packQuote(n,false,maxPacks),line=el('div','');
   line.className='mat-price';
   line.append(el('span',n+(n===1?' pack':' packs')+' · '+q.mats+' mats'),el('strong',dollars(q.cents)));
   result.replaceChildren(line,el('small',dollars(Math.round(q.unit))+' per mat'+(q.savings?' · You save '+dollars(q.savings):'')));

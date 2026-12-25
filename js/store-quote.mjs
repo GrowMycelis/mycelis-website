@@ -42,6 +42,20 @@ for(const p of currentParts.filter(p=>p.fixedFinish)){
 // Unqualified legacy hardware SKUs share the Chalk stock bin.
 export const stockKey=id=>id.endsWith('::chalk')?id.slice(0,-7):id;
 const record=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+export const firstKits=Object.freeze(['half-landing','corner-nook','sakura-steps','lantern-district']);
+export const kitLimit=8, refillLimit=30;
+export function firstRelease(quote){
+  const stock={};
+  let warning='';
+  for(const {id,n} of quote.lines){
+    if(!firstKits.includes(id))continue;
+    stock['first32:'+id]=n;
+    if(n>kitLimit)warning='Our first release has only 8 of each kit. Reduce the quantity of '+catalogue.get(id).name+'.';
+  }
+  if(quote.refill.packs)stock['first32:refills']=quote.refill.packs;
+  if(quote.refill.packs>refillLimit)warning='Our first release has 30 refill packs across all varieties. Reduce the number of packs.';
+  return {stock,warning};
+}
 export function quoteStore(input){
   if(!record(input)||Object.keys(input).some(k=>!['items','gifts','rural','skipSprayers'].includes(k)))throw Error('Unexpected cart fields');
   const {rural=false}=input;
@@ -79,7 +93,7 @@ export function quoteStore(input){
   const sprayers={kits,skipped:skipSprayers,included:kits-skipSprayers,credit:200};
   sprayers.savings=sprayers.skipped*sprayers.credit;
   subtotal-=sprayers.savings;
-  const refill=packQuote(packs,hardware);
+  const refill=packQuote(packs,hardware,Math.min(packPolicy.maxPacks,Math.max(refillLimit,packs)));
   subtotal+=refill.cents;
   const allocation={};
   const addStock=(sku,n)=>{sku=stockKey(sku);allocation[sku]=(allocation[sku]||0)+n;};

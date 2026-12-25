@@ -1,5 +1,5 @@
 import {productFilm,seconds} from './layout-films.mjs?v=sakura168'
-import {kitAction} from './kit-opening.mjs?v=pledgeme1'
+import {kitAction} from './kit-opening.mjs?v=direct181'
 import {stories} from './garden-stories.mjs?v=sakura168'
 import {illustratedContents,partImage} from './kit-box.mjs?v=sakura168&parts=83';
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
@@ -8,8 +8,8 @@ import {retiredParts} from './current-parts.mjs?v=sakura168&parts=83';
 import {partsBrowser,partDetails} from './parts-browser.mjs?v=sakura168b&parts=83';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
 import {products} from './store-products.mjs?v=sakura168&parts=83';
-import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=sakura168&parts=83';
-import {add,cart,change} from './store-cart.mjs?v=parts163&parts=83';
+import {catalogue,quoteStore,varieties,firstRelease,kitLimit,refillLimit,firstKits} from './store-quote.mjs?v=direct181';
+import {add,cart,change} from './store-cart.mjs?v=direct181';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=starter29';
 import {commerce} from './retail.mjs?v=parts163';
@@ -109,7 +109,7 @@ function notice(message){
   output.textContent=message;
 }
 function mutate(action){
-  try{action();return true;}catch{notice('Could not save that selection. Check the quantity or allow browser storage and try again.');return false;}
+  try{action();return true;}catch(err){notice(err.batch?err.message:'Could not save that selection. Check the quantity or allow browser storage and try again.');return false;}
 }
 function chooseKit(p){
   const action=kitAction(p)
@@ -361,16 +361,17 @@ function renderCart(){
       // Rewards are shared across varieties. Show a mixed discount once, below the lines.
       const savings=mixedRefills?0:q.refill.savings;
       if(n>1)detail.append(node('small',matCount+' seed mats'+(savings?' · You save '+dollars(savings):'')));
-      const picker=matStepper(p,n,n+packPolicy.maxPacks-q.refill.packs,by=>{update(c=>{c.items[id]+=by;});const controls=target.querySelector('[data-mat-line="'+id+'"]')?.querySelectorAll('button');if(controls){const b=controls[by>0?1:0];(b.disabled?controls[by>0?0:1]:b).focus({preventScroll:true});}});
+      const picker=matStepper(p,n,n+refillLimit-q.refill.packs,by=>{update(c=>{c.items[id]+=by;});const controls=target.querySelector('[data-mat-line="'+id+'"]')?.querySelectorAll('button');if(controls){const b=controls[by>0?1:0];(b.disabled?controls[by>0?0:1]:b).focus({preventScroll:true});}});
       picker.dataset.matLine=id;row.append(detail,picker,refillPrice(total,savings),button('Remove',()=>update(c=>delete c.items[id])));list.append(row);continue;
     }
     const input=quantity(n,name(p)+' cart quantity');
+    if(firstKits.includes(id))input.max=Math.max(kitLimit,n);
     input.onchange=()=>{if(input.reportValidity())update(c=>{c.items[id]=Number(input.value);});};
     const label=node('div');label.className='cart-stepper';
     const adjust=(symbol,delta)=>{
       const b=button(symbol,()=>{input.value=Number(input.value)+delta;input.onchange();target.querySelector('[data-item="'+id+'"]')?.focus({preventScroll:true});});
       b.setAttribute('aria-label',(delta<0?'Decrease ':'Increase ')+name(p)+' quantity');
-      b.disabled=delta<0?n===1:n>=1000;return b;
+      b.disabled=delta<0?n===1:n>=Number(input.max);return b;
     };
     input.dataset.item=id;
     label.append(adjust('−',-1),input,adjust('+',1));
@@ -501,9 +502,11 @@ function renderCart(){
   const testing=node('details');
   testing.hidden=new URLSearchParams(location.search).get('test')!=='1'
   testing.append(node('summary','Tester access'),node('small','Password required. No payment or shipment.'),checkout);
-  checkout.disabled=!!q.held.length||!amount;
-  if(checkout.disabled)summary.append(node('p','Remove unavailable items to continue.'));
-  summary.append(join,node('small',action?.open?action.note:'One email with the PledgeMe launch link. Your cart stays on this device.'),testing);
+  const {warning}=firstRelease(q);
+  checkout.disabled=!!q.held.length||!amount||!!warning;
+  if(warning)summary.append(node('p',warning));
+  else if(checkout.disabled)summary.append(node('p','Remove unavailable items to continue.'));
+  summary.append(join,node('small',action?.open?action.note:'We’ll email you when orders open. Your cart stays on this device. Dispatch within 4 weeks of ordering.'),testing);
 }
 if(find('.shop')){
   const kitGrid=find('[data-store-kits]');

@@ -1,7 +1,7 @@
 import {currentParts,finishName,partImage} from './current-parts.mjs?v=sakura168&parts=83'
 import {gardenKits} from './garden-kits.mjs?v=sakura168'
 import {expansionPacks} from './expansion-packs.mjs?v=parts163&parts=83'
-import {catalogue} from './store-quote.mjs?v=sakura168&parts=83'
+import {catalogue} from './store-quote.mjs?v=direct181'
 import {dollars} from './pack-pricing.mjs?v=starter29'
 
 const kits=[...gardenKits,...expansionPacks]
