@@ -29,8 +29,8 @@ for(const kit of available){
     const path='assets/gardens/'+kitchen+'-kitchen-'
     image.alt=kit.name+' on a kitchen bench, edited to show fuller growth'
     image.sizes='(max-width: 700px) 100vw, 50vw'
-    image.dataset.sources=path+'720.webp 720w, '+path+'1448.webp 1448w'
-    image.dataset.photo=path+'720.webp'
+    image.dataset.sources=path+'720.webp?v=finish2 720w, '+path+'1448.webp?v=finish2 1448w'
+    image.dataset.photo=path+'720.webp?v=finish2'
   }else{
     image.alt=kit.imageCaption
     image.dataset.photo=kit.image
