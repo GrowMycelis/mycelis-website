@@ -11,6 +11,7 @@ available.sort((a,b) => (priority.get(a.id) ?? priority.size) - (priority.get(b.
 const pictures=new IntersectionObserver(entries=>{
   for(const entry of entries)if(entry.isIntersecting){
     const im=entry.target
+    if(im.dataset.sources)im.srcset=im.dataset.sources
     im.src=im.dataset.photo
     pictures.unobserve(im)
   }
@@ -22,7 +23,19 @@ for(const kit of available){
   link.href=kit.shopPage||'storefront.html?product='+encodeURIComponent(id)+'#product';
   const photo=document.createElement('span');photo.className='kit-finish-picture';
   const image=new Image(1200,900);
-  image.alt=kit.imageCaption;image.decoding='async';image.dataset.photo=kit.image;photo.append(image);pictures.observe(image);
+  const kitchen={'sakura-steps':'sakura','half-landing':'starter','corner-nook':'corner-nook'}[id]
+  image.decoding='async'
+  if(kitchen){
+    const path='assets/gardens/'+kitchen+'-kitchen-'
+    image.alt=kit.name+' on a kitchen bench, edited to show fuller growth'
+    image.sizes='(max-width: 700px) 100vw, 50vw'
+    image.dataset.sources=path+'720.webp 720w, '+path+'1448.webp 1448w'
+    image.dataset.photo=path+'720.webp'
+  }else{
+    image.alt=kit.imageCaption
+    image.dataset.photo=kit.image
+  }
+  photo.append(image);pictures.observe(image);
   const title=document.createElement('h3');title.textContent=kit.name;
   const meta=document.createElement('strong');meta.textContent=money(kit.price)+' · '+kit.positions+'\u00a0trays · '+kit.mats+'\u00a0mats';
   const desc=document.createElement('p');desc.textContent=stories[id].hook;desc.className='story-short';
