@@ -1,9 +1,9 @@
-import {caption,seconds} from './layout-films.mjs?v=shared197'
+import {caption,seconds} from './layout-films.mjs?v=shared207'
 import {kitAction} from './kit-opening.mjs?v=direct181'
 import {stories} from './garden-stories.mjs?v=sakura168'
-import {loadVideo,parkVideo,releaseVideo,posterFor,connectionLevel} from './video-quality.mjs?v=shared197'
-import {gardenKits} from './garden-kits.mjs?v=shared197'
-import {catalogue,quoteStore} from './store-quote.mjs?v=shared197'
+import {loadVideo,parkVideo,releaseVideo,posterFor,connectionLevel} from './video-quality.mjs?v=shared207'
+import {gardenKits} from './garden-kits.mjs?v=shared207'
+import {catalogue,quoteStore} from './store-quote.mjs?v=shared207'
 import {dollars} from './pack-pricing.mjs?v=starter29'
 import {signal} from './discovery-events.mjs'
 
@@ -217,7 +217,7 @@ function showCue(){
  teaser=create('div','kf-peek')
  teaser.setAttribute('aria-hidden','true')
  const preview=new Image(62,48)
- preview.src='assets/layouts/'+stories[next.id].slug+'-small.webp?v=shared197';preview.alt='';preview.fetchPriority='low'
+ preview.src='assets/layouts/'+stories[next.id].slug+'-small.webp?v=shared207';preview.alt='';preview.fetchPriority='low'
  teaser.append(preview,create('span','','Up next · '+next.name))
  second.querySelector('.kf-stage').append(teaser)
  const timing={duration:1350,delay:1100,easing:'linear'}
@@ -276,7 +276,7 @@ if(isGallery){
   copy.append(watchLabel,duration)
   if(connectionLevel()>360)for(const slug of ['starter','watermill','lantern-district']){
     const thumb=create('img','')
-    thumb.src='assets/gardens/watch-'+slug+'.webp?v=shared197'
+    thumb.src='assets/gardens/watch-'+slug+'.webp?v=shared207'
     thumb.alt='';thumb.width=thumb.height=112;thumb.decoding='async';thumb.fetchPriority='low'
     stills.append(thumb)
   }

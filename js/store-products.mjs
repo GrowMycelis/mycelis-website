@@ -1,5 +1,5 @@
-import {gardenKits} from './garden-kits.mjs?v=shared197';
-import {currentParts} from './current-parts.mjs?v=shared197&parts=78';
+import {gardenKits} from './garden-kits.mjs?v=shared207';
+import {currentParts} from './current-parts.mjs?v=shared207&parts=78';
 export const extras = [
   {"id":"microgreen-seed-mats-broccoli-for-micros","group":"Seed mats","name":"Microgreen seed mats","variant":"Broccoli for Micros","unit":"80 Ã— 80 mm mats","description":"Grow Broccoli for Micros in your removable Mycelis tray. Choose your varieties when ordering refills.","price":null,"status":"Awaiting validation","stock":null},
   {"id":"microgreen-seed-mats-radish-rambo","group":"Seed mats","name":"Microgreen seed mats","variant":"Radish Rambo","unit":"80 Ã— 80 mm mats","description":"Grow Radish Rambo in your removable Mycelis tray. Choose your varieties when ordering refills.","price":null,"status":"Awaiting validation","stock":null},
