@@ -1,8 +1,9 @@
 import {orbit} from './garden-orbit.js?v=scroll1';
 import { solve as assemble, unsupported as missing, size as side } from './tray-structure.js?v=studio6';
-import {kitRenderer} from './kit-mesh.js?v=parts140';
-import {frameModels,trayModels} from './garden-parts.js?v=parts140';
-import { crops,finishes } from './modular-catalog.mjs?v=15';
+import {kitRenderer} from './kit-mesh.js?v=snap219';
+import {footprint,frameModels,trayModels} from './garden-parts.js?v=snap219';
+const finishes=['chalk','sage','ochre','clay','graphite']
+const crops=[['Broccoli for Micros','broccoli'],['Purple Kohlrabi','kohlrabi-purple'],['Moss Curled Cress','cress-moss'],['Radish Rambo','radish-rambo']].map(([name,slug])=>({name,slug}))
 
 // Only the Trays tab of the shared studio hosts this preview.
 const builder=document.querySelector('[data-classic]');
@@ -23,22 +24,23 @@ const presets = {
   trays:[tile(1,1,0,''),tile(2,1,0,'')],
   playground:[tile(1,1,0,'broccoli'),tile(1,2,0,'radish-rambo'),tile(2,1,1,'cress-moss')]
 };
-const storage = 'studio-classic-v1';
+const storage = 'studio-classic-snap219';
 const defaultSize=4;
 let columns=intro?3:defaultSize, rows=intro?3:defaultSize;
 const cropById = new Map(crops.map(c=>[c.slug,c]));
 function readGarden() {
   try {
-    const snapshot=JSON.parse(sessionStorage.getItem(storage));
+    const snapshot=JSON.parse(sessionStorage.getItem(storage)||sessionStorage.getItem('studio-classic-v1'));
     const saved=snapshot?snapshot.trays:JSON.parse(sessionStorage.getItem('mycelis-playground-1'));
     const w=snapshot?snapshot.columns:defaultSize, h=snapshot?snapshot.rows:defaultSize;
     if([w,h].every(n=>Number.isInteger(n) && n>=1 && n<=side) && Array.isArray(saved) &&
       saved.length<=w*h*(2*levels-1) && saved.every(([pos,t])=>{
         if(!/^[0-4],[0-4],(?:[0-5]|[0-4]\.5)$/.test(pos))return false;
         const [x,y]=pos.split(',').map(Number);
-        return +pos.split(',')[2]<=levels-1 && x<w && y<h && finishes.includes(t.finish) && (!t.crop || cropById.has(t.crop));
+        return +pos.split(',')[2]<=levels-1 && x<w && y<h && finishes.includes(t.finish) && (!t.crop || cropById.has(t.crop)||['garnet-red-amaranth','micro-pak-choy'].includes(t.crop));
       })){
-      columns=w;rows=h;return new Map(saved);
+      const candidate=new Map(saved);
+      if(footprint(solve(candidate).pieces)){columns=w;rows=h;return candidate;}
     }
     const old = JSON.parse(sessionStorage.getItem('mycelis-bench-preview-v1'));
     if (old && Number.isInteger(old.pairs) && old.pairs>=1 && old.pairs<=4)
@@ -51,7 +53,7 @@ for(const tray of garden.values())tray.finish='chalk';
 let elevation=0,rotation=0;
 function restoreAngle(){
  try{
-  const saved=JSON.parse(sessionStorage.getItem(storage));
+  const saved=JSON.parse(sessionStorage.getItem(storage)||sessionStorage.getItem('studio-classic-v1'));
   if(Number.isFinite(saved?.rotation)&&saved.rotation>=0&&saved.rotation<4)rotation=saved.rotation;
   elevation=Number.isFinite(saved?.elevation)?saved.elevation:0;
  }catch{}
@@ -163,6 +165,7 @@ function apply(x,y,z,keyboard){
   if(!intro && tool==='build'){
     const m=available.find(m=>m.x===x&&m.y===y&&m.z===z+1);
     if(m)dropAt(m.x,m.y,m.z,null);
+    else find('[data-hint]').textContent='No free shelf here. Try an open post groove or another base.';
     return;
   }
   if(tool==='move' || tool==='build'){
@@ -213,7 +216,7 @@ function cancelPlacement(){
   (targets.querySelector('[data-pos="'+source+'"]') || find('[data-tool="build"]')).focus({preventScroll:true});
 }
 
-select.onchange=()=>{updateCropPhoto();draw();};
+select.onchange=()=>{updateCropPhoto();tool='plant';resetPlacement();refresh()};
 document.querySelectorAll('[data-preset]').forEach(a=>a.onclick=e=>{
   if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
   e.preventDefault();resetPlacement();remember();columns=rows=defaultSize;garden=new Map(presets[a.dataset.preset]);motion=null;save();refresh();builder.scrollIntoView();find('[data-turn]').focus({preventScroll:true});
@@ -243,6 +246,7 @@ let assembly, hardware=new Map();
 const transitions=new Map();
 const hardwareId=p=>[p.k,p.x,p.y,p.z,p.turn].join('/');
 function allowed(candidate){
+  if(!footprint([...candidate.keys()].map(k=>{const [x,y,z]=k.split(",").map(Number);return {x,y,z}})))return false;
   for(const pos of unsupported(candidate)){
     if(!assembly.invalid.has(pos)) return false;
   }
@@ -756,6 +760,7 @@ if(!intro){
     e.stopPropagation();
     const m=targetFor(e);
     if(m)dropAt(m.x,m.y,m.z,moveFrom);
+    else if(!moveFrom&&tool==='build')find('[data-hint]').textContent='Try a free post groove or extend a straight row. A wing needs two free sockets.';
 
   },true);
 }else{
@@ -763,6 +768,7 @@ if(!intro){
     if(!choosing||!e.detail||showHand())return;
     const m=inferMount(aimAt(e),available,preview);
     if(m)dropAt(m.x,m.y,m.z,moveFrom);
+    else if(!moveFrom&&tool==='build')find('[data-hint]').textContent='Try a free post groove or extend a straight row. A wing needs two free sockets.';
   });
 }
 function trayPaintOrder(a,b){
@@ -857,20 +863,26 @@ function refresh(){
   find('.play-label').textContent=choosing?(available.length?'Pick a spot':'No open mounts'):'Your garden';
   if(find('[data-undo]'))find('[data-undo]').disabled=!previous.length;
   if(find('[data-redo]'))find('[data-redo]').disabled=!next.length;
-  if(find('[data-crop-label]'))find('[data-crop-label]').hidden=!['build','plant'].includes(tool);
+  if(find('[data-crop-label]'))find('[data-crop-label]').hidden=!['plant'].includes(tool);
 
   for(const b of builder.querySelectorAll('[data-tool]')) b.setAttribute('aria-pressed',String(tool===b.dataset.tool));
 
   renderTargets();
   find('[data-inventory]').textContent=garden.size+' '+(garden.size===1?'tray':'trays');
   find('[data-inventory]').parentElement.setAttribute('aria-label','Whole garden parts');
-  const posts=[...assembly.parts.values()].filter(p=>p.type==='post').length;
-  const collars=[...assembly.parts.values()].filter(p=>p.type==='collar').length;
-  const guides=[...assembly.parts.values()].filter(p=>p.type==='rail' || p.type==='arm').length;
-  if(find('[data-structure]'))find('[data-structure]').textContent=posts+' post sections'+(guides?' · '+guides+' side guides':'')+(collars?' · '+collars+' mid-post clips':'');
+  const items=[...hardware.values()]
+  const tally=(match,label)=>{const n=items.filter(p=>match.test(p.k)).length;return n?n+' '+label+(n>1?'s':''):''}
+  if(find('[data-structure]'))find('[data-structure]').textContent=[tally(/^Universal$/,'hub'),tally(/^Extension$/,'wing'),tally(/^(Join|End)/,'post section'),tally(/^Cradle$/,'rail')].filter(Boolean).join(' · ')
+  const list=find('[data-hardware]')
+  if(list){
+    const names={End80:'80 mm end post',End40:'40 mm end post',Join80:'80 mm stacking post',TimberPair:'Socket trim',Cradle:'Cradle shelf rail',Universal:'Universal base',Extension:'Extension wing',Holder:'Raised tray holder'}
+    const counts={ 'Growing tray':garden.size,'Germination cover':garden.size }
+    for(const {k} of items)counts[names[k]]=(counts[names[k]]||0)+1
+    list.replaceChildren(...Object.entries(counts).filter(([,n])=>n).map(([name,n])=>{const li=document.createElement('li');li.textContent=n+' × '+name;return li}))
+  }
   updateCropPhoto();updatePlanting();
 
-  find('[data-hint]').textContent=tool==='remove'?'Tap a tray to remove it. Shared supports stay in place.':'Tap + to add a tray. Drag sideways to turn the garden.';
+  find('[data-hint]').textContent=tool==='plant'?hints.plant:tool==='carry'?hints.carry:tool==='remove'?'Tap a tray to remove it. Shared supports stay in place.':'Tap to plant or stack. Drag sideways to turn the garden.';
   if(assembly.invalid.size)find('[data-hint]').textContent='This layout needs support. Move the unsupported trays or add a tray below them.';
   draw();
 }

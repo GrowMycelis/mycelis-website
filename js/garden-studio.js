@@ -1,271 +1,187 @@
-import {shelfModels} from './garden-parts.js?v=parts140';
-import {kitRenderer} from './kit-mesh.js?v=parts140';
-import {orbit} from './garden-orbit.js?v=scroll1';
-const root=document.querySelector('[data-mini-studio],[data-field-studio]')||document.querySelector('#builder');
-const mini=root.hasAttribute('data-mini-studio');
-const names={low:'Low shelf',mid:'High shelf',arch:'Garden arch',bower:'Tall bower',plain:'Terrace',orchard:'Orchard roof',gate:'Cloister',window:'Bay window',hall:'Seed hall',spire:'Crown spire'};
-const heights={low:108,mid:136,arch:190,bower:180,plain:64,orchard:154,gate:154,window:154,hall:213,spire:305};
-// Each increment is a half storey. Alderwick starts with a ground terrace.
-const limit=[7,10];
-const boards=[Array(16).fill(0),Array(16).fill(0)];
-boards[0].splice(4,4,3,1,2,3);
-boards[1].splice(4,3,3,6,4);boards[1][8]=3;
-const past=[[],[]];
-let family=0, angle=0, elevation=0, mode='full';
-try{
- const current=JSON.parse(sessionStorage.getItem('studio-grid-v3'));
- const old=JSON.parse(sessionStorage.getItem('studio-grid-v2'));
- const saved=current||old;
- if(Number.isFinite(saved?.elevation))elevation=saved.elevation;
- if(Number.isFinite(saved?.angle)&&saved.angle>=0&&saved.angle<4)angle=saved.angle;
- if(saved?.family===1)family=1;
- boards.forEach((board,f)=>{
-  const values=saved?.boards?.[f];
-  if(Array.isArray(values)&&values.length===16&&values.every(n=>Number.isInteger(n)&&n>=0&&n<=(current?limit[f]:3+f))){
-   boards[f]=!current&&f?values.map(h=>[0,1,3,4,6][h]):values;
-  }
- });
-}catch{}
-root.innerHTML=mini?`<section class="studio" aria-label="Try the garden builder">
-<div class="studio-scene"><div class="studio-row"></div></div>
-<div class="studio-bar"><strong role="status"></strong><div class="studio-actions"><button data-turn>Reset view</button><button data-undo>↶ Undo</button></div></div>
-</section>`:`<header class="bench-heading"><p class="bench-label">Mycelis · Modular Microgreens</p><h1 id="builder-title">Design your <em>garden.</em></h1></header>
-<section class="studio" aria-label="Garden designer">
-<div class="studio-bar"><div class="studio-tabs"><button data-family="0">Shelves & arches</button><button data-family="1">Alderwick Village</button></div>
-<div class="studio-actions"><button data-mode="full">＋ Add</button><button data-mode="remove">− Remove</button><button data-turn>Reset view</button><button data-undo>↶ Undo</button></div></div>
-<div class="studio-scene"><div class="studio-row"></div></div>
-<div class="studio-tip"><strong role="status"></strong><span></span></div></section>
-<div class="studio-foot"><small>Design preview only. <a href="assets/virelis/varieties/credits.html">Plant photo credits</a></small><a href="storefront.html#kits">Explore kits →</a></div>`;
-if(root.hasAttribute('data-field-studio'))root.querySelector('.bench-heading')?.remove();
-const studio=root.querySelector('.studio');
-const classic=document.createElement('div');
-classic.dataset.classic='';
-classic.innerHTML=`<div class="classic-panel" hidden>
+import {kitRenderer} from './kit-mesh.js?v=snap219'
+import {orbit} from './garden-orbit.js?v=scroll1'
+
+const root=document.querySelector('[data-mini-studio],[data-field-studio]')||document.querySelector('#builder')
+const mini=root.hasAttribute('data-mini-studio')
+const get=s=>root.querySelector(s)
+const render=kitRenderer(draw)
+const storage='garden-snap-219'
+const kits=[
+ ['Starter','starter','Starter','Low Step','Harvest Station'],
+ ['Corner Nook','corner-nook','Corner Nook','Window Seat','Front Porch'],
+ ['Sakura Steps','sakura-steps','Moonrise','Blossom Tower','Garden Path'],
+ ['Lantern District','lantern-district','Pagoda','Festival Court','Lantern Lane'],
+ ['Waterway','waterway','Waterway','Mill Court','Double Wharf'],
+ ['The Citadel','citadel','The Citadel','Crownwall','High Keep'],
+ ['Alderwick Village','alderwick-village','Alderwick Village','Alderwick Promenade','Lantern Court']
+]
+let state={kit:0,layout:0,pack:0,show:'plants',seeds:{},angle:0,tilt:0,tab:'free'}
+const types={broccoli:'Broccoli for Micros',kohlrabi:'Purple Kohlrabi',cress:'Moss Curled Cress',radish:'Radish Rambo',empty:'Empty tray',Cover:'Covered tray'}
+function restore(){
+ try{
+  const v=JSON.parse(sessionStorage.getItem(storage))
+  if(v&&kits[v.kit]&&[0,1,2].includes(v.layout)&&[0,1,2].includes(v.pack)&&Number.isFinite(v.angle)&&Number.isFinite(v.tilt)&&v.seeds&&typeof v.seeds==='object')state=v
+ }catch{}
+}
+restore()
+const save=()=>{try{sessionStorage.setItem(storage,JSON.stringify(state))}catch{}}
+root.innerHTML=`${mini||root.hasAttribute('data-field-studio')?'':'<header class="bench-heading"><p class="bench-label">Mycelis · Modular Microgreens</p><h1 id="builder-title">Design your <em>garden.</em></h1></header>'}
+<div class="studio-switch">
+<div class="studio-tabs" role="group" aria-label="Garden designer">
+<button data-classic-tab>Free build</button><button data-plans>Garden kits</button>
+</div>
+<div data-classic><div class="classic-panel playground" hidden>
 <div class="classic-actions">
 <button data-tool="build">＋ Add tray</button>
-${mini?'':'<button data-tool="remove">− Remove</button>'}
+<button data-tool="remove">− Remove</button>
+${mini?'':'<button data-tool="carry">Lift tray</button><button data-tool="plant">Plant</button><label data-crop-label>Seed mat <select data-crop></select></label>'}
 <button data-turn>Reset view</button><button data-undo>↶ Undo</button>
 </div>
-<div class="play-world" role="group" aria-label="Garden and tray positions"><canvas aria-hidden="true"></canvas><div class="play-targets"></div>
-<output class="snap-note" hidden data-snap></output></div>
-<div class="classic-info"><span data-hint></span><span><strong data-inventory></strong>${mini?'':'<span data-structure></span>'}</span></div>
-<span class="play-label" hidden></span><span data-bench-status class="visually-hidden" role="status"></span></div>`;
-classic.querySelector('.classic-panel').classList.add('playground');
-const find=s=>studio.querySelector(s), scene=find('.studio-scene'), stage=find('.studio-row');
-const hint=find('[role="status"]');
-function assembly(board,i){
- const h=board[i], x=i%4, y=i>>2;
- if(!h)return [];
- const left=x&&board[i-1],right=x<3&&board[i+1],back=y&&board[i-4],front=y<3&&board[i+4];
- const stack=[];
- let z=0;
- function frame(k,mm){stack.push({k,z});z+=mm}
- if(!family){
-  let n=h;
-  while(n>3){frame('tallFrame',80);n-=2}
-  frame(n===1?'low':n===2?'mid':left&&!right?'bower':'arch',0);
- }else{
-  let n=h-1;
-  while(n>5||n===4){frame('vaultFrame',95);n-=2}
-  if(n===1)frame('galleryFrame',55);
-  const roof=(left||right)&&(back||front)?'window':left||back?'gate':'orchard';
-  frame(n===5?'spire':n===3?'hall':n===2?roof:'plain',0);
- }
- return stack;
+<div class="play-world" role="group" aria-label="Garden and tray positions"><canvas aria-hidden="true"></canvas><div class="play-targets"></div><output class="snap-note" hidden data-snap></output></div>
+<div class="classic-info"><span data-hint></span><span><strong data-inventory></strong><span data-structure></span></span></div>
+<span class="play-label" hidden></span><span data-bench-status class="visually-hidden" role="status"></span>
+</div>
+${mini?'':'<details class="snap-parts"><summary>Parts in your build</summary><p>Start with a universal base. Slide wings onto the sides and extend each arm straight out. Adjacent wings share a corner socket. Each shelf needs two rails and a free groove on each post.</p><ul data-hardware></ul></details>'}
+</div>
+<section class="studio snap-kits" hidden aria-label="Explore garden kits">
+<div class="snap-choices">
+<label>Garden<select data-kit></select></label><label>Layout<select data-layout></select></label>
+<label>Try an expansion<select data-pack><option>None</option><option>Rise · +2 trays</option><option>Canopy · +6 trays</option></select></label>
+</div>
+<div class="studio-scene"><div class="studio-row" tabindex="0" role="group" aria-label="Drag to rotate or use W A S D. Home resets the view."><div class="snap-layer"></div><div class="snap-points"></div></div></div>
+<div class="snap-tools">
+<label>View<select data-display><option value="plants">Garden</option><option value="frame">Frame</option><option value="base">Base joins</option></select></label>
+<label>Plant a tray<select data-grow><option value="">View only</option></select></label>
+<button data-home>Reset view</button><button data-revert>↶ Undo</button>
+</div>
+<div class="snap-caption" role="status"></div>
+</section>
+<details class="snap-parts" data-list hidden><summary>Parts in this layout</summary><p></p><ul></ul></details>
+</div>
+${mini?'':'<div class="studio-foot"><small>3D previews · Physical fit and stability still need testing.</small><a href="builds.html">Build guides →</a></div>'}`
+const classic=get('[data-classic]'),panel=get('.snap-kits'),stage=get('.studio-row')
+const kit=get('[data-kit]'),layout=get('[data-layout]'),pack=get('[data-pack]'),display=get('[data-display]'),grow=get('[data-grow]')
+let library,promise,started=false,history=[],objects=[],box=[],plants=[]
+const camera=orbit(stage,state.angle,state.tilt,draw,(angle,tilt)=>{state.angle=angle;state.tilt=tilt;save()},()=>true)
+kits.forEach(([name])=>kit.add(new Option(name)))
+for(const [id,name] of Object.entries(types))grow.add(new Option(name,id))
+grow.onchange=prepare
+function options(){
+ kit.selectedIndex=state.kit
+ layout.replaceChildren(...kits[state.kit].slice(2).map(t=>new Option(t)))
+ layout.selectedIndex=state.layout;pack.selectedIndex=state.pack;display.value=state.show
 }
-function extent(board,i){
- const top=assembly(board,i).at(-1);
- return top?heights[top.k]+top.z*.909:0;
+function change(next){
+ history.push(state);if(history.length>40)history.shift()
+ state={...state,...next};options();save();prepare()
 }
-function parts(board){
- if(!family)return shelfModels(board);
- const list=[];
- board.forEach((h,i)=>{
-  if(!h)return;
-  const x=i%4,y=i>>2;
-  for(const part of assembly(board,i))list.push({x,y,i,...part});
-  for(const [j,dx,dy] of [[i+1,1,0],[i+4,0,1]]){
-   if(x+dx>=4||y+dy>=4||!board[j])continue;
-   list.push({x:x+dx/2,y:y+dy/2,k:Math.min(h,board[j])>=3?'bridge':'path',turn:dy});
+kit.onchange=()=>change({kit:kit.selectedIndex,layout:0})
+layout.onchange=()=>change({layout:layout.selectedIndex})
+pack.onchange=()=>change({pack:pack.selectedIndex})
+display.onchange=()=>change({show:display.value})
+get('[data-revert]').onclick=()=>{
+ if(!history.length)return
+ state={...history.pop(),angle:camera.position,tilt:camera.tilt,tab:'kit'}
+ options();save();prepare()
+}
+get('[data-home]').onclick=camera.home
+function prepare(){
+ if(!library||panel.hidden)return
+ const {scenes,moves,parts,bounds}=library
+ const ids=Object.keys(scenes),slug=ids[ids.indexOf(kits[state.kit][1])+state.layout]
+ const fit=state.pack?moves[slug][state.pack-1]:null
+ const rows=scenes[slug].filter((_,i)=>!fit?.omit.includes(i)).concat(fit?.extra||[])
+ const counts=new Map()
+ plants=[];objects=[];box=[]
+ const points=get('.snap-points')
+ points.replaceChildren()
+ const isBase=state.show==='base'
+ grow.disabled=state.show!=='plants'
+ for(const [k,basis,[x,y,z]]of rows){
+  counts.set(parts[k],(counts.get(parts[k])||0)+1)
+  const obj={k,x,y:-y,z,basis}
+  if(isBase&&(!['Universal','Extension','GardenTerrace'].includes(k)||z>0))continue
+  if(k==='Tray'&&state.show==='frame')continue
+  objects.push(obj)
+  const b=bounds[k]
+  for(let j=0;j<8;j++){
+   const u=b[j&1?3:0],v=b[j&2?4:1],w=b[j&4?5:2]
+   box.push([x+u*basis[0]+v*basis[3]+w*basis[6],-y-u*basis[1]-v*basis[4]-w*basis[7],z+u*basis[2]+v*basis[5]+w*basis[8]])
   }
- });
- return list;
+  if(k!=='Tray')continue
+  const i=plants.length,key=slug+'-'+i,saved=state.seeds[key]
+  const crop=Object.hasOwn(types,saved)?saved:['broccoli','kohlrabi','cress','radish'][i%4]
+  if(crop!=='empty'){
+   if(crop!=='Cover')objects.push({...obj,k:'mat',z:z+9})
+   objects.push({...obj,k:crop})
+  }
+  box.push([x,-y,z+64])
+  const btt=document.createElement('button')
+  btt.textContent='+';btt.title='Tray '+(i+1)+' · '+types[crop];btt.setAttribute('aria-label','Tray '+(i+1)+' · '+types[crop]+'. Change planting')
+  btt.onclick=e=>{
+   if(!grow.value)return
+   change({seeds:{...state.seeds,[key]:grow.value}})
+   get('.snap-caption').textContent='Tray '+(i+1)+' · '+types[grow.value]+'. Choose View only to hide the markers.'; if(!e.detail)plants[i]?.btt.focus({preventScroll:true})
+  }
+  points.append(btt);plants.push({btt,x,y:-y,z:z+24})
+ }
+ const trays=counts.get(parts.Tray)
+ counts.set(parts.Cover,trays)
+ const info={full:'Remove the end trim and insert the two new posts.',short:'Use the two short posts on top of two 40 mm stacking posts.',share:'The first shelf clips into free grooves on the two existing posts.',terrace:'One extra wing leaves space between the terrace and the first shelf.'}
+ get('.snap-caption').textContent=trays+' trays · '+(fit?info[fit.mode]+' Preview only. Pack contents may differ.':isBase?slug.includes('alderwick')||slug==='lantern-court'?'Terraces keep their straight edge free for a wing.':'Wings slide sideways onto the sockets. Separate bases stay apart.':state.show==='frame'?'Trays lifted out. Drag to inspect the frame.':grow.value?'Tap + to change a crop. Drag to rotate.':'Drag to rotate. Choose a crop to edit a tray.')
+ get('[data-list] p').textContent=fit?'Assembled preview including the expansion. The list counts each shared piece once.':'Parts for the garden frame, trays and covers. Seed mats and sprayer excluded.'
+ get('[data-list] ul').replaceChildren(...[...counts].map(([n,c])=>{const li=document.createElement('li');li.textContent=c+' × '+n;return li}))
+ get('[data-revert]').disabled=!history.length
+ draw()
 }
-function heightLabel(h){
- if(family&&h===1)return 'Ground terrace';
- const n=h-family;
- return (n>=2?Math.floor(n/2):'')+(n%2?'½':'')+(n<=2?' storey':' storeys');
-}
-function change(h,half=false){
- if(mode==='remove')return h-1;
- const step=half?1:2;
- return Math.min(limit[family],(family&&!h?1:h)+step);
-}
-const mesh=kitRenderer(()=>draw());
-const kitTurn=orbit(stage,angle,elevation,()=>draw(),(yaw,tilt)=>{
- angle=yaw;elevation=tilt;saveView();
-},()=>true);
 function draw(){
- if(studio.hidden)return;
- const board=boards[family], pitch=family?200:100;
- const view=kitTurn.position;
- const pitchAngle=Math.asin(.418)+kitTurn.tilt;
- const depth=Math.sin(pitchAngle),lift=Math.cos(pitchAngle);
- const t=Math.atan(.36)+view*Math.PI/2,c=Math.cos(t),s=Math.sin(t);
- const proj=(x,y)=>[(x-1.5)*c-(y-1.5)*s,((x-1.5)*s+(y-1.5)*c)*depth];
- const span=4*(Math.abs(c)+Math.abs(s)), envelope=4*Math.SQRT2;
- const rise=Math.max(family?315:200,...board.map((h,i)=>{
-  const preview=board.slice();
-  preview[i]=Math.min(limit[family],Math.max(h,change(h)));
-  return extent(preview,i)+14+(Math.hypot(i%4-1.5,(i>>2)-1.5)*depth-envelope*depth/2)*pitch;
- }))/pitch;
- const scale=Math.min((scene.clientWidth-26)/(envelope+.2),(scene.clientHeight-32)/(envelope*depth+rise));
- const px=scale/pitch;
- const point=(x,y)=>{const [u,v]=proj(x,y);return [scene.clientWidth/2+u*scale,scene.clientHeight/2+(v+rise/2)*scale]};
- const pos=(x,y)=>{const [u,v]=point(x,y);return 'left:'+u+'px;top:'+v+'px;'};
- const diamond=[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]].map(([x,y])=>{const [a,b]=proj(x+1.5,y+1.5);return (50+100*a/(span/4))+'% '+(50+100*b/(span*depth/4))+'%'}).join(',');
- const params={w:scene.clientWidth,h:scene.clientHeight,px,pitch,c,s,depth,lift,offset:rise*scale/2};
- const previousLayer=stage.querySelector('.iso-models');
- if(previousLayer)previousLayer.remove();
- stage.replaceChildren();
- function tile(x,y,sz){
-  const b=document.createElement('button');
-  b.className='iso-cell';
-  b.style.cssText=pos(x,y)+'width:'+sz+'px;height:'+sz*depth+'px;clip-path:polygon('+diamond+')';
-  return b;
+ if(panel.hidden||!box.length)return
+ const w=stage.clientWidth,h=stage.clientHeight
+ if(!w||!h)return
+ const yaw=camera.position*Math.PI/2+.36,pitch=(state.show==='base'?1.1:.43)+camera.tilt
+ const c=Math.cos(yaw),s=Math.sin(yaw),depth=Math.sin(pitch),lift=Math.cos(pitch)
+ let l=Infinity,r=-Infinity,t=Infinity,b=-Infinity
+ for(const [x,y,z] of box){
+  const u=c*x-s*y,v=(s*x+c*y)*depth-z*lift
+  l=Math.min(l,u);r=Math.max(r,u);t=Math.min(t,v);b=Math.max(b,v)
  }
- const pad=tile(1.5,1.5,span*scale+6);
- pad.disabled=true;pad.classList.add('iso-pad');stage.append(pad);
- const layer=previousLayer||document.createElement('div');layer.className='iso-models';stage.append(layer);
- function paint(values,changed=-1){
-  const models=parts(values).sort((a,b)=>proj(a.x,a.y)[1]-proj(b.x,b.y)[1]);
-  mesh(layer,family,models,params,changed);
+ const px=Math.min((w-32)/(r-l),(h-38)/(b-t),4),mid=(l+r)/2,offset=-(b+t)*px/2
+ const ready=render(get('.snap-layer'),1,objects,{w,h,c,s,depth,lift,pitch:1,px,cx:c*mid,cy:-s*mid,offset})
+ for(const {btt,x,y,z} of plants){
+  const d=(s*x+c*y)
+  btt.hidden=!ready||camera.active||!grow.value
+  btt.style.left=w/2+(x*c-y*s-mid)*px+'px'
+  btt.style.top=h/2+offset+(d*depth-z*lift)*px+'px'
+  btt.style.zIndex=String(1200+Math.round(d*lift+z*depth))
  }
- paint(board);
-  const title=mode==='remove'?'Remove a piece':'Tap to build';
- const idle=()=>{hint.textContent=title;paint(board)};
- if(!mini)find('.studio-tip span').textContent=mode==='remove'?'Tap a stack to lower it.':'Tap low for half a storey, high for a full one, or drag sideways to rotate.';
- hint.textContent=title;
- board.forEach((h,i)=>{
-  const x=i%4,y=i>>2;
-  const next=board.slice();next[i]=change(h);
-  const valid=next[i]>=0&&next[i]!==h;
-  const describe=()=>next[i]?(mini?'':heightLabel(next[i])+' · ')+names[assembly(next,i).at(-1).k]:'Clear tile';
-  const label=valid?describe():!h?'Empty':'Full height';
-  const cell=tile(x,y,span*scale/4-1.6);
-  cell.classList.toggle('filled',!!h);
-  const controls=[cell];
-  if(h){
-   const face=document.createElement('button');
-   face.className='iso-hit';
-   face.style.cssText=pos(x,y)+'width:'+Math.max(25,px*85)+'px;height:'+Math.max(26,extent(board,i)*px)+'px;z-index:'+Math.round(500+100*proj(x,y)[1]);
-   controls.push(face);cell.tabIndex=-1;cell.setAttribute('aria-hidden','true');
-  }
-  for(const b of controls){
-   b.dataset.cell=i;b.dataset.height=h;
-   b.setAttribute('aria-label',label+' at '+String.fromCharCode(65+x)+(y+1));
-   b.disabled=!valid;
-   let shown=null;
-   const pick=e=>{
-    const bounds=b.getBoundingClientRect();
-    const half=e && e.clientY>bounds.top+bounds.height*.5;
-    next[i]=change(h,half);
-   };
-   const preview=e=>{
-    if(!valid||kitTurn.active)return;
-    pick(e);
-    if(shown===next[i])return;
-    shown=next[i];
-    hint.textContent=describe();
-    cell.classList.add('aim');
-    if(mode!=='remove')paint(next,i);
-    else paint(board,i);
-   };
-   const leave=()=>{shown=null;cell.classList.remove('aim');idle()};
-   b.onpointermove=e=>{if(!e.buttons&&!kitTurn.active&&e.pointerType!=='touch')preview(e)};
-   b.onpointerleave=leave;
-   b.onfocus=()=>{if(b.matches(':focus-visible'))preview()};
-   b.onblur=leave;
-   b.onclick=e=>{
-    if(!valid||kitTurn.active)return;
-    pick(e.detail?e:null);
-    past[family].push(board);if(past[family].length>60)past[family].shift();
-    boards[family]=next;update();hint.textContent=describe();
-    if(!e.detail)find('[data-cell="'+i+'"]:not([aria-hidden])')?.focus({preventScroll:true});
-   };
-   stage.append(b);
-  }
- });
- studio.querySelectorAll('[data-family]').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.family===family)));
- root.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
- find('[data-undo]').disabled=!past[family].length;
 }
-function saveView(){
- try{sessionStorage.setItem('studio-grid-v3',JSON.stringify({family,boards,angle,elevation}))}catch{}
-}
-function update(){saveView();draw()}
-stage.tabIndex=0;
-stage.setAttribute('aria-label','Drag sideways to rotate, or use W A S D. Home resets the view.');
-find('.studio-bar').onclick=e=>{
- const d=e.target.closest('button')?.dataset;if(!d)return;
- if('family' in d){family=+d.family;mode='full'}
- if('mode' in d)mode=d.mode;
- if('turn' in d){kitTurn.home();return}
- if('undo' in d&&past[family].length)boards[family]=past[family].pop();
- update();
-};
-window.addEventListener('pageshow',event=>{
- if(!event.persisted)return;
+new ResizeObserver(draw).observe(stage)
+async function view(free){
+ classic.hidden=!free;panel.hidden=get('[data-list]').hidden=free
+ get('[data-classic-tab]').setAttribute('aria-pressed',String(free))
+ get('[data-plans]').setAttribute('aria-pressed',String(!free))
+ state={...state,tab:free?'free':'kit'};save()
  try{
-  const saved=JSON.parse(sessionStorage.getItem('studio-grid-v3'));
-  if(!saved)return;
-  boards.forEach((board,i)=>{
-   if(JSON.stringify(board)!==JSON.stringify(saved.boards[i])){
-    boards[i]=saved.boards[i];past[i]=[];
+  if(free){
+   if(!started){await import('./bench-builder.js?v=snap219');started=true}
+   else classic.dispatchEvent(new Event('studio-refresh'))
+  }else{
+   options()
+   if(!library){
+    get('.snap-layer').textContent='Loading garden…'
+    promise??=fetch(new URL('../assets/garden-studio/snap-layouts.json?v=snap219',import.meta.url)).then(r=>r.json())
+    library=await promise
    }
-  });
-  family=saved.family;angle=saved.angle||0;elevation=saved.elevation||0;kitTurn.reset(angle,elevation);draw();
- }catch{}
-});
-new ResizeObserver(draw).observe(scene);
-const shell=document.createElement('div');
-shell.className='studio-switch';
-studio.before(shell);
-const tabs=find('.studio-tabs');
-if(tabs){
- tabs.insertAdjacentHTML('afterbegin','<button data-classic-tab>Trays</button>');
- shell.append(tabs);
-}
-shell.append(classic,studio);
-let started=false;
-function showClassic(active){
- classic.hidden=!active;studio.hidden=active;
- if(tabs){
-  tabs.querySelector('[data-classic-tab]').setAttribute('aria-pressed',String(active));
-  tabs.querySelectorAll('[data-family]').forEach(b=>b.setAttribute('aria-pressed',String(!active&&+b.dataset.family===family)));
- }
- try{sessionStorage.setItem('studio-view-v1',active?'classic':'kits')}catch{}
- if(active){
-  if(!started){
-   started=true;
-   import('./bench-builder.js?v=type1').catch(error=>{
-    console.error(error);showClassic(false);
-   });
+   prepare()
   }
-  else classic.dispatchEvent(new Event('studio-refresh'));
- }else{
-  draw();
+ }catch(e){
+  console.error(e);promise=null
+  const msg='Couldn’t load this garden. Check your connection and try again.'
+  if(!free)get('.snap-layer').textContent=msg
+  else classic.prepend(msg)
  }
 }
-tabs?.addEventListener('click',e=>{
- const b=e.target.closest('button');if(!b)return;
- if(b.hasAttribute('data-family')){family=+b.dataset.family;mode='full';update()}
- showClassic(b.hasAttribute('data-classic-tab'));
-});
-function restoreView(){
- let active=true;
- try{active=sessionStorage.getItem('studio-view-v1')!=='kits'}catch{}
- showClassic(active);
-}
-restoreView();
-window.addEventListener('pageshow',e=>{if(e.persisted)restoreView()});
+get('[data-classic-tab]').onclick=()=>view(true)
+get('[data-plans]').onclick=()=>view(false)
+view(state.tab!=='kit')
+window.addEventListener('pageshow',e=>{if(e.persisted){restore();history=[];camera.reset(state.angle,state.tilt);view(state.tab!=='kit')}})

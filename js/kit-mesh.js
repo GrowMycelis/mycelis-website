@@ -1,7 +1,7 @@
 // One set of display meshes serves the planner, drag previews and the two kit tabs.
 const libraries=new Map();
 async function readLibrary(file){
-  const source=new URL('../assets/garden-studio/'+file+'.bin?v=parts140',import.meta.url);
+  const source=new URL('../assets/garden-studio/'+file+'.bin?v=snap219',import.meta.url);
   const r=await fetch(source);
   if(!r.ok)throw Error('Missing '+file+' models');
   const bytes=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
@@ -13,7 +13,13 @@ async function readLibrary(file){
 // Convert from the part's Y-up drawing plane to the builder's row coordinates.
 // The same transform drives both GPU and software drawing.
 function transform(m,obj,view){
-  const {x,y,z=0,turn=0}=obj;
+  const {x,y,z=0,turn=0,basis,flip}=obj;
+  if(basis||flip){
+    const a=basis||[1,0,0,0,-1,0,0,0,-1];
+    const b=m.slice();
+    for(let j=0;j<16;j+=4)for(let k=0;k<3;k++)b[j+k]=a[k]*m[j]+a[k+3]*m[j+1]+a[k+6]*m[j+2];
+    m=b;
+  }
   const {c,s,depth,lift,pitch,cx=1.5,cy=1.5}=view;
   const u=Math.cos(turn*Math.PI/2),v=Math.sin(turn*Math.PI/2);
   const t=new Float32Array(16);
@@ -158,7 +164,7 @@ export function kitRenderer(redraw){
     }
     if(!data[i]){
       if(!waiting[i]){
-        const file=i?'village':'bench';
+        const file=i?'snap-kits':'snap-core';
         if(!libraries.has(file))libraries.set(file,readLibrary(file));
         waiting[i]=libraries.get(file).then(lib=>{data[i]=lib;redraw()},err=>{
           libraries.delete(file);waiting[i]=null;console.warn('Garden models unavailable',err);
