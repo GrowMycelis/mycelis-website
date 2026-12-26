@@ -4,7 +4,7 @@ if(studio){
   const load=new IntersectionObserver(entries=>{
     if(!entries.some(e=>e.isIntersecting))return
     load.disconnect()
-    import('./garden-studio.js?v=snap219').catch(()=>{}) // The linked static preview remains usable.
+    import('./garden-studio.js?v=fit223').catch(()=>{}) // The linked static preview remains usable.
   },{rootMargin:'200px'})
   load.observe(studio)
 }

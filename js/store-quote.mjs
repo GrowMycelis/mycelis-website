@@ -1,12 +1,12 @@
 import {comingSoon} from './release-status.mjs?v=film150&parts=78';
-import {expansionPacks} from './expansion-packs.mjs?v=shared217&parts=78';
-import {products,partIds as coloured} from './store-products.mjs?v=shared217&parts=78';
-import {currentParts,partsByName} from './current-parts.mjs?v=shared217&parts=78';
+import {expansionPacks} from './expansion-packs.mjs?v=wing218&parts=78';
+import {products,partIds as coloured} from './store-products.mjs?v=wing218&parts=78';
+import {currentParts,partsByName} from './current-parts.mjs?v=wing218&parts=78';
 
 import {packPolicy,packQuote} from './pack-pricing.mjs?v=starter29';
 import {finishes} from './modular-catalog.mjs?v=15';
 
-import {bundles,tax,commerce} from './retail.mjs?v=parts163';
+import {bundles,tax,commerce} from './retail.mjs?v=wing218';
 export function bundleSku(index,items){
  const groups=bundles[index][2];
  return 'shelf-'+index+'-'+Object.keys(groups).map(base=>finishes.map(f=>items[base+'::'+f]||0).join('.')).join('-');

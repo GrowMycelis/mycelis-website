@@ -36,3 +36,8 @@
 #parts .expansions article>button:hover{background:#213d2a}
 
 .shop .swatch.driftwood{background:#d3ac7e}.pack-fit ol{padding-left:1.3em;margin:.5em 0}.pack-fit li+li{margin-top:.5em}.pack-fit [role=status]{line-height:1.5}
+
+#parts .parts-value:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap;padding:.95rem 1rem;margin:.75rem 0 1.5rem;border-radius:.75rem;background:#e7eddf;color:#223e2e}
+#parts .parts-value a{font-weight:650}
+#parts .part-meta .part-where{white-space:normal;overflow:visible;line-height:1.4;height:auto;text-wrap:pretty}
+#parts .expansions .pack-options article>img{object-fit:contain;aspect-ratio:4/3;height:auto}

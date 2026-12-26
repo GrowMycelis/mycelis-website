@@ -1,7 +1,7 @@
 // One set of display meshes serves the planner, drag previews and the two kit tabs.
 const libraries=new Map();
 async function readLibrary(file){
-  const source=new URL('../assets/garden-studio/'+file+'.bin?v=snap219',import.meta.url);
+  const source=new URL('../assets/garden-studio/'+file+'.bin?v=fit223',import.meta.url);
   const r=await fetch(source);
   if(!r.ok)throw Error('Missing '+file+' models');
   const bytes=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();

@@ -1,22 +1,22 @@
-import {productFilm,seconds} from './layout-films.mjs?v=shared217'
+import {productFilm,seconds} from './layout-films.mjs?v=wing218'
 import {kitAction} from './kit-opening.mjs?v=direct181'
 import {stories} from './garden-stories.mjs?v=sakura168'
-import {illustratedContents,partImage} from './kit-box.mjs?v=shared217&parts=78';
+import {illustratedContents,partImage} from './kit-box.mjs?v=wing218&parts=78';
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
 
-import {retiredParts} from './current-parts.mjs?v=shared217&parts=78';
-import {partsBrowser,partDetails} from './parts-browser.mjs?v=shared217&parts=78';
+import {retiredParts} from './current-parts.mjs?v=wing218&parts=78';
+import {partsBrowser,partDetails} from './parts-browser.mjs?v=wing218&parts=78';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
-import {products} from './store-products.mjs?v=shared217&parts=78';
-import {catalogue,quoteStore,varieties,firstRelease,openingLimit,kitLimit,refillLimit,firstKits} from './store-quote.mjs?v=shared217';
-import {add,cart,change} from './store-cart.mjs?v=shared217';
+import {products} from './store-products.mjs?v=wing218&parts=78';
+import {catalogue,quoteStore,varieties,firstRelease,openingLimit,kitLimit,refillLimit,firstKits} from './store-quote.mjs?v=wing218';
+import {add,cart,change} from './store-cart.mjs?v=wing218';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=starter29';
-import {commerce} from './retail.mjs?v=parts163';
+import {commerce} from './retail.mjs?v=wing218';
 
 
-import {mixControls,coloured} from './mix-controls.mjs?v=shared217&parts=78';
-import {expansionPacks} from './expansion-packs.mjs?v=shared217&parts=78';
+import {mixControls,coloured} from './mix-controls.mjs?v=wing218&parts=78';
+import {expansionPacks} from './expansion-packs.mjs?v=wing218&parts=78';
 const find=s=>document.querySelector(s);
 const node=(tag,text)=>Object.assign(document.createElement(tag),text==null?{}:{textContent:text});
 const link=(label,href)=>Object.assign(node('a',label),{href});
@@ -194,7 +194,7 @@ function contents(p){
   const details=node('details');details.append(node('summary',p.heights?'Inside the pack · '+p.pieces+' pieces':'Included in this kit'));
   if(p.group==='Growing kits'||p.heights){
     details.append(illustratedContents(p))
-    if(p.heights)details.append(node('p',p.layout),node('p','Clip the extra rails between matching posts at the same height. Seed mats and sprayers are sold separately.'))
+    if(p.heights)details.append(node('p',p.layout),node('p','Needs a pair of outward grips on an existing garden. Seed mats and sprayer sold separately.'))
     return details
   }
   const list=node('ul');
@@ -226,6 +226,7 @@ function productPage(p){
     section.append(copy,film);
     if(p.comingSoon)productFilm(display.box,story.slug);
   }else section.append(node('p',p.description));
+  if(p.heights)section.append(link('Assembly booklet (PDF)','assets/manuals/'+p.name+'-Read.pdf'),link('Find your layout (PDF)','assets/manuals/expansion-fit.pdf'),node('p','Requires an existing garden with a side-snap base. The white base, mats and sprayer are not included.'),node('p','Save '+dollars(p.loose-p.price)+' compared with buying the parts separately.'));
   if(p.model)partDetails(p,page,section,display);
 
   if(p.group==='Growing kits'){
@@ -426,7 +427,7 @@ function renderCart(){
       offer('Your next harvest',seeds,()=>garden?'One extra pack of three, separate from your included mats.':'One pack of three seed mats for your trays.');
     }
     if(garden&&!extra){
-      offer('More growing space',expansionPacks.filter(p=>!catalogue.get(p.id).held),()=> 'Includes covers and two extra rails to clip onto a garden. Seed mats sold separately.');
+      offer('More growing space',expansionPacks.filter(p=>!catalogue.get(p.id).held),()=> 'Requires an existing side-snap base. Covers included. Seed mats sold separately.');
     }
     if(extras.childElementCount){
       const heading=node('h4',repair?'One delivery for parts and refills':'Optional extras');
@@ -531,23 +532,23 @@ if(find('.shop')){
     kitGrid.after(node('h2','Planned for later'),previews);
   }
   const expansion=find('#expansions');
-  expansion.append(node('p','Use either pack on its own or clip it to an existing garden with the two extra rails included. Each tray comes with a cover. Seed mats and sprayers are sold separately.'));
+  expansion.append(node('p','Both packs fit all seven current side-snap gardens. The white base is your existing garden. Seed mats and sprayer sold separately. Fit checked in 3D. Physical testing is still underway.'));
   const packGrid=node('div');
   for(const pack of expansionPacks){
     const p=catalogue.get(pack.id);
     const tile=node('article'),cost=node('div'),save=p.loose-p.price;
     tile.dataset.packId=p.id;
-    const picture=Object.assign(node('img'),{src:p.image,loading:'lazy',alt:p.name+' with '+p.positions+' empty trays and two joining rails alongside'});
+    const picture=Object.assign(node('img'),{src:p.image,loading:'lazy',alt:p.name+' with '+p.positions+' trays attached to an existing white base on the left'});
     cost.className='pack-price';
-    cost.append(node('strong',dollars(p.price)),node('span','Save '+Math.round(100*save/p.loose)+'%'),node('small',dollars(p.loose)+' separately'));
+    cost.append(node('strong',dollars(p.price)),node('span','Save '+dollars(save)),node('small',dollars(p.loose)+' in individual parts'));
     const detail=contents(p);
-    detail.append(link('Browse individual parts for '+p.name+' →','storefront.html?kit='+encodeURIComponent(p.name)+'#individual-parts'));
-    tile.append(picture,node('small',p.positions+' trays · '+p.covers+' covers · '+p.pieces+' pieces'),node('h3',p.name),p.comingSoon?soonLabel():cost,node('p',p.description),detail,
+    detail.append(link('Assembly booklet (PDF)','assets/manuals/'+p.name+'-Read.pdf'),link('Browse individual parts for '+p.name+' →','storefront.html?kit='+encodeURIComponent(p.name)+'#individual-parts'));
+    tile.append(picture,node('small',p.positions+' trays · '+p.covers+' covers · '+p.pieces+' pieces'),node('h3',p.name),cost,...(p.comingSoon?[soonLabel()]:[]),node('p',p.description),detail,
       p.comingSoon?link('Preview pack →',url(p)):
       button('Add to cart',()=>{if(mutate(()=>add(p.id)))addedMix();}));
     packGrid.append(tile);
   }
-  packGrid.className='purchase-grid pack-options';expansion.append(packGrid);
+  packGrid.className='purchase-grid pack-options';expansion.append(packGrid,link('Where to attach your pack · all 21 layouts (PDF)','assets/manuals/expansion-fit.pdf'));
   const enterParts=partsBrowser({
     section:find('#individual-parts'),button,packs:expansion,
     addOne(id){if(mutate(()=>add(id)))addedMix();}

@@ -1,4 +1,4 @@
-import {kitRenderer} from './kit-mesh.js?v=snap219'
+import {kitRenderer} from './kit-mesh.js?v=fit223'
 import {orbit} from './garden-orbit.js?v=scroll1'
 
 const root=document.querySelector('[data-mini-studio],[data-field-studio]')||document.querySelector('#builder')
@@ -127,8 +127,8 @@ function prepare(){
  }
  const trays=counts.get(parts.Tray)
  counts.set(parts.Cover,trays)
- const info={full:'Remove the end trim and insert the two new posts.',short:'Use the two short posts on top of two 40 mm stacking posts.',share:'The first shelf clips into free grooves on the two existing posts.',terrace:'One extra wing leaves space between the terrace and the first shelf.'}
- get('.snap-caption').textContent=trays+' trays · '+(fit?info[fit.mode]+' Preview only. Pack contents may differ.':isBase?slug.includes('alderwick')||slug==='lantern-court'?'Terraces keep their straight edge free for a wing.':'Wings slide sideways onto the sockets. Separate bases stay apart.':state.show==='frame'?'Trays lifted out. Drag to inspect the frame.':grow.value?'Tap + to change a crop. Drag to rotate.':'Drag to rotate. Choose a crop to edit a tray.')
+ const info={full:'Remove the end trim and insert the two new posts.',swap:'Replace the two short posts with 80 mm end posts from the pack.',share:'The first shelf clips into free grooves on the two existing posts.',terrace:'One extra wing leaves space between the terrace and the first shelf.'}
+ get('.snap-caption').textContent=trays+' trays · '+(fit?info[fit.mode]+(fit.mode==='terrace'?'':' Keep the extra wing as a spare.'):isBase?slug.includes('alderwick')||slug==='lantern-court'?'Terraces keep their straight edge free for a wing.':'Wings slide sideways onto the sockets. Separate bases stay apart.':state.show==='frame'?'Trays lifted out. Drag to inspect the frame.':grow.value?'Tap + to change a crop. Drag to rotate.':'Drag to rotate. Choose a crop to edit a tray.')
  get('[data-list] p').textContent=fit?'Assembled preview including the expansion. The list counts each shared piece once.':'Parts for the garden frame, trays and covers. Seed mats and sprayer excluded.'
  get('[data-list] ul').replaceChildren(...[...counts].map(([n,c])=>{const li=document.createElement('li');li.textContent=c+' × '+n;return li}))
  get('[data-revert]').disabled=!history.length
@@ -163,13 +163,13 @@ async function view(free){
  state={...state,tab:free?'free':'kit'};save()
  try{
   if(free){
-   if(!started){await import('./bench-builder.js?v=snap219');started=true}
+   if(!started){await import('./bench-builder.js?v=fit223');started=true}
    else classic.dispatchEvent(new Event('studio-refresh'))
   }else{
    options()
    if(!library){
     get('.snap-layer').textContent='Loading garden…'
-    promise??=fetch(new URL('../assets/garden-studio/snap-layouts.json?v=snap219',import.meta.url)).then(r=>r.json())
+    promise??=fetch(new URL('../assets/garden-studio/snap-layouts.json?v=fit223',import.meta.url)).then(r=>r.json())
     library=await promise
    }
    prepare()

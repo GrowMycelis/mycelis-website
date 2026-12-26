@@ -1,9 +1,9 @@
 import {kitAction} from './kit-opening.mjs?v=direct181'
-import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=shared217'
-import {cart,change} from './store-cart.mjs?v=shared217'
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=wing218'
+import {cart,change} from './store-cart.mjs?v=wing218'
 import {dollars,packPolicy} from './pack-pricing.mjs?v=starter29'
 import {crops} from './modular-catalog.mjs?v=15'
-import {illustratedContents} from './kit-box.mjs?v=shared217&parts=78'
+import {illustratedContents} from './kit-box.mjs?v=wing218&parts=78'
 import {signal} from './discovery-events.mjs'
 
 const el=id=>document.getElementById(id)
@@ -79,7 +79,7 @@ function extra(id,label,src,expansion=false){
  caption.append(name)
  if(expansion){
    const hint=document.createElement('small')
-   hint.textContent='Two trays, covers and two joining rails. Mats sold separately.'
+   hint.textContent='Two trays and covers. Clips to a side-snap garden. Mats sold separately.'
    caption.append(hint)
  }
  const price=expansion?part.price:packPolicy.tiers[0].cents

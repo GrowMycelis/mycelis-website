@@ -1,4 +1,4 @@
-import {partsByName,finishName,partImage} from './current-parts.mjs?v=shared217&parts=78'
+import {partsByName,finishName,partImage} from './current-parts.mjs?v=wing218&parts=78'
 import {crops} from './modular-catalog.mjs?v=15'
 export {partImage}
 export function illustratedContents(kit){
@@ -28,10 +28,7 @@ export function illustratedContents(kit){
    const finish=p?.finish||variant
    const image=crop?'assets/virelis/varieties/greens/'+crop.slug+'.webp':model?partImage(model,finish):null
    const colour=p?finishName(finish):variant
-   if(kit.heights&&model==='Cradle'){
-     row((n-2)+' × Cradle shelf rail · '+colour,image,p)
-     row('2 × Cradle rail for joining · '+colour,image,p)
-   }else row(n+' × '+part+' · '+colour,image,p)
+   row(n+' × '+part+' · '+colour,image,p)
  }
  if(kit.curated)row('1 × 120 mL sprayer · optional','assets/accessories/trigger-120.webp')
  return list

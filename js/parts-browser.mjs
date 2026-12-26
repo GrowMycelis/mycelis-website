@@ -1,7 +1,7 @@
-import {currentParts,finishName,partImage} from './current-parts.mjs?v=shared217&parts=78'
-import {gardenKits} from './garden-kits.mjs?v=shared217'
-import {expansionPacks} from './expansion-packs.mjs?v=shared217&parts=78'
-import {catalogue} from './store-quote.mjs?v=shared217'
+import {currentParts,finishName,partImage} from './current-parts.mjs?v=wing218&parts=78'
+import {gardenKits} from './garden-kits.mjs?v=wing218'
+import {expansionPacks} from './expansion-packs.mjs?v=wing218&parts=78'
+import {catalogue} from './store-quote.mjs?v=wing218'
 import {dollars} from './pack-pricing.mjs?v=starter29'
 
 const kits=[...gardenKits,...expansionPacks]
@@ -25,9 +25,13 @@ const matchWords=p=>normalize([p.name,p.category,p.model,p.model.replace(/([a-z]
 const index=new Map(currentParts.map(p=>[p.id,matchWords(p)]))
 const make=(tag,cls,text='')=>Object.assign(document.createElement(tag),{className:cls,textContent:text})
 export function partFit(p){
-  if(gardenKits.every(k=>p.fits.includes(k.id))&&expansionPacks.every(k=>p.packs.includes(k.name)))return 'All kits and expansions'
-  const names=Object.keys(p.counts).map(id=>labels.get(id))
-  return names.length<=2?names.join(' · '):p.fits.length+' kits'+(p.packs.length?' + '+p.packs.length+' pack'+(p.packs.length===1?'':'s'):'')
+  const gardens=gardenKits.filter(k=>p.counts[k.id])
+  const missing=gardenKits.filter(k=>!p.counts[k.id])
+  const packs=expansionPacks.filter(k=>p.counts[k.id])
+  const list=a=>new Intl.ListFormat('en-NZ').format(a.map(k=>k.name))
+  if(!missing.length && packs.length===expansionPacks.length)return 'In every garden and expansion'
+  const sets=missing.length===0?'every garden':missing.length===1?'every garden except '+list(missing):list(gardens)
+  return 'In '+[sets,packs.length===2?'both expansions':list(packs)].filter(Boolean).join(' · ')
 }
 export function partDetails(p,page,section,display){
   page.classList.add('part-detail')
@@ -61,7 +65,7 @@ export function partDetails(p,page,section,display){
     li.append(a,make('span','',n+' per '+(id.startsWith('expand-')?'pack':'kit')))
     rows.append(li)
   }
-  section.append(make('h3','usage-title','Where it goes'),rows)
+  section.append(make('h3','usage-title','Included in'),rows)
   if(!p.fixedFinish){
     const summary=make('div','part-selection')
     summary.hidden=true
@@ -79,10 +83,10 @@ export function partDetails(p,page,section,display){
   }
 }
 function fitPicker(packs){
- const wrap=make('div','pack-fit'),label=make('label','','Connecting to a garden?')
+ const wrap=make('div','pack-fit'),label=make('label','','Which garden do you have?')
  const select=make('select',''),advice=make('div','')
  select.setAttribute('aria-label','Expansion pack fit')
- select.add(new Option('Choose a kit',''))
+ select.add(new Option('Check where to attach a wing',''))
  for(const k of gardenKits)select.add(new Option(k.name,k.id))
  select.add(new Option('No kit yet','solo'))
  advice.setAttribute('role','status')
@@ -90,13 +94,23 @@ function fitPicker(packs){
  function update(){
     const id=select.value
     advice.hidden=!id
-    if(!id||id==='solo'){
-      advice.textContent=id?'Use Rise on its own. Keep the extra pair of rails for joining later.':''
-    }else if(catalogue.get(id).comingSoon){
-      advice.textContent='Expansion fit for '+labels.get(id)+' is still being tested. Rise can stand on its own.'
-    }else{
-      advice.replaceChildren(make('strong','','Joining Rise to '+labels.get(id)),make('p','','Use the two spare rails supplied with Rise. Line up two pairs of exposed posts with free grooves at the same height. Clip one rail across each pair. Both ends should seat without forcing them.'))
+    const tips={
+      'half-landing':'On Starter and Harvest Station, remove the short end strip. On Low Step, keep both posts and use their free 80 mm grooves.',
+      'corner-nook':'Remove the short strip across the sockets at the low end. Slide the wing on and insert two long posts there.',
+      'lantern-district':'Leave the lanterns in place. Use the free 80 mm grooves on the two posts marked in the guide. Save two long posts from the pack.',
+      'sakura-steps':'On Moonrise, attach at the free end and reuse both posts at 80 mm. Do the same on Garden Path. On Blossom Tower, swap the two short posts for the long ones in the pack.',
+      'watermill':'Use the end marked in the guide, clear of the wheel. Lift out the short strip and fit two long posts.',
+      'citadel':'Keep the walls and gate in place. Use the free 80 mm grooves on the two marked posts and save two long posts.',
+      'alderwick-village':'Clip the spare wing onto the ground terrace first. Leave it empty so the new shelves clear the village. Build outwards from its far edge.'
     }
+    if(!id){advice.replaceChildren();return}
+    if(id==='solo'){
+      advice.replaceChildren(make('span','','Both packs need an existing base. For your first grow, '),Object.assign(make('a','','choose a complete garden'),{href:'storefront.html#kits'}),document.createTextNode(' with seed mats and a sprayer.'))
+      return
+    }
+    if(!tips[id]){advice.textContent='We haven’t confirmed expansion clearance for '+labels.get(id)+'. Please wait for a tested layout.';return}
+    advice.replaceChildren(make('strong','',tips[id]),make('p','','Slide both clips onto the outward grips, 10 cm apart. Older smooth sockets won’t catch the clips.'))
+
  }
  select.onchange=()=>{
    const url=new URL(location.href)
@@ -110,9 +124,9 @@ export function partsBrowser({section,packs,button,addOne}){
  const showFit=fitPicker(packs)
  const tools=make('div','library-tools'), choices=make('div','library-kits'), bar=make('div','library-bar')
  const status=make('div','library-status'),count=make('span',''),grid=make('div','library-grid')
- const pager=make('nav','library-pager')
+ const value=make('div','parts-value'),pager=make('nav','library-pager')
  pager.setAttribute('aria-label','Part results')
- choices.setAttribute('role','group');choices.setAttribute('aria-label','Choose a kit or expansion')
+ choices.setAttribute('role','group');choices.setAttribute('aria-label','Check where to attach a wing or expansion')
  count.setAttribute('role','status')
  const fields=make('div','library-fields')
  const search=make('input','')
@@ -125,7 +139,7 @@ export function partsBrowser({section,packs,button,addOne}){
     return s
  }
  const category=select('Part type',[['','All types'],...[...new Set(currentParts.map(p=>p.category))].map(c=>[c,c])])
- const scope=select('Kit compatibility',[['','Any kit fit'],['all','Fits every kit'],['shared','Shared by kits'],['specific','Kit-specific']])
+ const scope=select('Kit compatibility',[['','Included in…'],['all','Every garden kit'],['shared','Several kits'],['specific','One kit only']])
  const sort=select('Sort by',[['','Featured'],['name','Name A–Z'],['low','Price ↑'],['high','Price ↓']])
  const reset=button('Clear filters',()=>{kit=category.value=scope.value=sort.value=search.value='';render()})
  const all=button('All kits & packs',()=>{kit='';render()})
@@ -147,7 +161,7 @@ export function partsBrowser({section,packs,button,addOne}){
  expand.setAttribute('aria-expanded','false')
  fields.append(search,expand,category,scope,sort);status.append(count,reset)
  tools.append(bar,choices,fields,status)
- section.append(tools,grid,pager)
+ section.append(tools,value,grid,pager)
  function card(p,params){
     const tile=make('article','part-card'),a=make('a','part-link')
     const url=new URL('storefront.html',location.href)
@@ -160,7 +174,7 @@ export function partsBrowser({section,packs,button,addOne}){
     shot.append(img)
     if(kit)shot.append(make('span','part-qty','× '+p.counts[kit]))
     const meta=make('div','part-meta')
-    meta.append(make('h3','',p.name),make('span','part-where',kit?p.category:partFit(p)))
+    meta.append(make('h3','',p.name),make('span','part-where',kit?'Included in '+labels.get(kit):partFit(p)))
     a.append(shot,meta);tile.append(a)
     const foot=make('div','part-foot')
     const price=make('div','part-amount')
@@ -216,6 +230,13 @@ export function partsBrowser({section,packs,button,addOne}){
    const total=rows.reduce((n,p)=>n+(p.counts[kit]||0),0)
    const result=rows.length?rows.length+(kit?(rows.length===1?' design':' designs'):(rows.length===1?' part':' parts'))+(kit?' · '+total+(total===1?' piece':' pieces'):''):'No matching parts'
    count.replaceChildren(...(kit?[make('span','library-selected',labels.get(kit)+' · ')]:[]),result)
+    const pack=expansionPacks.find(x=>x.id===kit)
+    value.hidden=!pack
+    value.replaceChildren()
+    if(pack){
+      const note=pack.name+(catalogue.get(kit).comingSoon?' (coming soon)':'')+' · All '+pack.pieces+' pieces for '+dollars(pack.price)+' instead of '+dollars(pack.loose)+' separately.'
+      value.append(make('strong','',note),Object.assign(make('a','','View pack →'),{href:'storefront.html?product='+pack.id+'&from=expansions#product'}))
+    }
    reset.hidden=!(kit||category.value||sort.value||scope.value||search.value)
    grid.replaceChildren(...rows.slice((page-1)*size,page*size).map(p=>card(p,params)))
    if(!rows.length)grid.append(make('p','part-empty','Try a shorter name or clear the filters to see every part.'))

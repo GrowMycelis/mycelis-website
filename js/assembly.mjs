@@ -1,4 +1,4 @@
-import { loadVideo } from './video-quality.mjs?v=shared217'
+import { loadVideo } from './video-quality.mjs?v=wing218'
 
 const box = document.querySelector('.assembly')
 const stage = box.querySelector('.assembly-stage')
@@ -9,7 +9,7 @@ film.width = 1280
 film.height = 720
 film.preload = 'none'
 film.muted = film.defaultMuted = film.playsInline = true
-film.setAttribute('aria-label','Rise assembly with a base, four rods, two rails, a holder and two removable trays')
+film.setAttribute('aria-label','Raised shelf assembly with a base, four rods, two rails, a holder and two removable trays')
 const preload = new IntersectionObserver(([entry]) => {
   if (!entry.isIntersecting) return
   preload.disconnect()
