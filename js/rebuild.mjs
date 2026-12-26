@@ -1,4 +1,4 @@
-import { loadVideo } from './video-quality.mjs?v=sakura168';
+import { loadVideo } from './video-quality.mjs?v=shared197';
 
 const stage=document.querySelector('.rebuild');
 const film=stage.querySelector('video'),play=stage.querySelector('.rebuild-frame');

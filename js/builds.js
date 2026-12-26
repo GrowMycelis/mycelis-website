@@ -8,6 +8,9 @@ for (const kit of kits) {
 }
 const details = Array.from(document.querySelectorAll('article details'))
 function showKit() {
+  if (/^#(?:name-)?tea-garden$/.test(location.hash)) {
+    history.replaceState(history.state,'',location.hash.replace('tea-garden','garden-path'))
+  }
   // Bookmarks for retired castle designs open the current courtyard.
   if (/^#(?:name-)?(?:long-wall|watchtower-bend)$/.test(location.hash)) {
     history.replaceState(history.state,'','#citadel')

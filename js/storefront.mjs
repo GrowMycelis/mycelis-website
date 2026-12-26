@@ -1,22 +1,22 @@
-import {productFilm,seconds} from './layout-films.mjs?v=sakura168'
+import {productFilm,seconds} from './layout-films.mjs?v=shared197'
 import {kitAction} from './kit-opening.mjs?v=direct181'
 import {stories} from './garden-stories.mjs?v=sakura168'
-import {illustratedContents,partImage} from './kit-box.mjs?v=sakura168&parts=83';
+import {illustratedContents,partImage} from './kit-box.mjs?v=shared197&parts=78';
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
 
-import {retiredParts} from './current-parts.mjs?v=sakura168&parts=83';
-import {partsBrowser,partDetails} from './parts-browser.mjs?v=sakura168b&parts=83';
+import {retiredParts} from './current-parts.mjs?v=shared197&parts=78';
+import {partsBrowser,partDetails} from './parts-browser.mjs?v=shared197&parts=78';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
-import {products} from './store-products.mjs?v=sakura168&parts=83';
-import {catalogue,quoteStore,varieties,firstRelease,openingLimit,kitLimit,refillLimit,firstKits} from './store-quote.mjs?v=first10';
-import {add,cart,change} from './store-cart.mjs?v=first10';
+import {products} from './store-products.mjs?v=shared197&parts=78';
+import {catalogue,quoteStore,varieties,firstRelease,openingLimit,kitLimit,refillLimit,firstKits} from './store-quote.mjs?v=shared197';
+import {add,cart,change} from './store-cart.mjs?v=shared197';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=starter29';
 import {commerce} from './retail.mjs?v=parts163';
 
 
-import {mixControls,coloured} from './mix-controls.mjs?v=parts163&parts=83';
-import {expansionPacks} from './expansion-packs.mjs?v=parts163&parts=83';
+import {mixControls,coloured} from './mix-controls.mjs?v=shared197&parts=78';
+import {expansionPacks} from './expansion-packs.mjs?v=shared197&parts=78';
 const find=s=>document.querySelector(s);
 const node=(tag,text)=>Object.assign(document.createElement(tag),text==null?{}:{textContent:text});
 const link=(label,href)=>Object.assign(node('a',label),{href});
@@ -27,7 +27,7 @@ const kits=products.filter(p=>p.group==='Growing kits').map(p=>catalogue.get(p.i
 const planSizes={
   'half-landing':['22 × 12 × 10','2–3','about the width of the short edge of A4 paper'],
   'corner-nook':['22 × 22 × 10','2–3','a square just wider than the short edge of A4 paper'],
-  'sakura-steps':['26 × 13 × 20','3–5','about 4 cm shorter than the long edge of A4 paper'],
+  'sakura-steps':['24 × 13 × 20','3–5','about 4 cm shorter than the long edge of A4 paper'],
   'lantern-district':['32 × 13 × 23','3–5','a little wider than the long edge of A4 paper'],
   watermill:['56 × 19 × 19','4–6','a little smaller than two landscape A4 sheets side by side'],
   citadel:['51 × 29 × 28','4–8','about as deep as the long edge of A4 paper'],

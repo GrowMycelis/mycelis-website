@@ -1,7 +1,7 @@
-import {gardenKits} from './garden-kits.mjs?v=sakura168'
+import {gardenKits} from './garden-kits.mjs?v=shared197'
 import {stories} from './garden-stories.mjs?v=sakura168'
-import {showFilm,seconds} from './layout-films.mjs?v=sakura168'
-import {posterFor} from './video-quality.mjs?v=sakura168'
+import {showFilm,seconds} from './layout-films.mjs?v=shared197'
+import {posterFor} from './video-quality.mjs?v=shared197'
 import {kitAction,rememberKit} from './kit-opening.mjs?v=direct181'
 import {dollars} from './pack-pricing.mjs?v=starter29'
 

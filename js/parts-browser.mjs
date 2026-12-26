@@ -1,7 +1,7 @@
-import {currentParts,finishName,partImage} from './current-parts.mjs?v=sakura168&parts=83'
-import {gardenKits} from './garden-kits.mjs?v=sakura168'
-import {expansionPacks} from './expansion-packs.mjs?v=parts163&parts=83'
-import {catalogue} from './store-quote.mjs?v=direct181'
+import {currentParts,finishName,partImage} from './current-parts.mjs?v=shared197&parts=78'
+import {gardenKits} from './garden-kits.mjs?v=shared197'
+import {expansionPacks} from './expansion-packs.mjs?v=shared197&parts=78'
+import {catalogue} from './store-quote.mjs?v=shared197'
 import {dollars} from './pack-pricing.mjs?v=starter29'
 
 const kits=[...gardenKits,...expansionPacks]
@@ -9,6 +9,7 @@ const labels=new Map(kits.map(k=>[k.id,k.name]))
 const viewNames={waterway:'watermill',starter:'half-landing',alderwick:'alderwick-village',Rise:'expand-rise-duo',Canopy:'expand-canopy'}
 const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,' ').trim()
 const searchWords={
+  Universal:'base plate hub socket shared snap fit',Extension:'base plate clip clasp shared snap fit',
   Cover:'lid germination dome vent',Tray:'dish tub',Cradle:'reversible clasp clip shelves',Holder:'frame support cradle',
   End80:'timber rod closed',End40:'timber rod closed',Join80:'timber rod socket open joiner stack',
   TimberPair:'timber plug cap dual',Bough:'clasp hook eave lantern balcony rail arch shelf clip',Arch:'archway snap',
@@ -194,9 +195,9 @@ export function partsBrowser({section,packs,button,addOne}){
      if(kit&&!p.counts[kit]||category.value&&category.value!==p.category)return false
      const n=p.fits.length
      switch(scope.value){
-      case 'shared':if(n<=1||n===6)return false;break
+      case 'shared':if(n<=1||n===gardenKits.length)return false;break
       case 'specific':if(n!==1)return false;break
-      case 'all':if(n!==6)return false;break
+      case 'all':if(n!==gardenKits.length)return false;break
      }
      return terms.every(t=>index.get(p.id).includes(t))
    })

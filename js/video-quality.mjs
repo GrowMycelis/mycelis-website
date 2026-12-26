@@ -1,4 +1,4 @@
-import index from './motion-index.mjs?v=sakura168'
+import index from './motion-index.mjs?v=shared197'
 
 const sessions=new WeakMap()
 const mime='video/mp4; codecs="avc1.640029"'
@@ -31,7 +31,7 @@ export function connectionLevel(){
 }
 
 export function posterFor(path){
-  return 'assets/'+path+(connectionLevel()<=540?'-small':'')+'.webp?v=pagoda166'
+  return 'assets/'+path+(connectionLevel()<=540?'-small':'')+'.webp?v=shared197'
 }
 
 export function parkVideo(film){
@@ -58,11 +58,11 @@ export function loadVideo(film,path,width=film.clientWidth){
   const available=levels.filter(h=>tiers?.[h]&&h<=max)
   const best=available.at(-1)||1080
   let level=Math.min(connectionLevel(),best)
-  const file=h=>new URL(name+'-'+h+'.mp4',root)
+  const file=h=>new URL(name+'-'+h+'.mp4?v=shared197',root)
   const nativeAbort=new AbortController()
   const oldURL=()=>{
     const suffix=level>=best&&best>=720?'':level>=540?'-540p':'-360p'
-    return new URL('../assets/'+path+suffix+'.mp4?v=pagoda166',import.meta.url)
+    return new URL('../assets/'+path+suffix+'.mp4?v=shared197',import.meta.url)
   }
   // Progressive fallback for browsers without segmented playback. Keep
   // the existing fast-start files as a last resort for unsupported codecs.
@@ -92,7 +92,7 @@ export function loadVideo(film,path,width=film.clientWidth){
       if(Math.min(best,networkLimit())<=720)variant='-mobile'
       else if(level===1080)variant='-full'
     }
-    film.src=new URL(name+variant+'.m3u8',root)
+    film.src=new URL(name+variant+'.m3u8?v=shared197',root)
     return
   }
   if(!window.MediaSource?.isTypeSupported(mime)){

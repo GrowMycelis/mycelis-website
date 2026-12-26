@@ -1,6 +1,6 @@
 import {kitAction,rememberKit,preferredKit} from './kit-opening.mjs?v=direct181'
 import {comingSoon} from './release-status.mjs'
-import {gardenKits} from './garden-kits.mjs?v=sakura168'
+import {gardenKits} from './garden-kits.mjs?v=shared197'
 
 const form = document.querySelector('#launch-form')
 const fixed = form.querySelector('[name=kit][type=hidden]')

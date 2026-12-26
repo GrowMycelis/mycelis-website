@@ -36,7 +36,7 @@ h1 em{color:#597a49}
 .access>span{display:block;text-align:center;font-size:13px;font-weight:bold;letter-spacing:.09em;text-transform:uppercase;color:var(--accent)}
 @media(max-width:540px){.layout-note span{display:block;font-size:13px;font-weight:400}.layout-note span:before{content:none}}
 @media print{.access{display:grid;grid-template-columns:1fr 37%;gap:0 12px;align-items:center;break-inside:avoid}.access h4,.access p{margin:0;font-size:10pt}.access svg{grid-column:2;grid-row:1/3;max-height:90px}.access>span{grid-column:2;font-size:8pt}}
-.preview-kit figure img{aspect-ratio:8/5}
+.preview-kit[aria-labelledby="alderwick-village-title"] figure img{aspect-ratio:8/5}
 .enlarge{display:block;position:relative;cursor:zoom-in}
 .enlarge:focus-visible{outline-offset:-4px}
 .enlarge span{position:absolute;right:12px;top:12px;border-radius:50%;font:22px/36px var(--site-font);text-align:center;width:36px;background:#fffef8e8;box-shadow:0 2px 10px #1b342321}

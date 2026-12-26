@@ -1,9 +1,9 @@
-import {loadVideo,parkVideo,posterFor} from './video-quality.mjs?v=sakura168'
+import {loadVideo,parkVideo,posterFor} from './video-quality.mjs?v=shared197'
 
 export const layouts = {
   starter:['Starter','Low Step','Harvest Station'],
   'corner-nook':['Corner Nook','Window Seat','Front Porch'],
-  'sakura-steps':['Moonrise','Blossom Tower','Tea Garden'],
+  'sakura-steps':['Moonrise','Blossom Tower','Garden Path'],
   'lantern-district':['Pagoda','Festival Court','Lantern Lane'],
   watermill:['Waterway','Mill Court','Double Wharf'],
   citadel:['The Citadel','Crownwall','High Keep'],
