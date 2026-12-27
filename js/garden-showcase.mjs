@@ -1,7 +1,7 @@
 import {gardenKits} from './garden-kits.mjs?v=wing218'
 import {stories} from './garden-stories.mjs?v=sakura168'
-import {showFilm,seconds} from './layout-films.mjs?v=wing218'
-import {posterFor} from './video-quality.mjs?v=wing218'
+import {showFilm,seconds} from './layout-films.mjs?v=bloom27'
+import {posterFor} from './video-quality.mjs?v=bloom27'
 import {kitAction,rememberKit} from './kit-opening.mjs?v=direct181'
 import {dollars} from './pack-pricing.mjs?v=starter29'
 
@@ -40,6 +40,7 @@ const slides=kits.map((kit,i)=>{
     link.nextElementSibling.href=kit.shopPage
     const figure=slide.querySelector('figure')
     figure.removeAttribute('id')
+    if(slug==='sakura-steps')figure.querySelector('figcaption').textContent='Photo stop motion'
     figure.querySelector('#lantern-scene')?.remove()
     const box=document.createElement('div')
     box.className='lantern-cinema'

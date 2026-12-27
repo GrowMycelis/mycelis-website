@@ -1,7 +1,7 @@
-import {caption,seconds} from './layout-films.mjs?v=wing218'
+import {caption,seconds} from './layout-films.mjs?v=bloom27'
 import {kitAction} from './kit-opening.mjs?v=direct181'
 import {stories} from './garden-stories.mjs?v=sakura168'
-import {loadVideo,parkVideo,releaseVideo,posterFor,connectionLevel} from './video-quality.mjs?v=wing218'
+import {loadVideo,parkVideo,releaseVideo,posterFor,connectionLevel} from './video-quality.mjs?v=bloom27'
 import {gardenKits} from './garden-kits.mjs?v=wing218'
 import {catalogue,quoteStore} from './store-quote.mjs?v=wing218'
 import {dollars} from './pack-pricing.mjs?v=starter29'
@@ -149,7 +149,7 @@ function render(onlySaved){
    const preview=!!catalogue.get(k.id).comingSoon
    const quote=preview?null:quoteStore({items:{[k.id]:1}})
    const info=create('div','kf-info')
-   info.append(create('small','kf-count',(preview?'DESIGN PREVIEW':'KIT RENDER')+'   /   '+(i+1)+' OF '+list.length))
+   info.append(create('small','kf-count',(preview?'DESIGN PREVIEW':k.id==='sakura-steps'?'PHOTO STOP MOTION':'KIT RENDER')+'   /   '+(i+1)+' OF '+list.length))
    const row=create('div','kf-title')
    row.append(create('h2','',k.name))
    if(!preview)row.append(create('strong','',dollars(quote.subtotal)))
@@ -217,7 +217,7 @@ function showCue(){
  teaser=create('div','kf-peek')
  teaser.setAttribute('aria-hidden','true')
  const preview=new Image(62,48)
- preview.src='assets/layouts/'+stories[next.id].slug+'-small.webp?v=wing218';preview.alt='';preview.fetchPriority='low'
+ preview.src='assets/layouts/'+stories[next.id].slug+'-small.webp?v=bloom27';preview.alt='';preview.fetchPriority='low'
  teaser.append(preview,create('span','','Up next · '+next.name))
  second.querySelector('.kf-stage').append(teaser)
  const timing={duration:1350,delay:1100,easing:'linear'}
@@ -276,7 +276,7 @@ if(isGallery){
   copy.append(watchLabel,duration)
   if(connectionLevel()>360)for(const slug of ['starter','watermill','lantern-district']){
     const thumb=create('img','')
-    thumb.src='assets/gardens/watch-'+slug+'.webp?v=wing218'
+    thumb.src='assets/gardens/watch-'+slug+'.webp?v=bloom27'
     thumb.alt='';thumb.width=thumb.height=112;thumb.decoding='async';thumb.fetchPriority='low'
     stills.append(thumb)
   }

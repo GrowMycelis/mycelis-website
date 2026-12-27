@@ -1,4 +1,4 @@
-import {productFilm,seconds} from './layout-films.mjs?v=wing218'
+import {productFilm,seconds} from './layout-films.mjs?v=bloom27'
 import {kitAction} from './kit-opening.mjs?v=direct181'
 import {stories} from './garden-stories.mjs?v=sakura168'
 import {illustratedContents,partImage} from './kit-box.mjs?v=wing218&parts=78';
@@ -238,7 +238,7 @@ function productPage(p){
   if(plan){
     const [size,minutes,scale]=plan;
     const facts=node('div');facts.className='shop-facts';
-    const status=p.comingSoon?'3D design preview · No dispatch date yet':kitAction(p).note+' · 3D preview';
+    const status=p.comingSoon?'3D design preview · No dispatch date yet':kitAction(p).note+(p.id==='sakura-steps'?' · Planted kit':' · 3D preview');
     facts.append(node('small',status),node('strong','Approx. '+size+' cm'),
       node('p','Model width × depth × height. The footprint is '+scale+'. Allow room for growth.'),
       node('p','Allow '+minutes+' minutes a day. Kohlrabi and broccoli can be ready in about 10–14 days.'),

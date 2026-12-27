@@ -1,4 +1,4 @@
-import {loadVideo,parkVideo,posterFor} from './video-quality.mjs?v=wing218'
+import {loadVideo,parkVideo,posterFor} from './video-quality.mjs?v=bloom27'
 
 export const layouts = {
   starter:['Starter','Low Step','Harvest Station'],

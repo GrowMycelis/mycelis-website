@@ -27,10 +27,14 @@ for(const kit of available){
   image.decoding='async'
   if(kitchen){
     const path='assets/gardens/'+kitchen+'-kitchen-'
-    image.alt=kit.name+' on a kitchen bench, edited to show fuller growth'
+    image.alt=kitchen==='sakura'?kit.imageCaption:kit.name+' on a kitchen bench, edited to show fuller growth'
     image.sizes='(max-width: 700px) 100vw, 50vw'
     image.dataset.sources=path+'720.webp?v=finish2 720w, '+path+'1448.webp?v=finish2 1448w'
     image.dataset.photo=path+'720.webp?v=finish2'
+    if(kitchen==='sakura'){
+      image.dataset.photo=path+'720.webp?v=bloom27'
+      image.dataset.sources=image.dataset.sources.replaceAll('finish2','bloom27')
+    }
   }else{
     image.alt=kit.imageCaption
     image.dataset.photo=kit.image
