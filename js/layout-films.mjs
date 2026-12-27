@@ -1,4 +1,4 @@
-import {loadVideo,parkVideo,posterFor} from './video-quality.mjs?v=bloom27'
+import {loadVideo,parkVideo,posterFor} from './video-quality.mjs?v=flight27'
 
 export const layouts = {
   starter:['Starter','Low Step','Harvest Station'],
@@ -26,16 +26,27 @@ const el=(tag,cls)=>Object.assign(document.createElement(tag),{className:cls})
 export function caption(stage,film,slug,buttons){
   const list=layouts[slug],label=el('span','layout-caption')
   label.setAttribute('aria-hidden','true')
+  if(slug==='sakura-steps'&&!reduced.matches)label.style.transition='opacity 140ms ease'
   const number=el('span','layout-count'),title=el('span','layout-name')
   label.append(number,title)
   stage.append(label)
   const show=()=>{
     const frame=Math.round(film.currentTime*30)
+    if(slug==='sakura-steps'){
+      const inFlight=frame%120>=71 && frame%120<=113
+      const opacity=inFlight?'0':'1'
+      if(label.style.opacity!==opacity)label.style.opacity=opacity
+    }
     const {change,detail}=shots[slug]
     const n=change.filter(f=>frame>=f).length%list.length
     const feature=detail.find(([start,end])=>frame>=start && frame<end)
     const name=feature?.[2]??list[n]
     if(title.textContent===name && label.dataset.layout===String(n))return
+    // The tower fills the upper left corner of a landscape player.
+    if(slug==='sakura-steps' && stage.classList.contains('layout-film')){
+      label.style.left=n===1?'auto':''
+      label.style.right=n===1?'62px':''
+    }
     label.dataset.layout=String(n)
     number.textContent=feature?'Detail':(n+1)+' / '+list.length
     title.textContent=name
@@ -108,6 +119,14 @@ export function showFilm(box,slug,select=false){
   video.addEventListener('emptied',()=>box.classList.remove('film-ready'))
   video.addEventListener('loadeddata',()=>box.classList.add('film-ready'))
   video.addEventListener('error',()=>{box.classList.remove('film-ready');play.hidden=true})
+  if(slug==='sakura-steps'){
+    const label=box.closest('figure')?.querySelector('figcaption')
+    const syncLabel=()=>{
+      if(label)label.textContent=box.classList.contains('film-ready')?'3D animation':'Planted kit photo'
+    }
+    for(const event of ['loadeddata','emptied','error'])video.addEventListener(event,syncLabel)
+    syncLabel()
+  }
   const buttons=[]
   if(select){
     const nav=el('div','layout-chapters')

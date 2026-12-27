@@ -1,5 +1,5 @@
-import index from './motion-index.mjs?v=bloom27'
-const revision=name=>name.endsWith('sakura-steps')?'bloom27':'wing218'
+import index from './motion-index.mjs?v=flight27'
+const revision=name=>name.endsWith('sakura-steps')?'flight27':'wing218'
 
 const sessions=new WeakMap()
 const mime='video/mp4; codecs="avc1.640029"'

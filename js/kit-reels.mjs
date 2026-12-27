@@ -1,7 +1,7 @@
-import {caption,seconds} from './layout-films.mjs?v=bloom27'
+import {caption,seconds} from './layout-films.mjs?v=flight27'
 import {kitAction} from './kit-opening.mjs?v=direct181'
 import {stories} from './garden-stories.mjs?v=sakura168'
-import {loadVideo,parkVideo,releaseVideo,posterFor,connectionLevel} from './video-quality.mjs?v=bloom27'
+import {loadVideo,parkVideo,releaseVideo,posterFor,connectionLevel} from './video-quality.mjs?v=flight27'
 import {gardenKits} from './garden-kits.mjs?v=wing218'
 import {catalogue,quoteStore} from './store-quote.mjs?v=wing218'
 import {dollars} from './pack-pricing.mjs?v=starter29'
@@ -149,7 +149,7 @@ function render(onlySaved){
    const preview=!!catalogue.get(k.id).comingSoon
    const quote=preview?null:quoteStore({items:{[k.id]:1}})
    const info=create('div','kf-info')
-   info.append(create('small','kf-count',(preview?'DESIGN PREVIEW':k.id==='sakura-steps'?'PHOTO STOP MOTION':'KIT RENDER')+'   /   '+(i+1)+' OF '+list.length))
+   info.append(create('small','kf-count',(preview?'DESIGN PREVIEW':k.id==='sakura-steps'?'3D ANIMATION':'KIT RENDER')+'   /   '+(i+1)+' OF '+list.length))
    const row=create('div','kf-title')
    row.append(create('h2','',k.name))
    if(!preview)row.append(create('strong','',dollars(quote.subtotal)))
