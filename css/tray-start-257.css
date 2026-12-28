@@ -1,0 +1,8 @@
+#tray-start {scroll-margin-top:7rem; margin:1.25rem auto; width:100%; max-width:27rem; text-align:center}
+#tray-start .tray-card {display:block; padding:0; border:1px solid #d1ded1; border-radius:1rem; background:#fffef9; overflow:hidden}
+#tray-start .tray-card img {display:block; width:100%; height:auto; aspect-ratio:105/148; object-fit:contain; margin:0; border-radius:0}
+#tray-start figcaption {font-size:.94rem; font-weight:600; margin:.65rem 0 0}
+#tray-start figcaption a {color:#16584a; text-decoration:underline; text-underline-offset:.2em}
+details.tray-steps {margin:.6rem 0; padding:0; background:transparent; border:0}
+details.tray-steps > summary {display:list-item; color:#16584a; font-weight:700; font-size:1rem; cursor:pointer; padding:.6rem 0}
+details.tray-steps > summary::after {content:none}
