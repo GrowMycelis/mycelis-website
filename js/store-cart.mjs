@@ -1,4 +1,4 @@
-import {quoteStore,catalogue,firstRelease} from './store-quote.mjs?v=wings255';
+import {quoteStore,catalogue,firstRelease} from './store-quote.mjs?v=price255';
 const key='mycelis-store-cart-v1';
 const empty=()=>({items:{}});
 export function cart(){

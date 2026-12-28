@@ -1,7 +1,7 @@
 import {comingSoon} from './release-status.mjs?v=film150&parts=78';
-import {expansionPacks} from './expansion-packs.mjs?v=wings255';
-import {products,partIds as coloured} from './store-products.mjs?v=wings255';
-import {currentParts,partsByName} from './current-parts.mjs?v=wings255';
+import {expansionPacks} from './expansion-packs.mjs?v=price255';
+import {products,partIds as coloured} from './store-products.mjs?v=price255';
+import {currentParts,partsByName} from './current-parts.mjs?v=price255';
 
 import {packPolicy,packQuote} from './pack-pricing.mjs?v=starter29';
 import {finishes} from './modular-catalog.mjs?v=15';

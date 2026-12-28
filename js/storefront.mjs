@@ -1,22 +1,22 @@
 import {productFilm,seconds} from './layout-films.mjs?v=flight27'
 import {kitAction,ordersOpen,kitsSoldOut} from './kit-opening.mjs?v=tracked1'
 import {stories} from './garden-stories.mjs?v=sakura168'
-import {illustratedContents,partImage} from './kit-box.mjs?v=wings255';
+import {illustratedContents,partImage} from './kit-box.mjs?v=price255';
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
 
-import {retiredParts} from './current-parts.mjs?v=wings255';
-import {partsBrowser,partDetails} from './parts-browser.mjs?v=wings255&parts=78';
+import {retiredParts} from './current-parts.mjs?v=price255';
+import {partsBrowser,partDetails} from './parts-browser.mjs?v=price255&parts=78';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
-import {products} from './store-products.mjs?v=wings255';
-import {catalogue,quoteStore,varieties,firstRelease,openingCaps,batchKey,varietyLimit,refillLimit} from './store-quote.mjs?v=wings255';
-import {add,cart,change} from './store-cart.mjs?v=wings255';
+import {products} from './store-products.mjs?v=price255';
+import {catalogue,quoteStore,varieties,firstRelease,openingCaps,batchKey,varietyLimit,refillLimit} from './store-quote.mjs?v=price255';
+import {add,cart,change} from './store-cart.mjs?v=price255';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=starter29';
 import {commerce} from './retail.mjs?v=parcel4';
 
 
-import {mixControls,coloured} from './mix-controls.mjs?v=wings255&parts=78';
-import {expansionPacks} from './expansion-packs.mjs?v=wings255';
+import {mixControls,coloured} from './mix-controls.mjs?v=price255&parts=78';
+import {expansionPacks} from './expansion-packs.mjs?v=price255';
 const find=s=>document.querySelector(s);
 const node=(tag,text)=>Object.assign(document.createElement(tag),text==null?{}:{textContent:text});
 const link=(label,href)=>Object.assign(node('a',label),{href});

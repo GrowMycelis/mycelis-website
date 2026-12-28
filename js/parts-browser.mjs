@@ -1,7 +1,7 @@
-import {currentParts,finishName,partImage} from './current-parts.mjs?v=wings255'
+import {currentParts,finishName,partImage} from './current-parts.mjs?v=price255'
 import {gardenKits} from './garden-kits.mjs?v=wing218'
-import {expansionPacks} from './expansion-packs.mjs?v=wings255'
-import {catalogue} from './store-quote.mjs?v=wings255'
+import {expansionPacks} from './expansion-packs.mjs?v=price255'
+import {catalogue} from './store-quote.mjs?v=price255'
 import {dollars} from './pack-pricing.mjs?v=starter29'
 
 const kits=[...gardenKits,...expansionPacks]
