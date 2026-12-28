@@ -1,9 +1,9 @@
 import {caption,seconds} from './layout-films.mjs?v=flight27'
-import {kitAction} from './kit-opening.mjs?v=direct181'
+import {kitAction} from './kit-opening.mjs?v=tracked1'
 import {stories} from './garden-stories.mjs?v=sakura168'
 import {loadVideo,parkVideo,releaseVideo,posterFor,connectionLevel} from './video-quality.mjs?v=flight27'
 import {gardenKits} from './garden-kits.mjs?v=wing218'
-import {catalogue,quoteStore} from './store-quote.mjs?v=wing218'
+import {catalogue,quoteStore} from './store-quote.mjs?v=tracked1'
 import {dollars} from './pack-pricing.mjs?v=starter29'
 import {signal} from './discovery-events.mjs'
 
@@ -176,7 +176,7 @@ function render(onlySaved){
      }
    }
    foot.append(open,start)
-   const terms=preview?'Coming soon · Not available to order':dollars(quote.subtotal+quote.delivery)+' with standard NZ delivery · '+action.note
+   const terms=preview?'Coming soon · Not available to order':'From '+dollars(quote.subtotal+quote.delivery)+' with tracked delivery · '+action.note
    info.append(foot,create('p','kf-terms',terms))
    const nav=create('div','kf-nav')
    button(nav,'up','Previous kit',()=>move(-1)).disabled=i===0

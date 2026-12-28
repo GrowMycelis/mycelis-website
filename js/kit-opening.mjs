@@ -32,7 +32,7 @@ if(ordersOpen){
 export function kitAction(kit){
   if(kitsSoldOut && !kit.held)return {open:false,label:'View gardens',href:'storefront.html#kits',note:'All 10 garden kits are reserved. Check back for availability.'}
   if(ordersOpen && kit.shopPage && !kit.held){
-    return {open:true,label:'Pre-order now',href:kit.shopPage+'#preorder',note:'Pay in full at checkout. Dispatch within 4 weeks of ordering, plus courier time.'}
+    return {open:true,label:'Pre-order now',href:kit.shopPage+'#preorder',note:'Pay in full at checkout. Dispatch within 4 weeks of ordering, plus tracked delivery time.'}
   }
   return {open:false,label:'Email me at launch',href:kit.shopPage+'#notify',note:'Pre-orders open soon · Dispatch within 4 weeks of ordering'}
 }

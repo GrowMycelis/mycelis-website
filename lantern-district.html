@@ -10,8 +10,8 @@
 <link rel="icon" href="assets/branding/mycelis-home-icon.svg"><link rel="stylesheet" href="css/typography.css?v=type1">
 <link rel="stylesheet" href="css/garden-page.css?v=type1">
 <link rel="preload" as="image" fetchpriority="high" imagesrcset="assets/layouts/lantern-district-small.webp?v=wing218 456w, assets/layouts/lantern-district.webp?v=wing218 1080w" imagesizes="(max-width: 700px) 38vw, 720px">
-<script type="module" src="js/launch.mjs?v=wing218"></script><script type="module" src="js/garden-page.mjs?v=wing218"></script>
-<link rel="stylesheet" href="css/kit-reels.css?v=parts148"><script type="module" src="js/kit-reels.mjs?v=flight27"></script><link rel="stylesheet" href="css/kit-opening.css?v=signup24"><link rel="stylesheet" href="css/nz-shipping.css?v=type1">
+<script type="module" src="js/launch.mjs?v=wing218"></script><script type="module" src="js/garden-page.mjs?v=tracked1"></script>
+<link rel="stylesheet" href="css/kit-reels.css?v=parts148"><script type="module" src="js/kit-reels.mjs?v=tracked1"></script><link rel="stylesheet" href="css/kit-opening.css?v=signup24"><link rel="stylesheet" href="css/nz-shipping.css?v=tracked1">
 <link rel="stylesheet" href="css/layout-films.css?v=film150"></head>
 <body data-kit="lantern-district">
 <a class="nz-shipping" href="shopping-info.html#delivery" aria-label="NZ-wide shipping from Christchurch. View delivery rates.">NZ-wide shipping from Christchurch</a>
@@ -29,8 +29,8 @@
 </div>
 <a class="own-link" href="#reuse">No subscription · Use your own seeds ↓</a>
 <section id="pick" aria-label="Availability">
-<p class="delivery"><b>NZ$77</b> with standard NZ delivery · Rural +NZ$5</p>
-<p class="fine" id="batch-note"><strong>Pre-orders open soon · 10 kits across four designs.</strong> Pay in full when you order. We’ll dispatch within 4 weeks of ordering, plus courier time.</p>
+<p class="delivery">Tracked delivery · South Island NZ$8 · North Island NZ$10 · Rural +NZ$6</p>
+<p class="fine" id="batch-note"><strong>Pre-orders open soon · 10 kits across four designs.</strong> Pay in full when you order. We’ll dispatch within 4 weeks of ordering, plus tracked delivery time.</p>
 <section id="notify"><form id="launch-form" hidden method="post"><fieldset>
 <legend>Lantern District · shop opening link</legend>
 <input name="kit" type="hidden" value="lantern-district"><input name="company" hidden tabindex="-1" autocomplete="off">
@@ -88,7 +88,7 @@
 </section>
 <details><summary>Giving this kit as a gift?</summary><p>It comes as a build-it-yourself kit with seed mats for every tray. The recipient can start when they like, with no subscription. For a special date, allow up to four weeks for dispatch plus delivery time.</p><a href="shopping-info.html#delivery">Check delivery details →</a></details>
 <details><summary>Manual &amp; spare parts</summary><p><a href="assets/manuals/lantern-district.pdf?v=wing218">Free illustrated kit manual (PDF)</a> · <a href="storefront.html#individual-parts">Find a spare part</a></p><p>Missing or faulty piece? <a href="shopping-info.html#assembly">Get help before buying a replacement</a>.</p></details>
-<details><summary>Delivery and returns</summary><p>Standard delivery within New Zealand is NZ$8. Rural delivery is NZ$13. We’ll dispatch first-release orders within 4 weeks of ordering. Allow extra time for delivery.</p><a href="shopping-info.html">Delivery and returns guide →</a></details>
+<details><summary>Delivery and returns</summary><p>Tracked delivery costs NZ$8 to the South Island or NZ$10 to the North Island. Add NZ$6 per rural order. We’ll dispatch first-release orders within 4 weeks of ordering. Allow extra time for delivery.</p><a href="shopping-info.html">Delivery and returns guide →</a></details>
 </div>
 <a class="return-to-kit" href="#notify">Email me at launch ↑</a>
 </main>
@@ -108,10 +108,12 @@
 <div id="expansion"></div>
 </details>
 <div id="bill"></div>
-<div class="shipping"><div><span id="ship">NZ delivery</span><strong id="delivery-cost">NZ$8</strong></div>
-<label class="check"><input type="checkbox" id="rural">Rural address <span>+NZ$5</span></label></div>
+<div class="shipping"><label class="delivery-choice" for="island">Tracked delivery
+<select id="island"><option value="" disabled selected>Choose an island</option><option value="south">South Island · NZ$8</option><option value="north">North Island · NZ$10</option></select></label>
+<div><span id="ship">Delivery</span><strong id="delivery-cost">NZ$8–NZ$10</strong></div>
+<label class="check"><input type="checkbox" id="rural">Rural address <span>+NZ$6</span></label></div>
 <div class="commit">
-<div class="amount" aria-live="polite" aria-atomic="true">Total<strong id="total">NZ$77</strong></div>
+<div class="amount" aria-live="polite" aria-atomic="true">Total<strong id="total">From NZ$77</strong></div>
 <p id="error" role="alert"></p>
 <button class="primary" id="cart" type="button">Save to cart <span aria-hidden="true">→</span></button>
 <p class="fine preview">No payment or reservation.</p>

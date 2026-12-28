@@ -6,7 +6,7 @@ import {currentParts,partsByName} from './current-parts.mjs?v=wing218&parts=78';
 import {packPolicy,packQuote} from './pack-pricing.mjs?v=starter29';
 import {finishes} from './modular-catalog.mjs?v=15';
 
-import {bundles,tax,commerce} from './retail.mjs?v=wing218';
+import {bundles,tax,commerce} from './retail.mjs?v=tracked1';
 export function bundleSku(index,items){
  const groups=bundles[index][2];
  return 'shelf-'+index+'-'+Object.keys(groups).map(base=>finishes.map(f=>items[base+'::'+f]||0).join('.')).join('-');
@@ -78,8 +78,9 @@ export function firstRelease(quote){
   return {stock,extras,warning};
 }
 export function quoteStore(input){
-  if(!record(input)||Object.keys(input).some(k=>!['items','gifts','rural','skipSprayers'].includes(k)))throw Error('Unexpected cart fields');
-  const {rural=false}=input;
+  if(!record(input)||Object.keys(input).some(k=>!['items','gifts','island','rural','skipSprayers'].includes(k)))throw Error('Unexpected cart fields');
+  const {island,rural=false}=input;
+  if(island!==undefined&&!['south','north'].includes(island))throw Error('Invalid delivery island');
   if(typeof rural!=='boolean')throw Error('Invalid delivery option');
   const ruralAmount=rural?commerce.ruralSurcharge:0;
   const {items={},gifts={}}=input;
@@ -154,6 +155,6 @@ export function quoteStore(input){
   if(sprayers.included)count(catalogue.get('spray-bottle').name,'',sprayers.included);
   const refillsOnly=lines.length>0 && lines.every(line=>line.matCount>0);
   const containsKit=lines.some(line=>catalogue.get(line.id)?.group==='Growing kits');
-  const standardDelivery=containsKit?commerce.delivery:commerce.nonKitDelivery;
-  return {sprayers,held,rural,ruralAmount,refillsOnly,containsKit,standardDelivery,delivery:standardDelivery+ruralAmount,tax,allocation,packing:[...packing].map(([key,n])=>[...JSON.parse(key),n]),lines,refill,subtotal:pending?null:subtotal,orderable:false};
+  const standardDelivery=(containsKit?commerce.delivery:commerce.nonKitDelivery)+(island==='north'?commerce.northSurcharge:0);
+  return {sprayers,held,island,rural,ruralAmount,refillsOnly,containsKit,standardDelivery,delivery:standardDelivery+ruralAmount,tax,allocation,packing:[...packing].map(([key,n])=>[...JSON.parse(key),n]),lines,refill,subtotal:pending?null:subtotal,orderable:false};
 }

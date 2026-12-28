@@ -1,6 +1,7 @@
-import {kitAction,kitsSoldOut} from './kit-opening.mjs?v=direct181'
-import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=wing218'
-import {cart,change} from './store-cart.mjs?v=wing218'
+import {commerce} from './retail.mjs?v=tracked1'
+import {kitAction,kitsSoldOut} from './kit-opening.mjs?v=tracked1'
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=tracked1'
+import {cart,change} from './store-cart.mjs?v=tracked1'
 import {dollars,packPolicy} from './pack-pricing.mjs?v=starter29'
 import {crops} from './modular-catalog.mjs?v=15'
 import {illustratedContents} from './kit-box.mjs?v=wing218&parts=78'
@@ -39,9 +40,9 @@ const browse=document.createElement('a')
 browse.href='storefront.html?kit='+encodeURIComponent(kit.id)+'#individual-parts'
 browse.textContent='Find parts for '+kit.name+' →'
 el('all-pieces').append(browse,illustratedContents(kit))
-try{el('rural').checked=!!cart().rural}catch{}
+try{const saved=cart();el('rural').checked=!!saved.rural;el('island').value=saved.island||''}catch{}
 function current(){
- const order={items:{...items},rural:el('rural').checked,skipSprayers:Number(el('skip').checked)}
+ const order={items:{...items},island:el('island').value||undefined,rural:el('rural').checked,skipSprayers:Number(el('skip').checked)}
  const quote=quoteStore(order)
  if(!kit.shopPage||kit.held||quote.held.length||!quote.subtotal||!kit.curated)throw Error('Unavailable')
  return {order,quote}
@@ -64,11 +65,13 @@ function show(){
   el('extras-label').textContent=quote.lines.length>1||quote.sprayers.skipped?'Edit extras and sprayer':'Add extras or skip the sprayer'
   if(quote.sprayers.savings)line('Sprayer removed','−'+dollars(quote.sprayers.savings),'saving')
   if(quote.refill.savings)line('Harvest Rewards','−'+dollars(quote.refill.savings),'saving reward')
-  el('total').textContent=dollars(quote.subtotal+quote.delivery)
-  el('ship').textContent=quote.rural?'Rural NZ delivery':'NZ delivery'
-  el('delivery-cost').textContent=dollars(quote.delivery)
+  const rate=n=>quote.island?dollars(n):dollars(n)+'–'+dollars(n+commerce.northSurcharge)
+  el('total').textContent=rate(quote.subtotal+quote.delivery)
+  el('ship').textContent=quote.rural?'Delivery incl. rural':'Delivery'
+  el('delivery-cost').textContent=rate(quote.delivery)
   el('preorder-link').hidden=!(testing||action.open)
-  el('cart').disabled=el('quick').disabled=false
+  el('cart').disabled=false
+  el('quick').disabled=!quote.island
   el('error').textContent=''
  }catch{
   el('preorder-link').hidden=true
@@ -165,6 +168,7 @@ el('cart').onclick=()=>{
     for(const [id,n] of Object.entries(order.items))c.items[id]=(c.items[id]||0)+n
     if(order.skipSprayers)c.skipSprayers=(c.skipSprayers||0)+1
     c.rural=order.rural
+    if(order.island)c.island=order.island
   })
   saved=true
   const extras=quote.lines.slice(1).map(l=>l.name.replace('Microgreen seed mats · ','3 × '))

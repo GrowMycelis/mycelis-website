@@ -1,5 +1,5 @@
 import {productFilm,seconds} from './layout-films.mjs?v=flight27'
-import {kitAction,ordersOpen,kitsSoldOut} from './kit-opening.mjs?v=direct181'
+import {kitAction,ordersOpen,kitsSoldOut} from './kit-opening.mjs?v=tracked1'
 import {stories} from './garden-stories.mjs?v=sakura168'
 import {illustratedContents,partImage} from './kit-box.mjs?v=wing218&parts=78';
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
@@ -8,11 +8,11 @@ import {retiredParts} from './current-parts.mjs?v=wing218&parts=78';
 import {partsBrowser,partDetails} from './parts-browser.mjs?v=wing218&parts=78';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
 import {products} from './store-products.mjs?v=wing218&parts=78';
-import {catalogue,quoteStore,varieties,firstRelease,openingCaps,batchKey,varietyLimit,refillLimit} from './store-quote.mjs?v=wing218';
-import {add,cart,change} from './store-cart.mjs?v=wing218';
+import {catalogue,quoteStore,varieties,firstRelease,openingCaps,batchKey,varietyLimit,refillLimit} from './store-quote.mjs?v=tracked1';
+import {add,cart,change} from './store-cart.mjs?v=tracked1';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=starter29';
-import {commerce} from './retail.mjs?v=wing218';
+import {commerce} from './retail.mjs?v=tracked1';
 
 
 import {mixControls,coloured} from './mix-controls.mjs?v=wing218&parts=78';
@@ -257,7 +257,7 @@ function productPage(p){
     section.append(facts);
   }
   section.append(productControls(p,true,display));
-  if(!p.comingSoon)section.append(node('small',dollars(p.group==='Growing kits'?commerce.delivery:commerce.nonKitDelivery)+' shipping · Rural +NZ$5. Shipping is NZ$8 per order with a garden kit.'));
+  if(!p.comingSoon)section.append(node('small','Tracked delivery · '+(p.group==='Growing kits'?'South Island NZ$8 · North Island NZ$10':'Extras only, South Island NZ$5 · North Island NZ$7. With a kit, South NZ$8 · North NZ$10')+' · Rural +NZ$6 per order.'));
   if(p.group==='Growing kits'&&!plan)section.append(node('p','Start with the covered tray off the frame. Once uncovered, gently tilt the tray to pour off any pooled water before shelving it. Keep the mat damp.'),link('How to grow your first tray','discover.html#mats'));
 
   if(plan)section.append(find('#grow-again-template').content.cloneNode(true));
@@ -311,7 +311,7 @@ function renderCart(){
   }
   if(sessionStorage.getItem('mycelis-retired-set')){notice(Object.keys(c.items).length?'Discontinued items were removed. Your other selections are still in your cart.':'The items you saved are no longer available.');sessionStorage.removeItem('mycelis-retired-set');}
   const q=quoteStore(c);
-  const order={items:c.items||{},rural:q.rural};
+  const order={items:c.items||{},island:q.island,rural:q.rural};
   if(q.sprayers.skipped)order.skipSprayers=q.sprayers.skipped;
 
   target.replaceChildren();
@@ -478,7 +478,25 @@ function renderCart(){
     summary.append(progress.meter);
     if(q.refill.next)summary.append(link(rewardHint(q.refill)+' →','refills.html#bundle'));
   }
-  moneyRow(summary,q.containsKit?'Kit shipping':'Standard shipping',dollars(q.standardDelivery));
+  const base=q.containsKit?commerce.delivery:commerce.nonKitDelivery;
+  const island=Object.assign(node('select'),{id:'delivery-island',required:true});
+  const destination=node('label','Tracked delivery');
+  destination.htmlFor=island.id;
+  destination.className='delivery-choice';
+  island.append(new Option('Choose an island',''),new Option('South Island · '+dollars(base),'south'),
+    new Option('North Island · '+dollars(base+commerce.northSurcharge),'north'));
+  island.options[0].disabled=true;
+  island.value=q.island||'';
+  island.onchange=()=>{
+    const selected=island.value;
+    if(!mutate(()=>change(c=>{c.island=selected;}))){island.value=q.island||'';return;}
+    renderCart();
+    find('#delivery-island').focus({preventScroll:true});
+  };
+  destination.append(island);
+  summary.append(destination);
+  const deliveryPrice=n=>q.island?dollars(n):dollars(n)+'–'+dollars(n+commerce.northSurcharge);
+  moneyRow(summary,'Delivery',deliveryPrice(q.standardDelivery));
   const rural=Object.assign(node('input'),{id:'rural-delivery',type:'checkbox',checked:q.rural});
   const label=node('label');label.className='rural-option';
   label.append(rural,node('span','Rural delivery (+'+dollars(commerce.ruralSurcharge)+')'));
@@ -490,7 +508,7 @@ function renderCart(){
   };
   summary.append(label);
   if(q.rural)moneyRow(summary,'Rural surcharge',dollars(q.ruralAmount));
-  moneyRow(summary,'Total',amount===null?'Unavailable':dollars(amount+q.delivery),true);
+  moneyRow(summary,'Total',amount===null?'Unavailable':deliveryPrice(amount+q.delivery),true);
   const checkout=button('Continue to test checkout →',()=>{
     const url=new URL('https://mycelis-virelis-private-store.growmycelis.workers.dev/store/modular-checkout.html');
     url.hash=new URLSearchParams({cart:JSON.stringify(order)}).toString();
@@ -508,6 +526,7 @@ function renderCart(){
   checkout.disabled=!!q.held.length||!amount||!!warning;
   if(warning)summary.append(node('p',warning));
   else if(checkout.disabled)summary.append(node('p','Remove unavailable items to continue.'));
+  if(!q.island)checkout.disabled=true;
   const terms=node('p',garden
     ? (ordersOpen?'Garden pre-order. Pay in full at checkout.':'Kit pre-orders open soon. You’ll pay in full when you order.')
     : (ordersOpen?'Pay in full at checkout.':'Orders open soon.'));

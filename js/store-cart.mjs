@@ -1,4 +1,4 @@
-import {quoteStore,catalogue,firstRelease} from './store-quote.mjs?v=wing218';
+import {quoteStore,catalogue,firstRelease} from './store-quote.mjs?v=tracked1';
 const key='mycelis-store-cart-v1';
 const empty=()=>({items:{}});
 export function cart(){
@@ -54,14 +54,14 @@ export function cart(){
   if(revised){
     changed=true;
     sessionStorage.setItem('mycelis-mats-changed','1');
-    if(!Object.keys(value.items).length)delete value.rural;
+    if(!Object.keys(value.items).length){delete value.rural;delete value.island;}
   }
   if(changed&&!removedPlanner&&!localStorage.getItem(key+'-before-r44'))localStorage.setItem(key+'-before-r44',saved);
   if(value.skipSprayers){
     const {sprayers}=quoteStore({...value,skipSprayers:0});
     if(value.skipSprayers>sprayers.kits){value.skipSprayers=sprayers.kits;changed=true;}
   }
-  if(!Object.keys(value.items||{}).length)delete value.rural;
+  if(!Object.keys(value.items||{}).length){delete value.rural;delete value.island;}
   quoteStore(value);if(changed)localStorage.setItem(key,JSON.stringify(value));
   return value;
 }
@@ -77,7 +77,7 @@ export function change(update){
     if(kits)value.skipSprayers=Math.min(value.skipSprayers,kits);
     else delete value.skipSprayers;
   }
-  if(!units(value))delete value.rural;
+  if(!units(value)){delete value.rural;delete value.island;}
   const {warning}=firstRelease(quoteStore(value));
   if(warning && units(value)>before)throw Object.assign(Error(warning),{batch:true});
   localStorage.setItem(key,JSON.stringify(value));

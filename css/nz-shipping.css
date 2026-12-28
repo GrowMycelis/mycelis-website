@@ -38,3 +38,21 @@ a.nz-shipping:focus-visible {outline: 2px solid #f8ebaf;outline-offset: -3px}
   .nz-shipping + .site-header .primary-nav {position: absolute;top: 100%}
 }
 @media print {a.nz-shipping {display: none}}
+
+.delivery-choice {
+  display: block;
+  margin: .7rem 0;
+  font-weight: 700;
+}
+.delivery-choice select {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: .35rem;
+  border: 1px solid #829683;
+  border-radius: .5rem;
+  padding: .55rem .6rem;
+  background: #fffdf7;
+  color: #1d4533;
+  font: 400 1rem/1.4 system-ui, sans-serif;
+}
