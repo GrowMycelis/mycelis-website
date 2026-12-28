@@ -7,7 +7,7 @@ a.nz-shipping {
   text-align: center;
   gap: 8px;
   padding: 6px 4px;
-  font: 600 13px/18px var(--site-font);
+  font: 500 13px/18px var(--site-font);
   color: #fffdf4;
   background: var(--band);
   text-decoration: none;
@@ -27,11 +27,18 @@ a.nz-shipping::after {
   width: 5px;
   height: 5px;
   flex: none;
-  border: solid currentColor;
+  border: solid #e5efce;
   border-width: 1.5px 1.5px 0 0;
   transform: rotate(45deg);
 }
-a.nz-shipping:is(:hover,:focus-visible) {color: white;text-decoration: underline}
+a.nz-shipping .rates-link {
+  margin-inline-start: 6px;
+  color: #e5efce;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: #e5efce99;
+}
+a.nz-shipping:is(:hover,:focus-visible) .rates-link {color:white;text-decoration-color:currentColor}
 a.nz-shipping:focus-visible {outline: 2px solid #f8ebaf;outline-offset: -3px}
 @media (max-width: 380px) {a.nz-shipping {font-size: 12px;gap: 6px}}
 @media (max-width: 820px) {
@@ -56,3 +63,17 @@ a.nz-shipping:focus-visible {outline: 2px solid #f8ebaf;outline-offset: -3px}
   color: #1d4533;
   font: 400 1rem/1.4 system-ui, sans-serif;
 }
+
+.rate-note {
+  color: #3d5c48;
+  font-size: .875rem;
+  line-height: 1.45;
+  text-underline-offset: .2em;
+  text-decoration-color: #90a18e;
+  text-wrap: balance;
+}
+.rate-note a {color:inherit;text-underline-offset:.2em;text-decoration-color:#90a18e}
+.rate-note span {display:block}
+.rate-note:hover,.rate-note a:hover {text-decoration-color:currentColor}
+.shop .rate-note {display:block;width:fit-content;max-width:100%;margin:0 0 1rem}
+#kit .delivery a {color:inherit;text-decoration-color:#90a18e;text-underline-offset:.2em}

@@ -1,5 +1,6 @@
 import {cart} from './store-cart.mjs?v=wing218';
-import {catalogue,quoteStore} from './store-quote.mjs?v=wing218';
+import {catalogue,quoteStore} from './store-quote.mjs?v=tracked2';
+import {deliveryNote} from './delivery-note.mjs?v=rates3';
 import {packPolicy,dollars} from './pack-pricing.mjs';
 
 const icon=document.querySelector('.header-cart');
@@ -29,12 +30,17 @@ window.addEventListener('hashchange',()=>{
     flash.classList.remove('shown');
   }
 });
-function show(label,title='Added to cart'){
+function show(label,title){
   clearTimeout(clear);
   const heading=document.createElement('strong'),item=document.createElement('span');
-  heading.textContent=title;
+  heading.textContent=title||'Added to cart';
   item.textContent=label;
   message.replaceChildren(heading,item);
+  if(location.hash!=='#cart' && !title){
+    const rate=document.createElement('span');
+    rate.textContent=deliveryNote(quoteStore(cart()));
+    message.append(rate);
+  }
   link.hidden=location.hash==='#cart';
   flash.style.top=Math.max(10,icon.closest('header').getBoundingClientRect().bottom+8)+'px';
   flash.classList.add('shown');
@@ -42,7 +48,7 @@ function show(label,title='Added to cart'){
     icon.animate([{transform:'scale(1)'},{transform:'translateY(-3px) scale(1.16)',offset:.37},{transform:'scale(1)'}],{duration:370,easing:'ease-out'});
     flash.querySelector('path').animate([{strokeDashoffset:'1'},{strokeDashoffset:'0'}],{duration:260,delay:80,fill:'backwards'});
   }
-  schedule(2400);
+  schedule(title?2400:3800);
 }
 let burst;
 function harvest(p){
@@ -103,7 +109,7 @@ window.addEventListener('mycelis:cart-changed',({detail})=>{
     const total=rows.reduce((sum,row)=>sum+row.n,0);
     show(total+' × '+(rows.every(row=>row.p.name===p.name)?p.name+' · mixed options':'garden parts'));
   }else if(p.group==='Growing kits'){
-    show('Add seed mats at no extra shipping cost.',(n>1?n+' × ':'')+p.name+' added');
+    show(deliveryNote(quoteStore(cart())),(n>1?n+' × ':'')+p.name+' added');
     schedule(3800);
   }else if(p.group==='Seed mats'){
     if(n===1&&harvest(p))return;

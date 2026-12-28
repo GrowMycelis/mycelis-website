@@ -1,6 +1,7 @@
-import {commerce} from './retail.mjs?v=tracked1'
+import {deliveryNote} from './delivery-note.mjs?v=rates3'
+import {commerce} from './retail.mjs?v=tracked2'
 import {kitAction,kitsSoldOut} from './kit-opening.mjs?v=tracked1'
-import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=tracked1'
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=tracked2'
 import {cart,change} from './store-cart.mjs?v=tracked1'
 import {dollars,packPolicy} from './pack-pricing.mjs?v=starter29'
 import {crops} from './modular-catalog.mjs?v=15'
@@ -171,6 +172,7 @@ el('cart').onclick=()=>{
     if(order.island)c.island=order.island
   })
   saved=true
+  el('saved-delivery').textContent=deliveryNote(quoteStore(cart()))
   const extras=quote.lines.slice(1).map(l=>l.name.replace('Microgreen seed mats · ','3 × '))
   el('saved-list').textContent=(extras.length?'Extras added · '+extras.join(' · '):kit.mats+' seed mats · '+kit.positions+' trays')+(order.skipSprayers?' · No sprayer':' · 1 sprayer')
   // A second kit starts with its curated contents only. Keep the delivery address type.

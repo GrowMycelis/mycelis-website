@@ -10,8 +10,8 @@
 <link rel="icon" href="assets/branding/mycelis-home-icon.svg"><link rel="stylesheet" href="css/typography.css?v=type1">
 <link rel="stylesheet" href="css/garden-page.css?v=type1">
 <link rel="preload" as="image" fetchpriority="high" imagesrcset="assets/layouts/starter-small.webp?v=wing218 456w, assets/layouts/starter.webp?v=wing218 1080w" imagesizes="(max-width: 700px) 38vw, 720px">
-<script type="module" src="js/launch.mjs?v=wing218"></script><script type="module" src="js/garden-page.mjs?v=tracked1"></script>
-<link rel="stylesheet" href="css/kit-reels.css?v=parts148"><script type="module" src="js/kit-reels.mjs?v=tracked1"></script><link rel="stylesheet" href="css/kit-opening.css?v=signup24"><link rel="stylesheet" href="css/nz-shipping.css?v=tracked1">
+<script type="module" src="js/launch.mjs?v=wing218"></script><script type="module" src="js/garden-page.mjs?v=rates3"></script>
+<link rel="stylesheet" href="css/kit-reels.css?v=parts148"><script type="module" src="js/kit-reels.mjs?v=tracked1"></script><link rel="stylesheet" href="css/kit-opening.css?v=signup24"><link rel="stylesheet" href="css/nz-shipping.css?v=rates3">
 <link rel="stylesheet" href="css/layout-films.css?v=film150"><style>
 .kitchen-view{border:0;padding:.6rem 0 0}
 .kitchen-view summary{display:flex;align-items:center;gap:.8rem;list-style:none;color:var(--green);line-height:1.3}
@@ -28,7 +28,7 @@
 .kitchen-view:not([open]) .back{display:none}
 </style></head>
 <body data-kit="half-landing">
-<a class="nz-shipping" href="shopping-info.html#delivery" aria-label="NZ-wide shipping from Christchurch. View delivery rates.">NZ-wide shipping from Christchurch</a>
+<a class="nz-shipping" href="shopping-info.html#delivery"><span>Tracked delivery across NZ</span><span class="rates-link">View rates</span></a>
 <header><a class="brand" href="index.html"><img width="35" height="35" src="assets/branding/dome-symbol.svg" alt="">Mycelis</a><nav><a href="index.html#growing-kits">Compare kits</a><a href="contact.html">Contact</a></nav></header>
 <main id="kit">
 <section class="photo"><figure><img id="hero" src="assets/layouts/starter.webp?v=wing218" srcset="assets/layouts/starter-small.webp?v=wing218 456w, assets/layouts/starter.webp?v=wing218 1080w" sizes="(max-width: 700px) 38vw, 720px" width="1024" height="614" fetchpriority="high" alt="Starter with 2 trays of microgreens"><button type="button" data-watch-kits aria-haspopup="dialog" hidden>Watch kits</button><figcaption>3D preview · Example crop</figcaption></figure>
@@ -48,7 +48,7 @@
 </div>
 <a class="own-link" href="#reuse">No subscription · Use your own seeds ↓</a>
 <section id="pick" aria-label="Availability">
-<p class="delivery">Tracked delivery · South Island NZ$8 · North Island NZ$10 · Extra kits +NZ$4 each · Rural +NZ$6</p>
+<p class="delivery"><a href="shopping-info.html#delivery">Tracked delivery</a> · South Island NZ$8 · North Island NZ$10<br>Extra kits +NZ$4 each · Rural +NZ$6 per order</p>
 <p class="fine" id="batch-note"><strong>Pre-orders open soon · 10 kits across four designs.</strong> Pay in full when you order. We’ll dispatch within 4 weeks of ordering, plus tracked delivery time.</p>
 <section id="notify"><form id="launch-form" hidden method="post"><fieldset>
 <legend>Starter · shop opening link</legend>
@@ -141,6 +141,7 @@
 <main id="saved" hidden>
 <div class="saved-head"><img src="assets/range44/half-landing.webp?v=wing218" width="115" height="90" alt=""><div><span>Saved to cart</span><h1 id="saved-name" tabindex="-1">Starter</h1></div></div>
 <p id="saved-list"></p>
+<a class="rate-note" id="saved-delivery" href="shopping-info.html#delivery"></a>
 <p class="fine" id="saved-copy">Your selection is saved in this browser. No order has been placed.</p>
 <div class="saved-links"><a href="storefront.html#cart">View cart →</a><a href="index.html#growing-kits">Compare kits</a></div></main>
 <footer><a href="discover.html#mats">Growing guide</a><a href="refills.html">Seed mats</a><a href="contact.html">Contact</a></footer>

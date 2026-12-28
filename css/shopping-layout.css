@@ -153,7 +153,8 @@
 #main #kits [data-store-kits] article h3{font-size:clamp(1.35rem,2vw,1.65rem);line-height:1.15;text-wrap:balance}
 #main #kits .product-controls .release-label + a,#main #product .product-controls .release-label + a{background:#294936;color:white;text-align:center;text-decoration:none;border-radius:.5rem;padding:.65rem 1rem;margin-top:0}
 @media(max-width:580px){
- #main #kits [data-store-kits]{grid-template-columns:minmax(0,1fr)}
+ #main #kits [data-store-kits]{--row-cap:1;grid-template-columns:minmax(0,1fr)}
+ #main #kits [data-store-kits] > article{grid-column:1/-1}
  #main #kits .garden-photo,#main #product>.item-preview:has(.kit-finish-picture){width:100vw;max-width:none;margin-inline:calc(50% - 50vw)}
  #main #kits .garden-photo .item-preview,#main #product>.item-preview:has(.kit-finish-picture){border-radius:0}
 }
