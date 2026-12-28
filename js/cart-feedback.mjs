@@ -1,5 +1,5 @@
-import {cart} from './store-cart.mjs?v=spares5';
-import {catalogue,quoteStore} from './store-quote.mjs?v=spares5';
+import {cart} from './store-cart.mjs?v=wings255';
+import {catalogue,quoteStore} from './store-quote.mjs?v=wings255';
 import {deliveryNote} from './delivery-note.mjs?v=parcel4';
 import {packPolicy,dollars} from './pack-pricing.mjs';
 

@@ -1,7 +1,7 @@
-import {currentParts,finishName,partImage} from './current-parts.mjs?v=parcel4&parts=78'
+import {currentParts,finishName,partImage} from './current-parts.mjs?v=wings255'
 import {gardenKits} from './garden-kits.mjs?v=wing218'
-import {expansionPacks} from './expansion-packs.mjs?v=parcel4&parts=78'
-import {catalogue} from './store-quote.mjs?v=spares5'
+import {expansionPacks} from './expansion-packs.mjs?v=wings255'
+import {catalogue} from './store-quote.mjs?v=wings255'
 import {dollars} from './pack-pricing.mjs?v=starter29'
 
 const kits=[...gardenKits,...expansionPacks]
@@ -101,13 +101,13 @@ function fitPicker(packs){
       'sakura-steps':'On Moonrise, attach at the free end and reuse both posts at 80 mm. Do the same on Garden Path. On Blossom Tower, swap the two short posts for the long ones in the pack.',
       'watermill':'Use the end marked in the guide, clear of the wheel. Lift out the short strip and fit two long posts.',
       'citadel':'Keep the walls and gate in place. Use the free 80 mm grooves on the two marked posts and save two long posts.',
-      'alderwick-village':'Clip the spare wing onto the ground terrace first. Leave it empty so the new shelves clear the village. Build outwards from its far edge.'
     }
     if(!id){advice.replaceChildren();return}
     if(id==='solo'){
       advice.replaceChildren(make('span','','Both packs need an existing base. For your first grow, '),Object.assign(make('a','','choose a complete garden'),{href:'storefront.html#kits'}),document.createTextNode(' with seed mats and a sprayer.'))
       return
     }
+    if(!expansionPacks.some(pack=>pack.compatibleGardens.includes(id))){advice.textContent='Rise and Canopy don’t fit '+labels.get(id)+'. Choose a different garden to check its layout.';return}
     if(!tips[id]){advice.textContent='We haven’t confirmed expansion clearance for '+labels.get(id)+'. Please wait for a tested layout.';return}
     advice.replaceChildren(make('strong','',tips[id]),make('p','','Slide both clips onto the outward grips, 10 cm apart. Older smooth sockets won’t catch the clips.'))
 
