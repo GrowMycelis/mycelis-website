@@ -2,7 +2,7 @@ const preview = document.querySelector('#growing-together fieldset')
 preview?.addEventListener('change', () => {
   const garden = preview.querySelector('input[type=radio]:checked')?.value
   const budget = preview.querySelector('input[type=checkbox]').checked
-  const choice = [garden, budget && 'a smaller kit under NZ$70'].filter(Boolean).join(' + ')
+  const choice = [garden, budget && 'another compact design under NZ$70'].filter(Boolean).join(' + ')
   const email = preview.querySelector('.gt-email')
   if(email){
     email.hidden = !choice

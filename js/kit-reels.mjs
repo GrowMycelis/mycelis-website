@@ -3,7 +3,7 @@ import {kitAction} from './kit-opening.mjs?v=tracked1'
 import {stories} from './garden-stories.mjs?v=sakura168'
 import {loadVideo,parkVideo,releaseVideo,posterFor,connectionLevel} from './video-quality.mjs?v=flight27'
 import {gardenKits} from './garden-kits.mjs?v=wing218'
-import {catalogue,quoteStore} from './store-quote.mjs?v=tracked1'
+import {catalogue,quoteStore} from './store-quote.mjs?v=parcel4'
 import {dollars} from './pack-pricing.mjs?v=starter29'
 import {signal} from './discovery-events.mjs'
 
@@ -267,8 +267,9 @@ document.addEventListener('visibilitychange',()=>{
 const isGallery = !opener.closest('.photo')
 const disc=create('span','kf-play-disc')
 disc.innerHTML=icon('play')
+const previews=kits.filter(k=>catalogue.get(k.id)?.comingSoon).length
 const watchLabel=create('span','kf-invite-title','Watch kits')
-const duration=create('span','kf-invite-time',isGallery ? kits.length+' gardens · 8–17 sec' : seconds(stories[current]?.slug||'starter')+' sec')
+const duration=create('span','kf-invite-time',isGallery ? (kits.length-previews)+' kits · '+previews+' previews' : seconds(stories[current]?.slug||'starter')+' sec')
 opener.replaceChildren(disc)
 if(isGallery){
   opener.classList.add('kf-invite')

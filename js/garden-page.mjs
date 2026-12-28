@@ -1,11 +1,11 @@
-import {deliveryNote} from './delivery-note.mjs?v=rates3'
-import {commerce} from './retail.mjs?v=tracked2'
+import {deliveryNote} from './delivery-note.mjs?v=parcel4'
+import {commerce} from './retail.mjs?v=parcel4'
 import {kitAction,kitsSoldOut} from './kit-opening.mjs?v=tracked1'
-import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=tracked2'
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=parcel4'
 import {cart,change} from './store-cart.mjs?v=tracked1'
 import {dollars,packPolicy} from './pack-pricing.mjs?v=starter29'
 import {crops} from './modular-catalog.mjs?v=15'
-import {illustratedContents} from './kit-box.mjs?v=wing218&parts=78'
+import {illustratedContents} from './kit-box.mjs?v=parcel4&parts=78'
 import {signal} from './discovery-events.mjs'
 
 const el=id=>document.getElementById(id)

@@ -1,10 +1,10 @@
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
 import {cart,change} from './store-cart.mjs?v=wing218';
-import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=wing218';
+import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=parcel4';
 import {dollars,packPolicy,packQuote,rewardHint} from './pack-pricing.mjs?v=starter29';
 
 const el=(tag,value)=>Object.assign(document.createElement(tag),{textContent:value});
-import {refillLimit as maxPacks,varietyLimit} from './store-quote.mjs?v=wing218';
+import {refillLimit as maxPacks,varietyLimit} from './store-quote.mjs?v=parcel4';
 const {tiers,mats}=packPolicy;
 const total=document.querySelector('.mat-total');
 const status=total.querySelector('[role=status]');

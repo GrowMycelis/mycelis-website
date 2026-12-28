@@ -1,7 +1,7 @@
-import {currentParts,finishName,partImage} from './current-parts.mjs?v=wing218&parts=78'
+import {currentParts,finishName,partImage} from './current-parts.mjs?v=parcel4&parts=78'
 import {gardenKits} from './garden-kits.mjs?v=wing218'
-import {expansionPacks} from './expansion-packs.mjs?v=wing218&parts=78'
-import {catalogue} from './store-quote.mjs?v=wing218'
+import {expansionPacks} from './expansion-packs.mjs?v=parcel4&parts=78'
+import {catalogue} from './store-quote.mjs?v=parcel4'
 import {dollars} from './pack-pricing.mjs?v=starter29'
 
 const kits=[...gardenKits,...expansionPacks]
@@ -10,7 +10,7 @@ const viewNames={waterway:'watermill',starter:'half-landing',alderwick:'alderwic
 const normalize=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,' ').trim()
 const searchWords={
   Universal:'base plate hub socket shared snap fit',Extension:'base plate clip clasp shared snap fit',
-  Cover:'lid germination dome vent',Tray:'dish tub',Cradle:'reversible clasp clip shelves',Holder:'frame support cradle',
+  Cover:'lid germination dome solid',Tray:'dish tub',Cradle:'reversible clasp clip shelves',Holder:'frame support cradle',
   End80:'timber rod closed',End40:'timber rod closed',Join80:'timber rod socket open joiner stack',
   TimberPair:'timber plug cap dual',Bough:'clasp hook eave lantern balcony rail arch shelf clip',Arch:'archway snap',
   SweptEave:'facade fascia pagoda',KeepShutter:'gate portcullis drawbridge',KeepLiftgate:'portcullis drawbridge',

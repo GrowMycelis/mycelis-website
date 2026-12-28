@@ -1,22 +1,22 @@
 import {productFilm,seconds} from './layout-films.mjs?v=flight27'
 import {kitAction,ordersOpen,kitsSoldOut} from './kit-opening.mjs?v=tracked1'
 import {stories} from './garden-stories.mjs?v=sakura168'
-import {illustratedContents,partImage} from './kit-box.mjs?v=wing218&parts=78';
+import {illustratedContents,partImage} from './kit-box.mjs?v=parcel4&parts=78';
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
 
-import {retiredParts} from './current-parts.mjs?v=wing218&parts=78';
-import {partsBrowser,partDetails} from './parts-browser.mjs?v=wing218&parts=78';
+import {retiredParts} from './current-parts.mjs?v=parcel4&parts=78';
+import {partsBrowser,partDetails} from './parts-browser.mjs?v=parcel4&parts=78';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
-import {products} from './store-products.mjs?v=wing218&parts=78';
-import {catalogue,quoteStore,varieties,firstRelease,openingCaps,batchKey,varietyLimit,refillLimit} from './store-quote.mjs?v=tracked2';
+import {products} from './store-products.mjs?v=parcel4&parts=78';
+import {catalogue,quoteStore,varieties,firstRelease,openingCaps,batchKey,varietyLimit,refillLimit} from './store-quote.mjs?v=parcel4';
 import {add,cart,change} from './store-cart.mjs?v=tracked1';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=starter29';
-import {commerce} from './retail.mjs?v=tracked2';
+import {commerce} from './retail.mjs?v=parcel4';
 
 
-import {mixControls,coloured} from './mix-controls.mjs?v=wing218&parts=78';
-import {expansionPacks} from './expansion-packs.mjs?v=wing218&parts=78';
+import {mixControls,coloured} from './mix-controls.mjs?v=parcel4&parts=78';
+import {expansionPacks} from './expansion-packs.mjs?v=parcel4&parts=78';
 const find=s=>document.querySelector(s);
 const node=(tag,text)=>Object.assign(document.createElement(tag),text==null?{}:{textContent:text});
 const link=(label,href)=>Object.assign(node('a',label),{href});
@@ -257,7 +257,7 @@ function productPage(p){
     section.append(facts);
   }
   section.append(productControls(p,true,display));
-  if(!p.comingSoon)section.append(node('small','Tracked delivery · '+(p.group==='Growing kits'?'First kit NZ$8 South Island or NZ$10 North Island. Each additional kit adds NZ$4.':'Extras only, NZ$5 South Island or NZ$7 North Island. Add to a kit for no extra delivery charge.')+' Rural +NZ$6 per order.'));
+  if(!p.comingSoon)section.append(node('small','Tracked delivery · '+(p.group==='Growing kits'?'First kit NZ$8 South Island or NZ$10 North Island. Each additional kit adds NZ$4.':'Extras only, '+dollars(commerce.nonKitDelivery)+' South Island or '+dollars(commerce.nonKitDelivery+commerce.northSurcharge)+' North Island. Add to a kit for no extra delivery charge.')+' Rural +NZ$6 per order.'));
   if(p.group==='Growing kits'&&!plan)section.append(node('p','Start with the covered tray off the frame. Once uncovered, gently tilt the tray to pour off any pooled water before shelving it. Keep the mat damp.'),link('How to grow your first tray','discover.html#mats'));
 
   if(plan)section.append(find('#grow-again-template').content.cloneNode(true));
@@ -589,7 +589,7 @@ if(find('.shop')){
     kitGrid.after(node('h2','Planned for later'),previews);
   }
   const expansion=find('#expansions');
-  expansion.append(node('p','Both packs fit all seven current side-snap gardens. The white base is your existing garden. Seed mats and sprayer sold separately. Fit checked in 3D. Physical testing is still underway.'));
+  expansion.append(node('p','Rise clips onto Starter, Corner Nook, Sakura Steps and Lantern District. The white base in each picture shows your existing garden. Seed mats and sprayers are sold separately. Canopy is still in testing.'));
   const packGrid=node('div');
   for(const pack of expansionPacks){
     const p=catalogue.get(pack.id);

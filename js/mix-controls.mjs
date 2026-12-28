@@ -1,6 +1,6 @@
-import {partIds as coloured} from './store-products.mjs?v=wing218&parts=78';
-import {bundles,expansionSaving} from './retail.mjs?v=wing218';
-import {bundleSku,catalogue,quoteStore,partFinishes} from './store-quote.mjs?v=wing218';
+import {partIds as coloured} from './store-products.mjs?v=parcel4&parts=78';
+import {bundles,expansionSaving} from './retail.mjs?v=parcel4';
+import {bundleSku,catalogue,quoteStore,partFinishes} from './store-quote.mjs?v=parcel4';
 import {change} from './store-cart.mjs?v=wing218';
 import {finishes} from './modular-catalog.mjs?v=15';
 import {dollars} from './pack-pricing.mjs';

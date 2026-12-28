@@ -1,6 +1,6 @@
 import {cart} from './store-cart.mjs?v=wing218';
-import {catalogue,quoteStore} from './store-quote.mjs?v=tracked2';
-import {deliveryNote} from './delivery-note.mjs?v=rates3';
+import {catalogue,quoteStore} from './store-quote.mjs?v=parcel4';
+import {deliveryNote} from './delivery-note.mjs?v=parcel4';
 import {packPolicy,dollars} from './pack-pricing.mjs';
 
 const icon=document.querySelector('.header-cart');
