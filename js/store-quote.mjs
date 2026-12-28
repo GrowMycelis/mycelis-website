@@ -45,7 +45,7 @@ const record=value=>value!==null&&typeof value==='object'&&!Array.isArray(value)
 export const firstKits=Object.freeze(['half-landing','corner-nook','sakura-steps','lantern-district']);
 export const openingLimit=10, kitLimit=openingLimit, refillLimit=30;
 export const varietyLimit=10;
-export const spareLimit=p=>p.fits.length>1?50:10;
+export const spareLimit=p=>p.fits.length>1?30:5;
 export const openingCaps=Object.freeze({
   'first32:opening':openingLimit,'first32:refills':refillLimit,
   'extra:spray-bottle':10,'extra:expand-rise-duo':5,

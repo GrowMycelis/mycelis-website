@@ -5,17 +5,17 @@ import {illustratedContents,partImage} from './kit-box.mjs?v=parcel4&parts=78';
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
 
 import {retiredParts} from './current-parts.mjs?v=parcel4&parts=78';
-import {partsBrowser,partDetails} from './parts-browser.mjs?v=parcel4&parts=78';
+import {partsBrowser,partDetails} from './parts-browser.mjs?v=spares5&parts=78';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
 import {products} from './store-products.mjs?v=parcel4&parts=78';
-import {catalogue,quoteStore,varieties,firstRelease,openingCaps,batchKey,varietyLimit,refillLimit} from './store-quote.mjs?v=parcel4';
-import {add,cart,change} from './store-cart.mjs?v=tracked1';
+import {catalogue,quoteStore,varieties,firstRelease,openingCaps,batchKey,varietyLimit,refillLimit} from './store-quote.mjs?v=spares5';
+import {add,cart,change} from './store-cart.mjs?v=spares5';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=starter29';
 import {commerce} from './retail.mjs?v=parcel4';
 
 
-import {mixControls,coloured} from './mix-controls.mjs?v=parcel4&parts=78';
+import {mixControls,coloured} from './mix-controls.mjs?v=spares5&parts=78';
 import {expansionPacks} from './expansion-packs.mjs?v=parcel4&parts=78';
 const find=s=>document.querySelector(s);
 const node=(tag,text)=>Object.assign(document.createElement(tag),text==null?{}:{textContent:text});
