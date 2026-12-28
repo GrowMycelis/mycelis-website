@@ -28,6 +28,9 @@
   font-family: var(--site-font);
 }
 
+/* Keep semantic emphasis upright, including browser defaults. */
+:where(em, i, cite, dfn, var, address, optgroup) { font-style: normal; }
+
 /* Native controls have their own default fonts. Keep their local sizes and weights. */
 button, input, select, optgroup, option, textarea, dialog, code, kbd, samp, pre {
   font-family: inherit;
