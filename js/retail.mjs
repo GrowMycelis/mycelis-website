@@ -19,4 +19,4 @@ export const expansionSaving=index=>{
 };
 export const familyOf=id=>id.split('::')[0];
 
-export const commerce={delivery:800,nonKitDelivery:500,refillDelivery:500,northSurcharge:200,ruralSurcharge:600,matPack:600,rewardInterval:4,packDiscounts:[25,50,100]};
+export const commerce={delivery:800,nonKitDelivery:500,refillDelivery:500,additionalKitDelivery:400,northSurcharge:200,ruralSurcharge:600,matPack:600,rewardInterval:4,packDiscounts:[25,50,100]};

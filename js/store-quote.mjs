@@ -6,7 +6,7 @@ import {currentParts,partsByName} from './current-parts.mjs?v=wing218&parts=78';
 import {packPolicy,packQuote} from './pack-pricing.mjs?v=starter29';
 import {finishes} from './modular-catalog.mjs?v=15';
 
-import {bundles,tax,commerce} from './retail.mjs?v=tracked1';
+import {bundles,tax,commerce} from './retail.mjs?v=tracked2';
 export function bundleSku(index,items){
  const groups=bundles[index][2];
  return 'shelf-'+index+'-'+Object.keys(groups).map(base=>finishes.map(f=>items[base+'::'+f]||0).join('.')).join('-');
@@ -155,6 +155,8 @@ export function quoteStore(input){
   if(sprayers.included)count(catalogue.get('spray-bottle').name,'',sprayers.included);
   const refillsOnly=lines.length>0 && lines.every(line=>line.matCount>0);
   const containsKit=lines.some(line=>catalogue.get(line.id)?.group==='Growing kits');
-  const standardDelivery=(containsKit?commerce.delivery:commerce.nonKitDelivery)+(island==='north'?commerce.northSurcharge:0);
-  return {sprayers,held,island,rural,ruralAmount,refillsOnly,containsKit,standardDelivery,delivery:standardDelivery+ruralAmount,tax,allocation,packing:[...packing].map(([key,n])=>[...JSON.parse(key),n]),lines,refill,subtotal:pending?null:subtotal,orderable:false};
+  const additionalKits=Math.max(0,kits-1);
+  const additionalKitAmount=additionalKits*commerce.additionalKitDelivery;
+  const standardDelivery=additionalKitAmount+(containsKit?commerce.delivery:commerce.nonKitDelivery)+(island==='north'?commerce.northSurcharge:0);
+  return {sprayers,held,island,rural,ruralAmount,refillsOnly,containsKit,additionalKits,additionalKitAmount,standardDelivery,delivery:standardDelivery+ruralAmount,tax,allocation,packing:[...packing].map(([key,n])=>[...JSON.parse(key),n]),lines,refill,subtotal:pending?null:subtotal,orderable:false};
 }

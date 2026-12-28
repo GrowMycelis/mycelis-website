@@ -8,11 +8,11 @@ import {retiredParts} from './current-parts.mjs?v=wing218&parts=78';
 import {partsBrowser,partDetails} from './parts-browser.mjs?v=wing218&parts=78';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
 import {products} from './store-products.mjs?v=wing218&parts=78';
-import {catalogue,quoteStore,varieties,firstRelease,openingCaps,batchKey,varietyLimit,refillLimit} from './store-quote.mjs?v=tracked1';
+import {catalogue,quoteStore,varieties,firstRelease,openingCaps,batchKey,varietyLimit,refillLimit} from './store-quote.mjs?v=tracked2';
 import {add,cart,change} from './store-cart.mjs?v=tracked1';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=starter29';
-import {commerce} from './retail.mjs?v=tracked1';
+import {commerce} from './retail.mjs?v=tracked2';
 
 
 import {mixControls,coloured} from './mix-controls.mjs?v=wing218&parts=78';
@@ -257,7 +257,7 @@ function productPage(p){
     section.append(facts);
   }
   section.append(productControls(p,true,display));
-  if(!p.comingSoon)section.append(node('small','Tracked delivery · '+(p.group==='Growing kits'?'South Island NZ$8 · North Island NZ$10':'Extras only, South Island NZ$5 · North Island NZ$7. With a kit, South NZ$8 · North NZ$10')+' · Rural +NZ$6 per order.'));
+  if(!p.comingSoon)section.append(node('small','Tracked delivery · '+(p.group==='Growing kits'?'First kit NZ$8 South Island or NZ$10 North Island. Each additional kit adds NZ$4.':'Extras only, NZ$5 South Island or NZ$7 North Island. Add to a kit for no extra delivery charge.')+' Rural +NZ$6 per order.'));
   if(p.group==='Growing kits'&&!plan)section.append(node('p','Start with the covered tray off the frame. Once uncovered, gently tilt the tray to pour off any pooled water before shelving it. Keep the mat damp.'),link('How to grow your first tray','discover.html#mats'));
 
   if(plan)section.append(find('#grow-again-template').content.cloneNode(true));
@@ -478,7 +478,7 @@ function renderCart(){
     summary.append(progress.meter);
     if(q.refill.next)summary.append(link(rewardHint(q.refill)+' →','refills.html#bundle'));
   }
-  const base=q.containsKit?commerce.delivery:commerce.nonKitDelivery;
+  const base=(q.containsKit?commerce.delivery:commerce.nonKitDelivery)+q.additionalKitAmount;
   const island=Object.assign(node('select'),{id:'delivery-island',required:true});
   const destination=node('label','Tracked delivery');
   destination.htmlFor=island.id;
@@ -496,7 +496,13 @@ function renderCart(){
   destination.append(island);
   summary.append(destination);
   const deliveryPrice=n=>q.island?dollars(n):dollars(n)+'–'+dollars(n+commerce.northSurcharge);
-  moneyRow(summary,'Delivery',deliveryPrice(q.standardDelivery));
+  if(q.additionalKits){
+    moneyRow(summary,'First kit delivery',deliveryPrice(q.standardDelivery-q.additionalKitAmount));
+    moneyRow(summary,'Additional kits × '+q.additionalKits,dollars(q.additionalKitAmount));
+  }else{
+    moneyRow(summary,'Delivery',deliveryPrice(q.standardDelivery));
+    if(q.containsKit)summary.append(node('small','Each additional garden kit adds '+dollars(commerce.additionalKitDelivery)+' to delivery.'));
+  }
   const rural=Object.assign(node('input'),{id:'rural-delivery',type:'checkbox',checked:q.rural});
   const label=node('label');label.className='rural-option';
   label.append(rural,node('span','Rural delivery (+'+dollars(commerce.ruralSurcharge)+')'));
