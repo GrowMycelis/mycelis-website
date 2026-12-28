@@ -4,7 +4,7 @@ import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=wing218';
 import {dollars,packPolicy,packQuote,rewardHint} from './pack-pricing.mjs?v=starter29';
 
 const el=(tag,value)=>Object.assign(document.createElement(tag),{textContent:value});
-import {refillLimit as maxPacks} from './store-quote.mjs?v=wing218';
+import {refillLimit as maxPacks,varietyLimit} from './store-quote.mjs?v=wing218';
 const {tiers,mats}=packPolicy;
 const total=document.querySelector('.mat-total');
 const status=total.querySelector('[role=status]');
@@ -104,7 +104,8 @@ function sync(){
       infoLine.textContent=dollars(tiers[0].cents)+' per pack · '+(n?n*mats+' mats selected':mats+' mats');
       qty.hidden=minus.hidden=!n;
       plus.textContent=n?'+':'Add 1 pack · '+mats+' mats';
-      plus.disabled=refill.packs>=maxPacks;
+      plus.disabled=n>=varietyLimit||refill.packs>=maxPacks;
+      plus.title=plus.disabled?(n>=varietyLimit?'10 packs per variety':'30 packs in total'):'';
     }
     total.hidden=viewCart.hidden=!refill.packs;
     mobileCart.textContent=n+(n===1?' pack':' packs')+' in cart →';

@@ -44,17 +44,38 @@ export const stockKey=id=>id.endsWith('::chalk')?id.slice(0,-7):id;
 const record=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 export const firstKits=Object.freeze(['half-landing','corner-nook','sakura-steps','lantern-district']);
 export const openingLimit=10, kitLimit=openingLimit, refillLimit=30;
+export const varietyLimit=10;
+export const spareLimit=p=>p.fits.length>1?50:10;
+export const openingCaps=Object.freeze({
+  'first32:opening':openingLimit,'first32:refills':refillLimit,
+  'extra:spray-bottle':10,'extra:expand-rise-duo':5,
+  ...Object.fromEntries(Object.values(varieties).map(id=>['extra:'+id,varietyLimit])),
+  ...Object.fromEntries(currentParts.map(p=>['extra:'+p.id,spareLimit(p)]))
+});
+// Only separate purchases spend a spare's allowance. Pool all finishes.
+export function batchKey(id){
+  const p=catalogue.get(id);
+  return p?.group==='Growing kits'?'first32:opening':'extra:'+(p?.base||id);
+}
 export function firstRelease(quote){
   const stock={};
   let warning='';
   for(const {id,n} of quote.lines){
-    if(catalogue.get(id)?.group!=='Growing kits')continue;
-    stock['first32:opening']=(stock['first32:opening']||0)+n;
+    const key=batchKey(id),p=catalogue.get(id);
+    stock[key]=(stock[key]||0)+n;
+    if(!p||p.held||!Object.hasOwn(openingCaps,key))warning='Remove unavailable items to continue.';
+    else if(stock[key]>openingCaps[key])warning=p.group==='Seed mats'
+      ?'Choose up to 10 refill packs per variety.'
+      :'This batch has a limit of '+openingCaps[key]+' for '+p.name+' across all colours.';
   }
   if(stock['first32:opening']>openingLimit)warning='The first 10 kits are shared across all designs. Please reduce your kit quantity.';
   if(quote.refill.packs)stock['first32:refills']=quote.refill.packs;
   if(quote.refill.packs>refillLimit)warning='Please reduce the total number of refill packs across all varieties.';
-  return {stock,warning};
+  const extras={};
+  for(const key of Object.keys(stock))if(key.startsWith('extra:')){
+    extras[key]=stock[key];delete stock[key];
+  }
+  return {stock,extras,warning};
 }
 export function quoteStore(input){
   if(!record(input)||Object.keys(input).some(k=>!['items','gifts','rural','skipSprayers'].includes(k)))throw Error('Unexpected cart fields');

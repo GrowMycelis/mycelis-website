@@ -1,5 +1,5 @@
 import {productFilm,seconds} from './layout-films.mjs?v=flight27'
-import {kitAction} from './kit-opening.mjs?v=direct181'
+import {kitAction,ordersOpen} from './kit-opening.mjs?v=direct181'
 import {stories} from './garden-stories.mjs?v=sakura168'
 import {illustratedContents,partImage} from './kit-box.mjs?v=wing218&parts=78';
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
@@ -8,7 +8,7 @@ import {retiredParts} from './current-parts.mjs?v=wing218&parts=78';
 import {partsBrowser,partDetails} from './parts-browser.mjs?v=wing218&parts=78';
 import {createItemPreview} from './item-preview.mjs?v=balanced';
 import {products} from './store-products.mjs?v=wing218&parts=78';
-import {catalogue,quoteStore,varieties,firstRelease,openingLimit,kitLimit,refillLimit} from './store-quote.mjs?v=wing218';
+import {catalogue,quoteStore,varieties,firstRelease,openingCaps,batchKey,varietyLimit,refillLimit} from './store-quote.mjs?v=wing218';
 import {add,cart,change} from './store-cart.mjs?v=wing218';
 import {crops} from './modular-catalog.mjs?v=15';
 import {dollars,packPolicy,rewardHint} from './pack-pricing.mjs?v=starter29';
@@ -144,7 +144,7 @@ function productControls(p,detail,display){
     panel.append(node('p',dollars(p.price)+' per kit'));
     if(!detail){
       const action=kitAction(p)
-      if(action.open)panel.append(node('small',action.note))
+      panel.append(node('small',action.note))
       const a=chooseKit(p)
       a.className='go-cart'
       panel.append(a)
@@ -154,7 +154,7 @@ function productControls(p,detail,display){
     if(p.curated&&p.shopPage){
       const action=kitAction(p)
       const a=link(action.label,action.href)
-      if(action.open)panel.append(node('p',action.note))
+      panel.append(node('p',action.note))
       a.className='go-cart';panel.append(a);return panel
     }
     const qty=quantity(1,p.name+' kit quantity'),label=node('label','Kits ');
@@ -165,7 +165,7 @@ function productControls(p,detail,display){
     }));return panel;
   }
   const step=1;
-  const qty=quantity(step,name(p)+' quantity',step);qty.step=step;qty.oninput=()=>showQuantity(qty.value);
+  const qty=quantity(step,name(p)+' quantity',step);qty.step=step;qty.max=openingCaps[batchKey(p.id)]||1;qty.oninput=()=>showQuantity(qty.value);
   const label=node('label','Quantity ');label.append(qty);
   const price=p.price!==null?dollars(p.price)+(p.model?' each':''):'Price pending';
   const shortcuts={'removable-growing-tray':[1,2,4],'retaining-tray-holder':[1,2,4],'universal-support-rod':[1,4,8,16],'shelf-rail':[1,2,4,8]};
@@ -328,6 +328,7 @@ function renderCart(){
   function update(fn){
     if(mutate(()=>change(fn)))renderCart();
   }
+  const {stock,extras,warning}=firstRelease(q);
   const mixedRefills=q.lines.filter(line=>line.matCount).length>1;
   function refillPrice(total,savings){
     const price=node('strong');
@@ -362,11 +363,12 @@ function renderCart(){
       // Rewards are shared across varieties. Show a mixed discount once, below the lines.
       const savings=mixedRefills?0:q.refill.savings;
       if(n>1)detail.append(node('small',matCount+' seed mats'+(savings?' · You save '+dollars(savings):'')));
-      const picker=matStepper(p,n,n+refillLimit-q.refill.packs,by=>{update(c=>{c.items[id]+=by;});const controls=target.querySelector('[data-mat-line="'+id+'"]')?.querySelectorAll('button');if(controls){const b=controls[by>0?1:0];(b.disabled?controls[by>0?0:1]:b).focus({preventScroll:true});}});
+      const picker=matStepper(p,n,Math.min(varietyLimit,n+refillLimit-q.refill.packs),by=>{update(c=>{c.items[id]+=by;});const controls=target.querySelector('[data-mat-line="'+id+'"]')?.querySelectorAll('button');if(controls){const b=controls[by>0?1:0];(b.disabled?controls[by>0?0:1]:b).focus({preventScroll:true});}});
       picker.dataset.matLine=id;row.append(detail,picker,refillPrice(total,savings),button('Remove',()=>update(c=>delete c.items[id])));list.append(row);continue;
     }
     const input=quantity(n,name(p)+' cart quantity');
-    if(catalogue.get(id)?.group==='Growing kits')input.max=Math.max(n,Math.min(kitLimit,n+openingLimit-firstRelease(q).stock['first32:opening']));
+    const key=batchKey(id);
+    input.max=Math.max(n,n+(openingCaps[key]||0)-(stock[key]??extras[key]??0));
     input.onchange=()=>{if(input.reportValidity())update(c=>{c.items[id]=Number(input.value);});};
     const label=node('div');label.className='cart-stepper';
     const adjust=(symbol,delta)=>{
@@ -503,11 +505,34 @@ function renderCart(){
   const testing=node('details');
   testing.hidden=new URLSearchParams(location.search).get('test')!=='1'
   testing.append(node('summary','Tester access'),node('small','Password required. No payment or shipment.'),checkout);
-  const {warning}=firstRelease(q);
   checkout.disabled=!!q.held.length||!amount||!!warning;
   if(warning)summary.append(node('p',warning));
   else if(checkout.disabled)summary.append(node('p','Remove unavailable items to continue.'));
-  summary.append(join,node('small',action?.open?action.note:'We’ll email you when orders open. Your cart stays on this device. Dispatch within 4 weeks of ordering.'),testing);
+  const terms=node('p',garden
+    ? (ordersOpen?'Garden pre-order. Pay in full at checkout.':'Kit pre-orders open soon. You’ll pay in full when you order.')
+    : (ordersOpen?'Pay in full at checkout.':'Orders open soon.'));
+  terms.append(' We’ll dispatch within 4 weeks of ordering. Allow extra time for delivery.');
+  summary.append(terms);
+  if(!ordersOpen){
+    summary.append(join,node('small','Signing up doesn’t reserve stock or take payment. Your cart stays on this device.'),testing);
+    return;
+  }
+  const message=node('p');message.setAttribute('role','alert');
+  const pay=button(garden?'Continue to pre-order →':'Continue to checkout →',async()=>{
+    if(pay.disabled)return;
+    pay.disabled=true;message.textContent='Opening Stripe…';
+    try{
+      const {startOrder}=await import('./checkout-client.mjs');
+      if(JSON.stringify(cart())!==JSON.stringify(c)){renderCart();return;}
+      await startOrder(order);
+    }catch(error){
+      message.textContent=error.publicMessage||'Checkout is unavailable. Check your cart and try again.';
+      pay.disabled=false;
+    }
+  });
+  pay.className='launch-action';pay.disabled=checkout.disabled;
+  summary.append(link('Ordering and delivery','shopping-info.html#terms'),link('Order privacy','privacy.html#orders'),pay,message);
+  window.addEventListener('pageshow',()=>{pay.disabled=checkout.disabled;message.textContent='';},{once:true});
 }
 if(find('.shop')){
   const kitGrid=find('[data-store-kits]');

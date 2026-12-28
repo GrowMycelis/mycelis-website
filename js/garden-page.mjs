@@ -21,7 +21,9 @@ if(action.open){
  returnLink.href=action.href
  returnLink.textContent=action.label
  el('notify').hidden=true
- el('preorder-link').href=action.href
+ el('preorder-link').href='#preorder'
+ document.querySelector('#preorder span').textContent='Garden pre-order'
+ document.querySelector('#plan .fine.preview').textContent=action.note
  el('preorder-link').textContent=action.label
  el('batch-note').textContent=action.note
 }
@@ -118,11 +120,11 @@ const rise=catalogue.get('expand-rise-duo')
 extra(rise.id,'Rise expansion',rise.image,true)
 el('plan').onchange=show
 function route(focus=true){
- const legacy=!testing && ['#preorder','#saved'].includes(location.hash)
+ const legacy=!testing && !action.open && ['#preorder','#saved'].includes(location.hash)
  if(legacy)history.replaceState(history.state,'',action.open?'#pick':'#notify')
- const step=testing&&location.hash==='#preorder'?'plan':(saved&&location.hash==='#saved'?'saved':'kit')
+ const step=(testing||action.open)&&location.hash==='#preorder'?'plan':(saved&&location.hash==='#saved'?'saved':'kit')
  for(const id of ['kit','plan','saved'])el(id).hidden=step!==id
- document.title=step==='kit'?originalTitle:kit.name+(step==='plan'?' pre-order preview':' saved')+' | Mycelis'
+ document.title=step==='kit'?originalTitle:kit.name+(step==='plan'?(action.open?' pre-order':' pre-order preview'):' saved')+' | Mycelis'
  if(step==='plan'){
    signal('preorder_preview',tag)
    show()
@@ -134,7 +136,7 @@ function route(focus=true){
  }
  if(focus){
    window.scrollTo({top:0,behavior:'instant'})
-   if(step!=='kit' || testing)el(step==='kit'?'preorder-link':step+'-name').focus({preventScroll:true})
+   if(step!=='kit' || testing || action.open)el(step==='kit'?'preorder-link':step+'-name').focus({preventScroll:true})
  }
 }
 window.addEventListener('hashchange',()=>route())
