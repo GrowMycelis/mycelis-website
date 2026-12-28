@@ -1,4 +1,4 @@
-import {kitAction,rememberKit,preferredKit} from './kit-opening.mjs?v=direct181'
+import {kitAction,rememberKit,preferredKit,kitsSoldOut} from './kit-opening.mjs?v=direct181'
 import {comingSoon} from './release-status.mjs'
 import {gardenKits} from './garden-kits.mjs?v=wing218'
 
@@ -6,7 +6,7 @@ const form = document.querySelector('#launch-form')
 const fixed = form.querySelector('[name=kit][type=hidden]')
 const release = gardenKits.filter(kit=>!comingSoon(kit) && kit.shopPage)
 const choices = release.filter(kit=>!kitAction(kit).open)
-const showSignup = fixed ? choices.some(kit=>kit.id===fixed.value) : choices.length>0
+const showSignup = !kitsSoldOut && (fixed ? choices.some(kit=>kit.id===fixed.value) : choices.length>0)
 
 function connect(target,result,newsOnly=false) {
   const button=target.querySelector('button')
@@ -78,8 +78,8 @@ if(fixed){
   if(!showSignup){
     const section=document.getElementById('shop-opening')
     section.querySelector('.launch-panel').hidden=true
-    section.querySelector('small').textContent='Orders open'
-    section.querySelector('h2').textContent='Choose your garden'
+    section.querySelector('small').textContent=kitsSoldOut?'First batch reserved':'Orders open'
+    section.querySelector('h2').textContent=kitsSoldOut?'Check back for garden availability':'Choose your garden'
     section.querySelector('p').textContent=kitAction(release[0]).note
     section.querySelector('a').href='#growing-kits'
   }
@@ -88,7 +88,7 @@ if(fixed){
   const link=document.querySelector('[data-feature-action]')
   link.textContent=action.label
   link.href=action.href
-  if(action.open)document.querySelector('[data-feature-status]').textContent=action.note
+  if(action.open||kitsSoldOut)document.querySelector('[data-feature-status]').textContent=action.note
   else link.addEventListener('click',()=>rememberKit(feature.id))
   connect(document.querySelector('#news-form'),document.querySelector('#news-result'),true)
   document.querySelector('#news-fallback').hidden=true

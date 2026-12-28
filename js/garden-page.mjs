@@ -1,4 +1,4 @@
-import {kitAction} from './kit-opening.mjs?v=direct181'
+import {kitAction,kitsSoldOut} from './kit-opening.mjs?v=direct181'
 import {catalogue,quoteStore,varieties} from './store-quote.mjs?v=wing218'
 import {cart,change} from './store-cart.mjs?v=wing218'
 import {dollars,packPolicy} from './pack-pricing.mjs?v=starter29'
@@ -17,6 +17,12 @@ const testing=new URLSearchParams(location.search).get('test')==='1'
 document.querySelector('.testing').hidden=!testing
 const action=kitAction(kit)
 const returnLink=document.querySelector('.return-to-kit')
+if(kitsSoldOut){
+ el('notify').hidden=true
+ el('batch-note').textContent=action.note
+ returnLink.href=action.href
+ returnLink.textContent=action.label
+}
 if(action.open){
  returnLink.href=action.href
  returnLink.textContent=action.label

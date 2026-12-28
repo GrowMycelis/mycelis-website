@@ -1,5 +1,5 @@
 import {productFilm,seconds} from './layout-films.mjs?v=flight27'
-import {kitAction,ordersOpen} from './kit-opening.mjs?v=direct181'
+import {kitAction,ordersOpen,kitsSoldOut} from './kit-opening.mjs?v=direct181'
 import {stories} from './garden-stories.mjs?v=sakura168'
 import {illustratedContents,partImage} from './kit-box.mjs?v=wing218&parts=78';
 import {harvestMeter} from './harvest-meter.mjs?v=harvest1';
@@ -513,6 +513,7 @@ function renderCart(){
     : (ordersOpen?'Pay in full at checkout.':'Orders open soon.'));
   terms.append(' We’ll dispatch within 4 weeks of ordering. Allow extra time for delivery.');
   summary.append(terms);
+  if(garden&&kitsSoldOut)summary.append(node('p','All kits are reserved. Remove kits to order other items.'));
   if(!ordersOpen){
     summary.append(join,node('small','Signing up doesn’t reserve stock or take payment. Your cart stays on this device.'),testing);
     return;
@@ -530,15 +531,21 @@ function renderCart(){
       pay.disabled=false;
     }
   });
-  pay.className='launch-action';pay.disabled=checkout.disabled;
+  pay.className='launch-action';pay.disabled=checkout.disabled||(garden&&kitsSoldOut);
   summary.append(link('Ordering and delivery','shopping-info.html#terms'),link('Order privacy','privacy.html#orders'),pay,message);
-  window.addEventListener('pageshow',()=>{pay.disabled=checkout.disabled;message.textContent='';},{once:true});
+  window.addEventListener('pageshow',()=>{pay.disabled=checkout.disabled||(garden&&kitsSoldOut);message.textContent='';},{once:true});
 }
 if(find('.shop')){
   const kitGrid=find('[data-store-kits]');
   kitGrid.className='purchase-grid';
   const firstBatch=kits.filter(p=>!p.held&&!p.comingSoon)
   const accepting=firstBatch.filter(p=>kitAction(p).open)
+  if(kitsSoldOut){
+    const bar=find('.shop-preview')
+    bar.querySelector('span').textContent='All garden kits are reserved. Refills and parts are still available while stocks last.'
+    bar.querySelector('a').href='refills.html'
+    bar.querySelector('a').textContent='See refills →'
+  }
   if(accepting.length){
     const bar=find('.shop-preview')
     bar.querySelector('span').textContent=kitAction(accepting[0]).note

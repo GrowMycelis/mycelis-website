@@ -2,7 +2,7 @@ import {gardenKits} from './garden-kits.mjs?v=wing218'
 import {stories} from './garden-stories.mjs?v=sakura168'
 import {showFilm,seconds} from './layout-films.mjs?v=flight27'
 import {posterFor} from './video-quality.mjs?v=flight27'
-import {kitAction,rememberKit} from './kit-opening.mjs?v=direct181'
+import {kitAction,rememberKit,kitsSoldOut} from './kit-opening.mjs?v=direct181'
 import {dollars} from './pack-pricing.mjs?v=starter29'
 
 const order=['lantern-district','sakura-steps','half-landing','corner-nook']
@@ -35,7 +35,7 @@ const slides=kits.map((kit,i)=>{
     const action=kitAction(kit),link=slide.querySelector('[data-feature-action]')
     link.textContent=action.label
     link.href=action.href
-    if(action.open)slide.querySelector('[data-feature-status]').textContent=action.note
+    if(action.open||kitsSoldOut)slide.querySelector('[data-feature-status]').textContent=action.note
     else link.onclick=()=>rememberKit(kit.id)
     link.nextElementSibling.href=kit.shopPage
     const figure=slide.querySelector('figure')
